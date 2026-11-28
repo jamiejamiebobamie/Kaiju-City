@@ -51,6 +51,21 @@ describe('playtest 41', () => {
     expect(gm.getAllyLeash(rival)).toBeUndefined();
   });
 
+  it('allies on a leash in every fight now: the Peninsula’s too, the most it reaches the usual view (playtest 43)', () => {
+    const settingsManager = new SettingsManager();
+    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Metal', 'Ice']);
+    settingsManager.setIsTeammate(true);
+    const gm: any = new GameManager({ level: LEVELS.peninsula, settingsManager });
+    gm.initGame();
+    for (let k = 0; k < 6000 && gm.cutscene; k++) gm.stepPieces();
+    gm.setViewTileRadius(9);
+    const [player, teammate] = gm.getPieces();
+    const leash = gm.getAllyLeash(teammate);
+    expect(leash).toBeDefined();
+    expect(leash.radius).toBeCloseTo(9);
+    expect(gm.getAllyLeash(player)).toBeUndefined();
+  });
+
   it('allies on a leash: the teammate keeps near the player through a fight', () => {
     const settingsManager = new SettingsManager();
     settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Metal', 'Glass']);

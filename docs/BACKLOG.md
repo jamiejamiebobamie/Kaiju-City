@@ -198,7 +198,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Your playtest stopped in the walking Lab. Items are in your order; "touch" means phones and tablets.
 
-- [ ] **P1. The camera keeps the teammate and recruits in the shot** as best it can (desktop and touch): it eases out a little for them (no further than 80% of the usual zoom) and slides to take them in. Anyone more than about a screen and a half away is left to their caret. Tuning: `CAMERA.allies` in DataClasses/Camera.ts.
+- [ ] **P1. The team in the shot.**
+  - Desktop: the camera eases out a little for the teammate and recruits (no further than 80% of the usual zoom) and slides to take them in. Tuning: `CAMERA.allies` in DataClasses/Camera.ts.
+  - Touch: the camera stays on the player, as you liked it.
+  - The allies' leash, every fight now (the Peninsula's, the Lab fight and the trap too, not only the recruits'): at most what the play camera shows round the player at its usual zoom (to the screen's nearer edge), so on that zoom they're on screen. In close-ups the camera's tighter, so they can be off it there. In a recruit's fight it still tightens toward 5 tiles when the recruit's far off.
+  > Claude: **Reminder (you asked):** come back to the desktop camera: keep its zoom-out and slide for the team, or go back to following the player only, as on touch.
 - [ ] **P2. Kaiju fire outlines on touch.** The outline is a layer inside the sprite's glow, which iPhone Safari is known to skip repainting. It has its own layer on touch now. I couldn't check this on an iPhone: tell me if it still doesn't show.
 - [ ] **P3. The cut into the apartment on touch.** The room picture behind the monitor (and what's in front of it) is now decoded during loading, as the sprite sheets are, so it should be there at the hand-off rather than black. Also unchecked on an iPhone.
 - [ ] **P4. Discharge**: a mad scientist's Tesla coil now, in all three styles: a snap, a fluttering buzz, a Jacob's-ladder whine climbing, and bursts of sharp crackle with little falling zaps. The electrified tiles' realistic take uses the same crackle. /sounds.

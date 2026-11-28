@@ -2934,20 +2934,24 @@ export class GameManager {
     }
 
     // ALLY_LEASH: the leash on this ally now ({ center, radius, region, tilePx }), or undefined if there's none
+    // (Jamie, playtest 43: in every fight now, the Peninsula's, the Lab's and the trap's too, not only the recruits'; the
+    // most it reaches is what the play camera shows round the player at its usual zoom)
     getAllyLeash = piece => {
-        const level = this.level;
-        if (!level.rival || level.kaijuEntry || level.agentDrops || level.trap || this.cutscene || this.recruitScene) return undefined;
+        if (this.cutscene || this.recruitScene || this.level.isWalkingLevel) return undefined; // (fights only)
         if (!piece || !piece.isNpc || piece.isDead || piece.isCharmed) return undefined;
         // (off the leash while holding a portal open for the player: updateShadowingTeammate)
         if ((piece.leashFreeUntil || 0) > this.accTime) return undefined;
         const playerTeam = this.gameBoardPiecesManager.getPlayerTeamIndex();
         if (piece.teamIndex != playerTeam) return undefined;
-        const player = this.gameBoardPiecesManager.getPlayerPiece();
-        const rival = this.rivalPiece;
-        if (!player || player == piece || player.isDead || !player.isOnTiles || !rival || rival.isDead || !rival.isOnTiles) return undefined;
+        // (on whoever the player is playing: their Kaiju in the last fight)
+        const player = this.controlledPiece && !this.controlledPiece.getIsDead() ? this.controlledPiece : this.gameBoardPiecesManager.getPlayerPiece();
+        if (!player || player == piece || player.isDead || !player.isOnTiles || !player.getTileIndex()) return undefined;
         const tilePx = this.level.grid.colStep * this.level.grid.scale;
         const most = Math.max(ALLY_LEASH.minTiles, this.viewTileRadius || ALLY_LEASH.defaultViewTiles);
-        const apart = Math.hypot(rival.charLocation.x - player.charLocation.x, rival.charLocation.y - player.charLocation.y) / tilePx;
+        // (a rival far off, in a recruit's fight: tighter still, toward minTiles. Jamie, 2026-11-25)
+        const rival = this.rivalPiece;
+        const isRivalThere = !!rival && !rival.isDead && rival.isOnTiles;
+        const apart = isRivalThere ? Math.hypot(rival.charLocation.x - player.charLocation.x, rival.charLocation.y - player.charLocation.y) / tilePx : 0;
         const share = Math.min(Math.max((apart - most) / most, 0), 1); // 0 on screen, 1 at twice that
         const radius = most - (most - ALLY_LEASH.minTiles) * share;
         return { center: player, radius, region: this.getTeleportRegion(player.getTileIndex()), tilePx };

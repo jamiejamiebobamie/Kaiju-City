@@ -142,7 +142,8 @@ export class Camera {
     const lookZoom = topZoom * (1 - CAMERA.lookZoomOut * easeOut);
     const enemyZoom = enemy && isClose ? topZoom : enemy ? this.getZoomToShow(player, enemy, topZoom) : baseZoom;
     // (the team: those within reach, fitted with the player, the enemy too if there is one)
-    const near = isClose ? [] : allies.filter(ally => Math.abs(ally.x - player.x) < (this.viewPxWidth / this.baseZoom) * CAMERA.allies.reach && Math.abs(ally.y - player.y) < (this.viewPxHeight / this.baseZoom) * CAMERA.allies.reach);
+    // (not on touch: there it stays on the player, the leash keeping the team near. Jamie, playtest 43)
+    const near = isClose || this.isTouch ? [] : allies.filter(ally => Math.abs(ally.x - player.x) < (this.viewPxWidth / this.baseZoom) * CAMERA.allies.reach && Math.abs(ally.y - player.y) < (this.viewPxHeight / this.baseZoom) * CAMERA.allies.reach);
     const team = [player, ...near, ...(enemy && !isClose ? [enemy] : [])];
     const spanX = Math.max(...team.map(({ x }) => x)) - Math.min(...team.map(({ x }) => x));
     const spanY = Math.max(...team.map(({ y }) => y)) - Math.min(...team.map(({ y }) => y));
