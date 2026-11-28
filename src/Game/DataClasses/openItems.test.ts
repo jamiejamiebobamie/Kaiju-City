@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from './Levels/levels';
 import { GameManager, GameResult } from './GameManager';
 import { SettingsManager } from './SettingsManager';
+import { placePiece } from './testHelpers';
 
 // Jamie's open items (2026-11-07, worked 2026-11-10)
 const makeGame = (level, { elements = ['Fire', 'Ice', 'Metal'], isTeammate = true, killsToWin = undefined, recruits = [] as Array<string> } = {}) => {
@@ -129,7 +130,13 @@ describe('open items', () => {
     const catwalk = board.walkableTiles.find(tile => gm.getIsOnCatwalk(tile));
     const recruit = gm.getPieces().find(piece => piece.isRecruit);
     expect(recruit).toBeDefined();
-    expect(recruit.getIsAllowedTile(catwalk)).toBe(true); // open to them now (isCatwalkOpenToTeam)
+    // up there only with the player (Jamie, playtest 42: they all went up without them)
+    expect(recruit.getIsAllowedTile(catwalk)).toBe(false);
+    const player = gm.gameBoardPiecesManager.getPlayerPiece();
+    const playerFloor = player.getTileIndex();
+    placePiece(gm, player, board.walkableTiles.find(tile => gm.getIsOnCatwalk(tile) && (tile.i != catwalk.i || tile.j != catwalk.j)));
+    expect(recruit.getIsAllowedTile(catwalk)).toBe(true); // (isCatwalkOpenToTeam)
+    placePiece(gm, player, playerFloor);
     // a path planned through the portal, which then shuts: they stop, not glide up to the catwalk
     const floor = recruit.getTileIndex();
     recruit.moveToTiles = [catwalk];

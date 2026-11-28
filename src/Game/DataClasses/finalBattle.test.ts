@@ -6,6 +6,7 @@ import { GIANT_KAIJU } from './GiantKaiju';
 import { CAMPAIGN_SECTIONS } from './Campaign';
 import { saveRecruitChoice } from './Unlocks';
 import { storage } from 'Utils/storage';
+import { placePiece } from './testHelpers';
 
 const saved = { ...GIANT_KAIJU };
 afterEach(() => Object.assign(GIANT_KAIJU, saved));
@@ -131,6 +132,23 @@ describe('the last fight: the teammate turns', () => {
     for (let k = 0; k < 60; k += 1) gm.stepPieces();
     input.removeKey('ArrowLeft');
     expect(mine.getTileIndex()).not.toEqual(from);
+  });
+
+  it('the teammate’s Kaiju goes for the player’s Kaiju, not the player’s hidden body (playtest 42: it stood still)', () => {
+    const gm: any = makeLast();
+    gm.score = 30;
+    gm.stepPieces();
+    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
+    while (gm.cutscene) gm.stepPieces();
+    const kaiju = gm.teammateKaiju;
+    const mine = gm.playerKaiju;
+    mine.isUnhurtable = true;
+    expect(gm.gameBoardManager.getClosestEnemy(kaiju.pieceIndex)).toBe(mine);
+    const far = gm.gameBoardManager.walkableTiles.find(t => Math.abs(t.i - kaiju.getTileIndex().i) + Math.abs(t.j - kaiju.getTileIndex().j) > 12);
+    placePiece(gm, mine, far);
+    for (let k = 0; k < 300; k += 1) gm.stepPieces();
+    const at = kaiju.getTileIndex();
+    expect(Math.abs(at.i - far.i) + Math.abs(at.j - far.j)).toBeLessThanOrEqual(2);
   });
 
   it('a retry of the turned fight starts everyone where they turned (playtest 38)', () => {

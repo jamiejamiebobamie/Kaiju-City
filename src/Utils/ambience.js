@@ -26,11 +26,25 @@ const LOOPS = {
   ghost: {
     build: (ctx, out) => [noise(ctx, out, { type: "bandpass", f: 1200, q: 8, gain: 0.12, sweep: { rate: 0.4, depth: 600 } }), tone(ctx, out, { f: 110, gain: 0.06, trem: 1.5 })]
   },
+  // (Jamie, playtest 42: the old wind's slow swell in the low mids sounded like waves crashing: now a thin, high air
+  // with a whistle drifting over it, no regular swell)
   wind: {
-    build: (ctx, out) => [noise(ctx, out, { type: "bandpass", f: 600, q: 1.5, gain: 0.25, sweep: { rate: 0.35, depth: 300 }, trem: 0.3 })]
+    build: (ctx, out) => [
+      noise(ctx, out, { type: "highpass", f: 1400, q: 0.5, gain: 0.07, sweep: { rate: 0.09, depth: 500 } }),
+      tone(ctx, out, { f: 1150, gain: 0.006, sweep: { rate: 0.13, depth: 160 }, filter: { type: "bandpass", f: 1200, q: 4 } })
+    ]
   },
+  // the city's low hum (the far siren in it was the map walk's "siren going off", Jamie, playtest 42: now its own loop)
   city: {
-    build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 300, gain: 0.15 }), tone(ctx, out, { f: 760, gain: 0.018, sweep: { rate: 0.6, depth: 140 }, filter: { type: "lowpass", f: 1500 } })]
+    build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 300, gain: 0.15 })]
+  },
+  /*
+    The Kaiju alarm (Jamie, playtest 42): a fire engine's mechanical wail, not a police car's: two rotor tones a minor
+    third apart, winding slowly up to a scream and back down, over and over. For the Peninsula's fights and the radar's
+    alarm.
+  */
+  siren: {
+    build: (ctx, out) => [1, 1.19].map(ratio => tone(ctx, out, { f: 620 * ratio, type: "sawtooth", gain: 0.022, sweep: { rate: 0.16, depth: 330 * ratio }, filter: { type: "lowpass", f: 1900 } }))
   },
   traffic: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 280, gain: 0.1 })],

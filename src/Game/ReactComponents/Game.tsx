@@ -51,7 +51,7 @@ import { useTouchTuning } from "./Touch/touchTuning";
 import { GameManager, GameResult } from '../DataClasses/GameManager';
 import { getActiveHotspots } from "./GameBoard/SceneElements";
 import { getIsDetourLevel } from "../DataClasses/Objectives";
-import { getIsFirstPlay, markPlaythroughStarted } from "../DataClasses/Avatars";
+import { getIsFirstPlay, getIsSkillOpen, markPlaythroughStarted, SKILL_UNLOCKS } from "../DataClasses/Avatars";
 import { addUnlock, GAME_BEATEN_UNLOCK, clearRecruitChoices, getBattlegroundUnlockId, getRecruitChoices, getUnlocks, getWonBattlegrounds, resetUnlocks, saveRecruitChoice } from '../DataClasses/Unlocks';
 
 // the map walks show the battlegrounds already won on, from whatever was saved
@@ -1189,6 +1189,12 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   }, [isChoosingAvatar, isPlayingGame]);
   useEffect(() => { if (isPlayingGame) setIsSkippingPicker(false); }, [isPlayingGame]);
   const [radioLines, setRadioLines] = useState(undefined);
+  // (Jamie, playtest 42) the siren's wail with the radar's red light, until the call's done
+  useEffect(() => {
+    if (!isRadioAlarm || !radioLines) return;
+    setAmbience({ siren: 0.6 }, "radar");
+    return () => setAmbience({}, "radar");
+  }, [isRadioAlarm, !!radioLines]);
   const [matchEnd, setMatchEnd] = useState(undefined); // the title over the board once a match is decided
   const [recruitChoice, setRecruitChoice] = useState(undefined);
   const [leavingFor, setLeavingFor] = useState(undefined); // the Lab screen the scene is sliding away for
@@ -1217,6 +1223,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   useEffect(() => { if (objectiveCount > 0 && objectiveText) playSfx("objective"); }, [objectiveCount]);
   // a radio call: the squelch and static under it
   useEffect(() => { if (radioLines && radioLines.length) playSfx("radio-static", { gain: 0.7 }); }, [radioLines]);
+  const DIALOGUE_DUCK_LEVEL = 0.75; // (the music's level under dialogue: 1 full; was 0.35)
   const isMusicDucked = !!isTalking || !!isDialogueWaiting || !!radioLines || !!speech;
   // the scene each sound's volume is set for (the Sound (dev) panel: Utils/soundVolumes.js): the level, or the start
   // screen, or the menus (the avatar select, the picker, the vat)
@@ -1232,18 +1239,23 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       if (!isMonitorOn && !isBooted) return; // (dead, on the way in: the landing's title plays on)
       if (!isBooted || isMultiplayerSetupOpen) playMusic("title");
       else if (isChoosingAvatar && !isAgentShown) stopMusic(1.2);
+      else if (isLabPicker) playMusic("lab"); // (the picker from the Lab's tanks: the walking Lab's music, Jamie, playtest 42)
       else playMusic("agent");
       return;
     }
     if (matchEnd && matchEnd.isFinale) return playMusic("credits");
-    if (matchEnd) return stopMusic(1.5);
+    // the radar's call (Jamie, playtest 42): quiet, then with its red light the Kaiju fight's music fades in, on into the fight
+    if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : stopMusic(1.5);
+    // (Jamie, playtest 42: a Peninsula fight's music plays on under its win and its retry screen)
+    if (matchEnd && !level.kaijuEntry) return stopMusic(1.5);
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });
     setMusicIntensity(musicIntensity);
-  }, [isPlayingGame, isMonitorOn, isBooted, isMultiplayerSetupOpen, matchEnd, musicId, musicLight, musicIntensity, isChoosingAvatar, isAgentShown]);
+  }, [isPlayingGame, isMonitorOn, isBooted, isMultiplayerSetupOpen, matchEnd, musicId, musicLight, musicIntensity, isChoosingAvatar, isAgentShown, !!radioLines, isRadioAlarm, isLabPicker]);
   useEffect(() => {
     if (!isMusicDucked) return;
-    setMusicDuck(true);
+    // (Jamie, playtest 42: only a little under words: the talk blips are just "...", the music matters more)
+    setMusicDuck(true, DIALOGUE_DUCK_LEVEL);
     return () => setMusicDuck(false);
   }, [isMusicDucked]);
   /*
@@ -1274,9 +1286,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         water: share("isWet"),
         electric: share("isElectrified"),
         ghost: share("isGhosted", "isPhaseGhost", "isSeaGhost"),
-        city: level.kaijuEntry || level.isMapWalk || level.finalTurn || baseId == "peninsula" ? 0.7 : 0,
+        city: level.kaijuEntry || level.isMapWalk || level.finalTurn || baseId == "peninsula" ? 0.7 : baseId == "rooftop" ? 0.35 : 0, // (the Rooftop: the city far below)
+        siren: level.kaijuEntry || level.finalTurn ? 0.7 : 0, // (Jamie, playtest 42: the fights only; not the map walk)
         traffic: baseId == "street" ? 0.8 : 0,
-        wind: baseId == "rooftop" ? 0.7 : 0,
+        wind: baseId == "rooftop" ? 0.6 : 0,
         aquarium: baseId == "aquarium" || baseId == "floodedAquarium" ? 0.7 : 0,
         machinery: isLab ? 0.6 : 0,
         vat: isLab ? 0.35 : 0,
@@ -1336,6 +1349,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // 'isSolo': without the teammate, whatever the settings (a recruit's training, one on one)
   // 'multiplayerSetup': { config, role } (multiplayerMatch.ts): no recruits, no take-over; the guest's match isn't run
   const startMatch = (matchLevel = level, hasArrival = false, killsToWin = undefined, { returnSpot = undefined, isRetry = false, isSolo = false, multiplayerSetup = undefined as any } = {}) => {
+    // (a map walk: its sites as things stand now, Jamie, playtest 42)
+    if (matchLevel && matchLevel.isMapWalk && !multiplayerSetup) {
+      updateMapWalkSites(getOpenBattlegrounds());
+      matchLevel = LEVELS[matchLevel.id] || matchLevel;
+    }
     settingsManager.updatePlayerAvatar(selectedAvatar);
     settingsManager.setTeammateAvatar(selectedTeammate);
     settingsManager.setDifficulty(selectedDifficulty);
@@ -1568,6 +1586,21 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   // only those recruited this playthrough
   // the Hazmat Worker, once unlocked, is with the team too: he walks, fights and has his HUD like a recruit (E3, Jamie)
+  /*
+    (Jamie, playtest 42) The battlegrounds won that the map walk shows: only while there's something to do there. The
+    recruit's training (recruited, along, not fallen, their power still closed), or sparring with the teammate (the recruit
+    terminated, or fallen: the area opens again then), while there's health still to win. Not shown, it can't be entered.
+  */
+  const getOpenBattlegrounds = () => getWonBattlegrounds().filter(levelId => {
+    const training = (LEVELS[`visit-${levelId}`] || {} as any).training;
+    if (!training) return true;
+    const { recruit } = training;
+    const fallen = isPermadeath ? fallenRecruits : [];
+    const skill = SKILL_UNLOCKS.find(unlock => unlock.recruit == recruit);
+    const canTrain = getCallableRecruits().includes(recruit) && !fallen.includes(recruit) && !!skill && !getIsSkillOpen(skill.element);
+    const canSpar = isTeammate && (terminatedAvatars.includes(recruit) || fallen.includes(recruit)) && trainingPoints.player < SPARRING.maxPoints;
+    return canTrain || canSpar;
+  });
   const getCallableRecruits = () => (getUnlocks().includes('hazmat') && !recruitedAvatars.includes('hazmat') ? [...recruitedAvatars, 'hazmat'] : recruitedAvatars)
     .filter(avatar => !(isPermadeath && fallenRecruits.includes(avatar)));
 

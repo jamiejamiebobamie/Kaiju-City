@@ -917,9 +917,12 @@ export class GameManager {
         const tilePx = this.level.grid.colStep * this.level.grid.scale;
         // (the Aquarium, the player upstairs: not the ground floor's ways, just below them in the picture. Jamie, playtest 40)
         const isUpstairs = !!this.level.aquariumFlood && !!player.getTileIndex() && this.getIsTopFloor(player.getTileIndex());
+        // (not the player's own Teleport's portals: no zoom in on those. Jamie, mobile playtest 1 M5, put back in playtest 42)
+        const ownEnds = new Set(board.getWormholes().filter(({ ownerIndex }) => ownerIndex !== undefined && ownerIndex == player.pieceIndex).flatMap(({ from, to }) => [`${from.i} ${from.j}`, `${to.i} ${to.j}`]));
         let nearest;
         board.linkedTiles.forEach((_, key) => {
             const [i, j] = key.split(' ').map(Number);
+            if (ownEnds.has(key)) return;
             if (isUpstairs && !this.getIsTopFloor({ i, j })) return;
             const spot = board.getCharXAndYFromTileIndex({ i, j });
             const tiles = Math.hypot(spot.x - player.charLocation.x, spot.y - player.charLocation.y) / tilePx;
@@ -3274,7 +3277,8 @@ export class GameManager {
         this.startCutscene([
             ...script
                 .filter(({ who }) => who != 'teammate' || !!teammate)
-                .map(line => ({ shot: getLineShot(line, shot), ms: getSpeechMs(line.text), speech: getSpeech(line) })),
+                // (Jamie, playtest 42: the battle music from his last line, "Agents, assemble!!", on)
+                .map((line, n, lines) => ({ shot: getLineShot(line, shot), ms: getSpeechMs(line.text), speech: getSpeech(line), ...(n == lines.length - 1 ? { onStart: () => { this.isMusicFightOn = true; } } : {}) })),
             { shot, ms: 0, onStart: this.startShowdownFight },
             ...(this.level.agentDrops ? [dropStep] : [])
         ]);
@@ -3320,9 +3324,16 @@ export class GameManager {
     // to follow the Agent; the clones come down from the catwalk on their own.
     // (playtest 18: the walk up through the air was a path through a portal that had shut, now fixed in getNextDestination.
     // with 'isCatwalkOpenToTeam', the team's NPCs may go up through the portal too)
+    // (Jamie, playtest 42: all the recruits went up to the catwalk without the player. The team's NPCs keep to the player's
+    // floor: up to the catwalk only while the player's up there; one already up may walk on there, to come back down)
     getIsTileOpenTo = (piece, tileIndex) => {
-        if (!this.level.agentDrops || this.level.agentDrops.isCatwalkOpenToTeam || !piece.isNpc || piece.getTeamIndex() != this.gameBoardPiecesManager.getPlayerTeamIndex()) return true;
-        return !this.getIsOnCatwalk(tileIndex);
+        if (!this.level.agentDrops || !piece.isNpc || piece.getTeamIndex() != this.gameBoardPiecesManager.getPlayerTeamIndex()) return true;
+        if (!this.getIsOnCatwalk(tileIndex)) return true;
+        if (!this.level.agentDrops.isCatwalkOpenToTeam) return false;
+        const player = this.gameBoardPiecesManager.getPlayerPiece();
+        const isPlayerUp = !!player && !player.isDead && player.isOnTiles && !!player.getTileIndex() && this.getIsOnCatwalk(player.getTileIndex());
+        const isSelfUp = piece.isOnTiles && !!piece.getTileIndex() && this.getIsOnCatwalk(piece.getTileIndex());
+        return isPlayerUp || isSelfUp;
     };
 
     // the Lab: the catwalk and the floor below are apart (one way between them, the portal). anywhere else, one floor

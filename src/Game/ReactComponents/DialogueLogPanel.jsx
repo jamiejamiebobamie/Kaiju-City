@@ -594,10 +594,16 @@ const HoloCone = ({ panelRef }) => {
       const casing = document.querySelector("[data-tv-casing]");
       const dome = document.querySelector("[data-holo-dome]");
       if (layer && panel && casing) {
-        const l = layer.getBoundingClientRect();
-        const p = panel.getBoundingClientRect();
-        const c = casing.getBoundingClientRect();
-        const d = dome && dome.getBoundingClientRect();
+        // (Jamie, playtest 42: the room's look-about zooms the whole scene; the boxes are as seen, the cone is drawn in
+        // the layer's own px inside that zoom: each box measured from the layer's corner, in those px)
+        const seen = layer.getBoundingClientRect();
+        const holder = layer.parentElement;
+        const k = (holder && holder.offsetWidth && seen.width / holder.offsetWidth) || 1;
+        const inLayer = box => box && { left: seen.left + (box.left - seen.left) / k, top: seen.top + (box.top - seen.top) / k, right: seen.left + (box.right - seen.left) / k, bottom: seen.top + (box.bottom - seen.top) / k, width: box.width / k, height: box.height / k };
+        const l = seen;
+        const p = inLayer(panel.getBoundingClientRect());
+        const c = inLayer(casing.getBoundingClientRect());
+        const d = inLayer(dome && dome.getBoundingClientRect());
         const next = {
           apex: d && d.width > 0 ? { x: d.left - l.left + d.width / 2, y: d.top - l.top + d.height / 2 } : { x: c.right - l.left - HOLO.inset, y: c.top - l.top + c.height * HOLO.apexDown },
           tl: { x: p.left - l.left, y: p.top - l.top }, tr: { x: p.right - l.left, y: p.top - l.top },

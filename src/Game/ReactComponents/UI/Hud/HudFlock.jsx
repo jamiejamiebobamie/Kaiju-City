@@ -252,8 +252,19 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
       let hole; // the casing, in the column's px: the wires go under it (Jamie, playtest 26: the plugs were over the monitor)
       let cqw = 1;
       if (column && frame) {
-        const frameBox = frame.getBoundingClientRect();
-        const casingBox = casing && casing.getBoundingClientRect();
+        /*
+          (Jamie, playtest 42: the HUDs shifted as the room's look-about zoomed out. The page's boxes are as seen, zoom and
+          all, but the column is placed in the frame's own px, inside the zoom: the boxes are measured in those)
+        */
+        const seenFrame = frame.getBoundingClientRect();
+        const seenScale = (frame.offsetWidth && seenFrame.width / frame.offsetWidth) || 1;
+        const toFrame = box => ({
+          left: (box.left - seenFrame.left) / seenScale, top: (box.top - seenFrame.top) / seenScale,
+          right: (box.right - seenFrame.left) / seenScale, bottom: (box.bottom - seenFrame.top) / seenScale,
+          width: box.width / seenScale, height: box.height / seenScale
+        });
+        const frameBox = toFrame(seenFrame);
+        const casingBox = casing && toFrame(casing.getBoundingClientRect());
         const gap = FLOCK.place.gap * frameBox.width;
         const top = FLOCK.place.top * frameBox.width;
         let columnScale = scaleRef.current;
@@ -276,7 +287,7 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
         if (!held) columnScale = Math.max(0.2, Math.min(columnScale, (frameBox.height - 2 * top) / Math.max(footY + headroom, 1)));
         const columnTop = held ? held.top : top + headroom * columnScale;
         column.style.transform = `translate(${left}px, ${columnTop}px) scale(${columnScale})`;
-        placeRef.current = { frameBox, left, top: columnTop, columnScale };
+        placeRef.current = { frameBox, left, top: columnTop, columnScale, toPageX: x => seenFrame.left + x * seenScale };
         cqw = frameBox.width / 100 / columnScale;
         if (casingBox && casingBox.width > 0) {
           const toColumn = (px, py) => ({ x: (px - frameBox.left - left) / columnScale, y: (py - frameBox.top - columnTop) / columnScale });
@@ -349,7 +360,7 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
             };
             if (screen.y > place.frameBox.bottom + 20 || screen.x > place.frameBox.right + slot.width * place.columnScale) {
               gone.push(entry.key);
-              triggerHudExplosion({ x: Math.min(screen.x, place.frameBox.right - 170), y: window.innerHeight });
+              triggerHudExplosion({ x: place.toPageX(Math.min(screen.x, place.frameBox.right - 170)), y: window.innerHeight });
             }
           }
         } else if (entry.isLeaving) {

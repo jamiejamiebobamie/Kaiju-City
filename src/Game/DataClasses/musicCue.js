@@ -51,7 +51,8 @@ export const getMusicCue = gm => {
   }
   if (baseId == "street") return cue("agent");
   if (level.trap) return cue((gm.getPieces ? gm.getPieces() : []).some(piece => piece.isChaser) ? "labEscape" : "lab");
-  if (level.agentDrops || level.showdown) return cue(gm.cutscene && !gm.cutscene.isMidFight ? "agent" : "labEscape");
+  // (Jamie, playtest 42: once the fight's on, from "Agents, assemble!!", its music stays, through any scene after)
+  if (level.agentDrops || level.showdown) return cue(gm.cutscene && !gm.cutscene.isMidFight && !gm.isMusicFightOn ? "agent" : "labEscape");
   if (baseId == "labIntro" || baseId == "labBeforeTrap" || baseId == "lab") return cue("lab");
   if (baseId == "sewer1" || baseId == "sewer2") return cue("sewers", { intensity: phases.has("glow") || phases.has("blinding") ? 1 : 0 });
   if (level.kaijuEntry || baseId == "peninsula" || baseId == "finalBattle") return cue("kaijuFight");

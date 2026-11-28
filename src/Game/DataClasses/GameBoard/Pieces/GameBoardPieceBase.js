@@ -676,7 +676,7 @@ export class GameBoardPieceBase {
         if (teleportTileIndex) {
             // it leaves a wormhole between where it was and where it lands
             const { wormholeMs } = this.gameManagerProxy.getAbilityAndTileStatusData().isTeleportTile;
-            if (wormholeMs) this.gameManagerProxy.addWormhole(this.tileIndex, teleportTileIndex, this.accTime, wormholeMs);
+            if (wormholeMs) this.gameManagerProxy.addWormhole(this.tileIndex, teleportTileIndex, this.accTime, wormholeMs, this.pieceIndex);
             this.linkArrivalTile = teleportTileIndex; // standing on the wormhole's far end doesn't send it straight back
             // a human player walks into it, the first time too, as through any portal (Jamie, mp playtest 2: it only showed
             // on going back through one): GameManager.startPortalWalk (multiplayer's quick one there)

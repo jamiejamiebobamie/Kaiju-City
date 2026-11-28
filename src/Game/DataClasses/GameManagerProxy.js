@@ -75,8 +75,8 @@ export class GameManagerProxy {
         if (this.props.useWormhole) this.props.useWormhole(tile, accTime);
     }
 
-    addWormhole(from, to, accTime, durationMs) {
-        this.props.addWormhole(from, to, accTime, durationMs);
+    addWormhole(from, to, accTime, durationMs, ownerIndex) {
+        this.props.addWormhole(from, to, accTime, durationMs, ownerIndex);
     }
 
 

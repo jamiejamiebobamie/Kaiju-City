@@ -21,6 +21,7 @@ Last updated: 2026-11-28.
 2. HUD drawing area too small: the HUDs get cut off on the right (and maybe the bottom) when they bob around and when they crash and burn. The right side is worth fixing; the bottom maybe not.
    > Claude (2026-11-25): fixed, please check. It wasn't the HUDs' own canvas (it has 700 px of room all round) but the game frame: it clipped everything at its edges, a line from before the apartment, now in the middle of the room. The frame no longer clips, so the HUDs can bob and crash past it (right and bottom both), as can the console flying off and anything else crossing it. Checked: the start screen, avatar select, the picker, the console flying off, the HUDs flying in, a fight.
 3. Apartment room: built, waiting on Jamie's playtest.
+4. Playtest 42's bugs (below): built, please check.
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
@@ -168,6 +169,40 @@ Last updated: 2026-11-28.
 - Review the dialogue polish in /dialogue (MEDIUM).
 
 ---
+
+## Playtest 42 (2026-11-28, `feature/playtest-42`): bugs high, the rest medium
+
+Your answers: bugs first, the rest medium; sound effects get two new styles each (synthwave and more realistic), picked per sound at /sounds; every theme but the ones you like (Agent, Punk Guy, Mermaid battle, Sewers) gets more synth and staccato; every walking Peninsula is daytime but the last one, before the Lab.
+
+### Bugs, built: please check
+- [ ] **B1. The walking Peninsula's siren.** The city's background loop had a far siren built in, so it wailed on every map walk. The city is just its hum now; the siren is its own loop, in the Kaiju fights only.
+- [ ] **B2. The siren is a fire engine's now**, not a police car's: a mechanical wail, two tones a minor third apart, winding slowly up and down. Tuning: `siren` in Utils/ambience.js.
+- [ ] **B3. The radar's red light:** the siren wails with it, and the Kaiju fight's music fades in (3 s) and carries on into the fight. Before the red light, no music.
+- [ ] **B4. The Rooftop's "waves":** it was the wind loop (a slow swell in the low mids). Now a thin, high wind with a faint whistle, and the city's hum far below.
+- [ ] **B5. HUDs shifting** with the apartment's look-about: they were placed from on-screen boxes, which the zoom-out shrinks, inside the zoom itself. Measured in the scene's own pixels now. The HUD fireballs too.
+- [ ] **B6. The hologram beam** with the look-about: the same fix.
+- [ ] **B7. The Agent's theme mid-battle in the Lab:** any scene in that fight (the teammate's transformation, for one) brought his theme back. Now the battle music starts on "Agents, assemble!!" and stays.
+- [ ] **B8. Recruits on the catwalk:** they could follow the Agent up whenever. Now the team's NPCs go up only while you're up there; one already up can still walk back down.
+- [ ] **B9. The teammate's Kaiju standing still in the final fight:** it was going for your real body, hidden while you play as your Kaiju (the game kept putting it back "on the tiles"), so it stood where you turned and aimed there. It goes for your Kaiju now. A test covers it.
+- [ ] **B10. Your own Teleport's portals** no longer pull the camera in close (mobile M5, put back). The bosses' portals and the stairs still do.
+- [ ] **B11. Music under dialogue** turned down only a little now (75%, was 35%).
+- [ ] **B12. A Peninsula fight's music** plays on under its win screen and its retry screen. (Other fights still fade out for the sting: say if you want them the same.)
+- [ ] **B13. The map walk's battlegrounds:** one shows only while there's something to do there: the recruit's training (recruited, along, not fallen, power still closed), or sparring (the recruit terminated, or fallen: it shows again then) while there's health to win. Not shown, it can't be entered.
+- [ ] **B14. The Lab's power picker** (from the tanks) plays the walking Lab's music, not the Agent's.
+
+### Medium, to build
+- M1. Walking Peninsula in daytime (sun in the water), all but the last walk before the Lab.
+- M2. Walking Lab music: mysterious, whimsical, a hint of sinister, upbeat (a "gnomish workshop" with no moral limits).
+- M3. Sound effects in two new styles, synthwave and realistic, picked per sound at /sounds. Discharge more crackling, Teleport and the escape like a warp drive, Wildfire more crackling.
+- M4. Unlock cards bottom-right everywhere (the Mermaid's are the model), the Subway's included; Haunt's at the Rooftop walk: bottom-left.
+- M5. After a recruit's training (not sparring), once the talk's done: straight back to the walking Peninsula.
+- M6. Desktop dialogue panel's opening: the monitor slides left, then the beam sputters to life, the panel sputtering with it, fully on at about 1.5 s.
+- M7. Ghost Girl's theme: dramatic classical strings and funk, still synthwave.
+- M8. Themes more synth and staccato: all but the Agent, Punk Guy, Mermaid battle and Sewers. The Mermaid's pre-battle theme first.
+- M9. Kaiju roar as they enter the Peninsula; an explosion and a roar as they die.
+- M10. The Mermaid's touch: she goes partly behind the tank's glass and reaches up into it.
+- M11. The Aquarium choice: soft ripples from under the avatars' feet, one every 3 to 5 s, like the water wake.
+- M12. A list of all the tools at the top of this file.
 
 ## Mobile feature checklist (`feature/mobile`): check once all steps are done
 

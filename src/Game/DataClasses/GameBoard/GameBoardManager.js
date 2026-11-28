@@ -53,13 +53,14 @@ export class GameBoardManager {
     }
 
     // anyone can go through, both ways, until it closes. a tile the level already links keeps its own link.
-    addWormhole = (from, to, accTime, durationMs) => {
+    // ('ownerIndex': the piece whose Teleport opened it, if one did)
+    addWormhole = (from, to, accTime, durationMs, ownerIndex = undefined) => {
         const getKey = ({ i, j }) => `${i} ${j}`;
         if (getKey(from) == getKey(to) || this.linkedTiles.has(getKey(from)) || this.linkedTiles.has(getKey(to))) return;
         if ([from, to].some(end => (this.reservedTiles.get(getKey(end)) || 0) > accTime)) return;
         this.linkedTiles.set(getKey(from), to);
         this.linkedTiles.set(getKey(to), from);
-        this.wormholes.push({ from, to, startsAt: accTime, endsAt: accTime + durationMs });
+        this.wormholes.push({ from, to, startsAt: accTime, endsAt: accTime + durationMs, ownerIndex });
     }
 
     /*
@@ -727,7 +728,9 @@ export class GameBoardManager {
 
     getClosestPieceFromTileIndex = (pieces, tileIndex) => {
         const { piece } = pieces
-            .filter(({ isDead, isOnTiles }) => !isDead && !!isOnTiles)
+            // (not a player's own body, hidden while they play as their Kaiju: the teammate's Kaiju went for it, and stood
+            // where the player had turned, its powers aimed there. Jamie, playtest 42)
+            .filter(({ isDead, isOnTiles, kaijuBody }) => !isDead && !!isOnTiles && !kaijuBody)
             .reduce(
                 (maxDistanceData, piece) => {
                     const distance = getDistanceToFrom(this.getCharXAndYFromTileIndex(tileIndex), piece.charLocation);

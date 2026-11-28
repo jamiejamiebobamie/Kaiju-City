@@ -72,8 +72,10 @@ export const HudExplosions = () => {
     const sparks = [];
     const onBlast = ({ x: seenX, y: seenY }) => {
       // (the canvas moves with the camera: its px are the page's less the camera's offset)
-      const x = seenX - CAMERA.x;
-      const y = seenY - CAMERA.y;
+      // (and its zoom, about the window's middle: Jamie, playtest 42)
+      const scale = CAMERA.scale || 1;
+      const x = window.innerWidth / 2 + (seenX - window.innerWidth / 2 - CAMERA.x) / scale;
+      const y = window.innerHeight / 2 + (seenY - window.innerHeight / 2 - CAMERA.y) / scale;
       const born = performance.now();
       blasts.push({ born, x, y });
       for (let k = 0; k < BLAST.puffs; k++) {
