@@ -89,6 +89,9 @@ const BASS_PATTERNS = {
   // synthwave's: the root pumping in eighths; rolling sixteenths with the octave on the offbeats
   pump8: () => [0, 2, 4, 6, 8, 10, 12, 14].map(step => [step, 2, 0]),
   roll16: () => Array.from({ length: 16 }, (_, step) => [step, 1, step % 4 == 2 ? 12 : 0]),
+  // (Jamie, playtest 42) funk's: syncopated, octave pops; the Lab's bounce: short root and octave hops
+  funk: () => [[0, 1, 0], [3, 1, 0], [4, 1, 12], [6, 1, 0], [8, 1, 0], [10, 1, 12], [11, 1, 0], [14, 1, 7]],
+  bounce: () => [[0, 1, 0], [2, 1, 12], [4, 1, 0], [6, 1, 12], [8, 1, 0], [10, 1, 12], [12, 1, 0], [14, 1, 7]],
   walk: (chord, next) => {
     const third = chord.shape[1];
     const nextRoot = next ? next.rootClass : chord.rootClass;
@@ -105,7 +108,10 @@ const HARMONY_PATTERNS = {
   arp8: () => [0, 2, 4, 6, 8, 10, 12, 14].map((step, k) => [step, 2, [k % 3], 0]),
   arp16: () => Array.from({ length: 16 }, (_, step) => [step, 1, [[0, 1, 2, 1][step % 4]], step % 8 >= 4 ? 1 : 0]),
   musicbox: () => [0, 2, 4, 6, 8, 10, 12, 14].map((step, k) => [step, 2, [[0, 2, 1, 2][k % 4]], 1]),
-  underPad: () => [[0, 16, "all", 0]] // (synthwave's pad under another harmony)
+  underPad: () => [[0, 16, "all", 0]], // (synthwave's pad under another harmony)
+  // (Jamie, playtest 42) a string section holding the chord an octave up; a funk clav's syncopated stabs
+  strings: () => [[0, 16, "all", 1]],
+  clav: () => [0, 3, 6, 8, 11, 14].map(step => [step, 1, "all", 1])
 };
 
 // synthwave's bass, from the theme's (when the theme has no synthwave bass of its own)
@@ -118,7 +124,14 @@ const compileTheme = (theme, mods = {}) => {
   const events = Array.from({ length }, () => []);
   const add = (step, event) => events[step % length].push(event);
 
-  melody.notes.forEach(note => add(note.step, { part: "lead", ...note }));
+  /*
+    'pulseLead' (Jamie, playtest 42: more staccato): a long note of the tune (a quarter or more) struck again on each
+    eighth, each strike a sixteenth long, as the 80s sequenced leads were
+  */
+  melody.notes.forEach(note => {
+    if (!theme.pulseLead || note.steps < 4) return add(note.step, { part: "lead", ...note });
+    for (let at = 0; at < note.steps; at += 2) add(note.step + at, { part: "lead", ...note, steps: 1, isGlide: at == 0 && note.isGlide });
+  });
   if (!mods.isLight) counter.notes.forEach(note => add(note.step, { part: "counter", ...note, layer: theme.isCounterAlways ? undefined : "intense" }));
 
   const addChordParts = (part, styleName, layer) => {
@@ -149,6 +162,7 @@ const compileTheme = (theme, mods = {}) => {
   if (isWave && !mods.isLight && theme.harmony != "pad" && theme.wavePad !== false && chords.length) addChordParts("harmony", "underPad", undefined);
   if (!mods.isLight) addChordParts("harmony", mods.harmony || theme.harmony, theme.intense && theme.intense.harmony ? "calm" : undefined);
   if (!mods.isLight && theme.intense && theme.intense.harmony) addChordParts("harmony", theme.intense.harmony, "intense");
+  if (!mods.isLight && theme.harmony2) addChordParts("harmony", theme.harmony2, undefined); // (a second chord part: Jamie, playtest 42)
 
   const addDrums = (presets, layer) => {
     const list = [].concat(presets || []);
@@ -214,12 +228,18 @@ const INSTRUMENTS = {
   waveGate: { wave: "sawtooth", gain: 0.022, attack: 0.003, decay: 0.08, sustain: 0.55, release: 0.04, filter: 1900, detunePair: 12, send: ["chorus"] },
   waveGrowl: { wave: "sawtooth", gain: 0.03, attack: 0.004, decay: 0.1, sustain: 0.5, release: 0.05, filter: 1200, filterEnv: { from: 2600, to: 700, seconds: 0.1 }, detunePair: 18 },
   waveBell: { wave: "sine", gain: 0.09, attack: 0.002, decay: 0.9, sustain: 0.08, release: 0.5, partial: 3.5, send: ["echo", "reverb"] },
+  // (Jamie, playtest 42) the staccato lead, strings, the funk's clav and slap bass, the Lab's mallets
+  wavePluckLead: { wave: "sawtooth", gain: 0.05, attack: 0.004, decay: 0.12, sustain: 0.35, release: 0.08, filter: 3000, filterEnv: { from: 5200, to: 1500, seconds: 0.14 }, detunePair: 10, send: ["echo"] },
+  waveStrings: { wave: "sawtooth", gain: 0.016, attack: 0.25, decay: 0.5, sustain: 0.85, release: 0.6, filter: 2800, detunePair: 7, vibrato: 10, send: ["reverb", "chorus"] },
+  waveClav: { wave: 0.25, gain: 0.026, attack: 0.002, decay: 0.07, sustain: 0.2, release: 0.03, filter: 2200, filterEnv: { from: 4200, to: 900, seconds: 0.06 } },
+  waveSlap: { wave: "sawtooth", gain: 0.07, attack: 0.002, decay: 0.08, sustain: 0.4, release: 0.04, filter: 800, filterEnv: { from: 3000, to: 600, seconds: 0.08 }, layer: { wave: "sine", gain: 0.12, filter: 300 } },
+  waveMallet: { wave: "sine", gain: 0.13, attack: 0.002, decay: 0.22, sustain: 0.08, release: 0.15, partial: 4, send: ["echo"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
   chip: { lead: "pulse25", counter: "pulse12", harmony: "pulse12", bass: "triangle", musicbox: "chipBox" },
   synth: { lead: "saw", counter: "softLead", harmony: "pluck", pad: "pad", chug: "pluckLow", bass: "sub", musicbox: "bell" },
-  synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell" }
+  synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell", strings: "waveStrings", clav: "waveClav" }
 };
 
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {

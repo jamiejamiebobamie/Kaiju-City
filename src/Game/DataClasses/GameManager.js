@@ -2848,6 +2848,12 @@ export class GameManager {
             { shot: isTouchWide ? { isWide: true } : shot, ms: CUTSCENE.touchMs, phase: touchPhase },
             { shot: isTouchWide ? { isWide: true } : shot, ms: 0, onStart: () => {
                 rival.isPlain = false;
+                // (back out from behind the tank, facing us: Jamie, playtest 42)
+                const { touchReach, introSortY, startFacing } = this.level.rival;
+                if (touchReach) {
+                    rival.introZIndex = getSortZIndex(this.level, introSortY);
+                    rival.facingDir = startFacing || 'down';
+                }
                 // back on a tile, from wherever the hops left them, for the fight
                 if (rival.dollFrom) rival.initCharLocation(true, this.gameBoardManager.getClosestWalkableTileToLocation(rival.charLocation));
                 rival.dollFrom = undefined;
@@ -2865,7 +2871,9 @@ export class GameManager {
     getDollMoveSteps(rival, touchPhase, shot) {
         const part = this.level.sceneElements.find(element => element.type == 'part' && element.touchPhase == touchPhase);
         if (!part || !rival) return [];
-        const { dollMoveMs, dollHops, dollMaxPx, dollShare, dollLiftPx, dollFps } = CUTSCENE;
+        const { dollMoveMs, dollHops, dollShare, dollLiftPx, dollFps } = CUTSCENE;
+        const reach = this.level.rival && this.level.rival.touchReach;
+        const dollMaxPx = reach ? reach.maxPx : CUTSCENE.dollMaxPx;
         const target = { x: part.x + part.width / 2, y: part.y + part.height / 2 };
         let from, to;
         return [{
@@ -2877,6 +2885,11 @@ export class GameManager {
                 to = { x: from.x + (target.x - from.x) / apart * way, y: from.y + (target.y - from.y) / apart * way };
                 rival.dollFrom = from;
                 rival.dir = 'idle';
+                // in behind the tank and reaching in (the Mermaid: Jamie, playtest 42)
+                if (reach) {
+                    rival.introZIndex = getSortZIndex(this.level, reach.sortY);
+                    rival.facingDir = reach.facing;
+                }
             },
             onTick: share => {
                 if (!from) return;

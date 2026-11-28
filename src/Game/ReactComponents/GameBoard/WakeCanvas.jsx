@@ -15,8 +15,14 @@ const WAKE_LOOK = {
   opacity: 0.45, // see-through: the water stays the thing you see (Jamie, 2026-11-06)
   vOpacity: 0.6, // the V is fainter still than the ripples
   lineWidth: 3,
-  maxPixelRatio: 1.5
+  maxPixelRatio: 1.5,
+  /*
+    (Jamie, playtest 42) the Aquarium's choice scene: those standing about the Mermaid, deciding, each sends out a soft
+    ring now and then from under their feet, as the wakes' ripples, but slower, wider and fainter: a light touch
+  */
+  still: { everyMs: [3000, 5000], lifeMs: 2600, size: 1.6, opacity: 0.3, lineWidth: 2 }
 };
+const between = ([low, high]) => low + Math.random() * (high - low);
 
 const StyledCanvas = styled.canvas`
   position: absolute;
@@ -41,6 +47,7 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
 
     const rowHeight = grid.rowStep * grid.scale;
     const lastSpots = new Map();
+    const nextStillAt = new Map(); // (each standing piece's next ring, in the choice scene)
     let wakes = [];
     let frameRef;
 
@@ -61,19 +68,48 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
         if (y < flood.top) return;
         wakes.push({ piece, x, y, angle: Math.atan2(y - last.y, x - last.x), startMs: nowMs });
       });
+      // the choice scene: a ring from under each one standing in the water, every few seconds, each on their own beat
+      if (!gameManager.recruitScene) {
+        nextStillAt.clear();
+        return;
+      }
+      gameManager.getPieces().forEach(piece => {
+        if (piece.isDead || piece.isVisible === false || !piece.charLocation) return;
+        const x = piece.charLocation.x - grid.charOffsetX * grid.scale;
+        const y = piece.charLocation.y - grid.charOffsetY * grid.scale;
+        if (y < flood.top) return;
+        if (!nextStillAt.has(piece)) nextStillAt.set(piece, nowMs + between([300, WAKE_LOOK.still.everyMs[1]]));
+        if (nowMs < nextStillAt.get(piece)) return;
+        nextStillAt.set(piece, nowMs + between(WAKE_LOOK.still.everyMs));
+        wakes.push({ piece, x, y, startMs: nowMs, isStill: true });
+      });
     };
 
     const draw = nowMs => {
       addWakes(nowMs);
-      wakes = wakes.filter(({ startMs }) => nowMs - startMs < WAKE_LOOK.lifeMs);
+      wakes = wakes.filter(({ startMs, isStill }) => nowMs - startMs < (isStill ? WAKE_LOOK.still.lifeMs : WAKE_LOOK.lifeMs));
       ctx.clearRect(0, 0, world.width, world.height);
       ctx.strokeStyle = WAKE_LOOK.color;
       ctx.lineWidth = WAKE_LOOK.lineWidth;
       ctx.lineCap = "round";
       // only each walker's newest wake draws its V: older ones are ripples, so the V's don't stack up inside each other
       const newest = new Map();
-      wakes.forEach(wake => newest.set(wake.piece, wake));
+      wakes.forEach(wake => { if (!wake.isStill) newest.set(wake.piece, wake); });
       wakes.forEach(wake => {
+        if (wake.isStill) {
+          // (eased out: quick at first, slowing as it spreads, fading as it goes)
+          const { still } = WAKE_LOOK;
+          const age = (nowMs - wake.startMs) / still.lifeMs;
+          const spread = 1 - Math.pow(1 - age, 2);
+          const ripple = rowHeight * still.size * (0.15 + spread);
+          ctx.lineWidth = still.lineWidth;
+          ctx.globalAlpha = still.opacity * (1 - age);
+          ctx.beginPath();
+          ctx.ellipse(wake.x, wake.y, ripple, ripple * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = WAKE_LOOK.lineWidth;
+          return;
+        }
         const { x, y, angle, startMs } = wake;
         const age = (nowMs - startMs) / WAKE_LOOK.lifeMs;
         const length = rowHeight * WAKE_LOOK.armLength * (0.5 + age);

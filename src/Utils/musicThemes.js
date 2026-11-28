@@ -10,7 +10,10 @@
   - voices: an instrument per part for each style, over the defaults (music.js VOICES);
   - synthwave: its 80s synthwave take (Jamie, 2026-11-28), over the rest when that style plays: 'flavor' (outrun: warm,
     driving, a night drive; darksynth: heavy and menacing; dreamwave: soft and hazy), and any of bpm, swing, bass,
-    harmony, drums, intense, wavePad (false: no pad under the chords). The tune and chords stay the theme's own.
+    harmony, drums, intense, wavePad (false: no pad under the chords). The tune and chords stay the theme's own,
+    unless the take has its own ('melody', 'chords': the Lab's, Jamie, playtest 42). Playtest 42 added 'harmony2' (a
+    second chord part: 'strings', 'clav', 'stabs'...) and 'pulseLead' (true: the tune's long notes struck again on each
+    eighth, short: staccato).
 */
 
 // a bar of drums: a lane per drum (k kick, s snare, h hat, o open hat, r rim, t tom, c crash), "x" a hit, "X" accented
@@ -45,7 +48,13 @@ export const DRUMS = {
   noir: { k: "x.........x.....", s: "....x.......x...", h: "x.x.x.x.x.x.x.x." },
   noirFill: { k: "x.........x.....", s: "....x.......x.xx", h: "x.x.x.x.x.x.x...", o: "..............x." },
   darkFill: { k: "x...x...x.......", s: "....X...........", t: "........x.x.xxxx", c: "x..............." },
-  dreamBeat: { k: "x.......x.x.....", s: "........x.......", h: "..x...x...x...x." }
+  dreamBeat: { k: "x.......x.x.....", s: "........x.......", h: "..x...x...x...x." },
+  // (Jamie, playtest 42) funk: a syncopated kick, the backbeat with ghost hits, busy sixteenth hats; the Lab's
+  // workshop: a bouncing kick, tick-tock claps off the beat
+  funk: { k: "x..x......x..x..", s: "....X..x.x..X...", h: "xxxxxxxxxxxxxxxx", o: "..............x." },
+  funkFill: { k: "x..x......x.....", s: "....X..x.x..XxXx", h: "xxxxxxxxxxxx....", c: "x..............." },
+  workshop: { k: "x.......x.x.....", r: "...x..x....x..x.", h: "x.x.x.x.x.x.x.x." },
+  workshopFill: { k: "x.......x.x.....", r: "...x..x....x....", t: "............x.xx", h: "x.x.x.x.x.x....." }
 };
 
 export const THEMES = {
@@ -72,7 +81,7 @@ export const THEMES = {
   },
   ghostGirl: {
     name: "Ghost Girl", group: "Characters",
-    synthwave: { flavor: "Dreamwave", voices: { synthwave: { lead: "waveSoftLead" } } },
+    synthwave: { flavor: "Dark funk with strings (Jamie, playtest 42: a mash of genres, still synthwave): a slap bass and clav, a classical string section holding the chords, her tune over it", bpm: 100, bass: "funk", harmony: "clav", harmony2: "strings", wavePad: false, drums: ["funk", "funk", "funk", "funkFill"], voices: { synthwave: { lead: "waveLead", bass: "waveSlap" } } },
     context: "Eerie and lonely, a music box with an echo. The Rooftop walk, her intro and her recruit choice.",
     bpm: 76,
     chords: "Dm | Bb | Gm | A | Dm | Bb | Gm6 | A7",
@@ -82,7 +91,7 @@ export const THEMES = {
   },
   mermaid: {
     name: "The Mermaid", group: "Characters",
-    synthwave: { flavor: "Dreamwave", bass: "rootFifth", drums: ["dreamBeat"], voices: { synthwave: { lead: "waveSoftLead" } } },
+    synthwave: { flavor: "Outrun, staccato (Jamie, playtest 42: more electronic): her tune struck in eighths over rolling sixteenths", bpm: 100, bass: "roll16", harmony: "arp16", wavePad: false, pulseLead: true, drums: ["outrun", "outrun", "outrun", "outrunFill"], voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "Flowing and dreamy, watery arpeggios. The Aquarium walk, her intro and her recruit choice.",
     bpm: 84,
     chords: "Ebmaj7 | Cm7 | Abmaj7 | Bb | Ebmaj7 | Gm7 | Abmaj7 | Bbsus4:8 Bb:8",
@@ -92,7 +101,7 @@ export const THEMES = {
   },
   teammate: {
     name: "The teammate", group: "Characters",
-    synthwave: { flavor: "Outrun", bass: "pump8", drums: ["outrun", "outrun", "outrun", "outrunFill"] },
+    synthwave: { flavor: "Outrun, staccato (playtest 42)", bass: "pump8", harmony: "arp16", harmony2: "stabs", wavePad: false, pulseLead: true, drums: ["outrun", "outrun", "outrun", "outrunFill"], voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "Warm and hopeful, the friend's theme. For now it's heard in the credits; the final battle is built on it, and its slow take below plays at the final turn. Where else should it play?",
     bpm: 108,
     chords: "G | D | Em | C | G | D | C | D",
@@ -102,7 +111,7 @@ export const THEMES = {
   },
   teammateSad: {
     name: "The teammate (slow, the final turn)", group: "Characters",
-    synthwave: { flavor: "Dreamwave", voices: { synthwave: { lead: "waveSoftLead" } } },
+    synthwave: { flavor: "Dreamwave, with a gated pulse (playtest 42: less dreamy)", harmony: "arp16", voices: { synthwave: { lead: "waveLead" } } },
     context: "The teammate's theme slowed and in a minor key, with no drums: the final turn, as the teammate becomes a Kaiju.",
     bpm: 66,
     chords: "Gm | Dm | Eb | Cm | Gm | D | Cm | D",
@@ -114,7 +123,7 @@ export const THEMES = {
   // - - - the battles (tense; training and sparring play them lighter) - - -
   subwayBattle: {
     name: "Subway battle", group: "Battles",
-    synthwave: { flavor: "Darksynth", bass: "roll16" },
+    synthwave: { flavor: "Darksynth", bass: "roll16", wavePad: false },
     context: "Urgent, the train's rhythm in the drums. Punk Guy's fight; lighter for the Subway's training and sparring; the Rapid Transit multiplayer ground.",
     bpm: 160,
     chords: "Em | Em | C | D | Em | Em | Am | B",
@@ -123,7 +132,7 @@ export const THEMES = {
   },
   rooftopBattle: {
     name: "Rooftop battle", group: "Battles",
-    synthwave: { flavor: "Darksynth" },
+    synthwave: { flavor: "Darksynth, staccato (playtest 42)", harmony: "arp16", wavePad: false, pulseLead: true, voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "Tense and haunted, Ghost Girl's tune turned to a fight; it grows more intense when the ghost rings start (play it with 'Tense' on). Her fight; lighter for training and sparring; the Rooftop multiplayer ground.",
     bpm: 128,
     chords: "Dm | Dm | Bb | A | Dm | Dm | Gm | A7",
@@ -143,7 +152,7 @@ export const THEMES = {
   },
   kaijuFight: {
     name: "Kaiju fight", group: "Battles",
-    synthwave: { flavor: "Darksynth", bass: "roll16", drums: ["punk", "punk", "punk", "darkFill", "punk", "punk", "punk", "punkFill"] },
+    synthwave: { flavor: "Darksynth", bass: "roll16", wavePad: false, drums: ["punk", "punk", "punk", "darkFill", "punk", "punk", "punk", "punkFill"] },
     context: "Big and stompy: the first take's tune, at Punk Guy's tempo with his driving drums and bass (Jamie's redo, 2026-11-26), a stomp in its fills. The Peninsula's fights against the Kaiju from the sea, the Peninsula multiplayer ground and the defense mode.",
     bpm: 152,
     chords: "E5 | E5 | E5 | F5 | E5 | E5 | C5 | B5",
@@ -153,7 +162,7 @@ export const THEMES = {
   },
   finalBattle: {
     name: "Final battle", group: "Battles",
-    synthwave: { flavor: "Darksynth", bass: "roll16", drums: ["drive", "drive", "drive", "darkFill"] },
+    synthwave: { flavor: "Darksynth, staccato (playtest 42)", bass: "roll16", wavePad: false, pulseLead: true, drums: ["drive", "drive", "drive", "darkFill"], voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "The boss theme: tragic and fierce, the teammate's theme in a minor key at full tilt. The teammate turned Kaiju.",
     bpm: 140,
     chords: "Gm | Dm | Eb | Cm | Gm | D | Cm | D7",
@@ -163,7 +172,7 @@ export const THEMES = {
   },
   labEscape: {
     name: "Lab escape", group: "Battles",
-    synthwave: { flavor: "Darksynth" },
+    synthwave: { flavor: "Darksynth", bass: "roll16", wavePad: false },
     context: "A chase, fast and alarmed, a siren in the lead. The trap and the Agents chasing; the Lab multiplayer ground.",
     bpm: 168,
     chords: "Am | Am | Bb | Bb | Am | Am | F | E",
@@ -174,7 +183,7 @@ export const THEMES = {
   // - - - places - - -
   peninsulaMap: {
     name: "Peninsula map", group: "Places",
-    synthwave: { flavor: "Outrun", bpm: 104, bass: "pump8", drums: ["outrun", "outrun", "outrun", "outrunFill"] },
+    synthwave: { flavor: "Outrun, staccato (playtest 42)", bpm: 108, bass: "roll16", harmony: "arp16", wavePad: false, pulseLead: true, drums: ["outrun", "outrun", "outrun", "outrunFill"], voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "A travel theme with a radar-blip feel. Walking the radar map between areas.",
     bpm: 100,
     chords: "C | D | G | Em | C | D | G | G",
@@ -184,7 +193,7 @@ export const THEMES = {
   },
   lab: {
     name: "The Lab", group: "Places",
-    synthwave: { flavor: "Dreamwave", voices: { synthwave: { lead: "waveSoftLead" } } },
+    synthwave: { flavor: "Outrun, whimsical (Jamie, playtest 42): a gnomes' workshop with no moral limits, bright and bouncing, mallets hopping over a sly minor turn", bpm: 122, bass: "bounce", harmony: "arp16", harmony2: "stabs", wavePad: false, drums: ["workshop", "workshop", "workshop", "workshopFill"], melody: "A4:1 .:1 C5:1 .:1 E5:1 .:1 A5:1 .:1 G#5:1 .:1 A5:1 .:1 E5:2 C5:2 | D5:1 .:1 F5:1 .:1 A5:1 .:1 Bb5:1 .:1 A5:1 .:1 F5:1 .:1 D5:4 | C5:1 .:1 E5:1 .:1 A5:1 .:1 C6:1 .:1 B5:1 .:1 A5:1 .:1 E5:2 F5:2 | G#5:2 .:2 E5:1 .:1 B4:1 .:1 G#4:2 .:2 F5:1 E5:1 D#5:1 E5:1 | A5:1 .:1 E5:1 .:1 A5:1 .:1 C6:1 .:1 E6:2 D6:1 C6:1 B5:2 A5:2 | Bb5:1 .:1 F5:1 .:1 D5:1 .:1 F5:1 .:1 A5:2 G5:1 F5:1 E5:2 F5:2 | D5:1 .:1 F5:1 .:1 A5:1 .:1 D6:1 .:1 C#6:1 .:1 D6:1 .:1 F6:2 E6:2 | D#6:1 E6:1 .:2 B5:1 .:1 G#5:1 .:1 E5:2 .:2 F5:1 .:1 E5:2", voices: { synthwave: { lead: "waveMallet" } } },
     context: "Cold, humming and uneasy. The Lab walk, the vat and the class battle preview.",
     bpm: 90,
     chords: "Am | Bbmaj7 | Am | E | Am | Bbmaj7 | Dm | E",
@@ -207,7 +216,7 @@ export const THEMES = {
   // - - - screens - - -
   title: {
     name: "Start screen (title)", group: "Screens",
-    synthwave: { flavor: "Outrun, epic", voices: { synthwave: { counter: "waveBrass" } } },
+    synthwave: { flavor: "Outrun, epic, with sixteenth arps under it (playtest 42)", bass: "roll16", harmony2: "arp16", voices: { synthwave: { counter: "waveBrass" } } },
     context: "The game's title theme, redone to be dramatic as the logo is (Jamie, 2026-11-27): slower, huge held chords, a heroic tune with wide leaps over a low brass line, timpani-like toms rolling into crashes. The monitor's PLAY screen and the multiplayer setup; the landing too, once the page has been clicked.",
     bpm: 92,
     chords: "Dm | Bb | Gm | A | Dm | F | Bb | A7",
@@ -219,7 +228,7 @@ export const THEMES = {
   },
   menu: {
     name: "Avatar select and picker", group: "Screens",
-    synthwave: { flavor: "Outrun" },
+    synthwave: { flavor: "Outrun, staccato (playtest 42)", harmony: "arp16", wavePad: false, pulseLead: true, voices: { synthwave: { lead: "wavePluckLead" } } },
     context: "The title theme's calm take, to think over: the avatar select and the power picker.",
     bpm: 96,
     chords: "Dm | Bb | C | A | Dm | Bb | Gm | A",

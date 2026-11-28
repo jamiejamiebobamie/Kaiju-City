@@ -213,19 +213,30 @@ Your answers: bugs first, the rest medium; sound effects get two new styles each
 - [ ] **B13. The map walk's battlegrounds:** one shows only while there's something to do there: the recruit's training (recruited, along, not fallen, power still closed), or sparring (the recruit terminated, or fallen: it shows again then) while there's health to win. Not shown, it can't be entered.
 - [ ] **B14. The Lab's power picker** (from the tanks) plays the walking Lab's music, not the Agent's.
 
-### Medium, to build
-- M1. Walking Peninsula in daytime (sun in the water), all but the last walk before the Lab.
-- M2. Walking Lab music: mysterious, whimsical, a hint of sinister, upbeat (a "gnomish workshop" with no moral limits).
-- M3. Sound effects in two new styles, synthwave and realistic, picked per sound at /sounds. Discharge more crackling, Teleport and the escape like a warp drive, Wildfire more crackling.
-- M4. Unlock cards bottom-right everywhere (the Mermaid's are the model), the Subway's included; Haunt's at the Rooftop walk: bottom-left.
-- M5. After a recruit's training (not sparring), once the talk's done: straight back to the walking Peninsula.
-- M6. Desktop dialogue panel's opening: the monitor slides left, then the beam sputters to life, the panel sputtering with it, fully on at about 1.5 s.
-- M7. Ghost Girl's theme: dramatic classical strings and funk, still synthwave.
-- M8. Themes more synth and staccato: all but the Agent, Punk Guy, Mermaid battle and Sewers. The Mermaid's pre-battle theme first.
-- M9. Kaiju roar as they enter the Peninsula; an explosion and a roar as they die.
-- M10. The Mermaid's touch: she goes partly behind the tank's glass and reaches up into it.
-- M11. The Aquarium choice: soft ripples from under the avatars' feet, one every 3 to 5 s, like the water wake.
+### Medium, built 2026-11-28: please check
+- [ ] **M1. Walking Peninsula in daytime**, every map walk but the last (before the Lab): the sea blue (the bays lighter), the land brighter, the city pale, the roads pale grey, the foam white, and the moon's reflection now the sun's glint. A recolor of Map.gif, its sea tile and the east bridge, frame by frame (`scripts/peninsulaDay.py`, which made Map-day.gif and the two others). The battles and the radar stay at night.
+- [ ] **M2. The walking Lab's music**: a new synthwave take, 122 bpm, bright and bouncing (a gnomes' workshop): mallets hopping over a sly minor tune with a chromatic turn, a bouncing bass, sixteenth arps, brass stabs off the beat, tick-tock claps. The Lab's power picker plays it too (B14). /music, "The Lab".
+- [ ] **M3. Sound effects in three styles.** At /sounds each sound now has three buttons (8-bit, Synthwave, Realistic) and a "Use" choice, which the game plays.
+  - Synthwave: every sound gets one. By default it's the sound itself on detuned, filtered saws through an echo and a big hall; the Kaiju roar, Wildfire, Discharge and Escape have their own.
+  - Realistic: 35 sounds have one: the powers, the hits, falls and footsteps, the Kaiju, the tiles, the trap, the train, the alarm, the switches, the tubes, the CRT and the drones. Where there isn't one yet, the button is greyed out; tell me which others you want.
+  - Wildfire has much more crackle and popping, Discharge is a lightning bolt (a crack, then branches crackling out and thinning; thunder in the realistic one), and Escape is a warp drive (spool-up, a rising whine and rush, then the jump's boom), in every style.
+  - Your 8-bit verdicts stay; "Use" defaults to 8-bit until you pick. The Sound (dev) panel has "Effects:" to hear all of one style in the game.
+  - Checked: all 226 renders (each sound in each style) play with no errors, at levels close to their 8-bit ones.
+- [ ] **M4. Unlock cards** at the bottom right everywhere (the Aquarium choice's place), the Subway's too; on the Rooftop, the bottom left (Haunt's card after her training). Over an exit sign they still move to the middle.
+- [ ] **M5. After a recruit's training** (not sparring): once the recruit's word and the teammate's are said, straight back to the walking Peninsula.
+- [ ] **M6. The dialogue panel's opening** (not on touch): it waits for the monitor to slide aside, then the beam and the panel sputter on together, flickering a few times until both are fully on (0.9 s, about 1.6 s with the slide), then the words. Tuning: `PROJECTOR_OPEN` and the `sputter` steps in DialogueLogPanel.jsx.
+- [ ] **M7. Ghost Girl's theme**: a new synthwave take at 100 bpm. Dark funk (a slap bass, a clav's syncopated stabs, funk drums with ghost hits) under a string section holding the chords, her tune on top.
+- [ ] **M8. More synth and staccato.** The Mermaid's pre-battle theme first: 100 bpm, her tune struck in short eighths on a plucky saw over rolling sixteenths and arps, four on the floor. Then the same staccato lead and arps on the teammate, the Peninsula map, the Rooftop battle, the final battle and the menu theme. The title gets sixteenth arps and a rolling bass under its brass. The battles lose the wide dreamy pad. Left as they were: the Agent, Punk Guy, the Mermaid battle and the Sewers. All of them render with no errors and at the usual levels.
+- [ ] **M9. Kaiju roars**: a long, throaty roar as a Kaiju from the sea steps onto the Peninsula; an explosion and a last roar falling away as any Kaiju dies (in place of the knock-out and flop).
+- [ ] **M10. The Mermaid's touch**: her scoot to the tank goes further in, ending just behind the tank's front glass (the glass over her, her head and shoulders above it), and she turns to face into the tank, reaching in. After the touch she's back in front, facing us, for the fight. Tuning: `touchReach` in her level settings.
+- [ ] **M11. The Aquarium choice's ripples**: each one standing in the water sends a soft ring out from under their feet every 3 to 5 s, each on their own beat, wider, slower and fainter than the wake's. Tuning: `WAKE_LOOK.still` in WakeCanvas.jsx.
 - [ ] **M12. The tools list**: at the top of this file now. Tell me if I've left one out.
+
+### Also from your 2026-11-28 notes: please check
+- [ ] **Every fight's music** plays on under its win and retry screens now, not just the Peninsula's.
+- [ ] **NPCs and their own portals**: an NPC who teleports can't go through the portal it opened for 2 s; it waits at its end. (Only the step through waits, not their paths: blocking the paths too made the teammate stray off its leash in the tests.)
+- [ ] **The multiplayer level screen**: two rows of three, each card the same height.
+- [ ] **The teammate's arrival bubble** on the Peninsula: I checked it in a simulated arrival. It sits right over the teammate (x 248 of the 450-wide map, a little above them), and they stop near the middle of the Peninsula, so it can look centered. If it's away from them on your screen, send me a screenshot. An old build would be from `npm run phone` (it serves the last build).
 
 ## Mobile feature checklist (`feature/mobile`): check once all steps are done
 

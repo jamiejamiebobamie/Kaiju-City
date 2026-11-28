@@ -38,6 +38,32 @@ const drift = keyframes`
 // it comes apart as before, its strips floating up, but right to left and quicker, and in perspective:
 // each strip tips back as it rises, so the ones that go highest look farthest away
 const PANEL_MOTION = { buildMs: 750, pieceMs: 480, strips: 9, staggerMs: 45, blocks: 16, tiltDegrees: 6, tipDegrees: 35 };
+/*
+  The projector's opening (Jamie, playtest 42; not on touch, which has no projector): the panel waits for the monitor to
+  slide aside ('startDelayMs'), then the beam sputters to life, the panel sputtering with it, the two together, until
+  both are fully on ('sputterMs'). Then the words.
+*/
+export const PROJECTOR_OPEN = { sputterMs: 900 };
+const sputter = keyframes`
+  0% { opacity: 0; }
+  8% { opacity: 0.75; }
+  14% { opacity: 0.05; }
+  26% { opacity: 0.4; }
+  31% { opacity: 0; }
+  45% { opacity: 0.9; }
+  52% { opacity: 0.15; }
+  62% { opacity: 1; }
+  70% { opacity: 0.45; }
+  78% { opacity: 1; }
+  100% { opacity: 1; }
+`;
+const SputterWrap = styled.div`
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483639;
+  animation: ${sputter} ${PROJECTOR_OPEN.sputterMs}ms steps(1, end) backwards;
+`;
 export const BREAK_TOTAL_MS = PANEL_MOTION.pieceMs + (PANEL_MOTION.strips - 1) * PANEL_MOTION.staggerMs;
 
 // it builds out from the screen's edge: revealed left to right
@@ -173,7 +199,7 @@ const Panel = styled.div`
   box-shadow: -0.4cqw 0 1.6cqw rgba(60, 255, 140, 0.18), inset 0.4cqw 0 1.2cqw rgba(60, 255, 140, 0.08);
   text-shadow: 0 0 0.4cqw rgba(109, 255, 160, 0.7);
   animation: ${flicker} ${LOG_LOOK.flickerSeconds}s linear infinite, ${drift} 3s linear infinite,
-    ${props => props.$isClosing ? breakAway : buildOut} ${props => props.$isClosing ? 400 : PANEL_MOTION.buildMs}ms ease-out both;
+    ${props => props.$isClosing ? breakAway : props.$isProjected ? sputter : buildOut} ${props => props.$isClosing ? 400 : props.$isProjected ? PROJECTOR_OPEN.sputterMs : PANEL_MOTION.buildMs}ms ${props => props.$isProjected && !props.$isClosing ? "steps(1, end) backwards" : "ease-out both"};
   pointer-events: ${props => props.$isClosing ? "none" : "auto"};
   /* the glitch: behind the words (the panel's own stacking, under its content) */
   &::before, &::after {
@@ -648,7 +674,8 @@ const HoloCone = ({ panelRef }) => {
   );
 };
 
-export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined }) => {
+// 'isProjected': the projector's opening (not touch); 'startDelayMs': as it opens, how long to wait first (the monitor sliding aside)
+export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined, isProjected = false, startDelayMs = 0 }) => {
   const scrollRef = useRef(null);
   const panelRef = useRef(null);
   // Continue (Enter, 1, a click) while the newest line still types: it finishes the line first; the next press goes on
@@ -721,6 +748,9 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
   const [isClosing, setIsClosing] = useState(false);
   const [isBuilt, setIsBuilt] = useState(false); // the words wait for the panel to finish building
   const wasShown = useRef(false);
+  const [isWaitingToOpen, setIsWaitingToOpen] = useState(false);
+  const startDelayRef = useRef(startDelayMs);
+  startDelayRef.current = startDelayMs; // (as it was when the panel was asked for, on the render that shows it)
   useEffect(() => { onBuilt && onBuilt(isBuilt); }, [isBuilt]); // the words are showing: whoever says them can start to shake
   useEffect(() => {
     if (wasShown.current && !isShown) {
@@ -734,17 +764,28 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
     wasShown.current = isShown;
     if (!isShown) return;
     setIsClosing(false);
-    const timeoutRef = setTimeout(() => setIsBuilt(true), PANEL_MOTION.buildMs);
-    return () => clearTimeout(timeoutRef);
+    if (!isProjected) {
+      const timeoutRef = setTimeout(() => setIsBuilt(true), PANEL_MOTION.buildMs);
+      return () => clearTimeout(timeoutRef);
+    }
+    // (the projector: wait for the monitor, then the sputter, then the words)
+    const wait = startDelayRef.current;
+    setIsWaitingToOpen(wait > 0);
+    const timers = [
+      setTimeout(() => setIsWaitingToOpen(false), wait),
+      setTimeout(() => setIsBuilt(true), wait + PROJECTOR_OPEN.sputterMs)
+    ];
+    return () => timers.forEach(clearTimeout);
   }, [isShown]);
 
   if (!isShown && !isClosing) return null;
+  if (isWaitingToOpen && !isClosing) return null;
   if (isClosing) return <><Panel $isClosing /><BreakEffect /></>;
   return (
     <>
-    <BuildEffect />
-    <HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap>
-    <Panel ref={panelRef} onClick={() => isWaiting && handleContinue()}>
+    {!isProjected && <BuildEffect />}
+    {isProjected ? <SputterWrap><HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap></SputterWrap> : <HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap>}
+    <Panel ref={panelRef} $isProjected={isProjected} onClick={() => isWaiting && handleContinue()}>
       <PopGlitch />
       <GreenBar $isTop />
       <Scroll ref={scrollRef} style={{ top: `${headerHeight}px`, paddingTop: "0.8cqw" }} onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>

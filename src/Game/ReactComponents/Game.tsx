@@ -48,6 +48,7 @@ import { TouchHud } from "./Touch/TouchHud";
 import { getTouchLayoutId, saveTouchLayoutId, TOUCH_DIALOGUE, TOUCH_VAT } from "./Touch/touchLayouts";
 import { AgentPanel, AgentScreen } from "./Touch/TouchPreGame";
 import { useTouchTuning } from "./Touch/touchTuning";
+import { WIDE_SHOT } from "../DataClasses/Camera";
 import { GameManager, GameResult } from '../DataClasses/GameManager';
 import { getActiveHotspots } from "./GameBoard/SceneElements";
 import { getIsDetourLevel } from "../DataClasses/Objectives";
@@ -3193,6 +3194,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               entries={dialogueLog}
               isWaiting={isDialogueWaiting}
               isVisible={isLogShowing} // paused, it stays as it was (Jamie)
+              // the projector's opening, once the monitor has slid aside (Jamie, playtest 42; not on touch)
+              isProjected={!isTouch}
+              startDelayMs={isMonitorCentered ? WIDE_SHOT.pullMs : 0}
               onContinue={() => gameManager.current && gameManager.current.advanceDialogue()}
               onBuilt={setIsLogBuilt}
               onClosing={isClosing => {

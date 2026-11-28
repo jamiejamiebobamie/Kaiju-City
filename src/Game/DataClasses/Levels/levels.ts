@@ -133,6 +133,7 @@ type Rival = {
   isTraining?: boolean; // a recruit training the player, one on one: no intro, no Kaiju part
   isSparring?: boolean; // the teammate is the one to beat (their look and powers, at the start)
   touchPhase: string; // the phase where they touch the Kaiju part. the fight starts once it plays out.
+  touchReach?: { maxPx: number; sortY: number; facing: string }; // the scoot to the part goes this far, ending behind what sorts at sortY, facing this way (the Mermaid: Jamie, playtest 42)
   spot: { x: number; y: number }; // where the fight starts from, in scene pixels
   recruitSpot: { x: number; y: number }; // where they lie for the player's choice, in scene pixels
   isStandingBeside?: boolean;
@@ -262,6 +263,7 @@ export type LevelConfig = {
   hasRecruitFollowers?: boolean; // recruited characters walk with the team
   sites?: Array<MapSite>; // places on the map to walk to
   isMapWalk?: boolean; // walked at the close camera, unlike other walking scenes
+  isDaytime?: boolean; // a map walk in daytime: the day pictures (Jamie, playtest 42)
   goalColor?: string; // the goal tile's color, if not the usual gold light
   agentDrops?: AgentDrops;
   cameraZoom: number; // how close the camera sits during play. at 1, the whole scene fits the frame.
@@ -596,6 +598,9 @@ const AQUARIUM_SCENE = {
     screamFlashColor: '#ff7ad9', // her teleport flash: pink, as her Charm's, not the Rooftop's red (Jamie)
     startFacing: 'down',
     introSortY: 655,
+    // (Jamie, playtest 42) her touch: she creeps in behind the tank's front glass, only her head and shoulders over it,
+    // and reaches up into the tank, her back to us
+    touchReach: { maxPx: 105, sortY: TANK_SORT_Y - 12, facing: 'up' },
     intro: {
       focus: { x: 780, y: 590 },
       zoomScale: 1.6,
@@ -964,8 +969,17 @@ const getSiteElements = ({ spot, color, icon, isDetour = false, visitLevelId = u
 
 // walking the map to the next site, from one spot to another, in scene pixels
 // 'teammateStart': where the teammate starts, when not just beside the player
-const buildMapWalk = (id, name, { start, teammateStart = undefined }, sites) => {
-  const level = LEVEL_BUILDERS.peninsula(peninsula);
+// 'isNight' (Jamie, playtest 42): every map walk is in daytime (Map-day.gif, scripts/peninsulaDay.py: the sea blue, the
+// moon's reflection the sun's) but the last, before the Lab
+const DAY_LAYERS = {
+  layers: [
+    { src: '/Map-day.gif', zIndex: -4 },
+    { src: '/levels/peninsula-bridge-east-day.png', zIndex: -4, box: { x: 500, y: -847, width: 1728, height: 981, ofWidth: 500 } }
+  ],
+  waterTile: { src: '/levels/peninsula-water-tile-day.gif', size: 128, ofWidth: 500 }
+};
+const buildMapWalk = (id, name, { start, teammateStart = undefined, isNight = false }, sites) => {
+  const level = { ...LEVEL_BUILDERS.peninsula(peninsula), ...(isNight ? {} : DAY_LAYERS) };
   const getClosest = target => level.walkableTiles.reduce((closest, tile) => getSpotDistance(level, tile, target) < getSpotDistance(level, closest, target) ? tile : closest);
   return {
     ...level,
@@ -973,6 +987,7 @@ const buildMapWalk = (id, name, { start, teammateStart = undefined }, sites) => 
     name,
     isWalkingLevel: true,
     isMapWalk: true,
+    isDaytime: !isNight,
     kaijuEntry: undefined,
     sites,
     spawnTiles: [start, teammateStart || { x: start.x + 25, y: start.y }].map(getClosest),
@@ -1001,7 +1016,7 @@ const MAP_WALKS = [
   ['mapSubway', 'Map to Subway', { start: { x: 250, y: 505 } }, [BATTLEGROUND_SITES.rapidTransit, LAB_SITE]],
   ['mapRooftop', 'Map to Rooftop', { start: FOOT }, [BATTLEGROUND_SITES.rooftop, LAB_SITE]],
   ['mapAquarium', 'Map to Aquarium', { start: { x: 90, y: 345 } }, [BATTLEGROUND_SITES.aquarium, LAB_SITE]], // the teammate starts beside the player (Jamie, 2026-11-06)
-  ['mapLab', 'Map to Lab', { start: { x: 143, y: 214 }, teammateStart: { x: 104, y: 131 } }, [{ ...LAB_SITE, isDetour: false }]]
+  ['mapLab', 'Map to Lab', { start: { x: 143, y: 214 }, teammateStart: { x: 104, y: 131 }, isNight: true }, [{ ...LAB_SITE, isDetour: false }]]
 ] as const;
 
 // a battleground the player has won on can be visited again from the map: a walk around it, and back
