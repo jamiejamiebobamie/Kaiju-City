@@ -252,7 +252,6 @@ const cardFade = keyframes`
 `;
 
 // notices sit a quarter of the way down: high enough to clear the titles in the middle, low enough to be seen
-const NOTICE_TOP = "25%";
 
 const UNLOCK_CARD_MS = 5000; // as long as its fade (cardFade)
 
@@ -303,17 +302,19 @@ const ClearUnlockCard = ({ style = undefined, children }) => {
   const clear = useClearOfExit({ right: "auto", left: "50%", transform: "translateX(-50%)" });
   return <UnlockCard ref={clear.ref} style={{ ...style, ...clear.style }}>{children}</UnlockCard>;
 };
-const ClearUnlockStack = ({ children }) => {
+const ClearUnlockStack = ({ style = undefined, children }) => {
   const clear = useClearOfExit({ right: "auto", left: "50%", transform: "translateX(-50%)", alignItems: "center" });
-  return <UnlockStack ref={clear.ref} style={clear.style}>{children}</UnlockStack>;
+  return <UnlockStack ref={clear.ref} style={{ ...style, ...clear.style }}>{children}</UnlockStack>;
 };
+// (Jamie, playtest 42) the unlock cards at the bottom right, as the Aquarium choice's; on the Rooftop, the bottom left
+const getUnlockCardSide = (levelId: string) => String(levelId).includes("rooftop") ? { left: "4cqw", right: "auto", alignItems: "flex-start" } : undefined;
 const getPausedNoticeStyle = isPaused => isPaused ? { visibility: "hidden" as const, animationPlayState: "paused" } : undefined;
 
 // a notice that comes and goes on its own, in the style of the speech bubbles
 // (at the right, as the other unlock cards: Jamie, playtest 40; in the middle where it'd be over an exit sign)
 const UnlockCard = styled.div`
   position: absolute;
-  top: ${NOTICE_TOP};
+  bottom: 2cqw; /* (the bottom right, as the other unlock cards: Jamie, playtest 42; was 25% from the top) */
   right: 4cqw;
   z-index: 2147483646;
   display: flex;
@@ -584,9 +585,7 @@ const CITY_SPOT = { x: 210, y: 70 };
 const SWIRL = { panMs: 1100, swirlMs: 1300 };
 
 const UnlockStack = styled(CardStack)`
-  top: 3cqw;
-  bottom: auto;
-  z-index: 2147483646;
+  z-index: 2147483646; /* (the bottom right, as the cards on the fade: Jamie, playtest 42; was the top) */
 `;
 
 const toastIn = keyframes`
@@ -1246,8 +1245,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     if (matchEnd && matchEnd.isFinale) return playMusic("credits");
     // the radar's call (Jamie, playtest 42): quiet, then with its red light the Kaiju fight's music fades in, on into the fight
     if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : stopMusic(1.5);
-    // (Jamie, playtest 42: a Peninsula fight's music plays on under its win and its retry screen)
-    if (matchEnd && !level.kaijuEntry) return stopMusic(1.5);
+    // (Jamie, playtest 42: a fight's music plays on under its win and its retry screen, every fight's)
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });
     setMusicIntensity(musicIntensity);
@@ -3148,9 +3146,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...getPausedNoticeStyle(isPaused) }}>{rewardNotice.text}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
-                return <ClearUnlockCard key={rewardNotice.key} style={getPausedNoticeStyle(isPaused)}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{rewardNotice.text}</ClearUnlockCard>;
+                return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{rewardNotice.text}</ClearUnlockCard>;
               })()}
-              {unlockMessage && <ClearUnlockStack><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{unlockMessage}</UnlockCard></ClearUnlockStack>}
+              {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{unlockMessage}</UnlockCard></ClearUnlockStack>}
               {fadeCards && <FadeToBlack><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

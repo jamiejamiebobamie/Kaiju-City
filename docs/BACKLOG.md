@@ -14,6 +14,29 @@ Last updated: 2026-11-28.
 
 ---
 
+## Tools (dev only)
+
+Start the dev server with `npm run dev`, then open the address in the browser (`localhost:5173`). None of these are in the built game.
+
+| Tool | Where | What it's for, and how |
+|---|---|---|
+| Level editor | `/level-editor` | Lay out a level's tiles, links and scene pieces. Pick a level, paint or erase tiles, save into the game's files. |
+| Dialogue viewer | `/dialogue` | Every line of the story in play order. Read, edit and tag lines; edits save to the dialogue file. |
+| Class review | `/classes` | Name each power combo's class: cycle the combos, pick from the name options, confirm; progress saves. |
+| Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. |
+| Icon tool | `/icon` | Make the browser tab and app icons, and save them into the game. |
+| Sound review | `/sounds` | Hear every sound effect; mark each Approve, Redo (with a note) or Cut. Verdicts save to soundReview.json. |
+| Music review | `/music` | Hear every theme in each style (8-bit, not 8-bit, 80s synthwave); mark each, and pick the style the game uses ("Use"). |
+| Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. |
+| Press-key effects | `/?press=mix` | On the start screen: the "[Press any key]" effects side by side. |
+| Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath and more. F2 hides or shows it. |
+| Sound (dev) panel | `/game`, bottom left | The music style for every theme, music or effects off, each sound's volume for this scene. |
+| Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. |
+| Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). |
+| Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. |
+
+---
+
 ## Backlog
 
 ### HIGH
@@ -202,7 +225,7 @@ Your answers: bugs first, the rest medium; sound effects get two new styles each
 - M9. Kaiju roar as they enter the Peninsula; an explosion and a roar as they die.
 - M10. The Mermaid's touch: she goes partly behind the tank's glass and reaches up into it.
 - M11. The Aquarium choice: soft ripples from under the avatars' feet, one every 3 to 5 s, like the water wake.
-- M12. A list of all the tools at the top of this file.
+- [ ] **M12. The tools list**: at the top of this file now. Tell me if I've left one out.
 
 ## Mobile feature checklist (`feature/mobile`): check once all steps are done
 

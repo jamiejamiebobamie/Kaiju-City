@@ -5,6 +5,8 @@ import { playSfx } from 'Utils/sfx';
 
 // an NPC through a portal or a tile link rests from them this long (Jamie)
 export const PORTAL_REST_MS = 5000;
+// an NPC's own Teleport portal: it waits this long before it may go through it (Jamie, playtest 42)
+export const OWN_PORTAL_WAIT_MS = 2000;
 
 const CHARM_MS = 5000;
 const SLIPPERY_SLIDE_TILES = 1;
@@ -677,6 +679,11 @@ export class GameBoardPieceBase {
             // it leaves a wormhole between where it was and where it lands
             const { wormholeMs } = this.gameManagerProxy.getAbilityAndTileStatusData().isTeleportTile;
             if (wormholeMs) this.gameManagerProxy.addWormhole(this.tileIndex, teleportTileIndex, this.accTime, wormholeMs, this.pieceIndex);
+            // (Jamie, playtest 42) an NPC can't go back through the portal it has just opened: both ends rest for it a while
+            if (wormholeMs && this.isNpc) {
+                this.linkRests = this.linkRests || {};
+                [this.tileIndex, teleportTileIndex].forEach(({ i, j }) => { this.linkRests[`${i} ${j}`] = (this.accTime || 0) + OWN_PORTAL_WAIT_MS; });
+            }
             this.linkArrivalTile = teleportTileIndex; // standing on the wormhole's far end doesn't send it straight back
             // a human player walks into it, the first time too, as through any portal (Jamie, mp playtest 2: it only showed
             // on going back through one): GameManager.startPortalWalk (multiplayer's quick one there)
@@ -724,6 +731,8 @@ export class GameBoardPieceBase {
 
         if (!this.isOnTiles && this.isThere && !this.moveToTiles.length) {
             this.isOnTiles = true;
+            // a Kaiju from the sea stepping onto the Peninsula: its roar (Jamie, playtest 42)
+            if (this.avatar == "kaiju" && this.isVisible !== false && !this.isDead && this.getIsWormholeBarred()) playSfx("kaiju-roar", { gain: 0.7, minGapMs: 1500 });
         }
     }
 
@@ -966,8 +975,12 @@ export class GameBoardPieceBase {
 
     handleDeath() {
         this.setIsDead(true);
-        playSfx("ko", { gain: this.avatar == "kaiju" ? 0.6 : 1 });
-        playSfx("ragdoll-flop", { gain: 0.8 });
+        // a Kaiju: an explosion and its last roar (Jamie, playtest 42); anyone else: down and flopping
+        if (this.avatar == "kaiju") playSfx("kaiju-death", { gain: 0.8, minGapMs: 400 });
+        else {
+            playSfx("ko");
+            playSfx("ragdoll-flop", { gain: 0.8 });
+        }
         this.spawnDeathPiece();
         // a Kaiju charmed onto the player's team still counts as a kill
         this.gameManagerProxy.updateScore(this.homeTeamIndex);

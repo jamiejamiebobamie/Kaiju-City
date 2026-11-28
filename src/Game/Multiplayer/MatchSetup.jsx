@@ -289,7 +289,8 @@ export const MatchSetup = ({ isWaiting = false, progress = {}, onProgress = (pro
       {step == "level" && (
         <>
           <Title style={{ marginBottom: "3.5cqw" }}>Level</Title>
-          <Row>
+          {/* (two rows of three, each card the same height: Jamie, playtest 42) */}
+          <Row style={{ display: "grid", gridTemplateColumns: "repeat(3, auto)", alignItems: "stretch", justifyContent: "center" }}>
             {BATTLEGROUNDS.map(({ id, name, thumbnail, thumbnailPosition, thumbnailZoom }) => (
               <Card key={id} $isOn={setup.level == id} onClick={() => { change({ level: id }, {}); go("teams"); }}>
                 <Thumb>{thumbnail.map(src => <img key={src} src={src} alt="" style={thumbnailPosition ? { objectPosition: thumbnailPosition, transform: `scale(${thumbnailZoom || 1})`, transformOrigin: thumbnailPosition } : undefined} />)}</Thumb>

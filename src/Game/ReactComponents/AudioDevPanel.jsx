@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { AUDIO_LEVEL, setMusicOff, setSfxOff } from "Utils/audio";
 import { getCurrentMusicInfo, MUSIC_REVIEW, MUSIC_STYLE_OVERRIDE, refreshMusicStyle } from "Utils/music";
 import { THEMES } from "Utils/musicThemes";
-import { getRecentSfx, getSoundName, onRecentSfx, playSfx } from "Utils/sfx";
+import { getRecentSfx, getSoundName, onRecentSfx, playSfx, SFX_STYLE_OVERRIDE } from "Utils/sfx";
 import { getDifference, getHeardHere, getIsSetHere, getSoundScene, getSoundVolume, onSoundVolumes, setSoundVolume } from "Utils/soundVolumes";
 
 /*
@@ -20,6 +20,8 @@ const VERDICTS = [
   { id: "cut", label: "Cut", color: "#d24a4a" }
 ];
 const STYLE_CHOICES = [{ value: "", label: "each its /music pick" }, { value: "synthwave", label: "all 80s synthwave" }, { value: "chip", label: "all 8-bit" }, { value: "synth", label: "all not 8-bit" }];
+// the sound effects' style for all of them, or each its own /sounds pick (Jamie, playtest 42)
+const SFX_STYLE_CHOICES = [{ value: "", label: "each its /sounds pick" }, { value: "synthwave", label: "all synthwave" }, { value: "real", label: "all realistic (where made)" }, { value: "8bit", label: "all 8-bit" }];
 const STYLE_NAMES = { chip: "8-bit", synth: "not 8-bit", synthwave: "80s synthwave" };
 
 const Panel = styled.div`
@@ -197,6 +199,12 @@ export const AudioDevPanel = () => {
         Style:
         <select value={MUSIC_STYLE_OVERRIDE.value || ""} onChange={event => { MUSIC_STYLE_OVERRIDE.value = event.target.value || undefined; refreshMusicStyle(); refresh(); event.target.blur(); }}>
           {STYLE_CHOICES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </Row>
+      <Row>
+        Effects:
+        <select value={SFX_STYLE_OVERRIDE.value || ""} onChange={event => { SFX_STYLE_OVERRIDE.value = event.target.value || undefined; refresh(); event.target.blur(); }}>
+          {SFX_STYLE_CHOICES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </Row>
       <Title>Music: {theme ? `${theme.name} (${STYLE_NAMES[music.style] || music.style}${music.isLight ? ", light" : ""}${music.intensity ? ", tense" : ""})` : "none"}</Title>

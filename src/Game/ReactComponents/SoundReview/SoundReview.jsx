@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { SOUNDS, SFX_VOLUME, playSfx } from "Utils/sfx";
+import { SOUNDS, SFX_VOLUME, SFX_STYLES, SOUND_REVIEW, getHasSfxTake, playSfx } from "Utils/sfx";
 import SAVED from "./soundReview.json";
 
 /*
@@ -55,7 +55,7 @@ const Group = styled.h2`
 `;
 const Row = styled.div`
   display: grid;
-  grid-template-columns: 56px 220px 1fr 250px;
+  grid-template-columns: 150px 200px 1fr 250px;
   gap: 14px;
   align-items: start;
   padding: 10px 12px;
@@ -63,16 +63,6 @@ const Row = styled.div`
   background: ${props => props.$color ? `${props.$color}18` : "#161c22"};
   border-left: 4px solid ${props => props.$color || "transparent"};
   margin-bottom: 6px;
-`;
-const PlayButton = styled.button`
-  width: 48px;
-  height: 36px;
-  border-radius: 6px;
-  border: 1px solid #3a4652;
-  background: ${props => props.$isPlaying ? "#2f6f9f" : "#1f2830"};
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
 `;
 const Name = styled.div`
   font-weight: 600;
@@ -125,6 +115,22 @@ const SmallButton = styled.button`
   font-size: 13px;
 `;
 
+// (each style's play button, and the one the game uses: Jamie, playtest 42)
+const StyleButtons = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+const StyleButton = styled.button`
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid ${props => props.$isUsed ? "#8fd0ff" : "#3a4652"};
+  background: ${props => props.$isPlaying ? "#2f6f9f" : "#1f2830"};
+  color: ${props => props.disabled ? "#56616b" : "#fff"};
+  font-size: 13px;
+  text-align: left;
+  cursor: ${props => props.disabled ? "default" : "pointer"};
+`;
 const getLongestMs = () => 4500; // (no sound runs longer than ~4 s)
 
 export const SoundReview = () => {
@@ -141,6 +147,7 @@ export const SoundReview = () => {
   const update = (id, change) => {
     setReview(old => {
       const next = { ...old, [id]: { ...(old[id] || {}), ...change } };
+      SOUND_REVIEW[id] = next[id]; // (the game's copy, as this page plays them)
       clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         fetch("/__sound-review/save", { method: "POST", body: JSON.stringify(next) })
@@ -151,10 +158,11 @@ export const SoundReview = () => {
     });
   };
 
-  const play = id => {
-    playSfx(id);
-    setPlaying(id);
-    setTimeout(() => setPlaying(current => (current == id ? undefined : current)), 600);
+  const play = (id, style = undefined) => {
+    playSfx(id, { style, minGapMs: 0 });
+    const key = `${id} ${style || ""}`;
+    setPlaying(key);
+    setTimeout(() => setPlaying(current => (current == key ? undefined : current)), 600);
   };
   const playGroup = async ids => {
     stopGroup.current = false;
@@ -181,6 +189,9 @@ export const SoundReview = () => {
         <Counts>{status}</Counts>
       </Top>
       <Context style={{ maxWidth: 900, marginTop: 12 }}>
+        Each sound now has three styles (Jamie, playtest 42): 8-bit (as reviewed), Synthwave (the sound through detuned saws, an
+        echo and a big hall, or a take of its own for the roars, Wildfire, Discharge and Escape) and Realistic (a take made to
+        sound like the thing itself; greyed out where there isn't one yet). "Use" picks the one the game plays.
         Each sound is made in code (no files), so a Redo is quick: say what to change in its note (lower, shorter, more bass,
         less harsh, "like X"). Your verdicts and notes save as you go. The ones marked "would loop" play a few seconds here; in
         the game they'd run quietly under the scene. Music (the landing theme, level loops, the boss theme, credits) isn't here.
@@ -198,7 +209,20 @@ export const SoundReview = () => {
               const verdict = VERDICTS.find(({ id }) => id == entry.verdict);
               return (
                 <Row key={sound.id} $color={verdict && verdict.color}>
-                  <PlayButton $isPlaying={playing == sound.id} onClick={() => play(sound.id)} title="Play">▶</PlayButton>
+                  <StyleButtons>
+                    {SFX_STYLES.map(({ id: style, label }) => {
+                      const isThere = getHasSfxTake(sound.id, style);
+                      const isUsed = (entry.style || "8bit") == style;
+                      return (
+                        <StyleButton key={style} disabled={!isThere} $isUsed={isUsed} $isPlaying={playing == `${sound.id} ${style}`} onClick={() => play(sound.id, style)} title={isThere ? `Play the ${label} take` : "No take of its own yet"}>
+                          ▶ {label}{isUsed ? " (used)" : ""}
+                        </StyleButton>
+                      );
+                    })}
+                    <select value={entry.style || "8bit"} onChange={event => update(sound.id, { style: event.target.value == "8bit" ? undefined : event.target.value })} title="The style the game plays">
+                      {SFX_STYLES.filter(({ id: style }) => getHasSfxTake(sound.id, style)).map(({ id: style, label }) => <option key={style} value={style}>Use: {label}</option>)}
+                    </select>
+                  </StyleButtons>
                   <Name>{sound.name}</Name>
                   <Context>{sound.context}</Context>
                   <Judge>

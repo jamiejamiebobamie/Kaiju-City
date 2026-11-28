@@ -3158,7 +3158,9 @@ export class GameManager {
             // then the teammate: the new power is theirs to pick at the Lab (Jamie, playtest 19)
             const labNotes = getDialogueTexts('training.labNote'); // a few ways of saying it (Jamie, playtest 20)
             const labNote = labNotes[Math.floor(Math.random() * labNotes.length)];
-            this.startCutscene(recruit && text ? [{ shot: closeOn(recruit), ms: getSpeechMs(text), speech: this.getSpeechOver(recruit, name, text) }, teammateSays(labNote)] : [teammateSays(nothingHere)], { isNoEstablish: true });
+            // (Jamie, playtest 42) then straight back to the walking Peninsula: there's nothing more to do here
+            const leave = { shot: { isWide: true }, ms: 0, onStart: () => { this.isSceneOver = true; } };
+            this.startCutscene(recruit && text ? [{ shot: closeOn(recruit), ms: getSpeechMs(text), speech: this.getSpeechOver(recruit, name, text) }, teammateSays(labNote), leave] : [teammateSays(nothingHere), leave], { isNoEstablish: true });
             return;
         }
         if (sparring && this.sparredHere) {

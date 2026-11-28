@@ -9,6 +9,7 @@
 
 import { AUDIO_LEVEL, getAudio, getAudioNodes, setAudioVolume } from "./audio";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
+import SOUND_REVIEW_FILE from "../Game/ReactComponents/SoundReview/soundReview.json";
 
 // (the review page's volume: the same as the game's, 0 to 1)
 export const SFX_VOLUME = {
@@ -201,6 +202,34 @@ const explosion = (k, { start = 0, gain = 0.8, dur = 1.6 } = {}) => {
   k.tone({ f: 70, to: 28, start, dur: dur * 0.8, gain: gain * 0.9 });
   crackle(k, { start: start + 0.05, dur: dur * 0.6, count: 25, gain: 0.08 });
 };
+// a lightning bolt: the crack, then the branches crackling out, fast at first and thinning (Jamie, playtest 42)
+const bolt = (k, { start = 0, gain = 1, dur = 0.9 } = {}) => {
+  k.noise({ start, dur: 0.035, gain: 0.6 * gain, type: "highpass", f: 1200 });
+  k.noise({ start: start + 0.01, dur: 0.12, gain: 0.35 * gain, f: 2600, q: 0.7 });
+  let at = start + 0.02;
+  for (let n = 0; n < 70; n++) {
+    k.noise({ start: at, dur: random(0.003, 0.012), gain: gain * random(0.1, 0.3) * (1 - n / 90), type: "highpass", f: random(2500, 7000) });
+    at += random(0.002, 0.012) * (1 + n / 12);
+    if (at > start + dur) break;
+  }
+};
+// a warp drive (Jamie, playtest 42): spooling up, the rush building, the jump's boom and the streak away
+const warp = (k, { start = 0, gain = 1, lead = "sawtooth", out } = {}) => {
+  k.tone({ f: 70, to: [[260, 0.55], [1400, 0.85]], type: lead, start, dur: 0.9, gain: 0.07 * gain, attack: 0.4, hold: 0.3, vib: { rate: 9, depth: 6 }, filter: { f: 600, to: 4000 }, out });
+  k.tone({ f: 140, to: [[520, 0.55], [2800, 0.85]], start, dur: 0.9, gain: 0.05 * gain, attack: 0.45, hold: 0.3, out });
+  k.noise({ start, dur: 0.9, gain: 0.22 * gain, f: 200, to: 5000, q: 1.5, attack: 0.8, out });
+  thump(k, { start: start + 0.86, f: 75, gain: 0.55 * gain, dur: 0.35 });
+  k.tone({ f: 2400, to: 160, start: start + 0.88, dur: 0.5, gain: 0.06 * gain, out });
+  k.noise({ start: start + 0.88, dur: 0.6, gain: 0.15 * gain, f: 4000, to: 300, q: 1, out });
+};
+// a Kaiju's roar: a huge throat (a low buzz through open vowels, crushed), a growl's rattle, and breath
+const roar = (k, { start = 0, f = 120, peak = 200, end = 85, dur = 2, gain = 0.2, out } = {}) => {
+  const grit = k.crush(12, out || k.out);
+  k.voice({ f, to: [[peak, dur * 0.3], [end, dur]], start, dur, gain, formants: [420, 780], vib: { rate: 23, depth: 9 }, attack: 0.12, out: grit });
+  k.voice({ f: f * 1.51, to: [[peak * 1.5, dur * 0.3], [end * 1.4, dur]], start, dur, gain: gain * 0.45, formants: [650, 1100], vib: { rate: 17, depth: 12 }, attack: 0.15, out: grit });
+  k.noise({ start, dur, gain: gain * 0.9, color: "brown", type: "lowpass", f: 900, attack: 0.1, trem: { rate: 28, depth: 0.8 }, out });
+  k.noise({ start, dur: dur * 0.9, gain: gain * 0.35, f: 1600, q: 0.8, attack: 0.2, out });
+};
 const blips = (k, { base, type = "square", count = 10, gap = 0.075, spread = 0.25, gain = 0.07, out, vib }) => {
   for (let n = 0; n < count; n++) {
     if (n % 4 == 3) continue; // (a gap now and then, as between words)
@@ -339,14 +368,21 @@ export const SOUNDS = [
       crackle(k, { start: start + 0.03, dur: 0.25, count: 8, gain: 0.05, f: 2000 });
     });
   } },
+  { id: "kaiju-roar", group: "Fighting", name: "Kaiju roar", context: "A Kaiju from the sea stepping onto the Peninsula: a long, throaty roar (Jamie, playtest 42).", play: k => roar(k, {}) },
+  { id: "kaiju-death", group: "Fighting", name: "Kaiju death", context: "A Kaiju dying: an explosion, and a last roar falling away under it (Jamie, playtest 42).", play: k => {
+    explosion(k, { gain: 0.35, dur: 1.8 });
+    roar(k, { start: 0.15, f: 170, peak: 230, end: 70, dur: 1.6, gain: 0.15 });
+  } },
   { id: "cast-ice", group: "Powers (cast)", name: "Ice Slice (Ice)", context: "Casting Ice Slice: a cold swish and crystal pings as the ice spreads.", play: k => {
     k.noise({ dur: 0.45, gain: 0.18, type: "highpass", f: 6500, to: 2200, attack: 0.02 });
     for (let n = 0; n < 9; n++) k.bell({ f: random(2400, 4800), start: random(0.02, 0.5), dur: 0.5, gain: 0.04, partials: [1, 2.4] });
   } },
-  { id: "cast-fire", group: "Powers (cast)", name: "Wildfire (Fire)", context: "Casting Wildfire: a fire whoosh catching, a low roar and crackle.", play: k => {
+  { id: "cast-fire", group: "Powers (cast)", name: "Wildfire (Fire)", context: "Casting Wildfire: a fire whoosh catching, a low roar, and a lot of crackle and popping (more crackle: Jamie, playtest 42).", play: k => {
     k.noise({ dur: 0.7, gain: 0.3, f: 350, to: 1500, q: 0.8, attack: 0.12 });
-    k.noise({ start: 0.1, dur: 1.2, gain: 0.2, color: "brown", type: "lowpass", f: 500, attack: 0.1 });
-    crackle(k, { start: 0.15, dur: 1.1, count: 35, gain: 0.1 });
+    k.noise({ start: 0.1, dur: 1.3, gain: 0.2, color: "brown", type: "lowpass", f: 500, attack: 0.1 });
+    crackle(k, { start: 0.12, dur: 1.3, count: 90, gain: 0.13 });
+    crackle(k, { start: 0.2, dur: 1.1, count: 30, gain: 0.1, f: 1400 });
+    for (let n = 0; n < 6; n++) k.tone({ f: random(500, 900), to: 120, type: "square", start: random(0.2, 1.2), dur: 0.03, gain: 0.05 });
   } },
   { id: "cast-water", group: "Powers (cast)", name: "Tidal Wave (Water)", context: "Casting Tidal Wave: a wave rising and crashing, with bubbles.", play: k => {
     k.noise({ dur: 1.4, gain: 0.35, color: "brown", type: "lowpass", f: 250, to: [[1600, 0.6], [300, 1.4]], attack: 0.5 });
@@ -358,10 +394,10 @@ export const SOUNDS = [
     k.noise({ dur: 1.1, gain: 0.12, f: 3500, q: 1.5, attack: 0.2, trem: { rate: 7, depth: 0.8 } });
     [0.3, 0.75].forEach(start => k.noise({ start, dur: 0.04, gain: 0.25, type: "lowpass", f: 900 }));
   } },
-  { id: "cast-lightning", group: "Powers (cast)", name: "Discharge (Lightning)", context: "Casting Discharge: a sharp crack and an electric buzz with arcing crackle.", play: k => {
-    k.noise({ dur: 0.05, gain: 0.5, type: "highpass", f: 1500 });
-    k.tone({ f: 120, type: "sawtooth", dur: 0.8, gain: 0.06, trem: { rate: 30, depth: 1 }, filter: { f: 2500 } });
-    crackle(k, { dur: 0.8, count: 40, gain: 0.14, f: 5000 });
+  { id: "cast-lightning", group: "Powers (cast)", name: "Discharge (Lightning)", context: "Casting Discharge: a lightning bolt: a hard crack, the bolt's branches crackling out fast then thinning, an electric buzz under it (Jamie, playtest 42: more crackling).", play: k => {
+    bolt(k, { gain: 1 });
+    k.tone({ f: 120, type: "sawtooth", dur: 0.8, gain: 0.05, trem: { rate: 30, depth: 1 }, filter: { f: 2500 } });
+    k.tone({ f: 1800, to: 300, type: "square", dur: 0.12, gain: 0.04 });
   } },
   { id: "cast-death", group: "Powers (cast)", name: "Haunt (Death)", context: "Casting Haunt: a ghostly wail sliding up and away, breathy, with an echo.", play: k => {
     const room = k.echo({ delay: 0.22, feedback: 0.45 });
@@ -377,10 +413,8 @@ export const SOUNDS = [
     k.noise({ dur: 0.06, gain: 0.3, f: 2500, q: 1 });
     k.tone({ f: 260, dur: 1.4, gain: 0.03, attack: 0.1, trem: { rate: 6, depth: 0.6 } });
   } },
-  { id: "cast-glass", group: "Powers (cast)", name: "Escape (Glass, the Teleport)", context: "Casting Escape: a warping rise as the portal opens, glassy shimmer, a pop on arrival.", play: k => {
-    k.tone({ f: 200, to: 2200, dur: 0.5, gain: 0.08, vib: { rate: 20, depth: 40 } });
-    for (let n = 0; n < 6; n++) k.bell({ f: random(3000, 5500), start: random(0.1, 0.5), dur: 0.4, gain: 0.03, partials: [1, 2.2] });
-    k.tone({ f: 900, to: 300, start: 0.55, dur: 0.08, gain: 0.15 });
+  { id: "cast-glass", group: "Powers (cast)", name: "Escape (Glass, the Teleport)", context: "Casting Escape, and the Lab escape's teleport: a warp drive. The engine spools up, a rising whine and a building rush, then the jump: a deep boom and a streak away (Jamie, playtest 42).", play: k => {
+    warp(k, { lead: "square" });
   } },
   { id: "cast-love", group: "Powers (cast)", name: "Charm (Love)", context: "Casting Charm: a sweet, wobbly rising arpeggio with sparkles.", play: k => {
     ["E5", "G#5", "B5", "E6"].forEach((note, n) => k.tone({ f: NOTE(note), type: "triangle", start: n * 0.09, dur: 0.5, gain: 0.07, vib: { rate: 6, depth: 10 } }));
@@ -615,8 +649,295 @@ const VARIANTS = [
 ];
 const BY_ID = Object.fromEntries([...SOUNDS, ...VARIANTS].map(sound => [sound.id, sound]));
 
+/*
+  Each sound's other styles (Jamie, playtest 42): "8bit" (the sound as reviewed: 'play'), "synthwave" and "real".
+  - synthwave: the sound itself through the synthwave kit (makeWaveKit: its tones as pairs of detuned, filtered saws,
+    the whole sound through an echo and a big hall), unless it has a take of its own here;
+  - real: a take of its own, made to sound like the thing itself; a sound without one plays its 8-bit take.
+  Which plays: the Sound (dev) panel's style for all (SFX_STYLE_OVERRIDE), else the one picked for it at /sounds
+  ("Use", soundReview.json's 'style'), else 8-bit.
+*/
+export const SFX_STYLES = [
+  { id: "8bit", label: "8-bit" },
+  { id: "synthwave", label: "Synthwave" },
+  { id: "real", label: "Realistic" }
+];
+export const SFX_STYLE_OVERRIDE = { value: undefined };
+export const SOUND_REVIEW = { ...SOUND_REVIEW_FILE };
+
+// a body hitting the ground, a punch: a low thud with a soft slap of noise
+const body = (k, { start = 0, gain = 0.5, f = 95 } = {}) => {
+  k.tone({ f, to: f * 0.45, start, dur: 0.16, gain });
+  k.noise({ start, dur: 0.09, gain: gain * 0.7, color: "brown", type: "lowpass", f: 900, to: 250 });
+  k.noise({ start, dur: 0.03, gain: gain * 0.25, f: 1800, q: 0.8 });
+};
+// fire's own sound: the low roar of the flames, and many pops and ticks in it
+const flames = (k, { start = 0, dur = 1.4, gain = 1, pops = 120 } = {}) => {
+  k.noise({ start, dur, gain: 0.22 * gain, color: "brown", type: "lowpass", f: 650, attack: 0.15, trem: { rate: 3.5, depth: 0.5 } });
+  k.noise({ start, dur, gain: 0.05 * gain, f: 2200, q: 0.6, attack: 0.2 });
+  for (let n = 0; n < pops; n++) {
+    const at = start + random(0, dur);
+    k.noise({ start: at, dur: random(0.002, 0.008), gain: gain * random(0.05, 0.3), type: "highpass", f: random(1500, 6000) });
+  }
+  for (let n = 0; n < pops / 12; n++) k.noise({ start: start + random(0, dur), dur: 0.02, gain: 0.2 * gain, type: "lowpass", f: 1200 });
+};
+
+const TAKES = {
+  // - - - the menus and the monitor: real switches, relays and tubes - - -
+  "ui-click": { real: k => {
+    k.noise({ dur: 0.006, gain: 0.35, type: "highpass", f: 3500 });
+    k.noise({ start: 0.045, dur: 0.008, gain: 0.2, type: "highpass", f: 2500 });
+  } },
+  "ui-hover": { real: k => k.noise({ dur: 0.004, gain: 0.12, type: "highpass", f: 5000 }) },
+  "lock-in": { real: k => {
+    k.noise({ dur: 0.012, gain: 0.5, type: "highpass", f: 2000 });
+    k.bell({ f: 1300, dur: 0.15, gain: 0.05, partials: [1, 2.7] });
+    body(k, { start: 0.02, gain: 0.45, f: 80 });
+  } },
+  "crt-on": { real: k => {
+    k.noise({ dur: 0.015, gain: 0.4, type: "highpass", f: 1500 });
+    k.noise({ start: 0.03, dur: 0.5, gain: 0.25, color: "brown", type: "lowpass", f: 300, attack: 0.02 });
+    k.noise({ start: 0.05, dur: 0.8, gain: 0.1, type: "highpass", f: 4000, to: 9000, attack: 0.01 });
+    k.tone({ f: 15700, start: 0.1, dur: 1.6, gain: 0.006, attack: 0.3, hold: 1 });
+  } },
+  "crt-off": { real: k => {
+    k.noise({ dur: 0.012, gain: 0.3, type: "highpass", f: 1500 });
+    k.tone({ f: 15700, to: 9000, dur: 0.6, gain: 0.008 });
+    k.noise({ start: 0.01, dur: 0.35, gain: 0.15, color: "brown", type: "lowpass", f: 400, to: 80 });
+  } },
+  "lights-tubes": { real: k => {
+    [0, 0.4, 0.7, 1.2].forEach(start => {
+      k.noise({ start, dur: 0.02, gain: 0.15, type: "highpass", f: 2000 });
+      for (let n = 0; n < 4; n++) k.noise({ start: start + 0.05 + n * random(0.04, 0.09), dur: 0.03, gain: 0.05, f: 3000, q: 1 });
+      k.tone({ f: 120, type: "sawtooth", start: start + 0.3, dur: 2.2 - start, gain: 0.008, attack: 0.05, hold: 1.4 - start, filter: { type: "bandpass", f: 1200, q: 4 } });
+    });
+  } },
+  "drone-jets-in": { real: k => {
+    k.noise({ dur: 1.5, gain: 0.13, f: 2500, to: 1200, q: 0.7, attack: 0.6, hold: 0.4 });
+    k.tone({ f: 3200, to: 2600, dur: 1.5, gain: 0.012, attack: 0.5, hold: 0.5 });
+    k.noise({ dur: 1.5, gain: 0.08, color: "brown", type: "lowpass", f: 400, attack: 0.6, hold: 0.4 });
+  } },
+  "drone-jets-out": { real: k => {
+    k.noise({ dur: 1.1, gain: 0.3, f: 900, to: 3000, q: 0.7, attack: 0.1 });
+    k.tone({ f: 2400, to: 3800, dur: 1, gain: 0.012, attack: 0.1 });
+  } },
+  "drone-fall-explode": { real: k => {
+    k.noise({ dur: 1, gain: 0.15, f: 3000, to: 600, q: 2, attack: 0.1 });
+    explosion(k, { start: 1, gain: 0.35, dur: 1.8 });
+  } },
+
+  // - - - fighting - - -
+  "footsteps": { real: k => [0, 0.3, 0.6, 0.9].forEach(start => {
+    k.noise({ start, dur: 0.05, gain: 0.14, color: "brown", type: "lowpass", f: 700 });
+    k.noise({ start: start + 0.03, dur: 0.04, gain: 0.03, type: "highpass", f: 3000 });
+  }) },
+  "kaiju-stomp": { real: k => [0, 0.75].forEach(start => {
+    k.tone({ f: 42, to: 26, start, dur: 0.9, gain: 0.8 });
+    k.noise({ start, dur: 1.2, gain: 0.55, color: "brown", type: "lowpass", f: 260, to: 90 });
+    crackle(k, { start: start + 0.05, dur: 0.6, count: 25, gain: 0.06, f: 1800 });
+  }) },
+  "kaiju-roar": {
+    real: k => {
+      const room = k.reverb({ seconds: 2.6, decay: 2.4, wet: 0.35 });
+      roar(k, { gain: 0.2, out: room });
+    },
+    synthwave: k => {
+      roar(k, { gain: 0.22 });
+      k.tone({ f: 55, to: 41, type: "sawtooth", dur: 2, gain: 0.08, attack: 0.1, filter: { f: 900, to: 200 } });
+    }
+  },
+  "kaiju-death": { real: k => {
+    const room = k.reverb({ seconds: 3, decay: 2.2, wet: 0.4 });
+    explosion(k, { gain: 0.32, dur: 2.2 });
+    for (let n = 0; n < 30; n++) k.noise({ start: random(0.3, 2), dur: random(0.01, 0.04), gain: 0.06, type: "lowpass", f: random(800, 2500) });
+    roar(k, { start: 0.1, f: 160, peak: 210, end: 60, dur: 1.8, gain: 0.15, out: room });
+  } },
+  "hit": { real: k => body(k, { gain: 0.55, f: 110 }) },
+  "ko": { real: k => {
+    k.voice({ f: 180, to: 110, dur: 0.35, gain: 0.12, formants: [600, 1000], vib: { rate: 5, depth: 4 } });
+    body(k, { start: 0.45, gain: 0.55, f: 80 });
+  } },
+  "ragdoll-flop": { real: k => {
+    [[0, 0.55], [0.2, 0.3], [0.33, 0.15]].forEach(([start, gain]) => body(k, { start, gain, f: 85 }));
+    k.noise({ dur: 0.45, gain: 0.05, type: "highpass", f: 2500, attack: 0.02 });
+  } },
+  "last-blow-boom": { real: k => {
+    const room = k.reverb({ seconds: 3.5, decay: 2, wet: 0.5 });
+    k.tone({ f: 55, to: 22, dur: 3, gain: 0.65, out: room });
+    k.noise({ dur: 0.2, gain: 0.5, color: "brown", type: "lowpass", f: 1500, out: room });
+    k.noise({ dur: 3, gain: 0.35, color: "brown", type: "lowpass", f: 300, to: 50, attack: 0.05, out: room });
+  } },
+
+  // - - - the powers - - -
+  "cast-fire": {
+    real: k => {
+      k.noise({ dur: 0.5, gain: 0.35, f: 250, to: 2000, q: 0.6, attack: 0.08 }); // (the gas catching: a whump)
+      body(k, { gain: 0.25, f: 70 });
+      flames(k, { start: 0.08, dur: 1.5, gain: 0.55, pops: 160 });
+    },
+    synthwave: k => {
+      flames(k, { start: 0.05, dur: 1.2, gain: 0.8, pops: 110 });
+      const kit = makeWaveTones(k);
+      kit.tone({ f: 110, to: 440, type: "sawtooth", dur: 0.6, gain: 0.07, attack: 0.08, filter: { f: 400, to: 3000 } });
+    }
+  },
+  "cast-lightning": {
+    real: k => {
+      bolt(k, { gain: 1.1, dur: 1 });
+      k.noise({ start: 0.08, dur: 2, gain: 0.3, color: "brown", type: "lowpass", f: 400, to: 90, attack: 0.15 }); // (thunder)
+      k.tone({ f: 60, type: "sawtooth", dur: 0.7, gain: 0.04, trem: { rate: 40, depth: 1 }, filter: { type: "bandpass", f: 900, q: 2 } });
+    },
+    synthwave: k => {
+      bolt(k, { gain: 0.9 });
+      const kit = makeWaveTones(k);
+      kit.tone({ f: 880, to: 110, type: "sawtooth", dur: 0.5, gain: 0.07, filter: { f: 6000, to: 600 } });
+      kit.tone({ f: 55, type: "sawtooth", dur: 0.8, gain: 0.05, trem: { rate: 30, depth: 1 }, filter: { f: 1200 } });
+    }
+  },
+  "cast-glass": {
+    real: k => warp(k, { lead: "sawtooth", gain: 1.1 }),
+    synthwave: k => warp(k, { lead: "sawtooth" })
+  },
+  "cast-ice": { real: k => {
+    k.noise({ dur: 0.5, gain: 0.2, type: "highpass", f: 5000, to: 2500, attack: 0.02 });
+    for (let n = 0; n < 40; n++) k.noise({ start: random(0, 0.7), dur: random(0.003, 0.01), gain: random(0.05, 0.25), type: "highpass", f: random(3000, 8000) });
+    for (let n = 0; n < 6; n++) k.bell({ f: random(3000, 6000), start: random(0.05, 0.6), dur: 0.3, gain: 0.02, partials: [1, 2.9] });
+  } },
+  "cast-water": { real: k => {
+    k.noise({ dur: 1.6, gain: 0.45, color: "brown", type: "lowpass", f: 300, to: [[2200, 0.5], [400, 1.6]], attack: 0.35 });
+    k.noise({ start: 0.45, dur: 1, gain: 0.25, type: "highpass", f: 3000, attack: 0.03 });
+    for (let n = 0; n < 14; n++) k.tone({ f: random(400, 900), to: random(1100, 2000), start: random(0.6, 1.5), dur: 0.03, gain: 0.04 });
+  } },
+  "cast-wood": { real: k => {
+    k.tone({ f: 60, to: 90, type: "sawtooth", dur: 1.2, gain: 0.03, attack: 0.1, filter: { type: "bandpass", f: 700, q: 6 }, trem: { rate: 9, depth: 1 } });
+    [0.25, 0.55, 0.8].forEach(start => k.noise({ start, dur: 0.02, gain: 0.2, type: "highpass", f: 1500 }));
+    k.noise({ dur: 1.2, gain: 0.04, type: "highpass", f: 4000, attack: 0.3, trem: { rate: 11, depth: 0.9 } });
+  } },
+  "cast-death": { real: k => {
+    const room = k.reverb({ seconds: 2.5, decay: 2, wet: 0.5 });
+    k.noise({ dur: 1.5, gain: 0.35, f: 700, q: 3, sweep: { rate: 0.6, depth: 300 }, attack: 0.5, out: room });
+    k.voice({ f: 140, to: [[180, 0.6], [110, 1.4]], dur: 1.4, gain: 0.12, formants: [400, 800], vib: { rate: 4, depth: 6 }, attack: 0.4, out: room });
+  } },
+  "cast-bubble": { real: k => {
+    for (let n = 0; n < 14; n++) k.tone({ f: random(300, 700), to: random(900, 1600), start: n * random(0.03, 0.07), dur: 0.04, gain: 0.1 });
+    k.noise({ dur: 0.6, gain: 0.08, color: "brown", type: "lowpass", f: 900, attack: 0.05 });
+  } },
+  "cast-metal": { real: k => {
+    k.noise({ dur: 0.02, gain: 0.5, type: "highpass", f: 1500 });
+    k.bell({ f: 340, dur: 2.2, gain: 0.1, partials: [1, 2.32, 4.25, 6.63, 9.38] });
+    body(k, { gain: 0.3, f: 90 });
+  } },
+  "cast-love": { real: k => {
+    ["E5", "G#5", "B5", "E6", "G#6"].forEach((note, n) => k.bell({ f: NOTE(note), start: n * 0.06, dur: 1.2, gain: 0.05, partials: [1, 2, 3.01] }));
+  } },
+  "cast-heal": { real: k => {
+    ["C5", "E5", "G5", "C6"].forEach((note, n) => k.bell({ f: NOTE(note), start: n * 0.1, dur: 1.6, gain: 0.06, partials: [1, 2, 3.01, 4.1] }));
+    k.noise({ dur: 1.4, gain: 0.04, type: "highpass", f: 6000, attack: 0.4 });
+  } },
+
+  // - - - the tiles - - -
+  "tile-fire": { real: k => flames(k, { dur: 3, gain: 0.8, pops: 220 }) },
+  "tile-electric": { real: k => {
+    k.tone({ f: 60, type: "sawtooth", dur: 3, gain: 0.06, attack: 0.1, hold: 2.6, filter: { type: "bandpass", f: 800, q: 3 } });
+    for (let n = 0; n < 5; n++) bolt(k, { start: random(0, 2.6), gain: 0.35, dur: 0.25 });
+  } },
+  "tile-water": { real: k => {
+    k.noise({ dur: 3, gain: 0.25, color: "brown", type: "lowpass", f: 900, attack: 0.3, hold: 2.2, trem: { rate: 0.6, depth: 0.7 } });
+    for (let n = 0; n < 10; n++) k.tone({ f: random(500, 900), to: random(1200, 2000), start: random(0, 2.8), dur: 0.03, gain: 0.03 });
+  } },
+
+  // - - - the levels - - -
+  "trap-clang": { real: k => {
+    const room = k.reverb({ seconds: 2.5, decay: 2, wet: 0.45 });
+    k.noise({ dur: 0.05, gain: 0.6, type: "highpass", f: 1200, out: room });
+    k.bell({ f: 150, dur: 2.8, gain: 0.13, partials: [1, 2.32, 4.25, 6.63], out: room });
+    body(k, { gain: 0.35, f: 60 });
+  } },
+  "escape-siren": { real: k => {
+    // a klaxon: a harsh two-tone horn, on and off
+    [0, 0.6, 1.2].forEach(start => [415, 554].forEach(f => k.tone({ f, type: "square", start, dur: 0.45, gain: 0.1, attack: 0.01, hold: 0.4, filter: { type: "bandpass", f: 1400, q: 1.5 } })));
+  } },
+  "train-arrival": { real: k => {
+    k.noise({ dur: 4, gain: 0.5, color: "brown", type: "lowpass", f: 180, to: 700, attack: 3 });
+    for (let n = 0; n < 10; n++) [0, 0.08].forEach(offset => body(k, { start: 0.8 + n * 0.3 + offset, gain: 0.08 + n * 0.02, f: 140 }));
+    [311, 370, 466].forEach(f => k.tone({ f, type: "sawtooth", start: 1.4, dur: 1.2, gain: 0.03, attack: 0.08, hold: 0.8, filter: { f: 2000 } }));
+  } }
+};
+const getTake = (id, style) => {
+  const takes = TAKES[id];
+  if (style == "real") return takes && takes.real;
+  if (style == "synthwave") return takes && takes.synthwave;
+  return undefined;
+};
+// whether a sound has a take of its own in a style (the 8-bit, always; synthwave, always: the kit makes one)
+export const getHasSfxTake = (id, style) => style != "real" || !!getTake(id, "real");
+// the style a sound plays in now
+export const getSfxStyle = id => {
+  const style = SFX_STYLE_OVERRIDE.value || (SOUND_REVIEW[id] && SOUND_REVIEW[id].style) || "8bit";
+  return getHasSfxTake(id, style) ? style : "8bit";
+};
+
+/*
+  The synthwave kit (Jamie, playtest 42): the sound's own tones as pairs of saws detuned apart, filtered (square, triangle
+  and saw alike: the 80s polysynth's), and everything through a dotted echo and a big hall. The hall's impulse is made once.
+*/
+const IMPULSES = {};
+const getHallImpulse = (ctx, seconds = 2.6, decay = 2.6) => {
+  const key = `${ctx.sampleRate} ${seconds} ${decay}`;
+  if (IMPULSES[key]) return IMPULSES[key];
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    for (let n = 0; n < length; n++) data[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / length, decay);
+  }
+  return (IMPULSES[key] = impulse);
+};
+const makeWaveSpace = (ctx, out) => {
+  const input = ctx.createGain();
+  const hall = ctx.createConvolver();
+  hall.buffer = getHallImpulse(ctx);
+  const hallLevel = ctx.createGain();
+  hallLevel.gain.value = 0.4;
+  const line = ctx.createDelay(2);
+  line.delayTime.value = 0.33;
+  const back = ctx.createGain();
+  back.gain.value = 0.33;
+  const echoLevel = ctx.createGain();
+  echoLevel.gain.value = 0.3;
+  const dry = ctx.createGain();
+  dry.gain.value = 0.8;
+  input.connect(dry).connect(out);
+  input.connect(hall).connect(hallLevel).connect(out);
+  input.connect(line);
+  line.connect(back).connect(line);
+  line.connect(echoLevel).connect(out);
+  echoLevel.connect(hall);
+  return input;
+};
+// a kit whose tones are the synthwave pair (for takes of their own that want it: makeWaveTones(k))
+const makeWaveTones = k => {
+  const tone = ({ type = "sine", filter, gain = 0.2, detune = 0, ...rest }) => {
+    const isBuzz = type != "sine";
+    const shaped = isBuzz ? { type: "sawtooth", filter: filter || { f: Math.min(8000, (rest.f || 400) * 4), q: 1.5 } } : { type, filter };
+    [-9, 9].forEach(cents => k.tone({ ...rest, ...shaped, gain: gain * (isBuzz ? 0.55 : 0.65), detune: detune + cents }));
+  };
+  return { ...k, tone };
+};
+const makeWaveKit = (ctx, out) => makeWaveTones(makeKit(ctx, makeWaveSpace(ctx, out)));
+
+// a sound, played in a style, into a kit's output
+const playStyled = (id, style, ctx, dest) => {
+  const sound = BY_ID[id];
+  const take = getTake(id, style);
+  if (style == "synthwave") return (take || sound.play)(take ? makeKit(ctx, makeWaveSpace(ctx, dest)) : makeWaveKit(ctx, dest));
+  return (take || sound.play)(makeKit(ctx, dest));
+};
+
+
 // a sound into a given context (an OfflineAudioContext, to check one renders and how loud it is)
-export const playSfxInto = (id, ctx, dest) => BY_ID[id].play(makeKit(ctx, dest));
+// (a single take, one of the loops' events, plays in the style of the sound it was taken from)
+export const playSfxInto = (id, ctx, dest, style = getSfxStyle(getReviewedId(id) || id)) => playStyled(id, style, ctx, dest);
 
 /*
   A sound, now ('gain': this time's loudness, 1 as reviewed). The same sound again within 'minGapMs' is skipped, so a
@@ -648,7 +969,8 @@ export const getSoundName = id => (SOUNDS.find(sound => sound.id == id) || { nam
 export { getReviewedId };
 const lastPlayedAt = {};
 let voices = [];
-export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs } = {}) => {
+// ('style': this time's, as /sounds plays each; else the one it's set to: getSfxStyle)
+export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = undefined } = {}) => {
   const sound = BY_ID[id];
   if (!sound) return;
   const ctx = getAudio();
@@ -668,7 +990,7 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs } = {}) =
     const level = ctx.createGain();
     level.gain.value = gain * getSoundVolume(key);
     level.connect(nodes.sfx);
-    sound.play(makeKit(ctx, level));
+    playStyled(id, style || getSfxStyle(getReviewedId(id) || id), ctx, level);
     setTimeout(() => level.disconnect(), 6000);
   } catch { /* (no sound) */ }
 };
