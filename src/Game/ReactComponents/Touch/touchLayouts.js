@@ -75,10 +75,12 @@ export const saveTouchLayoutId = id => window.localStorage.setItem(LAYOUT_KEY, i
   'condenseMs' and 'fadeMs' the smoke's, 'holdMs' the words' (plus 'msPerChar' each, for longer ones), 'gapMs' till the
   next; 'scatter' how far each letter drifts, in letter heights.
 */
-export const TICKER = { gapMs: 7000, condenseMs: 1100, holdMs: 1600, msPerChar: 45, fadeMs: 1500, scatter: 0.9 };
+// (Jamie, playtest 43: in the middle of the screen, over the HUD, once every 10 s, start to start ('everyMs'); a black
+// outline, and the words blinking bright 'blinks' times once they've formed)
+export const TICKER = { everyMs: 10000, condenseMs: 1100, holdMs: 1600, msPerChar: 45, fadeMs: 1500, scatter: 0.9, center: { left: 0.06, right: 0.94, y: 0.42 }, blinks: 3, blinkMs: 320 };
 
 // the dialogue panel on the right, the game pushed over beside it (Jamie: the view shrinks, not its content)
 export const TOUCH_DIALOGUE = { share: 0.38 };
 // the Lab's color vat: the Agent's panel wider, the color picker inside it (Jamie, 2026-11-28); 'pickerDvh' the
 // picker's height in it
-export const TOUCH_VAT = { share: 0.45, pickerDvh: 30 };
+export const TOUCH_VAT = { share: 0.45, pickerDvh: 64 }; // (the whole panel the picker's, but its button: Jamie, playtest 43; was 30)

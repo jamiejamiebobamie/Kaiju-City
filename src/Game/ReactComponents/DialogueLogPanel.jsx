@@ -465,6 +465,7 @@ const Portrait = styled.div`
 // ('--log-text': bigger on a touch screen, about twice: Jamie, mobile playtest 1. Game.tsx's TOUCH_FRAME_STYLE)
 const Name = styled.div`
   font-size: calc(${props => props.$isLarge ? 1.6 : 1.15}cqw * var(--log-text, 1));
+  padding-left: var(--log-name-pad, 0); /* (a little in from the picture on touch: Jamie, playtest 43) */
   text-transform: uppercase;
   text-shadow: 0 0 0.3cqw black, 0 0 0.5cqw currentColor;
 `;
@@ -481,6 +482,8 @@ const ContinueBar = styled.button`
   gap: 1cqw;
   /* (a touch screen's: the panel's whole width at its foot, and taller: Jamie, mobile playtest 1) */
   margin: var(--log-button-margin, 0.6cqw 1.4cqw 0);
+  width: var(--log-button-width, auto); /* (touch: the panel's width, less its padding: Jamie, playtest 43) */
+  box-sizing: border-box;
   padding: calc(0.55cqw * var(--log-button, 1)) calc(1cqw * var(--log-button-side, 1));
   font-family: gameboy;
   font-size: calc(1.1cqw * var(--log-button, 1));
@@ -675,7 +678,7 @@ const HoloCone = ({ panelRef }) => {
 };
 
 // 'isProjected': the projector's opening (not touch); 'startDelayMs': as it opens, how long to wait first (the monitor sliding aside)
-export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined, isProjected = false, startDelayMs = 0 }) => {
+export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined, isProjected = false, startDelayMs = 0, isWordless = false }) => {
   const scrollRef = useRef(null);
   const panelRef = useRef(null);
   // Continue (Enter, 1, a click) while the newest line still types: it finishes the line first; the next press goes on
@@ -788,7 +791,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
     <Panel ref={panelRef} $isProjected={isProjected} onClick={() => isWaiting && handleContinue()}>
       <PopGlitch />
       <GreenBar $isTop />
-      <Scroll ref={scrollRef} style={{ top: `${headerHeight}px`, paddingTop: "0.8cqw" }} onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>
+      <Scroll ref={scrollRef} hidden={isWordless} style={{ top: `${headerHeight}px`, paddingTop: "calc(0.8cqw + var(--log-words-gap, 0px))" }} onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>
         {isBuilt && entries.map(({ key, who, name, text, avatar, chain }, index) => {
           const last = entries[index - 1];
           const isNewest = index == entries.length - 1;
@@ -814,7 +817,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
       </Scroll>
       <Body>
         {isMoreAbove && <MoreAbove style={{ top: `${headerHeight + 2}px` }}>&#9650;</MoreAbove>}
-        {isBuilt && entries.length > 0 && (() => {
+        {isBuilt && entries.length > 0 && !isWordless && (() => {
           const { who, name, avatar } = entries[entries.length - 1];
           return (
             <Header ref={headerRef}>

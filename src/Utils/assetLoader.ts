@@ -12,9 +12,12 @@ const pending: Partial<Record<AssetSet, Promise<void>>> = {};
 // the sprite sheets, decoded and kept so (Jamie, mobile playtest 1: the Street's avatars blurry at first on an iPhone,
 // which decodes a picture the first time it's shown). Only these: the level pictures are too big to keep decoded on a phone
 const keptSheets: Array<HTMLImageElement> = [];
+const KEPT_DECODED = ['/zoom-scene/3-room.png', '/zoom-scene/3-room-front.png'];
 const loadImage = (url: string) => new Promise<void>(resolve => {
   const image = new Image();
-  const isSheet = url.startsWith('/spritesheet/') && !url.includes('/_ORIGINALS/');
+  // (and the apartment's room and what's in front of it: a phone showed the monitor on black for a moment as the
+  // landing's zoom handed over to the room. Jamie, playtest 43)
+  const isSheet = (url.startsWith('/spritesheet/') && !url.includes('/_ORIGINALS/')) || KEPT_DECODED.includes(url);
   image.onload = () => {
     if (!isSheet || !image.decode) return resolve();
     keptSheets.push(image);

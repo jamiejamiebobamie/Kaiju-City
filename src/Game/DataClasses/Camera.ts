@@ -33,7 +33,13 @@ export const CAMERA = {
     share); more room round the player and the enemy ('enemyViewMargin'), less lean toward the enemy ('leanShare'), and
     the zoom changing more slowly ('maxZoomStep'), so it doesn't bump about as the Kaiju come and go.
   */
-  touch: { edgeMargin: 0.47, enemyViewMargin: 0.24, leanShare: 0.45, lift: 0.1, maxZoomStep: 0.012 }
+  touch: { edgeMargin: 0.47, enemyViewMargin: 0.24, leanShare: 0.45, lift: 0.1, maxZoomStep: 0.012 },
+  /*
+    (Jamie, playtest 43) the teammate and the recruits kept in the shot as best it can: the view eases out for them, no
+    further than 'zoomOut' of the usual, and slides to take them in with 'margin' of room. Those further off than 'reach'
+    views from the player are left to their carets.
+  */
+  allies: { zoomOut: 0.8, margin: 0.08, reach: 1.4 }
 };
 
 // the camera pulling out to show the whole scene at a key moment
@@ -126,7 +132,8 @@ export class Camera {
   // 'isTense': in closer and quicker (CAMERA.tense)
   // 'zoomShare': the zoom as a share of the usual one (the Rooftop's ghost ring: a medium shot, Jamie, playtest 18)
   // 'isWay': 'enemy' is a way across (a portal's end, a stairway): looked at as a sea creature is (CAMERA.tense)
-  lookToward(player: Point, aim: Point, enemy?: Point, isTense = false, zoomShare = 1, isWay = false) {
+  // 'allies': the teammate's and the recruits' spots, kept in view as best it can (CAMERA.allies)
+  lookToward(player: Point, aim: Point, enemy?: Point, isTense = false, zoomShare = 1, isWay = false, allies: Array<Point> = []) {
     const reach = Math.min(Math.max(Math.abs(aim.x), Math.abs(aim.y)), 1);
     const easeOut = Math.max((reach - CAMERA.lookZoomStart) / (1 - CAMERA.lookZoomStart), 0);
     const baseZoom = this.baseZoom * zoomShare;
@@ -134,7 +141,14 @@ export class Camera {
     const topZoom = baseZoom * (isClose ? CAMERA.tense.zoomIn : 1);
     const lookZoom = topZoom * (1 - CAMERA.lookZoomOut * easeOut);
     const enemyZoom = enemy && isClose ? topZoom : enemy ? this.getZoomToShow(player, enemy, topZoom) : baseZoom;
-    const targetZoom = Math.max(Math.min(lookZoom, enemyZoom), this.minZoom);
+    // (the team: those within reach, fitted with the player, the enemy too if there is one)
+    const near = isClose ? [] : allies.filter(ally => Math.abs(ally.x - player.x) < (this.viewPxWidth / this.baseZoom) * CAMERA.allies.reach && Math.abs(ally.y - player.y) < (this.viewPxHeight / this.baseZoom) * CAMERA.allies.reach);
+    const team = [player, ...near, ...(enemy && !isClose ? [enemy] : [])];
+    const spanX = Math.max(...team.map(({ x }) => x)) - Math.min(...team.map(({ x }) => x));
+    const spanY = Math.max(...team.map(({ y }) => y)) - Math.min(...team.map(({ y }) => y));
+    const usedTeamView = 1 - CAMERA.allies.margin * 2;
+    const allyZoom = near.length ? Math.max(Math.min((this.viewPxWidth * usedTeamView) / Math.max(spanX, 1), (this.viewPxHeight * usedTeamView) / Math.max(spanY, 1), topZoom), baseZoom * CAMERA.allies.zoomOut) : topZoom;
+    const targetZoom = Math.max(Math.min(lookZoom, enemyZoom, allyZoom), this.minZoom);
     const maxStep = this.zoom * (isClose ? CAMERA.tense.maxZoomStep : this.isTouch ? CAMERA.touch.maxZoomStep : CAMERA.maxZoomStep);
     this.setZoom(this.zoom + Math.max(Math.min(targetZoom - this.zoom, maxStep), -maxStep));
 
@@ -147,6 +161,22 @@ export class Camera {
     const lift = this.isTouch ? CAMERA.touch.lift * this.viewHeight : 0; // (the view a little below the player: they sit higher)
     const margin = isClose ? CAMERA.tense.edgeMargin : this.isTouch ? CAMERA.touch.edgeMargin : CAMERA.edgeMargin;
     this.follow({ x: player.x + getLean('x', this.viewWidth), y: player.y + lift + getLean('y', this.viewHeight) }, margin);
+    // then slid, if need be, to take the team in too, when they fit (the player stays in: they're one of them)
+    if (near.length) {
+      const fit = (lo: number, hi: number, at: number, view: number) => {
+        const room = view * CAMERA.allies.margin;
+        if (hi - lo > view - 2 * room) return at;
+        return Math.min(Math.max(at, hi + room - view), lo - room);
+      };
+      const xs = [player.x, ...near.map(({ x }) => x)];
+      const ys = [player.y, ...near.map(({ y }) => y)];
+      // (eased, a share each frame, so one coming into reach doesn't jolt the view)
+      const ease = 0.08;
+      const toX = this.getClamped(fit(Math.min(...xs), Math.max(...xs), this.x, this.viewWidth), this.viewWidth, this.worldWidth);
+      const toY = this.getClamped(fit(Math.min(...ys), Math.max(...ys), this.y, this.viewHeight), this.viewHeight, this.worldHeight);
+      this.x += (toX - this.x) * ease;
+      this.y += (toY - this.y) * ease;
+    }
   }
 
   getTransform() {

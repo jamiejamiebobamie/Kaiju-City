@@ -71,8 +71,10 @@ export const PanelButton = ({ text, tone, onClick, isDisabled = false }) => {
 /*
   The Agent's panel: his line, anything else below it ('children': the vat's color picker), and the one button.
 */
-export const AgentPanel = ({ text, button, children = null }) => (
+// ('isWordless': no picture, name or words, the panel all for 'children': the vat's. Jamie, playtest 43)
+export const AgentPanel = ({ text, button, children = null, isWordless = false }) => (
   <DialogueLogPanel
+    isWordless={isWordless}
     entries={[{ key: text, who: "agent", name: "Agent", text, avatar: "agent" }]}
     isWaiting={false}
     isVisible
@@ -86,7 +88,9 @@ export const AgentPanel = ({ text, button, children = null }) => (
   behind the tanks, in the middle of the scene between the two characters. The same screen's size as the side
   monitor's (its words are sized to it), made smaller as a whole.
 */
-export const AGENT_SCREEN = { width: 25.4, height: 29.1, scale: 0.62, top: 16 }; // cqw; its scale; its top, % of the scene
+// (Jamie, playtest 43: it sat over the two tanks' glass, in front of them: narrower now (was 25.4), to fit the gap between
+// them, so it reads as behind, between the tanks; its words the same size)
+export const AGENT_SCREEN = { width: 18.5, height: 29.1, scale: 0.62, top: 16 }; // cqw; its scale; its top, % of the scene
 const screenOn = keyframes`
   from { transform: translateX(-50%) scale(${AGENT_SCREEN.scale}) scaleY(0.02); filter: brightness(3); }
   to { transform: translateX(-50%) scale(${AGENT_SCREEN.scale}); filter: none; }

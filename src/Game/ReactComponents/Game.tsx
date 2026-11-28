@@ -161,13 +161,18 @@ const getTouchFrameStyle = (share = TOUCH_DIALOGUE.share) => ({
   "--log-cone": "none",
   // (Jamie, mobile playtest 1: the words about twice as big; Continue the panel's whole width at its foot, taller; the
   // Recruit and Terminate buttons much taller)
-  "--log-text": "1.9",
+  // (Jamie, playtest 43: the words and names a quarter smaller (was 1.9); a gap under the speaker, the name in from the
+  // picture; every button the panel's width with room round it)
+  "--log-text": "1.425",
+  "--log-words-gap": "1.4dvh",
+  "--log-name-pad": "1.2dvh",
   "--log-key-display": "none",
   "--log-button": "2.3",
   "--log-button-side": "1.8",
-  "--log-button-margin": "0.6cqw 0 0",
-  "--log-button-last": "0",
-  "--log-footer-padding": "0.6cqw 0 0",
+  "--log-button-margin": "1.4dvh 1.4dvh 0",
+  "--log-button-width": "calc(100% - 2.8dvh)",
+  "--log-button-last": "1.4dvh",
+  "--log-footer-padding": "1.4dvh",
   "--recruit-button-padding": "3.4dvh 3.4dvh",
   "--recruit-button-text": "5.4dvh"
 }) as React.CSSProperties;
@@ -459,6 +464,16 @@ const EndButtons = styled.div`
   gap: 1cqw;
 `;
 
+/*
+  A touch screen's end (Jamie, playtest 43): the title's middle 3/7 of the way down (it was the middle), the buttons
+  under it much bigger
+*/
+const TOUCH_END = {
+  screen: { justifyContent: "flex-start", paddingTop: "calc(100dvh * 3 / 7 - 10dvh)", gap: "4dvh" } as React.CSSProperties,
+  title: { translate: "0 0" } as React.CSSProperties,
+  buttons: { gap: "3dvh" } as React.CSSProperties,
+  button: { fontSize: "4.6dvh", padding: "2.6dvh 5dvh", borderWidth: "0.6dvh" } as React.CSSProperties
+};
 const EndButton = styled.button`
   padding: 0.7em 1.6em;
   font-family: gameboy;
@@ -2750,7 +2765,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     ? (isLabPicksChanged && isPickedThree ? { text: "CONFIRM", tone: "go", onClick: playFromConsole } : { text: "CANCEL", tone: "stop", onClick: cancelLabPicker })
     : (isPickedThree ? { text: "PLAY", tone: "go", onClick: playFromConsole } : { text: "BACK", tone: "stop", onClick: goBackFromPicker });
   // (the Agent's words: "Pick 3 abilities" while fewer are picked, as Jamie asked; the other is Claude's, to check)
-  const touchPickerLine = isPickedThree ? "Ready when you are." : "Pick 3 abilities.";
+  // (Jamie, playtest 43: the Lab's, before and after a change; the first picker's ready line his too)
+  const touchPickerLine = isLabPicker
+    ? (isLabPicksChanged && isPickedThree ? "You're ready to go." : "Choose new abilities or keep the ones you have.")
+    : (isPickedThree ? "You're ready to go." : "Pick 3 abilities.");
   const preGameMonitor = (
     <GameArea style={pullStyle}>
       {IS_LINKED_ENTRY && <LinkFadeIn />}
@@ -2761,7 +2779,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           <HudExplosions />
       <GameFrame data-game-frame $shift={!isTouch && (monitorShift == 'in' || monitorShift == 'fade') ? monitorShift : undefined} style={isTouch ? getTouchFrameStyle() : undefined}>
         {/* (touch: no casing, the whole screen; the picker on the left beside the Agent's panel) */}
-        <PlayWindow playWindow={!isTouch ? preGameWindow : isTouchPicker ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW} isBare={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={false} isOpen={false} isPoweredOn={isMonitorOn} isClipped hasGlare={!isTouch} buttons={!isTouch && getBezelButtons({
+        {/* (touch: the screen's box changes at once between the avatar select and the picker, not sliding: mid-slide the
+            picker's avatar and the tank behind it, placed by different rules, came apart. Jamie, playtest 43) */}
+        <PlayWindow playWindow={!isTouch ? preGameWindow : isTouchPicker ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW} isBare={isTouch} isCut={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={false} isOpen={false} isPoweredOn={isMonitorOn} isClipped hasGlare={!isTouch} buttons={!isTouch && getBezelButtons({
           isPauseOff: true, // nothing to pause yet
           ticker: <ObjectiveTicker text="" isKaijuCount={false} count={0} toWin={0} />
         })}>
@@ -3126,9 +3146,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               />
               </SlideAway></SlideClip>
               {matchEnd && (
-                <EndScreen>
-                  {matchEnd.isFinale ? <FinaleCredits title={matchEnd.title} subtitle={matchEnd.subtitle} onDone={endWithMonitorOff} /> : <EndTitle style={getEndTitleFit(breakTitle(matchEnd.title))}>{breakTitle(matchEnd.title)}</EndTitle>}
-                  {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
+                <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined}>
+                  {matchEnd.isFinale ? <FinaleCredits title={matchEnd.title} subtitle={matchEnd.subtitle} onDone={endWithMonitorOff} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(matchEnd.title)), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(matchEnd.title)}</EndTitle>}
+                  {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
               )}
               {isWiping && <ScreenClip><BlackWipe /></ScreenClip>}
@@ -3171,6 +3191,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               <>
                 <IrradiationVat avatar={selectedAvatar} startColor={vatStartColor} onIrradiate={irradiate} onClose={closeLabScreen} isTouch actions={touchVatActions} onBusy={setIsVatBusy} onColor={setTouchVatColor} />
                 <AgentPanel
+                  isWordless
                   text="Choose your color."
                   button={touchVatColor && touchVatColor.toLowerCase() != vatStartColor.toLowerCase()
                     ? { text: "CONFIRM", tone: "go", isDisabled: isVatBusy, onClick: () => touchVatActions.current && touchVatActions.current.play() }
@@ -3215,6 +3236,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 isHudShowing={isHudsShowing}
                 isStickShowing={isTouchInControl}
                 isPowersShowing={!level.isWalkingLevel}
+                isEnded={!level.isWalkingLevel && (winner !== null || !!matchEnd)}
                 // (only while the player is in control: none over dialogue, cutscenes, the choice, the Lab's screens or the
                 // end. Jamie, mobile playtest 1)
                 objective={!isTouchInControl || isCutscene ? "" : gameManager.current && gameManager.current.getMultiplayerScore

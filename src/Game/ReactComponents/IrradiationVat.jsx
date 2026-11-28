@@ -302,6 +302,11 @@ const HexInput = styled.input`
 // a touch screen's color panel (mobile step 2: in the Agent's panel, between his words and its button; Jamie): no
 // title, no hex field, the square filling the room and a thick hue strip to drag
 const TOUCH_PICKER = { hueDvh: 6, thumbDvh: 7.5 };
+/*
+  (Jamie, playtest 43) the touch shot: in closer, from the bottom (the bottom's as it was), so about a head and a half
+  of rope shows over them; the vat lit round its edge in white, set off from the dark room
+*/
+const TOUCH_SHOT = { scale: 1.21, vatGlow: "drop-shadow(0 0 0.5cqw rgba(255, 255, 255, 0.75)) drop-shadow(0 0 1.6cqw rgba(255, 255, 255, 0.35))" };
 const TouchPanel = styled.div`
   position: absolute;
   inset: 0;
@@ -400,7 +405,8 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
     if (isBusy || isLeaving || isGoing) return;
     setIsGoing(true); // (Back off from here on)
     irradiate();
-    setTimeout(leave, VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs + 600);
+    // (touch: the lab tech's words read in full before it goes: Jamie, playtest 43)
+    setTimeout(leave, VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs + (isTouch ? VAT_LOOK.praiseMs + 200 : 600));
   };
   if (isInPlace) actions.current = { play: dunkThenGo, leave };
   useEffect(() => { onColor(color); }, [color]);
@@ -462,7 +468,7 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
   return createPortal(
     <Page style={{ "--vat-color": color }}>
       <VatBox data-vat-box>
-      <Scene ref={sceneRef} style={{ transform: isPraising ? `translateX(${VAT_LOOK.praisePan})` : "none", "--figure-scale": figureScale }}>
+      <Scene ref={sceneRef} style={{ transform: `${isPraising ? `translateX(${VAT_LOOK.praisePan})` : ""}${isTouch ? ` scale(${TOUCH_SHOT.scale})` : ""}` || "none", transformOrigin: "50% 100%", "--figure-scale": figureScale }}>
       <Layer src="/levels/vat-room.png" style={{ left: "-100%", transform: "scaleX(-1)", filter: `brightness(${VAT_SIDES.brightness})` }} />
       <Layer src="/levels/vat-room.png" style={{ left: "100%", transform: "scaleX(-1)", filter: `brightness(${VAT_SIDES.brightness})` }} />
       <Layer src="/levels/vat-room.png" />
@@ -472,7 +478,7 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
         <Cable />
         <Figure style={{ backgroundImage: `url(/${PIECES_INFO[avatar].spriteSheetSrc})`, filter: avatarColor ? `drop-shadow(0 0 12px ${avatarColor}) drop-shadow(0 0 3px ${avatarColor})` : "none" }} />
       </Hanging>
-      <Layer src="/levels/vat-front.png" />
+      <Layer src="/levels/vat-front.png" style={isTouch ? { filter: TOUCH_SHOT.vatGlow } : undefined} />
       {FOAM.map(([left, size], index) => (
         <Foam key={index} style={{ left: `${left}%`, width: `${size}cqw`, height: `${size}cqw`, animationDelay: `${-index * 0.17}s` }} />
       ))}

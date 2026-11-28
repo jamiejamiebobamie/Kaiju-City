@@ -72,9 +72,15 @@ const fadeIn = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
 `;
+const fadeAway = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+const END_FADE_MS = 600; // (the fight won or lost: the stick and the buttons fade away. Jamie, playtest 43)
 const Group = styled.div`
   display: contents;
-  & > * { animation: ${fadeIn} 300ms ease-out both; }
+  & > * { animation: ${props => props.$isFading ? fadeAway : fadeIn} ${props => props.$isFading ? END_FADE_MS : 300}ms ease-out both; }
+  ${props => props.$isFading ? "& > * { pointer-events: none !important; }" : ""}
 `;
 
 // ---- the stick ----
@@ -354,13 +360,20 @@ const SmokeLine = styled.div`
   align-items: center;
   white-space: pre;
   pointer-events: none;
+  z-index: 50; /* (over the stick and the buttons: Jamie, playtest 43) */
 `;
+// (a black outline all round, for bright scenes: Jamie, playtest 43)
+const OUTLINE = "0.18cqh 0 0 black, -0.18cqh 0 0 black, 0 0.18cqh 0 black, 0 -0.18cqh 0 black, 0.13cqh 0.13cqh 0 black, -0.13cqh 0.13cqh 0 black, 0.13cqh -0.13cqh 0 black, -0.13cqh -0.13cqh 0 black";
 const SmokeLetter = styled.span`
   display: inline-block;
   font-family: gameboy;
   letter-spacing: 0.2em;
   color: #71ff71;
-  text-shadow: 0 0 0.6cqh #2dff6a, 0 0 1.4cqh rgba(45, 255, 106, 0.6), 1px 1px 0 black;
+  text-shadow: ${OUTLINE}, 0 0 0.6cqh #2dff6a, 0 0 1.4cqh rgba(45, 255, 106, 0.6);
+`;
+const blinkGlow = keyframes`
+  0%, 100% { color: #71ff71; text-shadow: ${OUTLINE}, 0 0 0.6cqh #2dff6a, 0 0 1.4cqh rgba(45, 255, 106, 0.6); }
+  50% { color: #e4ffe4; text-shadow: ${OUTLINE}, 0 0 1cqh #b4ffc8, 0 0 2.6cqh #2dff6a, 0 0 4.5cqh rgba(45, 255, 106, 0.8); }
 `;
 const condense = keyframes`
   from { opacity: 0; filter: blur(var(--blur)); transform: translate(var(--from-x), var(--from-y)) scale(1.7); }
@@ -373,7 +386,8 @@ const dissipate = keyframes`
 const Puff = styled(SmokeLetter)`
   animation:
     ${condense} var(--condense-ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) both,
-    ${dissipate} var(--fade-ms) ease-in var(--fade-delay) forwards;
+    ${dissipate} var(--fade-ms) ease-in var(--fade-delay) forwards,
+    ${blinkGlow} ${TICKER.blinkMs}ms ease-in-out var(--blink-delay) ${TICKER.blinks};
 `;
 // a steady random number for each letter of each showing
 const getJitter = (seed, k, salt) => {
@@ -388,11 +402,12 @@ const Ticker = ({ spot, text, isPaused }) => {
   useEffect(() => {
     if (!text) return;
     setRun(count => count + 1);
-    const interval = setInterval(() => setRun(count => count + 1), showMs + TICKER.gapMs);
+    const interval = setInterval(() => setRun(count => count + 1), Math.max(TICKER.everyMs, showMs + 500));
     return () => clearInterval(interval);
   }, [text, showMs]);
   if (!text || !run) return null;
   const sizeCqh = spot.size * 100;
+  spot = { ...spot, ...TICKER.center }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
   const letters = [...text];
   return (
     <SmokeLine key={run} style={{ left: `${spot.left * 100}cqw`, width: `${(spot.right - spot.left) * 100}cqw`, top: `${spot.y * 100}cqh`, height: `${sizeCqh * 1.4}cqh` }}>
@@ -416,6 +431,7 @@ const Ticker = ({ spot, text, isPaused }) => {
             "--fade-ms": `${TICKER.fadeMs * 0.7}ms`,
             "--delay": `${delay}ms`,
             "--fade-delay": `${fadeDelay}ms`,
+            "--blink-delay": `${TICKER.condenseMs}ms`, // (all together, once every letter has formed)
             animationPlayState: isPaused ? "paused" : "running"
           }}>{letter == " " ? " " : letter}</Puff>
         );
@@ -686,7 +702,17 @@ export const DeviceSelect = () => (
   'objective': the words to run across the top; 'onDir' the stick's direction ('idle', 'up', 'up left'...); 'onPower'
   a power's index pressed; 'menu' { isOpen, onOpen, onClose, onControls, onQuit, canPause }.
 */
-export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu }) => {
+// 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
+export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false }) => {
+  const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
+  useEffect(() => {
+    if (!isEnded) return setEndStage("on");
+    setEndStage(stage => stage == "gone" ? stage : "fading");
+    const timer = setTimeout(() => setEndStage("gone"), END_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [isEnded]);
+  const isFading = endStage == "fading";
+  if (endStage == "gone") isStickShowing = isHudShowing = false;
   // (this screen's size's moves and sizes on the layout: touchTuning.js)
   const { tuning, preset } = useTouchTuning();
   const layout = getTunedLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], tuning.hud[layoutId], preset.hudScale || 1);
@@ -698,9 +724,9 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} />
-      {isStickShowing && <Group><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
+      {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
-        <Group>
+        <Group $isFading={isFading}>
           <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />
           {abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} />)}
           {isPowersShowing && abilities.slice(0, layout.powers.length).map((ability, k) => (

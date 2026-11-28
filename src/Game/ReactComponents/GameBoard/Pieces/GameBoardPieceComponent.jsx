@@ -94,6 +94,9 @@ const SpriteSheet = styled.div`
 
     opacity: ${props => (props.isGoingToSpewFire ? 1 : 0)};
     transition: opacity 0.5s ease-in-out;
+    /* (its own layer: iPhone Safari didn't repaint it inside the sprite's glow filter, so the fire outline never showed
+       on a phone. Jamie, playtest 43) */
+    ${IS_OWN_LAYER ? "will-change: opacity; transform: translateZ(0);" : ""}
   }
 
   @keyframes upRight {

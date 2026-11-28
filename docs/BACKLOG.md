@@ -45,6 +45,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Claude (2026-11-25): fixed, please check. It wasn't the HUDs' own canvas (it has 700 px of room all round) but the game frame: it clipped everything at its edges, a line from before the apartment, now in the middle of the room. The frame no longer clips, so the HUDs can bob and crash past it (right and bottom both), as can the console flying off and anything else crossing it. Checked: the start screen, avatar select, the picker, the console flying off, the HUDs flying in, a fight.
 3. Apartment room: built, waiting on Jamie's playtest.
 4. Playtest 42's bugs (below): built, please check.
+5. Playtest 43 (below): built, please check.
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
@@ -192,6 +193,36 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 - Review the dialogue polish in /dialogue (MEDIUM).
 
 ---
+
+## Playtest 43 (2026-11-28, `feature/playtest-43`): all high, built: please check
+
+Your playtest stopped in the walking Lab. Items are in your order; "touch" means phones and tablets.
+
+- [ ] **P1. The camera keeps the teammate and recruits in the shot** as best it can (desktop and touch): it eases out a little for them (no further than 80% of the usual zoom) and slides to take them in. Anyone more than about a screen and a half away is left to their caret. Tuning: `CAMERA.allies` in DataClasses/Camera.ts.
+- [ ] **P2. Kaiju fire outlines on touch.** The outline is a layer inside the sprite's glow, which iPhone Safari is known to skip repainting. It has its own layer on touch now. I couldn't check this on an iPhone: tell me if it still doesn't show.
+- [ ] **P3. The cut into the apartment on touch.** The room picture behind the monitor (and what's in front of it) is now decoded during loading, as the sprite sheets are, so it should be there at the hand-off rather than black. Also unchecked on an iPhone.
+- [ ] **P4. Discharge**: a mad scientist's Tesla coil now, in all three styles: a snap, a fluttering buzz, a Jacob's-ladder whine climbing, and bursts of sharp crackle with little falling zaps. The electrified tiles' realistic take uses the same crackle. /sounds.
+- **P5. The menu's dropdowns in `npm run phone`**: not a bug. The built game hides the tuning tools (the HUD layout, the screen-size preset, Place HUD). On the phone, open the game once with `?tune` on the address (for example `http://<your PC's address>:4173/game?tune`) and they show from then on; `?tune=off` hides them again.
+- [ ] **P6. The dialogue panel's buttons on touch** (the radar's GO! included): the panel's whole width, with room left, right, above and below.
+- [ ] **P8. The touch intro**: no Kaiju rain behind PLAY on touch any more, so the auto-play should keep pace.
+- [ ] **P9. The Agent's screen on the avatar select (touch)**: narrower, so it sits in the gap between the two tanks instead of over their glass. Its words are the same size.
+- [ ] **P10, P11. The avatar select to the picker (touch)**: the screen's box now changes size at once rather than sliding. Mid-slide, the picker's avatar and the tank behind it came apart, since they're placed by different rules. The camera's move onto the avatar still plays.
+- [ ] **P12. The dialogue panel on touch**: words and names a quarter smaller, a gap under the speaker's picture and name, and the name a little in from the picture.
+- [ ] **P13. The win and lose screens (touch)**: the stick and the buttons fade away as the fight's decided, and stay gone till the next fight.
+- [ ] **P14.** Their buttons are much bigger, and the title's middle is 3/7 of the way down (it was the middle).
+- [ ] **P15, P19. The objective smoke (touch)**: in the middle of the screen, over the stick and the buttons, once every 10 s. It has a black outline, and the words blink bright three times once formed. Tuning: `TICKER` in Touch/touchLayouts.js.
+- [ ] **P16. The Street's whoosh** was cars passing, in the Street's background sound. Gone: a steady traffic hum now, as you chose. (The Rooftop's "waves" were its wind, changed in playtest 42.)
+- [ ] **P17. The Street's exit sign (touch)**: up level with the van's roof.
+- [ ] **P18. The daytime map's sun**: no crescent any more. The glint goes by how near the middle each speck is, all in the sun's yellow.
+- [ ] **P20, P28. The walking Lab's stopped music, vanished tiles, and the computer you couldn't leave.** After the Agent's line, "Check Computer" shows; tapping it slides the Lab away (the tiles go) to the Agent's computer, which could only be left with the Esc key. Now:
+  - the computer isn't offered on touch at all (P27);
+  - its "ESC" legend works as a tap too: back, or quit from the menu.
+  - If the music still stops on its own after the Agent's talk, tell me: I couldn't find another cause.
+- [ ] **P21. The Agent's panel cut off at the bottom** on the picker and the vat: it fits in Chrome's phone mode here, so it's likely iPhone Safari's own screen height. The vat's panel is shorter now (P25). If the picker's still cut off, a screenshot would help.
+- [ ] **P22, P23. The Agent's lines on the picker.** In the Lab: "Choose new abilities or keep the ones you have." until a change, then "You're ready to go." The first picker says "Pick 3 abilities." then "You're ready to go."
+- [ ] **P24. The vat (touch)**: lit round its edge in soft white, set off from the dark room.
+- [ ] **P25. The vat's shot (touch)**: in about 1.2 times closer from the bottom (the bottom as it was), so about a head and a half of rope shows above them. The panel has no picture, name or words now: just the color picker, much bigger, and the button.
+- [ ] **P26. After the dip (touch)**: it waits for the lab tech's line to be read before going back.
 
 ## Playtest 42 (2026-11-28, `feature/playtest-42`): bugs high, the rest medium
 

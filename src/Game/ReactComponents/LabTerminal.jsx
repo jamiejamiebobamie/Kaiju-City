@@ -296,7 +296,8 @@ const Legend = styled.div`
   font-size: 1.45cqw;
   color: black;
   background: ${DIM};
-  pointer-events: none;
+  cursor: pointer;
+  pointer-events: auto; /* (its ESC is a button too: a phone has no Esc key. Jamie, playtest 43) */
 `;
 const Line = styled.div`
   min-height: 1.28em;
@@ -793,7 +794,7 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
                 {rendered}
                 {isDone && view == "menu" && <Line>{context == "lab" ? "C:\\AGENT>" : "C:\\SETTINGS>"} <Cursor /></Line>}
               </Text>
-              {getLegend(view, context) && <Legend>{getLegend(view, context)}</Legend>}
+              {getLegend(view, context) && <Legend title="Back (Esc)" onClick={event => { event.stopPropagation(); if (view == "menu") leave(); else back(); }}>{getLegend(view, context)}</Legend>}
             </Glass>
             <Badge>LAB-TERM 84</Badge>
             {/* (no post-it: the plan's password is the player's to guess, an easter egg. Jamie, 2026-11-25) */}

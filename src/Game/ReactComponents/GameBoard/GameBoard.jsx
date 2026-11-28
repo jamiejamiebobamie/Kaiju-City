@@ -1116,7 +1116,11 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
           closestEnemy ? getWorldLocation(closestEnemy.charLocation) : undefined,
           !!closestEnemy && !!closestEnemy.isTense, // a sea creature after the player: in tighter and quicker
           gameManager.getPlayZoomShare ? gameManager.getPlayZoomShare() : 1,
-          !!way && closestEnemy == way // (a way across: as close as for a sea creature: Jamie, playtest 39)
+          !!way && closestEnemy == way, // (a way across: as close as for a sea creature: Jamie, playtest 39)
+          // the teammate and the recruits, kept in the shot as best it can (Jamie, playtest 43)
+          gameManager.getPieces()
+            .filter(piece => piece != player && !piece.isDead && piece.isOnTiles && piece.isVisible !== false && piece.getTeamIndex() == player.getTeamIndex() && !piece.kaijuBody && piece.charLocation)
+            .map(piece => getWorldLocation(piece.charLocation))
         );
       }
       worldRef.current.style.transform = (isWide ? wideCamera : closeCamera).getTransform();

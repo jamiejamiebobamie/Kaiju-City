@@ -752,7 +752,7 @@ const STREET_SCENE = {
     hazmatSweeper('hazmat3', 'hazmatBroomRight', 1005, 372),
     // the claw's goo covers about x 785 to 1160, y 380 to 575, and the eye's x 1035 to 1165, y 280 to 375
     // ('touchY': on a touch screen, raised clear of the joystick: Jamie, mobile playtest 1)
-    { id: 'exit', type: 'door' as const, phase: EXIT_OPEN_PHASE, x: 135, y: 660, touchY: 455, width: 0, height: 0, sortY: ABOVE_CHARACTERS, label: 'Go To Peninsula' },
+    { id: 'exit', type: 'door' as const, phase: EXIT_OPEN_PHASE, x: 135, y: 660, touchY: 305 /* (up level with the van's roof: Jamie, playtest 43; was 455) */, width: 0, height: 0, sortY: ABOVE_CHARACTERS, label: 'Go To Peninsula' },
     {
       id: 'agentSpeech', type: 'speech' as const, x: 335, y: 372, width: 0, height: 0, sortY: ABOVE_CHARACTERS,
       lines: STREET_LINES,
@@ -799,7 +799,7 @@ const LAB_INTRO_SCENE = {
     // the techs' desk monitors at the back, after the nervous answer (Jamie). (its label left, off the exit's sign, its
     // caret still on the desk: Jamie, playtest 38) TODO: the hack itself (the player's monitor
     // showing a monitor showing a monitor, and story info); for now its click does nothing (Game.tsx, 'monitorHack')
-    { id: 'techMonitor', type: 'hotspot' as const, action: 'monitorHack', label: 'Check Computer', labelY: 455, labelX: 870, caretX: 967, x: 885, y: 485, width: 165, height: 60, sortY: ABOVE_CHARACTERS, phase: LAB_TALK_HEARD_PHASE },
+    { id: 'techMonitor', type: 'hotspot' as const, isDesktopOnly: true, action: 'monitorHack', label: 'Check Computer', labelY: 455, labelX: 870, caretX: 967, x: 885, y: 485, width: 165, height: 60, sortY: ABOVE_CHARACTERS, phase: LAB_TALK_HEARD_PHASE },
     { id: 'colorTank', type: 'hotspot' as const, action: 'colors', label: 'Choose color', labelY: 330, labelX: 1215, outline: '/levels/lab-outline-colors.png', x: 1225, y: 370, width: 170, height: 340, rotate: 34, sortY: ABOVE_CHARACTERS }, // labelX: in shot, the art ends at the right (Jamie, playtest 19)
     { id: 'exit', type: 'door' as const, phase: EXIT_OPEN_PHASE, x: 1090, y: 530, width: 0, height: 0, sortY: ABOVE_CHARACTERS, label: 'Exit' }
   ]

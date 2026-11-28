@@ -46,9 +46,9 @@ const LOOPS = {
   siren: {
     build: (ctx, out) => [1, 1.19].map(ratio => tone(ctx, out, { f: 620 * ratio, type: "sawtooth", gain: 0.022, sweep: { rate: 0.16, depth: 330 * ratio }, filter: { type: "lowpass", f: 1900 } }))
   },
+  // (Jamie, playtest 43: the cars passing were the periodic "whoosh", heard as waves: a steady hum only now)
   traffic: {
-    build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 280, gain: 0.1 })],
-    events: { id: "car-pass", everyMs: [3500, 9000] }
+    build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 280, gain: 0.1 })]
   },
   aquarium: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 250, gain: 0.2 }), tone(ctx, out, { f: 68, gain: 0.08, trem: 0.5 })],

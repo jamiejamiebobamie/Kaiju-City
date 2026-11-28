@@ -5,7 +5,7 @@ import { getIsGameBeaten } from "../DataClasses/Unlocks";
 import { unlockEverything } from "../DataClasses/Avatars";
 import { checkPeerService, getLinkedRoomCode } from "../Multiplayer/peerLink";
 import { MultiplayerLobby } from "../Multiplayer/MultiplayerLobby";
-import { getDeviceKind, TOUCH_INTRO } from "Utils/device";
+import { getDeviceKind, getIsTouchLayout, TOUCH_INTRO } from "Utils/device";
 import { LabTerminal, LAB_TERMINAL } from "./LabTerminal";
 import { DesignBox } from "./GameBoard/PlayWindow";
 import { playSfx } from "Utils/sfx";
@@ -433,7 +433,8 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
   }, [phase]);
   return (
     <Screen>
-      <MatrixRain />
+      {/* (none on a phone or tablet: it slowed the touch intro's auto-play to a crawl. Jamie, playtest 43) */}
+      {!getIsTouchLayout() && <MatrixRain />}
       {/* (the logo and the buttons in the screen's design box: today's size on a wider screen, the rain round them. Layout
           phase 2) */}
       <DesignBox>

@@ -202,15 +202,20 @@ const explosion = (k, { start = 0, gain = 0.8, dur = 1.6 } = {}) => {
   k.tone({ f: 70, to: 28, start, dur: dur * 0.8, gain: gain * 0.9 });
   crackle(k, { start: start + 0.05, dur: dur * 0.6, count: 25, gain: 0.08 });
 };
-// a lightning bolt: the crack, then the branches crackling out, fast at first and thinning (Jamie, playtest 42)
-const bolt = (k, { start = 0, gain = 1, dur = 0.9 } = {}) => {
-  k.noise({ start, dur: 0.035, gain: 0.6 * gain, type: "highpass", f: 1200 });
-  k.noise({ start: start + 0.01, dur: 0.12, gain: 0.35 * gain, f: 2600, q: 0.7 });
-  let at = start + 0.02;
-  for (let n = 0; n < 70; n++) {
-    k.noise({ start: at, dur: random(0.003, 0.012), gain: gain * random(0.1, 0.3) * (1 - n / 90), type: "highpass", f: random(2500, 7000) });
-    at += random(0.002, 0.012) * (1 + n / 12);
-    if (at > start + dur) break;
+/*
+  A mad scientist's Tesla coil (Jamie, playtest 43: Discharge crackling as fire does, but electric, not a real arc): a
+  snap, a zappy mains buzz fluttering, a Jacob's ladder whine climbing, and bursts of sharp crackle, each burst with a
+  little falling zap
+*/
+const tesla = (k, { start = 0, dur = 1.1, gain = 1, bursts = 9 } = {}) => {
+  k.noise({ start, dur: 0.03, gain: 0.35 * gain, type: "highpass", f: 1800 });
+  k.tone({ f: 120, type: "square", start, dur, gain: 0.05 * gain, attack: 0.01, trem: { rate: 47, depth: 1 }, filter: { type: "bandpass", f: 1500, q: 2 } });
+  k.tone({ f: 220, to: 340, type: "sawtooth", start: start + 0.05, dur: dur * 0.95, gain: 0.018 * gain, attack: 0.08, vib: { rate: 31, depth: 45 }, filter: { f: 2600 } });
+  for (let n = 0; n < bursts; n++) {
+    const at = start + random(0.02, dur * 0.92);
+    const count = 5 + Math.floor(random(0, 6));
+    for (let m = 0; m < count; m++) k.noise({ start: at + m * random(0.006, 0.018), dur: random(0.004, 0.012), gain: gain * random(0.15, 0.35), f: random(3000, 6500), q: 4 });
+    k.tone({ f: random(900, 2100), to: 180, type: "square", start: at, dur: 0.025, gain: 0.035 * gain });
   }
 };
 // a warp drive (Jamie, playtest 42): spooling up, the rush building, the jump's boom and the streak away
@@ -394,11 +399,7 @@ export const SOUNDS = [
     k.noise({ dur: 1.1, gain: 0.12, f: 3500, q: 1.5, attack: 0.2, trem: { rate: 7, depth: 0.8 } });
     [0.3, 0.75].forEach(start => k.noise({ start, dur: 0.04, gain: 0.25, type: "lowpass", f: 900 }));
   } },
-  { id: "cast-lightning", group: "Powers (cast)", name: "Discharge (Lightning)", context: "Casting Discharge: a lightning bolt: a hard crack, the bolt's branches crackling out fast then thinning, an electric buzz under it (Jamie, playtest 42: more crackling).", play: k => {
-    bolt(k, { gain: 1 });
-    k.tone({ f: 120, type: "sawtooth", dur: 0.8, gain: 0.05, trem: { rate: 30, depth: 1 }, filter: { f: 2500 } });
-    k.tone({ f: 1800, to: 300, type: "square", dur: 0.12, gain: 0.04 });
-  } },
+  { id: "cast-lightning", group: "Powers (cast)", name: "Discharge (Lightning)", context: "Casting Discharge: a mad scientist's Tesla coil (Jamie, playtest 43): a snap, a fluttering mains buzz, a Jacob's ladder whine climbing, and bursts of sharp crackle with little falling zaps.", play: k => tesla(k, {}) },
   { id: "cast-death", group: "Powers (cast)", name: "Haunt (Death)", context: "Casting Haunt: a ghostly wail sliding up and away, breathy, with an echo.", play: k => {
     const room = k.echo({ delay: 0.22, feedback: 0.45 });
     k.tone({ f: 300, to: [[520, 0.5], [240, 1.3]], dur: 1.3, gain: 0.08, attack: 0.2, vib: { rate: 5, depth: 18 }, out: room });
@@ -783,15 +784,15 @@ const TAKES = {
   },
   "cast-lightning": {
     real: k => {
-      bolt(k, { gain: 1.1, dur: 1 });
-      k.noise({ start: 0.08, dur: 2, gain: 0.3, color: "brown", type: "lowpass", f: 400, to: 90, attack: 0.15 }); // (thunder)
-      k.tone({ f: 60, type: "sawtooth", dur: 0.7, gain: 0.04, trem: { rate: 40, depth: 1 }, filter: { type: "bandpass", f: 900, q: 2 } });
+      // (the lab's coil, in a room: a deeper hum, the same crackle)
+      const room = k.reverb({ seconds: 1.4, decay: 3, wet: 0.25 });
+      tesla(k, { gain: 1.05, bursts: 12, dur: 1.3 });
+      k.tone({ f: 60, type: "sawtooth", dur: 1.3, gain: 0.035, attack: 0.05, filter: { type: "bandpass", f: 400, q: 2 }, out: room });
     },
     synthwave: k => {
-      bolt(k, { gain: 0.9 });
+      tesla(k, { gain: 0.9 });
       const kit = makeWaveTones(k);
-      kit.tone({ f: 880, to: 110, type: "sawtooth", dur: 0.5, gain: 0.07, filter: { f: 6000, to: 600 } });
-      kit.tone({ f: 55, type: "sawtooth", dur: 0.8, gain: 0.05, trem: { rate: 30, depth: 1 }, filter: { f: 1200 } });
+      kit.tone({ f: 880, to: 110, type: "sawtooth", dur: 0.5, gain: 0.06, filter: { f: 6000, to: 600 } });
     }
   },
   "cast-glass": {
@@ -839,7 +840,7 @@ const TAKES = {
   "tile-fire": { real: k => flames(k, { dur: 3, gain: 0.8, pops: 220 }) },
   "tile-electric": { real: k => {
     k.tone({ f: 60, type: "sawtooth", dur: 3, gain: 0.06, attack: 0.1, hold: 2.6, filter: { type: "bandpass", f: 800, q: 3 } });
-    for (let n = 0; n < 5; n++) bolt(k, { start: random(0, 2.6), gain: 0.35, dur: 0.25 });
+    for (let n = 0; n < 4; n++) tesla(k, { start: random(0, 2.4), gain: 0.3, dur: 0.35, bursts: 2 });
   } },
   "tile-water": { real: k => {
     k.noise({ dur: 3, gain: 0.25, color: "brown", type: "lowpass", f: 900, attack: 0.3, hold: 2.2, trem: { rate: 0.6, depth: 0.7 } });

@@ -679,8 +679,9 @@ const HOTSPOT_OUTLINE_Z = 20000;
 const SIGN_Z = 20000;
 
 // a walking scene's hotspots in view, in order: each has a number, and its number key clicks it (Jamie)
-export const getActiveHotspots = (level, activePhases) => (level.sceneElements || []).filter(({ type, phase, hidePhase }) =>
-  type == "hotspot" && (!phase || activePhases.includes(phase)) && !(hidePhase && activePhases.includes(hidePhase)));
+// ('isDesktopOnly': not on a phone or tablet, the Lab's computer: Jamie, playtest 43)
+export const getActiveHotspots = (level, activePhases) => (level.sceneElements || []).filter(({ type, phase, hidePhase, isDesktopOnly }) =>
+  type == "hotspot" && (!phase || activePhases.includes(phase)) && !(hidePhase && activePhases.includes(hidePhase)) && !(isDesktopOnly && getIsTouchLayout()));
 
 // a map site's one word (MAP_LABELS): small, light, outlined, readable over the map
 const MapLabel = styled.div`
@@ -806,6 +807,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
       }
       if (type == "walker") return <WalkerElement key={id} element={element} level={level} isPaused={isPaused} />;
       if (type == "hotspot") {
+        if (element.isDesktopOnly && getIsTouchLayout()) return null;
         return (
           <React.Fragment key={id}>
             {/* the outline is under everyone standing in the scene; its label stays over them */}
