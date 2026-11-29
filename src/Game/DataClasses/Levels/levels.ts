@@ -59,7 +59,7 @@ export type LevelPhase = {
 */
 export type SceneElement = {
   id: string;
-  type: 'image' | 'sprite' | 'pulse' | 'light' | 'sequence' | 'part' | 'moth' | 'whiteout' | 'npc' | 'speech' | 'walker' | 'door' | 'hotspot' | 'mapLabel';
+  type: 'image' | 'sprite' | 'pulse' | 'light' | 'sequence' | 'part' | 'moth' | 'whiteout' | 'npc' | 'speech' | 'walker' | 'door' | 'hotspot' | 'mapLabel' | 'waterLife';
   x: number;
   y: number;
   touchY?: number; // (a door's sign: where it shows on a touch screen, clear of the joystick)
@@ -523,6 +523,8 @@ const ROOFTOP_SCENE = {
   phases: [{ id: 'head', label: 'Kaiju head' }, { id: 'headTouched', label: 'Touch part' }],
   defaultPhases: ['head'],
   sceneElements: [
+    // the far-off sea alive (Jamie, playtest 45): the band of it across the top, clear of the buildings in front of it
+    { id: 'seaLife', type: 'waterLife' as const, kind: 'sea', points: [[0, 50], [1380, 50], [1380, 130], [700, 133], [300, 132], [262, 104], [140, 100], [70, 78], [0, 78]], x: 0, y: 0, width: 0, height: 0, zIndex: -3 },
     { id: 'head', type: 'part' as const, phase: 'head', touchPhase: 'headTouched', src: '/levels/rooftop/head-spritesheet.png', x: 255, y: 233, width: 959, height: 519, sortY: 573, seconds: 4.5, flashColor: '#ff1a0d',
       // the head is in front of the crane, and of the railing, where they overlap
       overFront: [{ box: [255, 233, 515, 376], sortY: ABOVE_CHARACTERS + 1 }, { box: [255, ROOFTOP_RAILING.y, 1214, ROOFTOP_RAILING.y + 36], sortY: ROOFTOP_RAILING.sortY + 1 }] }
@@ -631,6 +633,13 @@ const AQUARIUM_SCENE = {
   ],
   defaultPhases: ['tongue', 'shards'],
   sceneElements: [
+    // the ground floor's tanks alive (Jamie, playtest 45: as the character select's tanks, but stronger), till the glass goes
+    ...[
+      [[0, 458], [410, 346], [410, 540], [0, 705]], // the left wall
+      [[436, 352], [550, 352], [550, 505], [436, 510]], // either side of the stairs
+      [[858, 352], [975, 352], [975, 505], [858, 500]],
+      [[998, 346], [1408, 458], [1408, 705], [998, 545]] // the right wall
+    ].map((points, k) => ({ id: `tankLife${k}`, type: 'waterLife' as const, kind: 'tank', bubbles: k == 1 || k == 2 ? 7 : 16, points, hidePhase: 'shattered', x: 0, y: 0, width: 0, height: 0, zIndex: -3 })),
     { id: 'shattered', type: 'image' as const, phase: 'shattered', src: '/levels/aquarium/shattered.png', x: 0, y: 0, width: 1408, height: 768, zIndex: -3, fadeSeconds: 1.2, delaySeconds: 0.8 },
     ...GLASS_PANELS,
     aquariumRay(1, 234, -16, 349, 463, 7, 0, 0.9),

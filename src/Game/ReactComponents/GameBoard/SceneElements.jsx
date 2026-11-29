@@ -683,6 +683,81 @@ const SIGN_Z = 20000;
 export const getActiveHotspots = (level, activePhases) => (level.sceneElements || []).filter(({ type, phase, hidePhase, isDesktopOnly }) =>
   type == "hotspot" && (!phase || activePhases.includes(phase)) && !(hidePhase && activePhases.includes(hidePhase)) && !(isDesktopOnly && getIsTouchLayout()));
 
+/*
+  Water in a scene's picture brought to life (Jamie, playtest 45): 'points' (scene px) outline it; 'kind' "sea" (the
+  Rooftop's far-off sea: light glinting and drifting along the swell) or "tank" (the Aquarium's tanks: caustic light
+  rippling over them, and 'bubbles' rising). Over the picture, under everything else; paused with the game.
+*/
+const WATER_LOOK = {
+  sea: { alpha: 0.22, angle: 0, stripePx: 7, gapPx: 26, driftPx: 240, seconds: 9, glints: 26 },
+  tank: { alpha: 0.32, angle: 100, stripePx: 9, gapPx: 34, driftPx: 200, seconds: 6, bubbleSeconds: [3, 6] }
+};
+const waterDrift = keyframes`
+  from { background-position: 0 0, 0 0; }
+  to { background-position: var(--drift) 0, calc(-1 * var(--drift)) 0; }
+`;
+const bubbleRise = keyframes`
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate(var(--sway), calc(-1 * var(--rise))) scale(1.1); opacity: 0; }
+`;
+const glintTwinkle = keyframes`
+  0%, 100% { opacity: 0; transform: scaleX(0.4); }
+  50% { opacity: 1; transform: scaleX(1); }
+`;
+const WaterBox = styled.div`
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+`;
+const WaterLight = styled.div`
+  position: absolute;
+  inset: 0;
+  animation: ${waterDrift} var(--seconds) linear infinite;
+`;
+const WaterBubble = styled.div`
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(220, 250, 255, 0.85);
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.05) 60%);
+  animation: ${bubbleRise} var(--seconds) ease-in var(--delay) infinite;
+`;
+const SeaGlint = styled.div`
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  animation: ${glintTwinkle} var(--seconds) ease-in-out var(--delay) infinite;
+`;
+const seeded = (k, salt) => {
+  const x = Math.sin(k * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+const WaterLife = ({ element, style, isPaused }) => {
+  const { points, kind = "tank", bubbles = 0 } = element;
+  const look = WATER_LOOK[kind];
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const box = { left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  const clip = `polygon(${points.map(([x, y]) => `${((x - box.left) / box.width) * 100}% ${((y - box.top) / box.height) * 100}%`).join(", ")})`;
+  const stripes = angle => `repeating-linear-gradient(${angle}deg, transparent 0 ${look.gapPx}px, rgba(200, 245, 255, ${look.alpha}) ${look.gapPx + look.stripePx / 2}px, transparent ${look.gapPx + look.stripePx}px)`;
+  const play = isPaused ? "paused" : "running";
+  return (
+    <WaterBox style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, opacity: style.opacity }}>
+      <WaterLight style={{ backgroundImage: `${stripes(look.angle)}, ${stripes(look.angle + 160)}`, "--drift": `${look.driftPx}px`, "--seconds": `${look.seconds}s`, animationPlayState: play }} />
+      {kind == "sea" && [...Array(look.glints).keys()].map(k => (
+        <SeaGlint key={k} style={{ left: `${seeded(k, 1) * 96}%`, top: `${10 + seeded(k, 2) * 80}%`, width: `${6 + seeded(k, 3) * 16}px`, "--seconds": `${2 + seeded(k, 4) * 3}s`, "--delay": `${-seeded(k, 5) * 5}s`, animationPlayState: play }} />
+      ))}
+      {[...Array(bubbles).keys()].map(k => {
+        const size = 3 + seeded(k, 6) * 7;
+        const [least, most] = look.bubbleSeconds || [3, 6];
+        return <WaterBubble key={k} style={{ left: `${4 + seeded(k, 7) * 92}%`, bottom: "-12px", width: `${size}px`, height: `${size}px`, "--rise": `${box.height * (0.6 + seeded(k, 8) * 0.5)}px`, "--sway": `${(seeded(k, 9) - 0.5) * 30}px`, "--seconds": `${least + seeded(k, 10) * (most - least)}s`, "--delay": `${-seeded(k, 11) * most}s`, animationPlayState: play }} />;
+      })}
+    </WaterBox>
+  );
+};
+
 // a map site's one word (MAP_LABELS): small, light, outlined, readable over the map
 const MapLabel = styled.div`
   position: absolute;
@@ -808,6 +883,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
           </React.Fragment>
         );
       }
+      if (type == "waterLife") return isActive && !(element.hidePhase && activePhases.includes(element.hidePhase)) ? <WaterLife key={id} element={element} style={style} isPaused={isPaused} /> : null;
       if (type == "walker") return <WalkerElement key={id} element={element} level={level} isPaused={isPaused} />;
       if (type == "hotspot") {
         if (element.isDesktopOnly && getIsTouchLayout()) return null;

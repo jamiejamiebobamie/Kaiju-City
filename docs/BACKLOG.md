@@ -220,8 +220,9 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
 15. [b] **Touch picker**: the ability buttons blink round clockwise as the Agent says "Pick 3 abilities."
 16. [b] **Power order** (all platforms): 1 the main attack, 2 the next (attack, defense or utility), 3 the rest; attack, then defense, then utility, in the order picked, so the buttons stay put between loadouts.
 17. [b] **An enemy teleporting** (a power or a portal, not the stairs): a nova burst where they land; within 7 tiles of you and on screen, 2.4 s of slow motion.
-18. [ ] **Rooftop**: the far-off sea in the background picture moves (walking and the fight).
-19. [ ] **Aquarium**: the tanks in the background picture move, as the character select's tanks do, more strongly (walking and the fight).
+18. [b] **Rooftop**: the far-off sea in the background picture moves (walking and the fight).
+19. [b] **Aquarium**: the tanks in the background picture move, as the character select's tanks do, more strongly (walking and the fight).
+   > Claude (18, 19): drifting light, glints on the sea, bubbles in the tanks (till the glass shatters). Placed from the pictures' pixels, not yet seen running: tell me if any sits off the water. Tuning: `WATER_LOOK` in GameBoard/SceneElements.jsx; the shapes in levels.ts ('seaLife', 'tankLife').
 20. [ ] **Smoother camera** (desktop): when it would jerk about (its pan and zoom changing fast over a short while), it steadies: on the player, zoomed out to a set limit, until things calm down.
 21. [ ] **The walking Lab after the Street** (touch, before playtest 44's changes): a game-stopping bug, needed a reload. To find.
 
