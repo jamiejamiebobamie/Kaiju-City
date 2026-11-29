@@ -2679,7 +2679,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     coming, it goes aside at once. (Playtest 27 had it hold its place always: it shifted at every gap.)
   */
   // (the panel only when it is drawn: it has lines, or is still coming apart. A shouted line is a balloon, no panel)
-  const isSideContent = isHudsShowing || (isLogShowing && dialogueLog.length > 0) || isLogClosing || labScreen == "colors";
+  // (once Recruit or Terminate is pressed, the panel goes at once and the monitor centers, on every platform: Jamie,
+  // mobile playtest 1 for touch, playtest 45 for the rest)
+  const isChoiceMade = !!recruitScene && !!recruitChoice;
+  const isSideContent = isHudsShowing || (isLogShowing && dialogueLog.length > 0 && !isChoiceMade) || (isLogClosing && !isChoiceMade) || labScreen == "colors";
   const [isMonitorCentered, setIsMonitorCentered] = useState(false);
   // a game starting (from the picker, where the monitor stood aside): it starts aside too, and centers later if
   // nothing comes beside it, rather than jumping to the middle (Jamie, playtest 34)
@@ -2703,7 +2706,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const vatStartColor: string = selectedAvatar ? (getAvatarColor(selectedAvatar) || PIECES_INFO[selectedAvatar].color) : "#ffffff";
   // (touch: once Recruit or Terminate is pressed, the panel goes at once and the result fills the screen: Jamie, mobile
   // playtest 1)
-  const isTouchChoiceMade = isTouch && !!recruitScene && !!recruitChoice;
+  const isTouchChoiceMade = isChoiceMade; // (every platform now: Jamie, playtest 45)
   // (touch: the player moving and fighting, so the stick and the objective show)
   const isTouchInControl = !matchEnd && !isLogShowing && !recruitScene && !labScreen && !isShowingControls && (!isCutscene || isHudsKept);
   const touchWindow = labScreen == "colors" ? { ...FULL_WINDOW, right: 1 - TOUCH_VAT.share }

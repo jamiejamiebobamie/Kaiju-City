@@ -1319,6 +1319,7 @@ export class GameManager {
     */
     startFinalTurn() {
         const { player, teammate } = this.getGhostTeam();
+        this.clearFieldForScene(); // (the fight's powers gone before the turn's words: Jamie, playtest 45)
         // the player fell, and the one they played on as finished it (the teammate or a recruit): no one turns, the city
         // is saved (Jamie, playtest 19)
         if (!player || player.isDead) {
@@ -3770,6 +3771,21 @@ export class GameManager {
     }
 
     // the player and teammate stand over the beaten bystander: the player's choice, with the teammate back and to the left
+    /*
+        A clean field for a scene (a choice, the teammate's turn): every tile's status gone and the portals shut, the
+        tiles' canvas told (it only draws when told: Jamie, playtest 45, the statuses stayed on screen), and again twice
+        over the next moments, for a power still spreading when it began
+    */
+    clearFieldForScene() {
+        const clear = () => {
+            this.gameBoardManager.getTilesInFlatArray().forEach(tile => tile.clearTileStatus());
+            this.gameBoardManager.updateWormholes(Infinity);
+            this.notifyBoard();
+        };
+        clear();
+        [400, 1500].forEach(ms => this.timeoutHandler.registerTimeout(clear, ms));
+    }
+
     startRecruitScene() {
         this.endTravelForScene();
         this.logChain += 1;
@@ -3813,8 +3829,7 @@ export class GameManager {
             stand(piece, tile, columns < 0 ? 'downRight' : 'downLeft');
         });
         // a clean field for the choice: no powers left on the tiles, and no portals
-        this.gameBoardManager.getTilesInFlatArray().forEach(tile => tile.clearTileStatus());
-        this.gameBoardManager.updateWormholes(Infinity);
+        this.clearFieldForScene();
 
         const zoomScale = this.level.cameraZoom * CUTSCENE.recruitZoomScale;
         const recruitLines = teammate ? getRecruitLines(pronoun, RECRUIT_ORDER.filter(id => id != avatar && getRecruitChoices()[id]).map(id => getRecruitChoices()[id])) : [];

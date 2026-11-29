@@ -212,8 +212,9 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
 9. [b] **Exit cards clickable** (touch and desktop): a click or tap takes you out.
    > Claude: the doors' signs ("Back to map", "Go To Peninsula", "Escape!"), once open. A map walk's sites still need walking to.
 10. [b] **Pause in the Agent's trap** once his talk is done (not multiplayer).
-11. [ ] **After a choice** (Recruit / Terminate): the panel goes and the camera re-centers (desktop).
-12. [ ] **Tile statuses cleared** before each choice scene, and before the teammate's turn in the last Peninsula fight.
+11. [b] **After a choice** (Recruit / Terminate): the panel goes and the camera re-centers (desktop).
+12. [b] **Tile statuses cleared** before each choice scene, and before the teammate's turn in the last Peninsula fight.
+   > Claude: they were cleared before the choice already, but the tiles' drawing wasn't told, so they stayed on screen; and a power still spreading could put some back. Now it's told, and the field's cleared twice more over the next 1.5 s.
 13. [ ] **Peninsula camera**: leans toward the nearest Kaiju, on the land or still in the water.
 14. [ ] **Sewer 2**: wake trails behind walkers and ripples under those standing, as the flooded Aquarium's.
 15. [ ] **Touch picker**: the ability buttons blink round clockwise as the Agent says "Pick 3 abilities."
