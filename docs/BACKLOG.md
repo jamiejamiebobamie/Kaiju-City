@@ -227,6 +227,7 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
    > Claude: it keeps a running average of how fast its wanted lean and zoom change (over about 0.7 s). Past a threshold it eases onto you, at 85% of the usual zoom, and holds there till it's been calm for 1.5 s. Tuning: `STEADY_CAMERA` in DataClasses/Camera.ts (enterAt, leaveAt, holdMs, zoomOut).
 21. [ ] **The walking Lab after the Street** (touch, before playtest 44's changes): a game-stopping bug, needed a reload. To find.
    > Claude: not found yet. Playtest 43 took away the likeliest cause on touch (the Agent's computer, which a phone couldn't leave). If it happens again on the newest build, please note what was on screen and the last thing you tapped (a screenshot helps most).
+   > Jamie (2026-11-28): it happened on entering the walking Lab, with no computer interaction. May be fixed; will playtest.
 
 ## Playtest 44 (2026-11-28 evening, `feature/playtest-44`): all high, built: please check
 
