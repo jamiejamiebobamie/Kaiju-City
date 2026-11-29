@@ -34,7 +34,8 @@ export const ZOOM_THROUGH = {
     // room: was 1.5 s. The way back keeps its quick 'backMs')
     // (the way back from the game too: the whole push backwards, ~5 s, on the room's picture with its own monitor, not the
     // live one. Jamie, 2026-11-25; was a quick 'backMs' of 1500, sped up)
-    { src: ROOM.src, target: undefined, span: undefined, ms: 5500, backMs: 5500 * 1.7, isBackAsIn: true }
+    // (Jamie, playtest 45: it held too long at the end: 1.5 s shorter, was 5500; the way back as it was)
+    { src: ROOM.src, target: undefined, span: undefined, ms: 4000, backMs: 5500 * 1.7, isBackAsIn: true }
   ],
   // the room's push: in at the window's pace (the first 'catch' of its zoom in the first moments), then a slow, steady
   // glide that eases to a stop at the monitor
@@ -45,7 +46,7 @@ export const ZOOM_THROUGH = {
 // ('isBack': the way back, with each picture's 'backMs' where it has one)
 // the black light's stutters in the push into the room (Jamie, 2026-11-25): when, from the zoom's start (ms into the
 // room's own push, which starts once the city and the window are done)
-const ROOM_FLICKERS_MS = [700, 2400, 4000];
+const ROOM_FLICKERS_MS = [600, 1800, 3000]; // (in the shorter push: playtest 45; was 700, 2400, 4000)
 const getRoomFlickersMs = startMs => {
   const roomStart = startMs + ZOOM_THROUGH.pictures.slice(0, -1).reduce((sum, { ms }) => sum + ms, 0);
   return ROOM_FLICKERS_MS.map(ms => roomStart + ms);

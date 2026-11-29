@@ -117,7 +117,8 @@ export const RadioCall = ({ lines, playerAvatar, teammateAvatar, isResuming, onG
   const entries = script.slice(0, lineIndex + 1)
     .filter(({ choices }) => !choices)
     .map(({ speaker, text }, key) => ({ key, who: speaker == "agent" ? "agent" : speaker, name: speaker == "teammate" ? ((ROSTER.find(({ id }) => id == teammateAvatar) || {}).name || NAMES.teammate) : NAMES[speaker] || (getNamed(speaker) || {}).name, text, avatar: getAvatar(speaker) }));
-  const actions = isChoice ? line.choices.map(choice => ({ text: choice.text, onClick: () => choose(choice) }))
+  // (the first, the question, is Enter's too: Jamie, playtest 45)
+  const actions = isChoice ? line.choices.map((choice, index) => ({ text: choice.text, onClick: () => choose(choice), isEnter: index == 0 }))
     // (no "Change powers" here any more: powers are changed at the Lab. Jamie, playtest 20)
     : isLastLine ? [{ text: "Go!", onClick: onGo, isEnter: true }]
     : [];

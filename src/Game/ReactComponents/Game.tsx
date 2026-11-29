@@ -320,7 +320,7 @@ const getPausedNoticeStyle = isPaused => isPaused ? { visibility: "hidden" as co
 // (at the right, as the other unlock cards: Jamie, playtest 40; in the middle where it'd be over an exit sign)
 const UnlockCard = styled.div`
   position: absolute;
-  bottom: 2cqw; /* (the bottom right, as the other unlock cards: Jamie, playtest 42; was 25% from the top) */
+  bottom: 9cqw; /* (the bottom right, as the other unlock cards: Jamie, playtest 42; was 25% from the top. Higher: Jamie, playtest 45, the trainings' power cards, Haunt and Charm, sat too low; was 2cqw) */
   right: 4cqw;
   z-index: 2147483646;
   display: flex;
@@ -2219,8 +2219,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     if (screen == "agentTalk") {
       gameManager.current.startNewLog(); // a new conversation: the welcome is gone, and the Agent's face and name show again
-      gameManager.current.setPhase(LAB_TALK_PHASE, true);
-      gameManager.current.setPhase(LAB_TALK_HEARD_PHASE, true);
+      gameManager.current.setPhase(LAB_TALK_PHASE, true); // (its "heard" phase, and the computer, once he's said it: GameManager.updateTalks)
       hasHeardLabTalk.current = true;
       return;
     }

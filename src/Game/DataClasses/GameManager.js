@@ -7,7 +7,7 @@ import { SettingsManager } from './SettingsManager';
 import { GameBoardPiecesManager } from './GameBoard/Pieces/GameBoardPiecesManager';
 import { KaijuManager } from './KaijuManager';
 import { GameBoardManager } from './GameBoard/GameBoardManager';
-import { CHARACTER_FEET, CHARACTER_HEIGHT_PX, EXIT_OPEN_PHASE, getSortZIndex, GIANT_STOMP_PHASE, LEVELS, PENINSULA, RIVAL_IN_PHASE, SPARRING, TRAINING_PHASE } from 'Game/DataClasses/Levels/levels';
+import { CHARACTER_FEET, CHARACTER_HEIGHT_PX, EXIT_OPEN_PHASE, getSortZIndex, GIANT_STOMP_PHASE, LAB_TALK_HEARD_PHASE, LAB_TALK_PHASE, LEVELS, PENINSULA, RIVAL_IN_PHASE, SPARRING, TRAINING_PHASE } from 'Game/DataClasses/Levels/levels';
 import { TrainSchedule, TRAIN_HIT } from './TrainSchedule';
 import { GameBoardPieceAgent } from './GameBoard/Pieces/GameBoardPieceAgent';
 import { GameBoardPieceExtra } from './GameBoard/Pieces/GameBoardPieceExtra';
@@ -2730,6 +2730,11 @@ export class GameManager {
     }
 
     updateTalks() {
+        // the Agent's nervous answer said through (Jamie, playtest 45): only now the techs' computer is offered
+        if (this.activePhases.has(LAB_TALK_PHASE) && !this.activePhases.has(LAB_TALK_HEARD_PHASE)) {
+            const isGoing = this.talks.some(({ lines, index, isWaiting, msLeft, isActive }) => isActive() && (index < lines.length || isWaiting || msLeft > 0));
+            if (!isGoing) this.setPhase(LAB_TALK_HEARD_PHASE, true);
+        }
         const talk = this.talks.find(({ lines, index, isActive }) => index < lines.length && isActive());
         if (!talk || talk.isWaiting) return;
         talk.msLeft -= GAME_TICK.pieceMs;

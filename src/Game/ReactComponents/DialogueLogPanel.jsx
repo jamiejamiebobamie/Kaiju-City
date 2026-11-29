@@ -97,7 +97,7 @@ const breakAway = keyframes`
 
 // a glitch in its background now and then (Jamie, 2026-11-24): quick, uneven cuts (his Batman Beyond reference), never
 // on the words: slices of the rectangle thrown sideways in a split of color, and its edge doubled, for a blink each
-const GLITCH_SECONDS = 5.3;
+const GLITCH_SECONDS = 8; // (a third less often: Jamie, playtest 45; was 5.3)
 const glitchSlices = keyframes`
   0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
   61% { opacity: 1; transform: translateX(-1.2cqw); clip-path: inset(22% 0 70% 0); }
@@ -124,7 +124,8 @@ const glitchEdge = keyframes`
   few quick frames each: the panel's rectangle warps out of square (its corners and an edge jagged), misprinted copies
   of it in magenta, cyan and yellow slip off register, a patch of halftone dots flashes. Small, behind the words.
 */
-const POP = { everyMs: [900, 4200], frames: [2, 4], frameMs: [55, 95], warpPct: 2.6, slipCqw: 0.55, colors: ["#ff2fb4", "#21e0ff", "#ffe23d", "#7d5cff"] };
+const POP = { everyMs: [1350, 6300], // (a third less often: Jamie, playtest 45; was 900 to 4200)
+  frames: [2, 4], frameMs: [55, 95], warpPct: 2.6, slipCqw: 0.55, colors: ["#ff2fb4", "#21e0ff", "#ffe23d", "#7d5cff"] };
 const pick = ([low, high]) => low + Math.random() * (high - low);
 const jitter = amount => (Math.random() - 0.5) * 2 * amount;
 // the rectangle out of square: each corner nudged, and one edge with a jag cut in
@@ -614,15 +615,17 @@ const HoloLayer = styled.svg`
 `;
 // (Jamie, playtest 33: the light comes from the projector dome on the casing, lit while the hologram shows; a bright
 // line runs along the cone from the dome to the panel, again and again, the words beamed over)
+// (Jamie, playtest 45: past halfway it speeds up: the first half over 65% of the run, the rest in the last 35%)
 const beamRun = keyframes`
   0% { transform: scale(0.04); opacity: 0; }
   12% { opacity: 1; }
+  65% { transform: scale(0.5); }
   85% { opacity: 1; }
   100% { transform: scale(1); opacity: 0; }
 `;
 const BeamLine = styled.g`
   transform-box: view-box;
-  animation: ${beamRun} 1400ms cubic-bezier(0.5, 0, 0.9, 0.6) infinite; /* (slower and quieter: Jamie, playtest 35; was 520 ms) */
+  animation: ${beamRun} 1400ms linear infinite; /* (slower and quieter: Jamie, playtest 35; was 520 ms) */
 `;
 const HoloCone = ({ panelRef }) => {
   const layerRef = useRef(null);

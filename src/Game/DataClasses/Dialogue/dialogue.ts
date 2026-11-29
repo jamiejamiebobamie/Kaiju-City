@@ -43,7 +43,8 @@ const fill = (text: string, { powerName = '', avatar }: DialogueContext) => fill
 // a radio call's lines, for this player: only those their choices call for, with the blanks filled
 export const getRadioLines = (sceneId: string, context: DialogueContext) => {
   const toRadio = (lines: Array<DialogueLine>) => lines.filter(line => getIsSaid(line, context)).map(line => line.choices
-    ? { choices: line.choices.map(({ text, reply }) => ({ text: fill(text, context), reply: toRadio(reply) })) }
+    // (the question with more to say first, 1 / Enter; the skip straight to the mission after it, 2. Jamie, playtest 45)
+    ? { choices: [...line.choices].sort((a, b) => Number(!(a.reply || []).length) - Number(!(b.reply || []).length)).map(({ text, reply }) => ({ text: fill(text, context), reply: toRadio(reply) })) }
     : { speaker: line.speaker, text: fill(line.text || '', context), ...(line.isAlarm ? { isAlarm: true } : {}) });
   return toRadio(getDialogueScene(sceneId).lines);
 };
