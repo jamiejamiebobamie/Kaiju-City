@@ -47,6 +47,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 4. Playtest 42's bugs (below): built, please check.
 5. Playtest 43 (below): built, please check.
 6. Playtest 44 (below): built, please check.
+7. Playtest 45 (below): being built, in cost order.
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
@@ -194,6 +195,32 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 - Review the dialogue polish in /dialogue (MEDIUM).
 
 ---
+
+## Playtest 45 (2026-11-28 night, `feature/playtest-45`): all high, in order of cost (smallest first)
+
+Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a session is cut off, the next one picks up at the first `[ ]`.
+
+1. [ ] **Glitch** on the dialogue panel a third less often (desktop and touch).
+2. [ ] **Unlock cards higher**: Ghost Girl's power (Rooftop), the Mermaid's power after her sparring match.
+3. [ ] **Radar options swapped**: the question first (1 / Enter), "skip, straight to the mission" second (2). Recruit / Terminate stay as they are.
+4. [ ] **Landing zoom**: ends about 1.5 s sooner in the apartment (desktop).
+5. [ ] **Hologram beam**: its rising line speeds up once past halfway.
+6. [ ] **Check Computer** hidden in the walking Lab until the Agent's nervous line (desktop).
+7. [ ] **Daytime map**: the sun's ball blends into its glint (no hard edge), and is centered; the blue parts of the land tan (pastel / oyster).
+8. [ ] **No more pull-ins at Teleport portals** (the "steering" one; going through stays). **The Aquarium's ground-floor stairs** no longer pull the camera in while you're upstairs.
+9. [ ] **Exit cards clickable** (touch and desktop): a click or tap takes you out.
+10. [ ] **Pause in the Agent's trap** once his talk is done (not multiplayer).
+11. [ ] **After a choice** (Recruit / Terminate): the panel goes and the camera re-centers (desktop).
+12. [ ] **Tile statuses cleared** before each choice scene, and before the teammate's turn in the last Peninsula fight.
+13. [ ] **Peninsula camera**: leans toward the nearest Kaiju, on the land or still in the water.
+14. [ ] **Sewer 2**: wake trails behind walkers and ripples under those standing, as the flooded Aquarium's.
+15. [ ] **Touch picker**: the ability buttons blink round clockwise as the Agent says "Pick 3 abilities."
+16. [ ] **Power order** (all platforms): 1 the main attack, 2 the next (attack, defense or utility), 3 the rest; attack, then defense, then utility, in the order picked, so the buttons stay put between loadouts.
+17. [ ] **An enemy teleporting** (a power or a portal, not the stairs): a nova burst where they land; within 7 tiles of you and on screen, 2.4 s of slow motion.
+18. [ ] **Rooftop**: the far-off sea in the background picture moves (walking and the fight).
+19. [ ] **Aquarium**: the tanks in the background picture move, as the character select's tanks do, more strongly (walking and the fight).
+20. [ ] **Smoother camera** (desktop): when it would jerk about (its pan and zoom changing fast over a short while), it steadies: on the player, zoomed out to a set limit, until things calm down.
+21. [ ] **The walking Lab after the Street** (touch, before playtest 44's changes): a game-stopping bug, needed a reload. To find.
 
 ## Playtest 44 (2026-11-28 evening, `feature/playtest-44`): all high, built: please check
 
