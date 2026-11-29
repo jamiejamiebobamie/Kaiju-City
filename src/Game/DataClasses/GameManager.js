@@ -123,6 +123,8 @@ export const CAMERA_WAY = { nearTiles: 5 };
 */
 export const ALLY_LEASH = { minTiles: 5, defaultViewTiles: 10 };
 
+export const TELEPORT_ALERT = { nearTiles: 7, slowMs: 2400 }; // (an enemy's teleport: onTeleported. Jamie, playtest 45)
+
 export const CAMERA_THREATS = {
   statuses: ['isGhosted', 'isWooded', 'isCold', 'isCharming', 'isSeaGhost'], // powers that chase their target. not Heal.
   kaijuNearRows: 16, // a Kaiju still walking in counts once it is this close to the player, in tile rows
@@ -2427,6 +2429,25 @@ export class GameManager {
         return this.outcomeShot || this.knockShot || this.portalShot || (this.getControlledPiece() && this.getControlledPiece().portalShot) || this.getGhostRingShot(); // the player knocked down by the train: in close on them
     }
 
+    /*
+        An enemy teleporting (its power, or through a portal; not the stairs: Jamie, playtest 45): a nova bursts where it
+        lands, to catch the eye ('novas', drawn by GameBoard's NovaBursts); and if it's within TELEPORT_ALERT.nearTiles of
+        the player, and so on screen, the fight slows a moment (the chase's slow motion, TELEPORT_ALERT.slowMs)
+    */
+    onTeleported = piece => {
+        const player = this.getFocusPiece && this.getFocusPiece();
+        if (!piece || !player || piece.getTeamIndex() == player.getTeamIndex() || !piece.charLocation || this.level.isWalkingLevel) return;
+        this.novas = [...(this.novas || []).filter(({ at }) => Date.now() - at < 2000), { key: `${piece.pieceIndex} ${Date.now()}`, x: piece.charLocation.x, y: piece.charLocation.y, at: Date.now(), color: piece.color || '#ff3df0' }];
+        const tilePx = this.level.grid.colStep * this.level.grid.scale;
+        const tiles = Math.hypot(piece.charLocation.x - player.charLocation.x, piece.charLocation.y - player.charLocation.y) / tilePx;
+        if (tiles <= Math.min(TELEPORT_ALERT.nearTiles, this.viewTileRadius || Infinity) && !this.isChaseSlowed && !this.isSlowMotion && !this.cutscene) {
+            this.gameBoardManager.moveSpeedScale *= CUTSCENE.chaseSlowSpeed;
+            this.isChaseSlowed = true;
+            this.chaseSlowEndsAt = this.accTime + TELEPORT_ALERT.slowMs;
+        }
+        this.notifyBoard();
+    };
+
     getTimeScale = () => {
         return this.timeScale;
     }
@@ -4347,6 +4368,7 @@ export class GameManager {
             getIsClosedTile: this.gameBoardManager.getIsClosedTile,
             getLinkedTile: this.gameBoardManager.getLinkedTile,
             getIsWormholeTile: this.gameBoardManager.getIsWormholeTile,
+            onTeleported: this.onTeleported,
             getCrowdCosts: this.getCrowdCosts,
             getIsOffLimitsTile: (pieceIndex, tileIndex) => {
                 if (!this.catwalkAgent) return false;

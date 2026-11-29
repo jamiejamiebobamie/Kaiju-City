@@ -542,6 +542,7 @@ export class GameBoardPieceBase {
             this.linkRests = this.linkRests || {};
             [this.tileIndex, linkedTile].forEach(({ i, j }) => { this.linkRests[`${i} ${j}`] = (this.accTime || 0) + this.linkRestMs; });
         }
+        const isPortal = this.gameManagerProxy.getIsWormholeTile(this.tileIndex); // (a portal, not the stairs: its nova, below)
         this.gameManagerProxy.useWormhole(this.tileIndex, this.accTime || 0); // a Teleport's wormhole: one trip, then it shuts
         // the player walks through it, in a little scene of its own (GameManager.startPortalWalk)
         if (!this.isNpc && this.gameManagerProxy.startPortalWalk(this, linkedTile)) return true;
@@ -552,6 +553,7 @@ export class GameBoardPieceBase {
         this.moveFromLocation = location;
         this.moveToLocation = location;
         this.isThere = true;
+        if (isPortal) this.gameManagerProxy.onTeleported(this);
         return true;
     }
 
@@ -706,6 +708,7 @@ export class GameBoardPieceBase {
             this.moveFromLocation = teleportLocation;
             this.moveToTiles = [];
             this.isThere = true;
+            this.gameManagerProxy.onTeleported(this); // (an enemy's: a nova where it lands. Jamie, playtest 45)
 
             if (!this.isNpc) {
                 this.gameManagerProxy.resetHightlightedTiles();
