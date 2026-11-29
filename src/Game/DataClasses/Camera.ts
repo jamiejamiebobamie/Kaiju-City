@@ -68,6 +68,14 @@ export const EDGE_CARET = {
 */
 export const TOUCH_BATTLE_CAMERA = { tilesToEdge: 10 };
 
+/*
+  The steady camera (Jamie, playtest 45: still jerky): how fast the camera's wanted zoom and lean are changing is kept as
+  a running average ('agitation': shares of the view, and of the zoom, a second, smoothed over about 'windowMs'). Past
+  'enterAt' it steadies: on the player, in the middle, zoomed out to 'zoomOut' of the usual (not as far as it can go),
+  easing there; once below 'leaveAt' for 'holdMs', it goes back to its usual ways.
+*/
+export const STEADY_CAMERA = { windowMs: 700, enterAt: 1.6, leaveAt: 0.6, holdMs: 1500, zoomOut: 0.85, ease: 0.06 };
+
 export class Camera {
   x = 0; // top-left corner of the view, in world pixels
   y = 0;
@@ -82,6 +90,10 @@ export class Camera {
   private worldHeight: number;
   private isTouch: boolean;
   private isFixed: boolean;
+  private agitation = 0; // (STEADY_CAMERA)
+  private isSteady = false;
+  private calmSinceMs = 0;
+  private lastWant: { zoom: number; leanX: number; leanY: number; atMs: number } | undefined;
 
   constructor({ viewWidth, viewHeight, worldWidth, worldHeight, zoom, isTouch = false, isFixed = false }: CameraProps) {
     this.isTouch = isTouch;
@@ -165,7 +177,35 @@ export class Camera {
     const spanY = Math.max(...team.map(({ y }) => y)) - Math.min(...team.map(({ y }) => y));
     const usedTeamView = 1 - CAMERA.allies.margin * 2;
     const allyZoom = near.length ? Math.max(Math.min((this.viewPxWidth * usedTeamView) / Math.max(spanX, 1), (this.viewPxHeight * usedTeamView) / Math.max(spanY, 1), topZoom), baseZoom * CAMERA.allies.zoomOut) : topZoom;
-    const targetZoom = Math.max(Math.min(lookZoom, enemyZoom, allyZoom), this.minZoom);
+    let targetZoom = Math.max(Math.min(lookZoom, enemyZoom, allyZoom), this.minZoom);
+    // (how fast what it wants is changing: STEADY_CAMERA)
+    const nowMs = typeof performance != 'undefined' ? performance.now() : Date.now();
+    const wantLeanX = enemy && !isClose ? (enemy.x - player.x) / 2 : 0;
+    const wantLeanY = enemy && !isClose ? (enemy.y - player.y) / 2 : 0;
+    if (this.lastWant && nowMs > this.lastWant.atMs) {
+      const seconds = Math.max((nowMs - this.lastWant.atMs) / 1000, 1 / 60); // (no less than a frame: updates close together aren't a jolt)
+      const rate = (Math.abs(wantLeanX - this.lastWant.leanX) / this.viewWidth + Math.abs(wantLeanY - this.lastWant.leanY) / this.viewHeight + Math.abs(targetZoom - this.lastWant.zoom) / this.zoom) / seconds;
+      const keep = Math.exp(-(nowMs - this.lastWant.atMs) / STEADY_CAMERA.windowMs);
+      this.agitation = this.agitation * keep + rate * (1 - keep);
+    }
+    this.lastWant = { zoom: targetZoom, leanX: wantLeanX, leanY: wantLeanY, atMs: nowMs };
+    if (!this.isSteady && !isClose && this.agitation > STEADY_CAMERA.enterAt) {
+      this.isSteady = true;
+      this.calmSinceMs = 0;
+    } else if (this.isSteady) {
+      if (this.agitation >= STEADY_CAMERA.leaveAt || isClose) this.calmSinceMs = 0;
+      else if (!this.calmSinceMs) this.calmSinceMs = nowMs;
+      else if (nowMs - this.calmSinceMs >= STEADY_CAMERA.holdMs) this.isSteady = false;
+    }
+    if (this.isSteady && !isClose) {
+      targetZoom = Math.max(this.baseZoom * zoomShare * STEADY_CAMERA.zoomOut, this.minZoom);
+      this.setZoom(this.zoom + (targetZoom - this.zoom) * STEADY_CAMERA.ease);
+      const toX = this.getClamped(player.x - this.viewWidth / 2, this.viewWidth, this.worldWidth);
+      const toY = this.getClamped(player.y - this.viewHeight / 2, this.viewHeight, this.worldHeight);
+      this.x += (toX - this.x) * STEADY_CAMERA.ease * 2;
+      this.y += (toY - this.y) * STEADY_CAMERA.ease * 2;
+      return;
+    }
     const maxStep = this.zoom * (isClose ? CAMERA.tense.maxZoomStep : this.isTouch ? CAMERA.touch.maxZoomStep : CAMERA.maxZoomStep);
     this.setZoom(this.zoom + Math.max(Math.min(targetZoom - this.zoom, maxStep), -maxStep));
 

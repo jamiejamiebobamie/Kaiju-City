@@ -223,8 +223,10 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
 18. [b] **Rooftop**: the far-off sea in the background picture moves (walking and the fight).
 19. [b] **Aquarium**: the tanks in the background picture move, as the character select's tanks do, more strongly (walking and the fight).
    > Claude (18, 19): drifting light, glints on the sea, bubbles in the tanks (till the glass shatters). Placed from the pictures' pixels, not yet seen running: tell me if any sits off the water. Tuning: `WATER_LOOK` in GameBoard/SceneElements.jsx; the shapes in levels.ts ('seaLife', 'tankLife').
-20. [ ] **Smoother camera** (desktop): when it would jerk about (its pan and zoom changing fast over a short while), it steadies: on the player, zoomed out to a set limit, until things calm down.
+20. [b] **Smoother camera** (desktop): when it would jerk about (its pan and zoom changing fast over a short while), it steadies: on the player, zoomed out to a set limit, until things calm down.
+   > Claude: it keeps a running average of how fast its wanted lean and zoom change (over about 0.7 s). Past a threshold it eases onto you, at 85% of the usual zoom, and holds there till it's been calm for 1.5 s. Tuning: `STEADY_CAMERA` in DataClasses/Camera.ts (enterAt, leaveAt, holdMs, zoomOut).
 21. [ ] **The walking Lab after the Street** (touch, before playtest 44's changes): a game-stopping bug, needed a reload. To find.
+   > Claude: not found yet. Playtest 43 took away the likeliest cause on touch (the Agent's computer, which a phone couldn't leave). If it happens again on the newest build, please note what was on screen and the last thing you tapped (a screenshot helps most).
 
 ## Playtest 44 (2026-11-28 evening, `feature/playtest-44`): all high, built: please check
 
