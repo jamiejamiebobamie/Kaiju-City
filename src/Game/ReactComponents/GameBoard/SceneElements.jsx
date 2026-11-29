@@ -832,9 +832,9 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
       // a map site's word, under (or over) its icon
       if (type == "mapLabel") return <MapLabel key={id} $isOver={element.isOver} style={{ left: `${x}px`, top: `${y}px`, zIndex: style.zIndex, willChange: style.willChange }}>{element.text}</MapLabel>;
       if (type == "door") {
-        // a sign, not a button: the team has to walk there
+        // a sign, and a button too: walking there or a click or tap on it takes the team out (Jamie, playtest 45)
         const signY = element.touchY !== undefined && getIsTouchLayout() ? y + element.touchY - element.y : y;
-        return <DoorElement key={id} as="div" data-exit-sign style={{ left: `${x}px`, top: `${signY}px`, zIndex: SIGN_Z }}><DoorIcon className="fa fa-sign-out" />{element.label}</DoorElement>;
+        return <DoorElement key={id} as="div" data-exit-sign data-scene-button role="button" onClick={() => onHotspot("exitSign")} style={{ left: `${x}px`, top: `${signY}px`, zIndex: SIGN_Z, pointerEvents: "auto", cursor: "pointer" }}><DoorIcon className="fa fa-sign-out" />{element.label}</DoorElement>;
       }
       if (type == "speech") return isDialogueLog ? null : <SpeechBubble key={id} element={element} style={style} />;
       if (type == "part") {

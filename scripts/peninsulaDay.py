@@ -8,8 +8,12 @@ Writes public/Map-day.gif, public/levels/peninsula-water-tile-day.gif and public
 """
 from PIL import Image
 
-MOON = {"x": 405, "y": 502, "rx": 66, "ry": 64}
-SUN_BALL = {"radius": 0.5, "soft": 0.08, "color": (255, 249, 218)}  # (a share of the glint's radius)  # (the moon's reflection, in Map.gif's pixels)
+MOON = {"x": 400, "y": 508, "rx": 66, "ry": 64}  # (on the moon's own middle, measured: Jamie, playtest 45 asked; was 405, 502)
+# (a share of the glint's radius: the ball's color whole to 'inner', blending into the glint by 'outer'. Jamie, playtest 45:
+# a gradient, no hard edge; was a disc of 0.5 with a 0.08 edge)
+SUN_BALL = {"inner": 0.18, "outer": 0.78, "color": (255, 249, 218)}
+LAND_UNDER_CITY = (8, 38, 69)  # (night's land under the city grid: made sea-blue by mistake. Tan now, as Jamie asked)
+LAND_TAN = (226, 211, 182)  # (the moon's reflection, in Map.gif's pixels)
 
 
 def clamp(v):
@@ -43,8 +47,11 @@ def to_day(c, x=None, y=None, has_moon=False):
             # (Jamie, playtest 44) the sun's ball in the middle: half the glint's radius, a paler, brighter yellow, its edge
             # soft over SUN_BALL['soft'] of the radius; the glint round it as it was
             r = d ** 0.5
-            ball = max(0.0, min(1.0, (SUN_BALL["radius"] - r) / SUN_BALL["soft"] + 0.5))
-            return lerp(glint, SUN_BALL["color"], ball)
+            t = max(0.0, min(1.0, (SUN_BALL["outer"] - r) / (SUN_BALL["outer"] - SUN_BALL["inner"])))
+            return lerp(glint, SUN_BALL["color"], t * t * (3 - 2 * t))
+    if c == LAND_UNDER_CITY:
+        # (but for the few specks of it round the moon, out at sea)
+        return day_water(r, g, b) if x is not None else LAND_TAN
     if lum < 14:  # the open sea (black at night)
         return day_water(r, g, b)
     if r > 200 and g > 90:  # the glowing roads

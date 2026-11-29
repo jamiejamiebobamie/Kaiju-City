@@ -207,10 +207,11 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
 5. [b] **Hologram beam**: its rising line speeds up once past halfway.
 6. [b] **Check Computer** hidden in the walking Lab until the Agent's nervous line (desktop).
    > Claude: it shows once his answer's been said through. (While he says it, "What is this?" stays shown as before.)
-7. [ ] **Daytime map**: the sun's ball blends into its glint (no hard edge), and is centered; the blue parts of the land tan (pastel / oyster).
-8. [ ] **No more pull-ins at Teleport portals** (the "steering" one; going through stays). **The Aquarium's ground-floor stairs** no longer pull the camera in while you're upstairs.
-9. [ ] **Exit cards clickable** (touch and desktop): a click or tap takes you out.
-10. [ ] **Pause in the Agent's trap** once his talk is done (not multiplayer).
+7. [b] **Daytime map**: the sun's ball blends into its glint (no hard edge), and is centered; the blue parts of the land tan (pastel / oyster).
+8. [b] **No more pull-ins at Teleport portals** (the "steering" one; going through stays). **The Aquarium's ground-floor stairs** no longer pull the camera in while you're upstairs.
+9. [b] **Exit cards clickable** (touch and desktop): a click or tap takes you out.
+   > Claude: the doors' signs ("Back to map", "Go To Peninsula", "Escape!"), once open. A map walk's sites still need walking to.
+10. [b] **Pause in the Agent's trap** once his talk is done (not multiplayer).
 11. [ ] **After a choice** (Recruit / Terminate): the panel goes and the camera re-centers (desktop).
 12. [ ] **Tile statuses cleared** before each choice scene, and before the teammate's turn in the last Peninsula fight.
 13. [ ] **Peninsula camera**: leans toward the nearest Kaiju, on the land or still in the water.

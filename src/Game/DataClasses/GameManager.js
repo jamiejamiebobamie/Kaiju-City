@@ -922,11 +922,17 @@ export class GameManager {
         // (not the player's own Teleport's portals: no zoom in on those. Jamie, mobile playtest 1 M5, put back in playtest 42)
         const ownEnds = new Set(board.getWormholes().filter(({ ownerIndex }) => ownerIndex !== undefined && ownerIndex == player.pieceIndex).flatMap(({ from, to }) => [`${from.i} ${from.j}`, `${to.i} ${to.j}`]));
         let nearest;
+        const rowPx = this.level.grid.rowStep * this.level.grid.scale;
         board.linkedTiles.forEach((_, key) => {
             const [i, j] = key.split(' ').map(Number);
             if (ownEnds.has(key)) return;
+            // (no portal at all, anyone's: the pull-in to steer into one didn't work. Jamie, playtest 45. The stairs only)
+            if (board.getIsWormholeTile({ i, j })) return;
             if (isUpstairs && !this.getIsTopFloor({ i, j })) return;
             const spot = board.getCharXAndYFromTileIndex({ i, j });
+            // (the Aquarium: never a way well below where they stand: from the walkway by the middle stairs, not counted as
+            // upstairs, the ground floor's stairs pulled the camera in. Jamie, playtest 45)
+            if (this.level.aquariumFlood && spot.y > player.charLocation.y + 1.5 * rowPx) return;
             const tiles = Math.hypot(spot.x - player.charLocation.x, spot.y - player.charLocation.y) / tilePx;
             if (tiles <= CAMERA_WAY.nearTiles && (!nearest || tiles < nearest.tiles)) nearest = { key: `way ${key}`, charLocation: spot, tiles };
         });
@@ -3987,7 +3993,7 @@ export class GameManager {
             this.reachedSite = site;
             return true;
         }
-        if (exit && this.activePhases.has(EXIT_OPEN_PHASE) && this.getIsPlayerNear(exit.spot, exit.nearRows)) return true;
+        if (exit && this.activePhases.has(EXIT_OPEN_PHASE) && (this.isExitChosen || this.getIsPlayerNear(exit.spot, exit.nearRows))) return true; // ('isExitChosen': its sign clicked)
         // the recruit's training, once offered: its spot starts it (Game.tsx)
         if (this.level.training && this.activePhases.has(TRAINING_PHASE) && this.getIsPlayerNear(this.level.training.spot)) {
             this.isTrainingChosen = true;

@@ -2213,6 +2213,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   const openLabScreen = screen => {
+    // a scene's exit sign clicked or tapped: out, as walking to it does (Jamie, playtest 45)
+    if (screen == "exitSign") {
+      if (gameManager.current && !gameManager.current.cutscene) gameManager.current.isExitChosen = true;
+      return;
+    }
     if (screen == "exit") {
       fadeOutThen(leaveLevel); // (no clouds: only the landing and the walking Peninsula's ways into scenes have them: Jamie)
       return;
@@ -2380,6 +2385,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // (the controls no longer pop up at the first fight: Jamie, playtest 21. an image version is on the backlog; the
   // Controls button still opens them)
 
+  // (the Agent's trap, once his talk's done: it can be paused, the walking Lab's other scenes can't. Jamie, playtest 45)
+  const isUnpausableWalk = !!level.isWalkingLevel && !(level.trap && !isCutscene && !isTalking);
   const handleClickPause = () => {
     if (isShowingControls) {
       closeControls();
@@ -2391,7 +2398,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     if (!gameManager.current || winner !== null || multiplayer) return; // (multiplayer never pauses: Jamie)
     // (no pause in the walking Lab, nor on a picker or the vat over it, nor before a game: their Esc is their own. Jamie, playtest 39)
-    if (level.isWalkingLevel || labScreen || !isPlayingGame) return;
+    if (isUnpausableWalk || labScreen || !isPlayingGame) return;
 
     gameManager.current.togglePauseGame();
     publishGameUi(gameManager.current.getUiState());
@@ -2412,7 +2419,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       return;
     }
     const gm = gameManager.current;
-    if (gm && !gameUiStore.isPaused && winner === null && !multiplayer && !level.isWalkingLevel && !labScreen && isPlayingGame) {
+    if (gm && !gameUiStore.isPaused && winner === null && !multiplayer && !isUnpausableWalk && !labScreen && isPlayingGame) {
       gm.togglePauseGame();
       publishGameUi(gm.getUiState());
       isMenuPaused.current = 'game';
@@ -3149,7 +3156,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           )}
           <GameFrame data-game-frame $shift={monitorShift == 'out' ? 'out' : undefined} style={!isTouch ? undefined : labScreen == "colors" ? getTouchVatFrameStyle() : getTouchFrameStyle()}>
             <PlayWindow isPoweredOn={isMonitorOn} playWindow={isTouch ? touchWindow : gameWindow} isBare={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={isAdjustingWindow} isOpen={isTouch ? false : isWindowOpen} isCut={!!recruitScene} isSiren={!!level.kaijuEntry && winner === null && !isPaused} buttons={!isEditingTiles && !isTouch && getBezelButtons({
-              isPauseOff: winner !== null || !!multiplayer || !!level.isWalkingLevel, // (no pause in the walking Lab: Jamie, playtest 39)
+              isPauseOff: winner !== null || !!multiplayer || isUnpausableWalk, // (no pause in the walking Lab: Jamie, playtest 39; but the trap's chase: playtest 45)
               // the objective's display: always there (Jamie), running the objective, or the Kaiju count
               ticker: !isWindowOpen && (gameManager.current && gameManager.current.getMultiplayerScore
                 // (defense: each side's Kaiju, on the casing's display: Jamie)
