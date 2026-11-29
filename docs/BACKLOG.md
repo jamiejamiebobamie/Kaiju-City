@@ -217,8 +217,8 @@ Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a s
    > Claude: they were cleared before the choice already, but the tiles' drawing wasn't told, so they stayed on screen; and a power still spreading could put some back. Now it's told, and the field's cleared twice more over the next 1.5 s.
 13. [b] **Peninsula camera**: leans toward the nearest Kaiju, on the land or still in the water.
 14. [b] **Sewer 2**: wake trails behind walkers and ripples under those standing, as the flooded Aquarium's.
-15. [ ] **Touch picker**: the ability buttons blink round clockwise as the Agent says "Pick 3 abilities."
-16. [ ] **Power order** (all platforms): 1 the main attack, 2 the next (attack, defense or utility), 3 the rest; attack, then defense, then utility, in the order picked, so the buttons stay put between loadouts.
+15. [b] **Touch picker**: the ability buttons blink round clockwise as the Agent says "Pick 3 abilities."
+16. [b] **Power order** (all platforms): 1 the main attack, 2 the next (attack, defense or utility), 3 the rest; attack, then defense, then utility, in the order picked, so the buttons stay put between loadouts.
 17. [ ] **An enemy teleporting** (a power or a portal, not the stairs): a nova burst where they land; within 7 tiles of you and on screen, 2.4 s of slow motion.
 18. [ ] **Rooftop**: the far-off sea in the background picture moves (walking and the fight).
 19. [ ] **Aquarium**: the tanks in the background picture move, as the character select's tanks do, more strongly (walking and the fight).

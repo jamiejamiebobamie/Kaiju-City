@@ -2017,6 +2017,14 @@ export const AbilityPicker = ({
     return getHasTamagotchiIntroduced();
   });
   const isPendantsLive = isTouch || wasIntroduced || pendantFlash > 0;
+  // (a touch screen's: the unpicked pendants blink round clockwise as the Agent's panel says "Pick 3 abilities.", as the
+  // picker opens and whenever it's said again. Jamie, playtest 45)
+  const isAskingForThree = isTouch && pickedAbilities.length < 3;
+  useEffect(() => {
+    if (!isAskingForThree) return;
+    const timer = setTimeout(() => setPendantFlash(count => count + 1), 600);
+    return () => clearTimeout(timer);
+  }, [isAskingForThree]);
   isPendantsLiveRef.current = isPendantsLive; // each "Pick three abilities": the unpicked pendants flash in turn // each power's casts in the class battle, by element: its icon blinks on each
   const isArenaShowing = !!playerClass;
   useLayoutEffect(() => {

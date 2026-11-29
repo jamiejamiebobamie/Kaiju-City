@@ -160,7 +160,8 @@ describe('abilities', () => {
     const game = makeGame({ abilities: ['Glass', 'Ice', 'Water'] });
     const { gm, player } = game;
     const input = gm.getPlayerInputHandler();
-    input.usePlayerAbilityFromIndex(0, 1000);
+    // (the attacks first, then the Teleport, a utility: playtest 45's order)
+    input.usePlayerAbilityFromIndex(player.abilities.findIndex(ability => ability.gameBoardPieceAbilityData.element == 'glass'), 1000);
     expect(player.shouldTeleport).toBe(true);
     player.moveToTiles = [{ i, j: j + 1 }, { i, j: j + 2 }];
     player.accTime = 1000; // (its clock, as a move gives it: the wormhole's time is from it)

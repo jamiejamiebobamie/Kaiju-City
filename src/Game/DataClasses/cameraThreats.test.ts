@@ -33,14 +33,15 @@ describe('what the enemy zoom also looks toward', () => {
     expect(gm.getCameraThreats(player)).toEqual([]);
   });
 
-  it('a Kaiju not yet on the board, once it is near the player', () => {
+  // (the Peninsula's Kaiju fights count one however far: playtest 45. Elsewhere, only once near)
+  it('a Kaiju not yet on the board: on the Peninsula however far (playtest 45)', () => {
     const { gm, player } = makeGame();
     gm.kaijuManager.addKaijuPiece(gm.accTime);
     const kaiju = gm.getPieces().find(piece => piece.avatar == 'kaiju' && !piece.isOnTiles);
     expect(kaiju.isOnTiles).toBe(false);
     const rowPx = gm.level.grid.rowStep * gm.level.grid.scale;
     kaiju.charLocation = { x: player.charLocation.x, y: player.charLocation.y + (CAMERA_THREATS.kaijuNearRows + 4) * rowPx };
-    expect(gm.getCameraThreats(player)).toEqual([]);
+    expect(gm.getCameraThreats(player).map(({ key }) => key)).toEqual(gm.level.kaijuEntry ? [`piece ${kaiju.pieceIndex}`] : []);
     kaiju.charLocation = { x: player.charLocation.x, y: player.charLocation.y + (CAMERA_THREATS.kaijuNearRows - 4) * rowPx };
     expect(gm.getCameraThreats(player).map(({ key }) => key)).toEqual([`piece ${kaiju.pieceIndex}`]);
   });

@@ -78,8 +78,20 @@ export class SettingsManager {
         return this.playerChosenAbilityElements;
     }
 
+    /*
+        The powers' order on 1, 2, 3 (Jamie, playtest 45): the attacks first, then the defenses, then the rest (escape, heal),
+        each kind in the order they were picked, so the buttons stay put from one loadout to the next
+    */
     setSortedPlayerChosenAbilityElementsString(abilityElements) {
-        this.playerChosenAbilityElements = abilityElements;
+        if (!Object.keys(this.abilityAndTileStatusData || {}).length) this.initAbilityStatusData(); // (the picker's picks come before any game)
+        const getRank = element => {
+            const data = Object.values(this.abilityAndTileStatusData || {}).find(ability => ability.getElementUppercase && element == ability.getElementUppercase());
+            const types = (data && data.type) || [];
+            return types.includes("offensive") ? 0 : types.includes("defensive") ? 1 : 2;
+        };
+        this.playerChosenAbilityElements = (abilityElements || []).map((element, order) => ({ element, order, rank: getRank(element) }))
+            .sort((a, b) => a.rank - b.rank || a.order - b.order)
+            .map(({ element }) => element);
     }
 
     getPlayerChosenAbilities() {
