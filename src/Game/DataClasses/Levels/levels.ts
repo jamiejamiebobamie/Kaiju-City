@@ -276,6 +276,7 @@ export type LevelConfig = {
   tileTone: TileTone;
   phaseTileTones?: Record<string, TileTone>; // phases that change the floor enough to need another tone
   flood?: { phase: string; top: number };
+  wakes?: { top: number }; // wake trails and standing ripples below 'top' (scene px), without the flood's slowing (Sewer 2: Jamie, playtest 45)
   kaijuEntry?: {
     perimeterTiles: Array<TileIndex>; // the tiles Kaiju walk onto the board from
     bounds: { minX: number; minY: number; maxX: number; maxY: number }; // where they start
@@ -907,7 +908,7 @@ const LEVEL_BUILDERS: Record<string, (file) => LevelConfig> = {
     const level = { ...buildLevel(file, 'Sewer 1', '#7a8a3a', [], true), ...SEWER1_SCENE, hasRecruitFollowers: true, isDepowered: true };
     return { ...level, sceneElements: [...level.sceneElements, ...SEWER1_TALK], exit: { spot: { x: 250, y: 430 }, afterMs: Infinity, afterPhase: 'deeperShown' }, walkIn: SEWER1_WALK_IN };
   },
-  sewer2: file => ({ ...buildLevel(file, 'Sewer 2', '#7a8a3a', [], true), ...SEWER2_SCENE, hasRecruitFollowers: true, isDepowered: true }),
+  sewer2: file => ({ ...buildLevel(file, 'Sewer 2', '#7a8a3a', [], true), ...SEWER2_SCENE, hasRecruitFollowers: true, isDepowered: true, wakes: { top: 0 } }),
   street: file => ({
     ...buildLevel(file, 'Street', '#7a8a3a', [], true),
     ...STREET_SCENE,

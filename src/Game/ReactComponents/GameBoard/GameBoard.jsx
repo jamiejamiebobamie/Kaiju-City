@@ -764,7 +764,9 @@ const ENEMY_FOCUS = {
 
 // the targets are made fresh each update: one is followed by its key.
 // anything chasing the player comes first (Jamie): the camera goes to it at once, and the enemies wait until it is gone.
-const makeEnemyFocus = () => {
+// (the Peninsula's Kaiju fights: quicker to turn to the nearest Kaiju, in the water or on the land: Jamie, playtest 45)
+const KAIJU_FOCUS = { closerBy: 0.12, holdMs: 300 };
+const makeEnemyFocus = (focus = ENEMY_FOCUS) => {
   let currentKey;
   let challengerKey;
   let challengerSinceMs = 0;
@@ -779,13 +781,13 @@ const makeEnemyFocus = () => {
       return closest;
     }
     const getDistance = ({ charLocation: { x, y } }) => Math.hypot(x - player.charLocation.x, y - player.charLocation.y);
-    const isClearlyCloser = closest.key != current.key && getDistance(closest) < getDistance(current) * (1 - ENEMY_FOCUS.closerBy);
+    const isClearlyCloser = closest.key != current.key && getDistance(closest) < getDistance(current) * (1 - focus.closerBy);
     if (!isClearlyCloser) {
       challengerKey = undefined;
     } else if (closest.key != challengerKey) {
       challengerKey = closest.key;
       challengerSinceMs = nowMs;
-    } else if (nowMs - challengerSinceMs >= ENEMY_FOCUS.holdMs) {
+    } else if (nowMs - challengerSinceMs >= focus.holdMs) {
       currentKey = closest.key;
       challengerKey = undefined;
       return closest;
@@ -1003,7 +1005,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
     let pullMs = WIDE_SHOT.pullMs;
     let pullEase = "ease-in-out";
     let isCutting = false; // the camera is already there when the shot starts
-    const pickEnemy = makeEnemyFocus();
+    const pickEnemy = makeEnemyFocus(level.kaijuEntry ? KAIJU_FOCUS : ENEMY_FOCUS);
     let leftPanShare = 0; // the walking scene's pan to its left edge (level.coverPanLeftX), eased in and out
     let rightPanShare = 0; // the same to its right edge (level.coverPanRightX)
     let talkShare = 0; // the walking scene's look along a talk (getTalkLookSpot), eased in and out
@@ -1501,7 +1503,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
         <WorldContent style={{ left: `${contentOffset.x}px`, top: `${contentOffset.y}px` }}>
           {/* canvases are sized from the zoom, which means nothing until the frame has been measured */}
           {isFrameMeasured && <TileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}
-          {isFrameMeasured && <WakeCanvas gameManager={gameManager} level={level} zoom={closeCamera.zoom} isActive={!!level.flood && activePhases.includes(level.flood.phase)} />}
+          {isFrameMeasured && <WakeCanvas gameManager={gameManager} level={level} zoom={closeCamera.zoom} isActive={(!!level.flood && activePhases.includes(level.flood.phase)) || !!level.wakes} />}
           {piecesComponents}
           {deathPiecesComponents}
           <GiantKaijuLayer gameManager={gameManager} level={level} />

@@ -970,9 +970,11 @@ export class GameManager {
             });
         }
         // Kaiju not on the board yet, but near
-        const nearPx = CAMERA_THREATS.kaijuNearRows * this.getGhostRowPx();
+        // (the Peninsula's Kaiju fights: any coming in, however far, so the nearest is followed whether in the water or on
+        // the land. Jamie, playtest 45)
+        const nearPx = this.level.kaijuEntry ? Infinity : CAMERA_THREATS.kaijuNearRows * this.getGhostRowPx();
         this.getPieces().forEach(piece => {
-            if (piece.avatar != 'kaiju' || piece.isGiant || piece.isDead || piece.isOnTiles || !piece.charLocation) return;
+            if (piece.avatar != 'kaiju' || piece.isGiant || piece.isDead || piece.isOnTiles || !piece.charLocation || piece.isVisible === false) return;
             if (Math.hypot(piece.charLocation.x - player.charLocation.x, piece.charLocation.y - player.charLocation.y) <= nearPx) {
                 threats.push({ key: `piece ${piece.pieceIndex}`, charLocation: piece.charLocation });
             }

@@ -34,7 +34,9 @@ const StyledCanvas = styled.canvas`
 
 export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
   const canvasRef = useRef(null);
-  const { world, grid, flood } = level;
+  // (a level's 'wakes' too, as the flood's water but never slowing anyone: Sewer 2. Jamie, playtest 45)
+  const { world, grid } = level;
+  const flood = level.flood || level.wakes;
 
   useEffect(() => {
     if (!isActive) return;
@@ -48,6 +50,7 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
     const rowHeight = grid.rowStep * grid.scale;
     const lastSpots = new Map();
     const nextStillAt = new Map(); // (each standing piece's next ring, in the choice scene)
+    const stillSpots = new Map(); // (where each was last frame: standing still, or not)
     let wakes = [];
     let frameRef;
 
@@ -68,13 +71,21 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
         if (y < flood.top) return;
         wakes.push({ piece, x, y, angle: Math.atan2(y - last.y, x - last.x), startMs: nowMs });
       });
-      // the choice scene: a ring from under each one standing in the water, every few seconds, each on their own beat
-      if (!gameManager.recruitScene) {
+      // the choice scene: a ring from under each one standing in the water, every few seconds, each on their own beat;
+      // a 'wakes' level (Sewer 2): under anyone standing still, any time
+      if (!gameManager.recruitScene && !level.wakes) {
         nextStillAt.clear();
         return;
       }
       gameManager.getPieces().forEach(piece => {
         if (piece.isDead || piece.isVisible === false || !piece.charLocation) return;
+        const still = stillSpots.get(piece);
+        const isStill = !!still && Math.abs(still.x - piece.charLocation.x) < 0.5 && Math.abs(still.y - piece.charLocation.y) < 0.5;
+        stillSpots.set(piece, { ...piece.charLocation });
+        if (!gameManager.recruitScene && !isStill) {
+          nextStillAt.delete(piece);
+          return;
+        }
         const x = piece.charLocation.x - grid.charOffsetX * grid.scale;
         const y = piece.charLocation.y - grid.charOffsetY * grid.scale;
         if (y < flood.top) return;
@@ -145,6 +156,6 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
     };
   }, [gameManager, level, isActive, zoom]);
 
-  if (!flood) return null;
+  if (!flood) return null; // (the flood's, or a 'wakes' level's)
   return <StyledCanvas ref={canvasRef} style={{ width: `${world.width}px`, height: `${world.height}px` }} />;
 };
