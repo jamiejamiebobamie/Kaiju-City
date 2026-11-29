@@ -30,6 +30,7 @@ import { getTorsoSpot, startRagdoll, stepRagdoll } from './Ragdoll';
 import { DIALOGUE, getIsClickThrough, getIsDialogueLog } from './DialogueLog';
 import { getIsSpacing } from './SpacingTest';
 import { getMusicCue } from './musicCue';
+import { getIsTouchLayout } from 'Utils/device';
 import { playSfx } from 'Utils/sfx';
 import { playMusicSting } from 'Utils/music';
 
@@ -665,7 +666,8 @@ export class GameManager {
     // (not after sparring: the sign opens there again, and they'd be standing on it)
     getTrainingReturnTiles() {
         const outcome = this.trainingOutcome;
-        if (!outcome || outcome.isSparring || !this.level.training) return undefined;
+        // (a touch screen's: back from sparring too, in the middle, not by the way in, behind the stick. Jamie, playtest 44)
+        if (!outcome || (outcome.isSparring && !getIsTouchLayout()) || !this.level.training) return undefined;
         return [this.gameBoardManager.getClosestWalkableTileToLocation(this.level.training.spot)];
     }
 
@@ -2794,7 +2796,9 @@ export class GameManager {
             // at the player. Jamie, mobile playtest 1)
             const getArrivalSpeech = () => {
                 const { x, y } = teammate.charLocation;
-                return { name: this.getTeammateName(), text: ARRIVAL_LINE, x, y: y - CUTSCENE.recruitSpeechRows * rowStep * scale, isShout: true, speakerIndex: teammate.pieceIndex };
+                // (flipped on the map's right half, as every other balloon: unflipped it ran past the edge, and was pushed back
+                // inside, its tail and all, a good way off the speaker. Jamie, playtest 44)
+                return { name: this.getTeammateName(), text: ARRIVAL_LINE, x, y: y - CUTSCENE.recruitSpeechRows * rowStep * scale, isShout: true, speakerIndex: teammate.pieceIndex, isFlipped: x > this.level.world.width / 2 };
             };
             steps.push(
                 { shot: heldShot, arrivals: [{ piece: teammate, startTile: getTile(CUTSCENE.arrivalTeammateStart) }] },
@@ -3252,9 +3256,14 @@ export class GameManager {
         const isSparring = !!this.level.rival.isSparring;
         const name = isSparring ? this.getTeammateName() : ROSTER.find(({ id }) => id == rival.avatar).name;
         const text = isSparring ? getDialogueLine('sparring.start').text : getKeyedLines('training.start')[rival.avatar];
+        // (a touch screen's: in close on them as they speak, as back from a training win. Jamie, playtest 44: the whole
+        // battleground, and they and their balloon tiny in it)
+        const rowPx = this.getGhostRowPx();
+        const onThem = { point: { x: rival.charLocation.x, y: rival.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * CUTSCENE.outcomeZoomScale * TRAINING_RETURN.talkZoomShare, isPeninsulaSized: true, panMs: CUTSCENE.pullInMs };
+        const talkShot = getIsTouchLayout() ? onThem : { isWide: true };
         this.startCutscene([
-            { shot: { isWide: true }, ms: CUTSCENE.pullInMs },
-            { shot: { isWide: true }, ms: getSpeechMs(text), speech: { ...this.getSpeechOver(rival, name, text), isShout: true } },
+            { shot: talkShot, ms: CUTSCENE.pullInMs },
+            { shot: talkShot, ms: getSpeechMs(text), speech: { ...this.getSpeechOver(rival, name, text), isShout: true } },
             { shot: { isWide: true }, ms: 0, onStart: () => this.updateRival() }
         ]);
     }
@@ -3841,7 +3850,7 @@ export class GameManager {
         const { name, text } = getDialogueLine(joinScene);
         const { rowStep, scale } = this.level.grid;
         const focus = { x: spot.x, y: spot.y - CUTSCENE.shotHeadRows * rowStep * scale };
-        const speech = { name, text, avatar: id, x: spot.x, y: spot.y - 4 * rowStep * scale, focus, isShout: true };
+        const speech = { name, text, avatar: id, x: spot.x, y: spot.y - 4 * rowStep * scale, focus, isShout: true, isFlipped: spot.x > this.level.world.width / 2 };
         const shot = { point: focus, zoomScale: DIALOGUE.speakerZoomScale, isCover: true };
         this.startCutscene([
             { shot, ms: CUTSCENE.pullInMs },

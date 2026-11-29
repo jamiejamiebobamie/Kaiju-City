@@ -34,6 +34,39 @@ const getHoldMs = text => {
   return Math.min(holdMs, RADIO_LOOK.maxHoldMs);
 };
 
+/*
+  A touch screen's call (Jamie, playtest 44: its answers' big words filled the panel): the answers, and Go!, are a column
+  of buttons across the foot of the radar, not in the panel
+*/
+const TouchAnswers = styled.div`
+  position: absolute;
+  left: 2.5dvh;
+  right: 2.5dvh;
+  bottom: max(2.5dvh, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6dvh;
+`;
+const TouchAnswer = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2.2dvh 3dvh;
+  font-family: gameboy;
+  font-size: 4.2dvh;
+  letter-spacing: 0.1em;
+  text-align: left;
+  color: #04140b;
+  background: #6dffa0;
+  border: none;
+  box-shadow: 0 0 1.6dvh rgba(109, 255, 160, 0.6);
+  touch-action: manipulation;
+  &:active { filter: brightness(1.2); }
+`;
+
 // 'onAlarm': called once the call reaches the line about Kaiju coming, for the siren
 // 'kaijuCount': the Kaiju in the fight this call sends the team to, shown on the radar once the siren goes
 // 'isPaused': from the bezel's Pause (or Controls): the call holds, and keys don't move it on
@@ -91,14 +124,24 @@ export const RadioCall = ({ lines, playerAvatar, teammateAvatar, isResuming, onG
 
   // the call is on the log beside the monitor, like every conversation. the monitor shows the darkened map.
   const [frame, setFrame] = useState(null);
+  const isTouch = getIsTouchLayout();
   useLayoutEffect(() => setFrame(document.querySelector("[data-game-frame]")), []);
   return (
     <>
       <Page>
         <RadarMap dotCount={kaijuCount} alarmAtMs={alarmAtMs} isLandCentered={getIsTouchLayout()} />
         {isPaused && <PauseModal />}
+        {isTouch && !isPaused && actions.length > 0 && (
+          <TouchAnswers>
+            {actions.map(({ text, onClick }) => (
+              <TouchAnswer key={text} onClick={onClick}>
+                <span>{text}</span><i className="fa fa-caret-right" aria-hidden="true" />
+              </TouchAnswer>
+            ))}
+          </TouchAnswers>
+        )}
       </Page>
-      {frame && createPortal(<DialogueLogPanel entries={entries} isWaiting={!isPaused && !isChoice && !isLastLine} isVisible onContinue={() => nextLineRef.current()} actions={isPaused ? [] : actions} />, frame)}
+      {frame && createPortal(<DialogueLogPanel entries={entries} isWaiting={!isPaused && !isChoice && !isLastLine} isVisible onContinue={() => nextLineRef.current()} actions={isPaused || isTouch ? [] : actions} />, frame)}
     </>
   );
 };

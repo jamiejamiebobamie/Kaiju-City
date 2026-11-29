@@ -192,7 +192,8 @@ export const FOCUS_MOVE = `transform ${HANDOVER_MS}ms cubic-bezier(0.4, 0, 0.2, 
 // 'mode': "choice" (two avatars) or "picker"; 'hovered': the avatar under the mouse; 'focus': the chosen one, while
 // it slides to the picker and on the picker (the scene follows it there). 'layer': "back" (the Lab, the tanks, the
 // light) under the avatars, or "front" (only some of the bubbles) over them, in step with it
-export const MonitorLabBackdrop = ({ mode, hovered = undefined, focus = undefined, layer = "back" }) => {
+// 'isInstant': no easing between focuses (a touch screen's: its screens slide in instead. Jamie, playtest 44)
+export const MonitorLabBackdrop = ({ mode, hovered = undefined, focus = undefined, layer = "back", isInstant = false }) => {
   const spots = ["guy", "girl"].map(id => ({
     id,
     ...BACKDROP_SPOTS[id],
@@ -203,7 +204,7 @@ export const MonitorLabBackdrop = ({ mode, hovered = undefined, focus = undefine
   const darkness = mode == "picker" ? LAB.darknessPicker : LAB.darkness;
   if (layer == "front") {
     return (
-      <Scene aria-hidden="true" style={{ transform, background: "none", pointerEvents: "none", zIndex: 7 }}>
+      <Scene aria-hidden="true" style={{ transform, background: "none", pointerEvents: "none", zIndex: 7, ...(isInstant ? { transition: "none" } : {}) }}>
         {spots.map(({ id, x, y }) => (
           <TankPlace key={id} style={{ left: `${x * 100}%`, top: `${(y - BACKDROP_SPOTS.tankRaise) * 100}%`, height: `${BACKDROP_SPOTS.tankHeight * 100}%` }}>
             <BubbleBursts scale={0.7} isFading />
@@ -213,7 +214,7 @@ export const MonitorLabBackdrop = ({ mode, hovered = undefined, focus = undefine
     );
   }
   return (
-    <Scene aria-hidden="true" style={{ transform }}>
+    <Scene aria-hidden="true" style={{ transform, ...(isInstant ? { transition: "none" } : {}) }}>
       <LabPicture />
       <UnderwaterFilter />
       {spots.map(({ id, x, y }) => (

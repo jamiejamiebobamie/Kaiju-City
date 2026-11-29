@@ -46,6 +46,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 3. Apartment room: built, waiting on Jamie's playtest.
 4. Playtest 42's bugs (below): built, please check.
 5. Playtest 43 (below): built, please check.
+6. Playtest 44 (below): built, please check.
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
@@ -193,6 +194,45 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 - Review the dialogue polish in /dialogue (MEDIUM).
 
 ---
+
+## Playtest 44 (2026-11-28 evening, `feature/playtest-44`): all high, built: please check
+
+Mobile only unless it says so.
+
+**Speed** (the slowdowns you saw):
+- [ ] **S1. Fights: a fixed camera.** One zoom, 10 tile rows from you to the top and bottom of the screen, and you in the middle. At a level's edge it stops and you walk on toward the side. No easing out for enemies, no looks at portals, stairs or sea creatures. Cutscenes still have their own shots. Tuning: `TOUCH_BATTLE_CAMERA.tilesToEdge` in DataClasses/Camera.ts. The allies' leash follows it (10 tiles).
+- [ ] **S2. The dialogue panel opens and closes simply**: a quick slide and fade in, a quick fade out (no building blocks, strips or projector). The glitch stays.
+- [ ] **S3. The character select fades in from black** (no tube lights, lit avatars or arcs).
+- [ ] **S4. Character select and picker: a plain slide.** The picker slides in from the right; Back slides the select in from the left. No zoom onto the chosen tank.
+
+**Notifications:**
+- [ ] **N1. The objective**: shown once each time it changes (the green smoke words), a little higher than before (Punk Guy's, as your mock-up), over a dark haze. The desktop's objective title at the top is off on touch.
+- [ ] **N2. The ticker** (the objective again and again): only on the map walks and in the walking Lab, every 20 s.
+- [ ] **N3. One at a time, in order**: the objective waits while a match outcome, unlock cards, a reward or take-over notice is up, or while you're not in control, and shows once they're gone.
+- [ ] **N4. Outcome titles** ("Kaiju Terminated", "You Lost") back in the middle, bigger, with more room above the buttons.
+- [ ] **N5. Training and sparring results** ("Gained +1 temporary health point"): in the middle, bigger, held 5 s.
+
+**Screens:**
+- [ ] **L1. The intro from the landing**: the zoom goes on into the room picture's own monitor (no live monitor over it) until its dark screen fills the view, fades to black, and the game opens on its start screen. PLAY waits for you, as after Quit.
+- [ ] **L2. The Agent's screen on the character select**: its size as it was, but behind the tanks (its sides cut away where the tanks stand in front of it); his picture and words fit in what shows.
+- [ ] **L3. The dialogue panel**: more room above the words, as your mock-up. Each new line is made a step smaller if it wouldn't fit, so no line needs scrolling. The gap under the speaker isn't part of the scrolling words any more, so the line before doesn't peek out under the name (your message).
+- [ ] **L4. The radar's answers and Go!**: a column of buttons across the foot of the radar, not in the panel.
+- [ ] **L5. The arrows on buttons** (all platforms): a caret icon in the button's own color, not ▶, which iPhone drew as an emoji.
+- [ ] **L6. The Subway after sparring**: the team comes back in the middle, not behind the stick (you said you'll come back to NPCs and the stick later).
+
+**Bugs:**
+- [ ] **B1. The teammate's "Heads-up" bubble** (desktop too): it didn't flip on the map's right half as every other bubble does, ran past the edge, and was pushed back inside, its tail and all, well off the speaker. It flips now. The same fix on the recruits' join line.
+- [ ] **B2. The game off-center after a death** (IMG 9439-9443): the play area stayed squeezed as if the panel were open. Likely the panel's close being cut short (asked for again mid-close), which left it "closing" for good. It always ends now. Tell me if it happens again.
+- [ ] **B3. Tiles over the map walk's icons** for a moment: the icons and their words have their own layers on touch now, as the avatars do.
+- [ ] **B4. The landing's Kaiju outlines**: they were 0.6 px, gone to nothing at a phone's size. 1.8 px on touch now; they show in phone mode here.
+- [ ] **B5. The training and sparring opening**: in close on the partner as they speak, not the whole battleground.
+- [ ] **B6. After a recruit's fight, training or sparring**: the ragdoll's slow-motion shot holds 3 s before anything goes on.
+
+**Look:**
+- [ ] **V1. The sun**: a paler, brighter ball in the middle, half the glint's size; the glint round it as it was.
+- [ ] **V2. The volume** (all platforms, your message): one volume for everything (music, effects, the loops), shared by the monitor's -/+ and the touch menu's (its meter keeps up with either), and kept on the device.
+
+**Your question: the blurry Peninsula (IMG 9457, 9459).** Probably not the battery level itself, but Low Power Mode (which iPhone turns on near 20%) slows the graphics, and Safari then keeps a low-resolution copy of the zoomed scene. The camera's zoom changes made it worse: Safari redraws the scene sharply only when it settles. The fixed fight camera (S1) means the zoom no longer changes. If it's still blurry with Low Power Mode off, tell me.
 
 ## Playtest 43 (2026-11-28, `feature/playtest-43`): all high, built: please check
 

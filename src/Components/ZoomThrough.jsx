@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { ROOM, ROOM_HANDOFF, RoomExtras, RoomMonitor } from "./RoomScene";
 import { getTrialViewZoom } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { getSafeArea } from "Utils/stage";
+import { getIsTouchLayout } from "Utils/device";
 
 // Leave (Jamie): the way back to the landing is the zoom backwards, quicker; set before the landing shows
 // 'fromView': the room's box (px) as the game page's pull-back left it, the way back blending on from there
@@ -58,13 +59,21 @@ export const getZoomThroughMs = startMs => startMs + getPushMs();
   The room's last view: as the game page will have it, the monitor (about 0.8 of the screen's height, in its middle)
   standing in its spot. In the pictures' frame (it covers the screen): its zoom, and the picture's point at the middle.
 */
-const getRoomEnd = () => {
+/*
+  A touch screen's (Jamie, playtest 44): on past the monitor's spot, into the room picture's own monitor until its dark
+  screen fills the view ('screenShare': the screen's share of the monitor's height), then black, then the game's start
+  screen. No live monitor over it.
+*/
+export const TOUCH_ZOOM_END = { screenShare: 0.72, blackMs: 600 };
+const getRoomEnd = (isTouch = false) => {
   // (the monitor's height from the stage's safe area, as the game frame's is: layout phase 1; the same at the reference
   // window. The pictures still cover the whole window)
   const screen = { width: window.innerWidth, height: window.innerHeight };
   const safeHeight = getSafeArea().height;
   const frameWidth = Math.max(screen.width, screen.height * (ROOM.size.width / ROOM.size.height));
-  const k = (0.8 * getTrialViewZoom() * safeHeight) / ROOM.monitor.height; // screen px for the picture's px (smaller with ?zoom=)
+  const k = isTouch
+    ? screen.height / (ROOM.monitor.height * TOUCH_ZOOM_END.screenShare)
+    : (0.8 * getTrialViewZoom() * safeHeight) / ROOM.monitor.height; // screen px for the picture's px (smaller with ?zoom=)
   const zoom = (k * ROOM.size.width) / frameWidth;
   const middle = { x: ROOM.monitor.centerX, y: ROOM.monitor.bottom - ROOM.monitor.height / 2 };
   return { span: Math.log(Math.max(zoom, 1.05)), target: { x: middle.x / ROOM.size.width, y: middle.y / ROOM.size.height } };
@@ -76,6 +85,17 @@ const smooth = x => {
   return t * t * (3 - 2 * t);
 };
 
+const zoomToBlack = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+const ToBlack = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: black;
+  animation: ${zoomToBlack} ${TOUCH_ZOOM_END.blackMs}ms ease-in both;
+`;
 const Stage = styled.div`
   position: fixed;
   inset: 0;
@@ -155,12 +175,14 @@ const Clouds = ({ isReverse = false, startMs = CLOUDS.startMs }) => (
 // 'isReverse': backwards, from the room out to the city, which then fades away to the landing
 export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
   const refs = useRef([]);
+  const isTouchIn = getIsTouchLayout() && !isReverse;
+  const [isBlack, setIsBlack] = useState(false);
   const frameRef = useRef(null);
   useEffect(() => {
     if (!isOn) return;
     const fromView = isReverse ? ZOOM_BACK.fromView : undefined;
     ZOOM_BACK.fromView = undefined;
-    const room = getRoomEnd();
+    const room = getRoomEnd(isTouchIn);
     const pictures = ZOOM_THROUGH.pictures
       .map(picture => picture.span === undefined ? { ...picture, ...room } : picture)
       .map(picture => (isReverse && picture.backMs ? { ...picture, ms: picture.backMs } : picture));
@@ -197,6 +219,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
     };
     const start = performance.now();
     let frameId;
+    let blackTimer;
     let isDone = false;
     const run = () => {
       const elapsed = performance.now() - start;
@@ -258,6 +281,11 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
         }
       } else if (into < pushMs) {
         frameId = requestAnimationFrame(run);
+      } else if (!isDone && isTouchIn) {
+        // (touch: black, then on: TOUCH_ZOOM_END)
+        isDone = true;
+        setIsBlack(true);
+        blackTimer = setTimeout(() => onDone && onDone(), TOUCH_ZOOM_END.blackMs);
       } else if (!isDone) {
         isDone = true;
         // where the room is on the screen now, for the game page to start from
@@ -270,7 +298,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       }
     };
     frameId = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(frameId);
+    return () => { cancelAnimationFrame(frameId); clearTimeout(blackTimer); };
   }, [isOn]);
 
   if (!isOn) return null;
@@ -279,11 +307,12 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       <Frame ref={frameRef}>
         {ZOOM_THROUGH.pictures.map(({ src }, k) => (
           <Picture key={src} ref={element => { refs.current[k] = element; }} style={{ backgroundImage: `url(${src})` }}>
-            {k == ZOOM_THROUGH.pictures.length - 1 && <><RoomExtras blackLightBurstsAtMs={isReverse ? [] : getRoomFlickersMs(startMs)} /><RoomMonitor /></>}
+            {k == ZOOM_THROUGH.pictures.length - 1 && <><RoomExtras blackLightBurstsAtMs={isReverse ? [] : getRoomFlickersMs(startMs)} />{!isTouchIn && <RoomMonitor />}</>}
           </Picture>
         ))}
       </Frame>
       {isReverse ? <Clouds isReverse startMs={getZoomBackMs() - 650} /> : <Clouds />}
+      {isBlack && <ToBlack />}
     </Stage>
   );
 };

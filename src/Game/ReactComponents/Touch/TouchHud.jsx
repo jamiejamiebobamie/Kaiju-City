@@ -3,7 +3,7 @@ import styled, { css, keyframes } from "styled-components";
 import { ICON_LOOKUP as PASSIVE_ICONS } from "Utils/gameState";
 import { ACTIVE_ICONS, LOADER_ICON, getSmokeBox } from "Game/ReactComponents/UI/Hud/Hud";
 import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
-import { VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
+import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getIsTuning } from "Utils/device";
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
 import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getTunedLayout, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
@@ -362,6 +362,24 @@ const SmokeLine = styled.div`
   pointer-events: none;
   z-index: 50; /* (over the stick and the buttons: Jamie, playtest 43) */
 `;
+// (Jamie, playtest 44) a dark haze behind the words, for bright scenes: there as they form, gone as they drift off
+const mistLife = keyframes`
+  0% { opacity: 0; }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+`;
+const Mist = styled.div`
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: -60%;
+  bottom: -60%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, ${TICKER.mist.opacity}) 0%, rgba(0, 0, 0, ${TICKER.mist.opacity * 0.6}) 45%, transparent 72%);
+  filter: blur(${TICKER.mist.blurCqh}cqh);
+  animation: ${mistLife} var(--mist-ms) ease-in-out both;
+`;
 // (a black outline all round, for bright scenes: Jamie, playtest 43)
 const OUTLINE = "0.18cqh 0 0 black, -0.18cqh 0 0 black, 0 0.18cqh 0 black, 0 -0.18cqh 0 black, 0.13cqh 0.13cqh 0 black, -0.13cqh 0.13cqh 0 black, 0.13cqh -0.13cqh 0 black, -0.13cqh -0.13cqh 0 black";
 const SmokeLetter = styled.span`
@@ -394,23 +412,45 @@ const getJitter = (seed, k, salt) => {
   const x = Math.sin(seed * 12.9898 + k * 78.233 + salt * 37.719) * 43758.5453;
   return x - Math.floor(x);
 };
-const Ticker = ({ spot, text, isPaused }) => {
+// 'isRepeating': again every TICKER.everyMs (the map walks, the walking Lab); 'isHeld': another notice is up, so it waits;
+// 'sceneKey': a new scene shows it afresh, the same words or not
+const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined }) => {
   const [run, setRun] = useState(0);
+  const [isShowing, setIsShowing] = useState(false);
+  const isDue = useRef(false); // (a showing owed: new words, or the repeat's time come round, waiting for the way to be clear)
   const holdMs = TICKER.holdMs + (text || "").length * TICKER.msPerChar;
   const showMs = TICKER.condenseMs + holdMs + TICKER.fadeMs;
-  // at once for new words, then again each gap after the last has gone
+  const isHeldRef = useRef(isHeld);
+  isHeldRef.current = isHeld || isPaused;
+  const start = () => {
+    if (isHeldRef.current) return;
+    isDue.current = false;
+    setRun(count => count + 1);
+    setIsShowing(true);
+  };
+  // new words (or a new scene): owed once; then, repeating, owed again each everyMs
   useEffect(() => {
     if (!text) return;
-    setRun(count => count + 1);
-    const interval = setInterval(() => setRun(count => count + 1), Math.max(TICKER.everyMs, showMs + 500));
+    isDue.current = true;
+    start();
+    if (!isRepeating) return;
+    const interval = setInterval(() => { isDue.current = true; start(); }, Math.max(TICKER.everyMs, showMs + 500));
     return () => clearInterval(interval);
-  }, [text, showMs]);
-  if (!text || !run) return null;
+  }, [text, showMs, isRepeating, sceneKey]);
+  // the way clear again: a showing owed goes now
+  useEffect(() => { if (!isHeld && !isPaused && isDue.current && text) start(); }, [isHeld, isPaused]);
+  useEffect(() => {
+    if (!isShowing) return;
+    const timer = setTimeout(() => setIsShowing(false), showMs + 200);
+    return () => clearTimeout(timer);
+  }, [run]);
+  if (!text || !run || !isShowing) return null;
   const sizeCqh = spot.size * 100;
   spot = { ...spot, ...TICKER.center }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
   const letters = [...text];
   return (
     <SmokeLine key={run} style={{ left: `${spot.left * 100}cqw`, width: `${(spot.right - spot.left) * 100}cqw`, top: `${spot.y * 100}cqh`, height: `${sizeCqh * 1.4}cqh` }}>
+      <Mist style={{ "--mist-ms": `${showMs}ms`, animationPlayState: isPaused ? "paused" : "running" }} />
       {letters.map((letter, k) => {
         const spread = TICKER.scatter * sizeCqh;
         const jitter = salt => getJitter(run, k, salt) * 2 - 1;
@@ -513,10 +553,9 @@ const VolumeMeter = styled.div`
 
 const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPlace = undefined }) => {
   const [volume, setVolume] = useState(VOLUME_LEVEL.value);
-  const step = by => {
-    stepVolume(by);
-    setVolume(VOLUME_LEVEL.value);
-  };
+  // (the one volume: the monitor's buttons and this meter always agree. Jamie, playtest 44)
+  useEffect(() => onVolumeChange(() => setVolume(VOLUME_LEVEL.value)), []);
+  const step = by => stepVolume(by);
   return (
     <Shade onPointerDown={event => event.target == event.currentTarget && onClose()}>
       <Sheet>
@@ -703,7 +742,8 @@ export const DeviceSelect = () => (
   a power's index pressed; 'menu' { isOpen, onOpen, onClose, onControls, onQuit, canPause }.
 */
 // 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
-export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false }) => {
+// 'isObjectiveRepeating', 'isObjectiveHeld', 'sceneKey': the objective's (Ticker)
+export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined }) => {
   const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
   useEffect(() => {
     if (!isEnded) return setEndStage("on");
@@ -723,7 +763,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   return (
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
-      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} />
+      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>

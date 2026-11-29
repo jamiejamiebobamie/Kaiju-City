@@ -8,7 +8,8 @@ Writes public/Map-day.gif, public/levels/peninsula-water-tile-day.gif and public
 """
 from PIL import Image
 
-MOON = {"x": 405, "y": 502, "rx": 66, "ry": 64}  # (the moon's reflection, in Map.gif's pixels)
+MOON = {"x": 405, "y": 502, "rx": 66, "ry": 64}
+SUN_BALL = {"radius": 0.5, "soft": 0.08, "color": (255, 249, 218)}  # (a share of the glint's radius)  # (the moon's reflection, in Map.gif's pixels)
 
 
 def clamp(v):
@@ -32,12 +33,18 @@ def to_day(c, x=None, y=None, has_moon=False):
         if d <= 1:
             # the sun's glint: brightest in the middle and on the brightest specks; the sea between them warmed
             sea = day_water(0, 0, 0)
-            if lum <= 12:
-                return lerp(sea, (250, 222, 160), (1 - d) * 0.55)
             # (Jamie, playtest 43: the moon's bright crescent still showed through as white: the glint now goes by how near
             # the middle a speck is, the old picture's brightness only a little, and never past the sun's yellow)
-            t = (1 - d) * 0.8 + (lum / 255) * 0.3
-            return lerp(sea, (255, 232, 165), min(1, t * 1.15))
+            if lum <= 12:
+                glint = lerp(sea, (250, 222, 160), (1 - d) * 0.55)
+            else:
+                t = (1 - d) * 0.8 + (lum / 255) * 0.3
+                glint = lerp(sea, (255, 232, 165), min(1, t * 1.15))
+            # (Jamie, playtest 44) the sun's ball in the middle: half the glint's radius, a paler, brighter yellow, its edge
+            # soft over SUN_BALL['soft'] of the radius; the glint round it as it was
+            r = d ** 0.5
+            ball = max(0.0, min(1.0, (SUN_BALL["radius"] - r) / SUN_BALL["soft"] + 0.5))
+            return lerp(glint, SUN_BALL["color"], ball)
     if lum < 14:  # the open sea (black at night)
         return day_water(r, g, b)
     if r > 200 and g > 90:  # the glowing roads

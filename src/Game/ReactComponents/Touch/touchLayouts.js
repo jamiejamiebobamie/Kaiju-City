@@ -77,7 +77,12 @@ export const saveTouchLayoutId = id => window.localStorage.setItem(LAYOUT_KEY, i
 */
 // (Jamie, playtest 43: in the middle of the screen, over the HUD, once every 10 s, start to start ('everyMs'); a black
 // outline, and the words blinking bright 'blinks' times once they've formed)
-export const TICKER = { everyMs: 10000, condenseMs: 1100, holdMs: 1600, msPerChar: 45, fadeMs: 1500, scatter: 0.9, center: { left: 0.06, right: 0.94, y: 0.42 }, blinks: 3, blinkMs: 320 };
+/*
+  (Jamie, playtest 44) The objective on a touch screen: shown once as it changes ("the objective notification"), and
+  again every 'everyMs' only where 'isRepeating' (the map walks and the walking Lab: "the ticker"). Never over another
+  notice: it waits its turn. A little above the middle, over a dark haze ('mist').
+*/
+export const TICKER = { everyMs: 20000, condenseMs: 1100, holdMs: 1600, msPerChar: 45, fadeMs: 1500, scatter: 0.9, center: { left: 0.06, right: 0.94, y: 0.36 }, blinks: 3, blinkMs: 320, mist: { opacity: 0.6, blurCqh: 3 } };
 
 // the dialogue panel on the right, the game pushed over beside it (Jamie: the view shrinks, not its content)
 export const TOUCH_DIALOGUE = { share: 0.38 };

@@ -539,11 +539,33 @@ const VolumeIcon = () => (
   on the screen (the pause words too), for a few moments after the last press. 'VOLUME_LEVEL.value' is for the sound
   system to come (0 to 'steps').
 */
+/*
+  (Jamie, playtest 44) One volume for everything (the master level the music, the sound effects and the loops all pass
+  through: Utils/audio), shared by the monitor's -/+ and the touch menu's, and kept on the device ('VOLUME_KEY'), so a
+  Quit, a reload or the next visit keeps it
+*/
+const VOLUME_KEY = "kaiju-volume";
+const readSavedVolume = () => {
+  try {
+    const saved = Number(window.localStorage.getItem(VOLUME_KEY));
+    return window.localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(saved) ? saved : undefined;
+  } catch { return undefined; }
+};
 export const VOLUME_LEVEL = { value: 10, steps: 16, shownMs: 2200 };
+if (typeof window != "undefined" && readSavedVolume() !== undefined) {
+  VOLUME_LEVEL.value = Math.max(0, Math.min(VOLUME_LEVEL.steps, readSavedVolume()));
+  setAudioVolume(VOLUME_LEVEL.value / VOLUME_LEVEL.steps);
+}
 const volumeListeners = new Set();
+// told each change, from either control (the touch menu's meter keeps up with the monitor's buttons)
+export const onVolumeChange = listener => {
+  volumeListeners.add(listener);
+  return () => volumeListeners.delete(listener);
+};
 export const stepVolume = by => {
   VOLUME_LEVEL.value = Math.max(0, Math.min(VOLUME_LEVEL.steps, VOLUME_LEVEL.value + by));
   setAudioVolume(VOLUME_LEVEL.value / VOLUME_LEVEL.steps); // (the sound effects', the music's and the loops' volume: Utils/audio)
+  try { window.localStorage.setItem(VOLUME_KEY, String(VOLUME_LEVEL.value)); } catch { /* (kept for this visit only) */ }
   volumeListeners.forEach(listener => listener());
 };
 const VolumeControls = () => (

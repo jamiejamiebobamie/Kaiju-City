@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import { DIALOGUE } from "Game/DataClasses/DialogueLog";
 import { playSfx } from "Utils/sfx";
+import { getIsTouchLayout } from "Utils/device";
 
 // each speaker's talk blip as their line types out (Jamie, 2026-11-26: Utils/sfx.js "Talk blips")
 const BLIP_VOICES = { guy: "guy", girl: "girl", punk: "punk", black_female: "ghost", mermaid: "mermaid", agent: "agent" };
@@ -71,6 +72,20 @@ export const BREAK_TOTAL_MS = PANEL_MOTION.pieceMs + (PANEL_MOTION.strips - 1) *
 const buildOut = keyframes`
   from { clip-path: inset(-3cqw 100% -3cqw 0); }
   to { clip-path: inset(-3cqw -1cqw -3cqw -1cqw); }
+`;
+
+/*
+  A touch screen's (Jamie, playtest 44: the build and the break slowed a phone down): a quick slide and fade in, a quick
+  fade out; no blocks, strips or projector. The glitch stays.
+*/
+export const SIMPLE_PANEL = { inMs: 220, outMs: 200 };
+const simpleIn = keyframes`
+  from { opacity: 0; transform: translateX(4%); }
+  to { opacity: 1; transform: none; }
+`;
+const simpleOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
 `;
 
 // and comes apart: the whole panel goes as its strips float off
@@ -199,7 +214,7 @@ const Panel = styled.div`
   box-shadow: -0.4cqw 0 1.6cqw rgba(60, 255, 140, 0.18), inset 0.4cqw 0 1.2cqw rgba(60, 255, 140, 0.08);
   text-shadow: 0 0 0.4cqw rgba(109, 255, 160, 0.7);
   animation: ${flicker} ${LOG_LOOK.flickerSeconds}s linear infinite, ${drift} 3s linear infinite,
-    ${props => props.$isClosing ? breakAway : props.$isProjected ? sputter : buildOut} ${props => props.$isClosing ? 400 : props.$isProjected ? PROJECTOR_OPEN.sputterMs : PANEL_MOTION.buildMs}ms ${props => props.$isProjected && !props.$isClosing ? "steps(1, end) backwards" : "ease-out both"};
+    ${props => props.$isSimple ? (props.$isClosing ? simpleOut : simpleIn) : props.$isClosing ? breakAway : props.$isProjected ? sputter : buildOut} ${props => props.$isSimple ? (props.$isClosing ? SIMPLE_PANEL.outMs : SIMPLE_PANEL.inMs) : props.$isClosing ? 400 : props.$isProjected ? PROJECTOR_OPEN.sputterMs : PANEL_MOTION.buildMs}ms ${props => props.$isProjected && !props.$isClosing && !props.$isSimple ? "steps(1, end) backwards" : "ease-out both"};
   pointer-events: ${props => props.$isClosing ? "none" : "auto"};
   /* the glitch: behind the words (the panel's own stacking, under its content) */
   &::before, &::after {
@@ -471,7 +486,7 @@ const Name = styled.div`
 `;
 
 const Words = styled.div`
-  font-size: calc(1.25cqw * var(--log-text, 1));
+  font-size: calc(1.25cqw * var(--log-text, 1) * var(--log-fit, 1)); /* ('--log-fit': a touch screen's line made to fit) */
   line-height: 1.55;
 `;
 
@@ -501,6 +516,9 @@ const ContinueBar = styled.button`
     margin-bottom: var(--log-button-last, 1.2cqw);
   }
 `;
+
+// the button's arrow: a caret in the words' own color (Jamie, playtest 44: the "▶" became an emoji on a phone)
+const NextCaret = () => <i className="fa fa-caret-right" aria-hidden="true" style={{ color: "currentColor", marginLeft: "0.3em" }} />;
 
 // the key that presses a log button: orange, a color no speaker's name uses
 // one option: [ENTER] rather than 1 (Jamie). gameboy has no brackets: these are a monospace's
@@ -678,7 +696,7 @@ const HoloCone = ({ panelRef }) => {
 };
 
 // 'isProjected': the projector's opening (not touch); 'startDelayMs': as it opens, how long to wait first (the monitor sliding aside)
-export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined, isProjected = false, startDelayMs = 0, isWordless = false }) => {
+export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, actions = [], footer = null, onClosing = undefined, onBuilt = undefined, isProjected = false, startDelayMs = 0, isWordless = false, isDesktopLook = false }) => {
   const scrollRef = useRef(null);
   const panelRef = useRef(null);
   // Continue (Enter, 1, a click) while the newest line still types: it finishes the line first; the next press goes on
@@ -740,6 +758,23 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
     isFollowing.current = true;
     followNewest(true);
   }, [entries.length, headerPx, headerHeight]);
+  /*
+    A touch screen's newest line always whole in the panel, no scrolling (Jamie, playtest 44): too tall for the room
+    under the speaker, its words go a step smaller, and again, down to 'FIT.least' of their size
+  */
+  const FIT = { step: 0.9, least: 0.6 };
+  const [fitScale, setFitScale] = useState(1);
+  useLayoutEffect(() => { setFitScale(1); }, [newestKey]);
+  useLayoutEffect(() => {
+    if (!getIsTouchLayout() || !isBuilt) return;
+    const scroll = scrollRef.current;
+    const newest = newestRef.current;
+    if (!scroll || !newest) return;
+    const room = getRoom();
+    const gap = parseFloat(getComputedStyle(scroll).paddingTop) || 0;
+    const roomPx = scroll.clientHeight - room.top - room.bottom - gap - 8;
+    if (newest.offsetHeight > roomPx && fitScale > FIT.least) setFitScale(scale => Math.max(FIT.least, scale * FIT.step));
+  });
 
   // where the newest speaker's run of lines starts (the same speaker, back from the newest)
   const getIsSameSpeaker = (a, b) => !!a && !!b && a.name == b.name && a.avatar == b.avatar && a.chain == b.chain;
@@ -752,6 +787,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
   const [isBuilt, setIsBuilt] = useState(false); // the words wait for the panel to finish building
   const wasShown = useRef(false);
   const [isWaitingToOpen, setIsWaitingToOpen] = useState(false);
+  const isSimple = getIsTouchLayout() && isProjected === false && !isDesktopLook; // (a touch screen's: SIMPLE_PANEL)
   const startDelayRef = useRef(startDelayMs);
   startDelayRef.current = startDelayMs; // (as it was when the panel was asked for, on the render that shows it)
   useEffect(() => { onBuilt && onBuilt(isBuilt); }, [isBuilt]); // the words are showing: whoever says them can start to shake
@@ -760,15 +796,21 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
       setIsClosing(true);
       setIsBuilt(false);
       onClosing && onClosing(true);
-      const timeoutRef = setTimeout(() => { setIsClosing(false); onClosing && onClosing(false); }, BREAK_TOTAL_MS + 100);
+      const timeoutRef = setTimeout(() => { setIsClosing(false); onClosing && onClosing(false); }, isSimple ? SIMPLE_PANEL.outMs + 50 : BREAK_TOTAL_MS + 100);
       wasShown.current = isShown;
-      return () => clearTimeout(timeoutRef);
+      // (cut short, by the panel being asked for again mid-close: the close still ends. Jamie, playtest 44: its timer was
+      // cleared and "closing" never ended, so a phone's game stayed squeezed beside an empty panel's room)
+      return () => {
+        clearTimeout(timeoutRef);
+        setIsClosing(false);
+        onClosing && onClosing(false);
+      };
     }
     wasShown.current = isShown;
     if (!isShown) return;
     setIsClosing(false);
-    if (!isProjected) {
-      const timeoutRef = setTimeout(() => setIsBuilt(true), PANEL_MOTION.buildMs);
+    if (!isProjected || isSimple) {
+      const timeoutRef = setTimeout(() => setIsBuilt(true), isSimple ? SIMPLE_PANEL.inMs : PANEL_MOTION.buildMs);
       return () => clearTimeout(timeoutRef);
     }
     // (the projector: wait for the monitor, then the sputter, then the words)
@@ -783,15 +825,15 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
 
   if (!isShown && !isClosing) return null;
   if (isWaitingToOpen && !isClosing) return null;
-  if (isClosing) return <><Panel $isClosing /><BreakEffect /></>;
+  if (isClosing) return isSimple ? <Panel $isClosing $isSimple /> : <><Panel $isClosing /><BreakEffect /></>;
   return (
     <>
-    {!isProjected && <BuildEffect />}
-    {isProjected ? <SputterWrap><HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap></SputterWrap> : <HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap>}
-    <Panel ref={panelRef} $isProjected={isProjected} onClick={() => isWaiting && handleContinue()}>
+    {!isProjected && !isSimple && <BuildEffect />}
+    {isSimple ? null : isProjected ? <SputterWrap><HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap></SputterWrap> : <HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap>}
+    <Panel ref={panelRef} $isProjected={isProjected} $isSimple={isSimple} style={{ "--log-fit": fitScale }} onClick={() => isWaiting && handleContinue()}>
       <PopGlitch />
       <GreenBar $isTop />
-      <Scroll ref={scrollRef} hidden={isWordless} style={{ top: `${headerHeight}px`, paddingTop: "calc(0.8cqw + var(--log-words-gap, 0px))" }} onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>
+      <Scroll ref={scrollRef} hidden={isWordless} style={{ top: `calc(${headerHeight}px + 0.8cqw + var(--log-words-gap, 0px))`, paddingTop: 0 }} /* (the gap under the speaker isn't the scroll's: the line before peeked into it. Jamie, playtest 44) */ onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>
         {isBuilt && entries.map(({ key, who, name, text, avatar, chain }, index) => {
           const last = entries[index - 1];
           const isNewest = index == entries.length - 1;
@@ -830,9 +872,9 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
         })()}
       </Body>
       <BottomArea ref={bottomRef}>
-      {isBuilt && isWaiting && !actions.length && <ContinueBar data-enter data-log-continue data-choice-key={1} onClick={event => { event.stopPropagation(); handleContinue(); }}><span>Continue &#9654;</span><KeyNumber><EnterKey /></KeyNumber></ContinueBar>}
+      {isBuilt && isWaiting && !actions.length && <ContinueBar data-enter data-log-continue data-choice-key={1} onClick={event => { event.stopPropagation(); handleContinue(); }}><span>Continue <NextCaret /></span><KeyNumber><EnterKey /></KeyNumber></ContinueBar>}
       {isBuilt && actions.map(({ text, onClick, isEnter }, index) => (
-        <ContinueBar key={text} data-enter={isEnter ? "" : undefined} data-choice-key={index + 1} onClick={event => { event.stopPropagation(); onClick(); }}><span>{text} &#9654;</span><KeyNumber>{actions.length == 1 ? <EnterKey /> : index + 1}</KeyNumber></ContinueBar>
+        <ContinueBar key={text} data-enter={isEnter ? "" : undefined} data-choice-key={index + 1} onClick={event => { event.stopPropagation(); onClick(); }}><span>{text} <NextCaret /></span><KeyNumber>{actions.length == 1 ? <EnterKey /> : index + 1}</KeyNumber></ContinueBar>
       ))}
       {isBuilt && footer && <Footer onClick={event => event.stopPropagation()}>{footer}</Footer>}
       </BottomArea>

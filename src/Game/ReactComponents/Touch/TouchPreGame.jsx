@@ -88,9 +88,11 @@ export const AgentPanel = ({ text, button, children = null, isWordless = false }
   behind the tanks, in the middle of the scene between the two characters. The same screen's size as the side
   monitor's (its words are sized to it), made smaller as a whole.
 */
-// (Jamie, playtest 43: it sat over the two tanks' glass, in front of them: narrower now (was 25.4), to fit the gap between
-// them, so it reads as behind, between the tanks; its words the same size)
-export const AGENT_SCREEN = { width: 18.5, height: 29.1, scale: 0.62, top: 16 }; // cqw; its scale; its top, % of the scene
+/*
+  (Jamie, playtest 44: its size as it was, but behind the tanks: its sides, where the tanks' glass stands in front of it,
+  are cut away ('hiddenSide', each side, in its own cqw), and its picture and words kept inside what shows)
+*/
+export const AGENT_SCREEN = { width: 25.4, height: 29.1, scale: 0.62, top: 16, hiddenSide: 2.95 }; // cqw; its scale; its top, % of the scene
 const screenOn = keyframes`
   from { transform: translateX(-50%) scale(${AGENT_SCREEN.scale}) scaleY(0.02); filter: brightness(3); }
   to { transform: translateX(-50%) scale(${AGENT_SCREEN.scale}); filter: none; }
@@ -109,6 +111,7 @@ const ScreenBox = styled.div`
   box-shadow: 0 0 0 0.25cqw #050608, 0 0 3cqw rgba(109, 255, 160, 0.18), inset 0 0 1cqw rgba(0, 0, 0, 0.9);
   pointer-events: none;
   animation: ${screenOn} 420ms ease-out both;
+  clip-path: inset(-3cqw ${AGENT_SCREEN.hiddenSide}cqw -3cqw ${AGENT_SCREEN.hiddenSide}cqw);
 `;
 const ScreenGlass = styled.div`
   position: absolute;
@@ -121,7 +124,7 @@ const ScreenGlass = styled.div`
 `;
 export const AgentScreen = ({ bioOf = undefined, isFadingOut = false, agentDelayMs = 0 }) => (
   <ScreenBox data-agent-screen style={{ top: `${AGENT_SCREEN.top}%` }}>
-    <div style={{ position: "absolute", inset: 0, opacity: isFadingOut ? 0 : 1, transition: "opacity 450ms ease-out" }}>
+    <div style={{ position: "absolute", top: 0, bottom: 0, left: `${AGENT_SCREEN.hiddenSide}cqw`, right: `${AGENT_SCREEN.hiddenSide}cqw`, opacity: isFadingOut ? 0 : 1, transition: "opacity 450ms ease-out" }}>
       <AvatarBio key={bioOf || "agent"} avatar={bioOf} agentDelayMs={agentDelayMs} />
     </div>
     <ScreenGlass />

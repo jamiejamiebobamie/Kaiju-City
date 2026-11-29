@@ -15,7 +15,7 @@ import { SceneElements, getActiveHotspots } from 'Game/ReactComponents/GameBoard
 import { CHARACTER_FEET, CHARACTER_HEIGHT_PX, EXIT_OPEN_PHASE, getSortZIndex, getTileTone, MAP_LABEL, MAP_LABELS, PENINSULA } from 'Game/DataClasses/Levels/levels';
 import { getIsSiteLocked } from 'Game/Multiplayer/multiplayerMatch';
 import { WakeCanvas } from 'Game/ReactComponents/GameBoard/WakeCanvas';
-import { Camera, CAMERA, getCloseZoom, getFitZoom, WIDE_SHOT } from 'Game/DataClasses/Camera';
+import { Camera, CAMERA, getCloseZoom, getFitZoom, TOUCH_BATTLE_CAMERA, WIDE_SHOT } from 'Game/DataClasses/Camera';
 import { CUTSCENE } from 'Game/DataClasses/GameManager';
 import { SpeechBubbleScale } from 'Game/ReactComponents/GameBoard/recruitLook';
 import { getHexRadius } from 'Game/DataClasses/GameBoard/hexGrid';
@@ -872,6 +872,13 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
 
   const closeCamera = useMemo(() => {
     const sizes = { ...worldSizes, viewWidth: windowWidth, viewHeight: windowHeight };
+    // (a touch screen's fights: one fixed zoom, the player in the middle: TOUCH_BATTLE_CAMERA. Jamie, playtest 44)
+    const isFixed = getIsTouchScreen() && !viewHexes && !isWholeScene && !level.isWalkingLevel;
+    if (isFixed && windowHeight > 0) {
+      const zoom = windowHeight / (2 * TOUCH_BATTLE_CAMERA.tilesToEdge * grid.rowStep * grid.scale);
+      const cover = Math.max(windowWidth / world.width, windowHeight / world.height); // (no further out than the level fills the view)
+      return new Camera({ ...sizes, isTouch: true, isFixed: true, zoom: Math.max(zoom, cover) });
+    }
     return new Camera({
       ...sizes,
       isTouch: getIsTouchScreen() && !viewHexes, // (CAMERA.touch: not the class battle's steadicam)

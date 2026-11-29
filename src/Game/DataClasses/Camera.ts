@@ -1,5 +1,6 @@
 type CameraProps = {
   isTouch?: boolean; // (CAMERA.touch)
+  isFixed?: boolean; // (TOUCH_BATTLE_CAMERA: one zoom, on the player, nothing else)
   viewWidth: number; // the visible box, in screen pixels
   viewHeight: number;
   worldWidth: number; // the whole level, in world pixels
@@ -59,6 +60,14 @@ export const EDGE_CARET = {
     Keeps the player in view. The view only moves when the player nears its edge,
     and it stops at the edges of the level.
 */
+/*
+  A touch screen's fights (Jamie, playtest 44: the camera's moves slowed the phone down): one fixed zoom, the view's top
+  and bottom 'tilesToEdge' tile rows from the player, and the player in the middle (but at the level's edges, where the
+  view stops and they walk on toward its side). No easing out for an enemy, no looks at a portal, the stairs or a
+  sea creature, no ring's medium shot. A level too small for it shows as much of itself as it can.
+*/
+export const TOUCH_BATTLE_CAMERA = { tilesToEdge: 10 };
+
 export class Camera {
   x = 0; // top-left corner of the view, in world pixels
   y = 0;
@@ -72,9 +81,11 @@ export class Camera {
   private worldWidth: number;
   private worldHeight: number;
   private isTouch: boolean;
+  private isFixed: boolean;
 
-  constructor({ viewWidth, viewHeight, worldWidth, worldHeight, zoom, isTouch = false }: CameraProps) {
+  constructor({ viewWidth, viewHeight, worldWidth, worldHeight, zoom, isTouch = false, isFixed = false }: CameraProps) {
     this.isTouch = isTouch;
+    this.isFixed = isFixed;
     this.baseZoom = zoom;
     // the level always fills the view: no easing out past its edges
     this.minZoom = Math.min(zoom, Math.max(viewWidth / worldWidth, viewHeight / worldHeight));
@@ -134,6 +145,11 @@ export class Camera {
   // 'isWay': 'enemy' is a way across (a portal's end, a stairway): looked at as a sea creature is (CAMERA.tense)
   // 'allies': the teammate's and the recruits' spots, kept in view as best it can (CAMERA.allies)
   lookToward(player: Point, aim: Point, enemy?: Point, isTense = false, zoomShare = 1, isWay = false, allies: Array<Point> = []) {
+    if (this.isFixed) {
+      if (this.zoom != this.baseZoom) this.setZoom(this.baseZoom);
+      this.centerOn(player);
+      return;
+    }
     const reach = Math.min(Math.max(Math.abs(aim.x), Math.abs(aim.y)), 1);
     const easeOut = Math.max((reach - CAMERA.lookZoomStart) / (1 - CAMERA.lookZoomStart), 0);
     const baseZoom = this.baseZoom * zoomShare;

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import kaijuSea from "./data/kaijuSea.json";
+import { getIsTouchLayout } from "../Utils/device";
+
+// the outline's width (Jamie, playtest 44: thicker on touch, where the landing is drawn smaller)
+const OUTLINE_PX = getIsTouchLayout() ? 1.8 : 0.6;
 
 /*
   The landing's Kaiju in the water (Jamie, 2026-11-19): one either side of the Peninsula, standing in the sea up to
@@ -154,7 +158,8 @@ export const SeaKaiju = ({ x, y, height, waterRow, isMirrored = false, isShown =
       <Reveal $ms={isPreview ? 1 : SEA_KAIJU.revealMs} $delayMs={isPreview ? 0 : revealDelayMs}>
       {/* the body, cut by the water */}
       {/* (the outline on a holder round the cut, not on the cut itself: Safari dropped it there. Jamie, mobile playtest 1) */}
-      <div style={{ position: "absolute", left: 0, top: 0, width, height, filter: `drop-shadow(0 0 0.6px ${SEA_KAIJU.outline}) drop-shadow(0 0 0.6px ${SEA_KAIJU.outline})` }}>
+      {/* (thicker on a phone or tablet: the landing's drawn smaller there, and 0.6 px went to nothing. Jamie, playtest 44) */}
+      <div style={{ position: "absolute", left: 0, top: 0, width, height, filter: `drop-shadow(0 0 ${OUTLINE_PX}px ${SEA_KAIJU.outline}) drop-shadow(0 0 ${OUTLINE_PX}px ${SEA_KAIJU.outline})` }}>
         <div style={{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden" }}>
           <div style={{ width, height: frameHeight * scale, backgroundImage: `url(${SEA_KAIJU.sheet})`, backgroundSize: `${kaijuSea.frames.length * 100}% 100%`, backgroundPosition: `${(frame / (kaijuSea.frames.length - 1)) * 100}% 0`, backgroundRepeat: "no-repeat" }} />
         </div>

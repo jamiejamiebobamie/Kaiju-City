@@ -1,8 +1,8 @@
 import React, { useState, useEffect, createContext } from "react";
 import { MainMenu } from "./MainMenu";
 import { ZOOM_BACK } from "./Components/ZoomThrough";
-import { Game } from "./Game/ReactComponents/Game";
-import { TOUCH_INTRO } from "./Utils/device";
+import { Game, QUIT_RESTART } from "./Game/ReactComponents/Game";
+import { getIsTouchLayout, TOUCH_INTRO } from "./Utils/device";
 import { Settings } from "./Settings/Settings";
 import { SettingsManager } from "./Game/DataClasses/SettingsManager";
 import { loadTeamAvatars } from "./Game/DataClasses/Avatars";
@@ -108,7 +108,9 @@ export const Home = ({ triggerTransition }) => {
         <MainMenu
           handleClickGame={() => triggerTransition(handleClickGame)}
           playClouds={() => triggerTransition()}
-          enterRoom={() => { TOUCH_INTRO.isPending = true; handleClickGame(); } /* the zoom ends in the room, the monitor in its spot: no clouds (Jamie); on touch, the intro (TOUCH_INTRO) */}
+          // the zoom ends in the room, the monitor in its spot: no clouds (Jamie). On touch (Jamie, playtest 44): the zoom
+          // went on into the room's monitor and to black; the game opens on its start screen, PLAY not pressed
+          enterRoom={() => { if (getIsTouchLayout()) QUIT_RESTART.startAt = "start"; else TOUCH_INTRO.isPending = true; handleClickGame(); }}
           handleClickSettings={() => triggerTransition(handleClickSettings)}
         />
       )}

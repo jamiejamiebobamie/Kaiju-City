@@ -750,7 +750,10 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         mixBlendMode: blend,
         animationPlayState: isPaused ? "paused" : "running",
         zIndex: sortY !== undefined ? getSortZIndex(level, sortY) : zIndex,
-        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : undefined
+        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : undefined,
+        // (a touch screen's map walk: each its own layer, as the avatars, so Safari keeps the sites' icons and words over
+        // the tiles' canvas as they come into the shot. Jamie, playtest 44: the tiles showed over them a moment)
+        willChange: level.isMapWalk && getIsTouchLayout() ? "transform" : undefined
       };
 
       // always mounted: a train has to play its way out after its phase ends
@@ -827,7 +830,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         );
       }
       // a map site's word, under (or over) its icon
-      if (type == "mapLabel") return <MapLabel key={id} $isOver={element.isOver} style={{ left: `${x}px`, top: `${y}px`, zIndex: style.zIndex }}>{element.text}</MapLabel>;
+      if (type == "mapLabel") return <MapLabel key={id} $isOver={element.isOver} style={{ left: `${x}px`, top: `${y}px`, zIndex: style.zIndex, willChange: style.willChange }}>{element.text}</MapLabel>;
       if (type == "door") {
         // a sign, not a button: the team has to walk there
         const signY = element.touchY !== undefined && getIsTouchLayout() ? y + element.touchY - element.y : y;

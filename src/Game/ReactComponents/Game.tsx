@@ -22,7 +22,7 @@ import { NpcModelDriver } from "Game/DataClasses/npcBrain/npcModel";
 import { getIsClickThrough, setIsClickThrough, setIsDialogueLog } from "Game/DataClasses/DialogueLog";
 import { getIsSpacing, setIsSpacing } from "Game/DataClasses/SpacingTest";
 import { CONTROL_MARKERS } from "./GameBoard/Pieces/GameBoardPieceComponent";
-import { BREAK_TOTAL_MS, DialogueLogPanel } from "./DialogueLogPanel";
+import { BREAK_TOTAL_MS, SIMPLE_PANEL, DialogueLogPanel } from "./DialogueLogPanel";
 import { ChoiceButton } from "./GameBoard/GameBoard";
 import { DEFAULT_AGGRESSION } from "Game/DataClasses/npcBrain/brain";
 import { getKaijuSpeedMode, KaijuSpeedMode, setKaijuSpeedMode } from "../DataClasses/KaijuSpeedTest";
@@ -164,7 +164,7 @@ const getTouchFrameStyle = (share = TOUCH_DIALOGUE.share) => ({
   // (Jamie, playtest 43: the words and names a quarter smaller (was 1.9); a gap under the speaker, the name in from the
   // picture; every button the panel's width with room round it)
   "--log-text": "1.425",
-  "--log-words-gap": "1.4dvh",
+  "--log-words-gap": "4dvh", // (more, as Jamie's mock-up: playtest 44; was 1.4dvh)
   "--log-name-pad": "1.2dvh",
   "--log-key-display": "none",
   "--log-button": "2.3",
@@ -468,9 +468,10 @@ const EndButtons = styled.div`
   A touch screen's end (Jamie, playtest 43): the title's middle 3/7 of the way down (it was the middle), the buttons
   under it much bigger
 */
+// (Jamie, playtest 44: back in the middle, the title bigger, more room between it and the buttons; was 3/7 down)
 const TOUCH_END = {
-  screen: { justifyContent: "flex-start", paddingTop: "calc(100dvh * 3 / 7 - 10dvh)", gap: "4dvh" } as React.CSSProperties,
-  title: { translate: "0 0" } as React.CSSProperties,
+  screen: { gap: "8dvh" } as React.CSSProperties,
+  title: { translate: "0 0", fontSize: "min(11dvh, 5.4cqw)" } as React.CSSProperties,
   buttons: { gap: "3dvh" } as React.CSSProperties,
   button: { fontSize: "4.6dvh", padding: "2.6dvh 5dvh", borderWidth: "0.6dvh" } as React.CSSProperties
 };
@@ -574,6 +575,11 @@ const ObjectiveNotice = styled.div`
   animation: ${noticeInOut} ${OBJECTIVE_NOTICE_MS}ms ease-out both;
 `;
 
+/*
+  A touch screen's training and sparring result (Jamie, playtest 44: at the top and very small): in the middle, bigger,
+  and held longer
+*/
+const TOUCH_REWARD = { ms: 5200, style: { top: "50%", marginTop: "-4dvh", fontSize: "7dvh", whiteSpace: "normal" } as React.CSSProperties };
 // health won sparring: the same title, in red, a little lower (an objective may show with it)
 const RewardNotice = styled(ObjectiveNotice)`
   top: 38%;
@@ -723,6 +729,42 @@ const LabLightsOn = () => {
   </>
   );
 };
+/*
+  A touch screen's character select (Jamie, playtest 44: the lights' sequence slowed a phone down): it simply fades in
+  from black, no tubes, no lit-up avatars, no arcs
+*/
+const TOUCH_SELECT_FADE_MS = 900;
+const touchSelectFade = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+const TouchSelectFadeIn = styled.div`
+  position: absolute;
+  inset: -50%;
+  z-index: 41;
+  pointer-events: none;
+  background: black;
+  animation: ${touchSelectFade} ${TOUCH_SELECT_FADE_MS}ms ease-out both;
+`;
+/*
+  A touch screen's way between the character select and the picker (Jamie, playtest 44: the camera's move onto the
+  chosen one slowed a phone down): the new screen simply slides in, the picker from the right, the select (Back) from
+  the left
+*/
+const TOUCH_SLIDE_MS = 450;
+const slideFromRight = keyframes`
+  from { transform: translateX(100%); }
+  to { transform: none; }
+`;
+const slideFromLeft = keyframes`
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+`;
+const TouchSlide = styled.div<{ $from?: string }>`
+  position: absolute;
+  inset: 0;
+  ${props => props.$from == "right" ? css`animation: ${slideFromRight} ${TOUCH_SLIDE_MS}ms ease-out both;` : props.$from == "left" ? css`animation: ${slideFromLeft} ${TOUCH_SLIDE_MS}ms ease-out both;` : ""}
+`;
 // the avatars: black silhouettes in the dark, brought up with the lights
 const avatarsLit = keyframes`
   0% { filter: brightness(0); }
@@ -892,6 +934,9 @@ export const FloatingEffect = styled.div<{ styles?: string; duration?: string }>
 
 const MATCH_END_DELAY_MS = 700;
 const TRAINING_WIN_HOLD_MS = 2500; // a training won: the last blow's ragdoll in slow motion a while before the walk (Jamie, playtest 19)
+// (a touch screen's: the ragdoll's slow-motion shot held 3 s before anything goes on, after a recruit's fight, training or
+// sparring. Jamie, playtest 44: it went too quickly)
+const TOUCH_RAGDOLL_HOLD_MS = 3000;
 const SCENE_SLIDE_MS = 900;
 
 // a rising pair of notes, for finding something (Utils/sfx.js: the reviewed 'unlock-ding', Jamie 2026-11-26)
@@ -1580,7 +1625,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     rewardText.current = undefined;
   }, [isRewarding, isCutscene, matchCount, isPlayingGame]);
   // not cleared when the glow ends: the title always goes
-  usePausableNotice(rewardNotice, setRewardNotice, rewardNotice && rewardNotice.power ? UNLOCK_CARD_MS : OBJECTIVE_NOTICE_MS, isPaused);
+  usePausableNotice(rewardNotice, setRewardNotice, rewardNotice && rewardNotice.power ? UNLOCK_CARD_MS : device.isTouch ? TOUCH_REWARD.ms : OBJECTIVE_NOTICE_MS, isPaused);
 
   // a new playthrough: nothing chosen in the last one carries over (Jamie): who was recruited or terminated, health won
   // times in the walking Lab this playthrough: after the first, the Agent doesn't greet the team again (Jamie, playtest 18)
@@ -2552,7 +2597,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         isHealthRewardDue.current = true;
         trainingOutcome.current = { isSparring, avatar: level.rival.avatar };
         pendingRewardText.current = { text: isWon ? "Host won: +1 temporary health point" : "Guest won: +1 temporary health point" };
-        const timeout = setTimeout(backToBattleground, TRAINING_WIN_HOLD_MS);
+        const timeout = setTimeout(backToBattleground, device.isTouch ? TOUCH_RAGDOLL_HOLD_MS + 1000 : TRAINING_WIN_HOLD_MS);
         return () => clearTimeout(timeout);
       }
       if (isWon) {
@@ -2564,7 +2609,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         }
         trainingOutcome.current = { isSparring, avatar: level.rival.avatar };
         pendingRewardText.current = isSparring ? { text: "Gained +1 temporary health point" } : skill ? { text: `${skill.name} power unlocked!`, power: skill.element } : undefined;
-        const timeout = setTimeout(backToBattleground, TRAINING_WIN_HOLD_MS);
+        const timeout = setTimeout(backToBattleground, device.isTouch ? TOUCH_RAGDOLL_HOLD_MS + 1000 : TRAINING_WIN_HOLD_MS);
         return () => clearTimeout(timeout);
       }
       const timeout = setTimeout(() => setMatchEnd({ title: "You Lost", buttons: [
@@ -2580,17 +2625,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     if (isWon && level.agentDrops) unlockRecruitSkill("agent");
     if (isWon && campaignIndex !== null && getIsLastSection(campaignIndex)) addUnlock("agent");
-    const titleTimeoutRef = setTimeout(() => setMatchEnd(getMatchEnd(isWon)), MATCH_END_DELAY_MS);
+    const ragdollHoldMs = device.isTouch && level.rival ? TOUCH_RAGDOLL_HOLD_MS : MATCH_END_DELAY_MS;
+    const titleTimeoutRef = setTimeout(() => setMatchEnd(getMatchEnd(isWon)), ragdollHoldMs);
     if (!isWon || !level.rival) return () => clearTimeout(titleTimeoutRef);
 
     // black rises over the fight. the scene is set while it is dark, with everyone and the camera already in place.
-    const wipeTimeoutRef = setTimeout(() => setIsWiping(true), MATCH_END_DELAY_MS + RECRUIT_TIMING.titleMs);
+    const wipeTimeoutRef = setTimeout(() => setIsWiping(true), ragdollHoldMs + RECRUIT_TIMING.titleMs);
     const sceneTimeoutRef = setTimeout(() => {
       setMatchEnd(undefined);
       gameManager.current.startRecruitScene();
       publishGameUi(gameManager.current.getUiState());
-    }, MATCH_END_DELAY_MS + RECRUIT_TIMING.titleMs + WIPE_MS / 2);
-    const wipeEndRef = setTimeout(() => setIsWiping(false), MATCH_END_DELAY_MS + RECRUIT_TIMING.titleMs + WIPE_MS);
+    }, ragdollHoldMs + RECRUIT_TIMING.titleMs + WIPE_MS / 2);
+    const wipeEndRef = setTimeout(() => setIsWiping(false), ragdollHoldMs + RECRUIT_TIMING.titleMs + WIPE_MS);
     return () => {
       [titleTimeoutRef, wipeTimeoutRef, sceneTimeoutRef, wipeEndRef].forEach(clearTimeout);
     };
@@ -2790,16 +2836,17 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); setIsBooted(true); }} />}
           {/* (the avatar select, the picker and the vat: in the screen's design box, today's size on a wider screen; the
               Lab picture runs on past it. Layout phase 2) */}
+          <TouchSlide key={isTouch ? (isChoosingAvatar ? "select" : "picker") : "box"} $from={isTouch && isBooted && !isMultiplayerSetupOpen && !isMultiplayerVat ? (isChoosingAvatar ? (isBackFromPicker ? "left" : undefined) : "right") : undefined}>
           <DesignBox>
           {/* the Lab behind them, darkened, lit round the avatars (Jamie) */}
-          <MonitorLabBackdrop mode={isChoosingAvatar ? "choice" : "picker"} hovered={hoveredAvatar} focus={isChoosingAvatar ? handOverAvatar : selectedAvatar} />
+          <MonitorLabBackdrop mode={isChoosingAvatar ? "choice" : "picker"} hovered={hoveredAvatar} focus={isChoosingAvatar ? (isTouch ? undefined : handOverAvatar) : selectedAvatar} isInstant={isTouch} />
           {/* (touch: the side monitor's Agent on a screen behind, between the two characters: Jamie) */}
           {isTouch && isChoosingAvatar && isBooted && !isMultiplayerSetupOpen && (
-            <AgentScreen bioOf={hoveredAvatar || handOverAvatar} isFadingOut={isAvatarPicked} agentDelayMs={isBackFromPicker ? 0 : LAB_LIGHTS_DELAY_MS + 300} />
+            <AgentScreen bioOf={hoveredAvatar || handOverAvatar} isFadingOut={isAvatarPicked} agentDelayMs={isBackFromPicker ? 0 : TOUCH_SELECT_FADE_MS} />
           )}
           {isMultiplayerSetupOpen || isMultiplayerVat ? null : isChoosingAvatar ? (
-            <AvatarsInTheDark style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transition: FOCUS_MOVE, transform: getFocusTransform(handOverAvatar), ...(isBooted && !isBackFromPicker ? {} : { animation: "none" }) }}>
-            <AvatarChoice isReady={isMonitorOn} isArcs={!isBackFromPicker} onPick={() => setIsAvatarPicked(true)} onHover={setHoveredAvatar} onHandOver={setHandOverAvatar} onChoose={chooseAvatar} />
+            <AvatarsInTheDark style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transition: FOCUS_MOVE, transform: isTouch ? "none" : getFocusTransform(handOverAvatar), ...(isBooted && !isBackFromPicker && !isTouch ? {} : { animation: "none" }) }}>
+            <AvatarChoice isReady={isMonitorOn} isArcs={!isBackFromPicker && !isTouch} onPick={() => setIsAvatarPicked(true)} onHover={setHoveredAvatar} onHandOver={setHandOverAvatar} onChoose={chooseAvatar} />
             </AvatarsInTheDark>
           ) : (
             <AbilityPicker
@@ -2823,9 +2870,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             </div>
           )}
           {/* some bubbles over the avatars, in step with the backdrop (Jamie) */}
-          <MonitorLabBackdrop layer="front" mode={isChoosingAvatar ? "choice" : "picker"} focus={isChoosingAvatar ? handOverAvatar : selectedAvatar} />
+          <MonitorLabBackdrop layer="front" mode={isChoosingAvatar ? "choice" : "picker"} focus={isChoosingAvatar ? (isTouch ? undefined : handOverAvatar) : selectedAvatar} isInstant={isTouch} />
           {/* (not again when back from the picker: the lights are on already, Jamie, playtest 34) */}
-          {isChoosingAvatar && isBooted && !isBackFromPicker && !isMultiplayerSetupOpen && <LabLightsOn />}
+          {isChoosingAvatar && isBooted && !isBackFromPicker && !isMultiplayerSetupOpen && (isTouch ? <TouchSelectFadeIn /> : <LabLightsOn />)}
           {isMultiplayerWaiting && !multiplayerLostText && <MultiplayerWaiting text={multiplayerSetup && multiplayerSetup.mode == 'coop' ? "Waiting for host..." : undefined} />}
           {multiplayer && multiplayer.link.role == 'guest' && multiplayerSetup && multiplayerSetup.mode == 'coop' && isCoopAvatarWaiting && !multiplayerLostText && <MultiplayerWaiting text="Host is choosing a character..." />}
           {multiplayerLostText && (
@@ -2841,6 +2888,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               onClose={() => flyOffThen(() => { if (mp.current.color === undefined) mp.current.color = null; mp.current.isColorPicked = true; setIsMultiplayerVat(false); handleClickPlay(); })} />
           )}
           </DesignBox>
+          </TouchSlide>
           {screenFade == 'out' && <ScreenBlack />}
         </PlayWindow>
         {isTouchPicker && isMonitorOn && <AgentPanel text={touchPickerLine} button={touchPickerButton} />}
@@ -3162,9 +3210,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 const text = coopWait.who == own ? `Waiting for ${own == 'host' ? 'guest' : 'host'}...` : coopWait.isPrompt ? `${own == 'host' ? 'Guest' : 'Host'} is waiting at ${place}` : undefined;
                 return text ? createPortal(<NetNotice>{text}</NetNotice>, document.querySelector("[data-play-screen]") || document.body) : null;
               })()}
-              {objectiveNotice && createPortal(<ObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(objectiveNotice.text), ...getPausedNoticeStyle(isPaused) }}>{objectiveNotice.text}</ObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {/* (touch: the objective's the smoke words instead, TouchHud's: Jamie, playtest 44; a match's countdown still shows here) */}
+              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<ObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(objectiveNotice.text), ...getPausedNoticeStyle(isPaused) }}>{objectiveNotice.text}</ObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(takeOverNotice.text), ...getPausedNoticeStyle(isPaused) }}>{takeOverNotice.text}</TakeOverNotice>, document.querySelector("[data-play-screen]") || document.body)}
-              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...getPausedNoticeStyle(isPaused) }}>{rewardNotice.text}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{rewardNotice.text}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{rewardNotice.text}</ClearUnlockCard>;
@@ -3223,7 +3272,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               onClosing={isClosing => {
                 setIsLogClosing(isClosing);
                 // a fight waits for the log to finish coming apart before it starts
-                if (isClosing && gameManager.current && !level.isWalkingLevel) gameManager.current.holdFor(BREAK_TOTAL_MS);
+                if (isClosing && gameManager.current && !level.isWalkingLevel) gameManager.current.holdFor(isTouch ? SIMPLE_PANEL.outMs : BREAK_TOTAL_MS); // (touch: the quick fade, SIMPLE_PANEL)
               }}
             />}
             </div>
@@ -3238,8 +3287,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 isPowersShowing={!level.isWalkingLevel}
                 isEnded={!level.isWalkingLevel && (winner !== null || !!matchEnd)}
                 // (only while the player is in control: none over dialogue, cutscenes, the choice, the Lab's screens or the
-                // end. Jamie, mobile playtest 1)
-                objective={!isTouchInControl || isCutscene ? "" : gameManager.current && gameManager.current.getMultiplayerScore
+                // end. Jamie, mobile playtest 1. Held, not blanked, so it shows once per objective, not again each time control
+                // comes back: Jamie, playtest 44; and one notice at a time, in order: the outcome, the unlock cards, then it)
+                isObjectiveHeld={!isTouchInControl || isCutscene || !!matchEnd || !!fadeCards || !!unlockMessage || !!rewardNotice || !!takeOverNotice}
+                // (again every 20 s only on the map walks and in the walking Lab)
+                isObjectiveRepeating={!!level.isMapWalk || ["labIntro", "labBeforeTrap"].includes(String(level.id))}
+                sceneKey={matchCount}
+                objective={gameManager.current && gameManager.current.getMultiplayerScore
                   ? (score => `YOU ${score.mine} - THEM ${score.theirs} OF ${score.toWin}`)(gameManager.current.getMultiplayerScore())
                   : isObjectiveKaijuCount ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : (objectiveText || "").toUpperCase()}
                 onDir={moveByStick}
