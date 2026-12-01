@@ -52,6 +52,18 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
    > Claude (2026-12-01): mock-ups in (UI_main_monitor/EXPORTS); now HIGH, on `feature/monitor-mockups`. **Phase 1 built: the Monitor (dev) panel** on the game page (top right; "◀ to the left" moves it). Tune the inner border, the buttons, the ticker and the siren stand-in, then Save. Phase 2 (lighting, casing shape, holo grid, turning siren, side column, bios, Agent's label) waits for your go.
+   > Jamie: layout saved; go for phase 2.
+   > Claude (2026-12-01): **Phase 2 built (97e3b1a), please check:**
+   - [ ] **Start screen:** the casing is warmer brown, with the lamp's green along its top and left edges and a dim purple on the right. Its lower sides step in under the grilles. The buttons' and ticker's tabs, the siren's ring and the lens's housing look like one piece with the border (no seams or separate shadows).
+   - [ ] **Siren:** a red glass cylinder (flat top, a sliver of its side at the upper left), not a ball. Monitor (dev) panel > "Show it on": the mirror inside turns, the beam sweeps inside and across the casing, and the glass flashes.
+   - [ ] **Siren in play:** on during the Agent's radio call with Kaiju coming and in the Peninsula fights (whenever the border flashes red).
+   - [ ] **Lens:** dark at rest; when the dialogue hologram is on, its green grid lights and glitches like the panel. (You said you have another effect in mind: this is the panel's glitch, to compare against.)
+   - [ ] **Avatar select:** the side monitor further right (flush with the frame's edge) and a little lower; the console bigger, its right edge lined up; the wires still plug in. The Agent's balloon has an "AGENT" label in its green.
+   - [ ] **Bios (hover Guy, Girl):** portrait, name, Subject 0X; Status: Active; bio; Cyborg. Even gaps, no hole under a short bio.
+   - [ ] **Picker:** Play/Back bigger, matching the console.
+   - [ ] **Color vat (Lab, and multiplayer):** Dunk as big as Play, "Back to Lab" small on two lines. (I couldn't reach the vat in my automated run, so this one is unchecked.)
+   - [ ] **Fight:** the HUDs further right, near the frame's edge; the dialogue panel 1cqw right and a little lower.
+   - [ ] **HUD lighting:** a thin green edge (upper left) and purple (lower right). Keep it or drop it? Add `?hudLight=0` to the address to see it without.
 2. Mobile and responsive layout, one feature:
    - breakpoints and a placement tool (layout phase 4);
    - cqw sizing on all the UI;
