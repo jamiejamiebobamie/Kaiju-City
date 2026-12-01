@@ -51,6 +51,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
+   > Claude (2026-12-01): mock-ups in (UI_main_monitor/EXPORTS); now HIGH, on `feature/monitor-mockups`. **Phase 1 built: the Monitor (dev) panel** on the game page (top right; "◀ to the left" moves it). Tune the inner border, the buttons, the ticker and the siren stand-in, then Save. Phase 2 (lighting, casing shape, holo grid, turning siren, side column, bios, Agent's label) waits for your go.
 2. Mobile and responsive layout, one feature:
    - breakpoints and a placement tool (layout phase 4);
    - cqw sizing on all the UI;
