@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled from "styled-components";
+import { ROOM_LIGHT } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { getSmokeBox, Hud } from "./Hud";
 import { HUD_LOOK, HUD_VARIANTS, PLATES } from "./hudSpec";
 import { triggerHudExplosion } from "./HudExplosions";
@@ -61,7 +62,8 @@ export const FLOCK = {
   },
   // beside the monitor: just right of the casing, never over it, never taller than the frame. Shares of the frame's
   // width. 'smokeRoom': how much of the top HUD's passive smoke the column leaves room for (Jamie: some cut is fine)
-  place: { gap: 0.012, top: 0.01, smokeRoom: 0.4, footRoom: 40 /* (px: under the lowest HUD, its bars and its drift) */ },
+  // (Jamie, 2026-12-01 mock-ups: further from the monitor, 'gap' was 0.012, its right edge near the frame's: 'rightGap')
+  place: { gap: 0.029, rightGap: 0.003, top: 0.01, smokeRoom: 0.4, footRoom: 40 /* (px: under the lowest HUD, its bars and its drift) */ },
   // a crowd (compact HUDs): two to a row, each row after the first set over half a HUD, into the gap above (Jamie)
   // (Jamie, playtest 26: rows fine, but no orderly columns): each row set in by its own amount, each HUD nudged a little
   // (Jamie, playtest 29: much larger: one to a row, nearly full size, zig-zagging by uneven amounts down the side, rows
@@ -122,8 +124,15 @@ const Column = styled.div`
   pointer-events: none;
 `;
 
+/*
+  The room's light on the HUDs (Jamie, 2026-12-01: a light touch, as on the monitors): the desk lamp's green catching
+  their upper left edges, the black light's purple their lower right. Dev: ?hudLight=0 shows them without it.
+*/
+const HUD_ROOM_LIGHT = !(import.meta.env.DEV && typeof window != "undefined" && new URLSearchParams(window.location.search).get("hudLight") == "0");
+const HUD_LIGHT_FILTER = `drop-shadow(-0.09cqw -0.07cqw 0.05cqw rgba(${ROOM_LIGHT.green}, 0.42)) drop-shadow(0.09cqw 0.09cqw 0.07cqw rgba(${ROOM_LIGHT.purple}, 0.4))`;
 const Body = styled.div`
   position: absolute;
+  ${HUD_ROOM_LIGHT ? `& > * { filter: ${HUD_LIGHT_FILTER}; }` : ""}
   left: 0;
   top: 0;
   will-change: transform;
@@ -276,7 +285,7 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
           columnScale = held.columnScale;
           left = held.left;
         } else if (casingBox && casingBox.width > 0) {
-          columnScale = Math.min(columnScale, (frameBox.right - casingBox.right - 2 * gap) / (FLOCK.columnWidth + reachLeft));
+          columnScale = Math.min(columnScale, (frameBox.right - casingBox.right - gap - FLOCK.place.rightGap * frameBox.width) / (FLOCK.columnWidth + reachLeft));
           left = casingBox.right - frameBox.left + gap + reachLeft * columnScale;
         } else {
           left = frameBox.width * 0.869 - FLOCK.columnWidth * columnScale;

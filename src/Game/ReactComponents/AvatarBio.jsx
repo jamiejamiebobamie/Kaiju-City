@@ -29,28 +29,24 @@ const Screen = styled.div`
   text-shadow: 0 0 0.3cqw rgba(128, 239, 128, 0.6);
   display: flex;
   flex-direction: column;
-  gap: 1cqw;
+  gap: 1.3cqw; /* (the one gap between a file's groups: Jamie, 2026-12-01) */
 `;
 
-const Header = styled.div`
-  font-size: 0.8cqw;
-  letter-spacing: 0.1cqw;
-  opacity: 0.75;
-`;
-
-// the name on the left, the portrait on the right, on one row (Jamie, 2026-11-24)
+/*
+  A file's layout (Jamie, 2026-12-01 mock-ups, with even spacing): the portrait at the top left, the name big beside it
+  and the file's number under the name; then the status; then the bio; then the file's other lines (Cyborg). One gap
+  between each group (the Screen's), so a short bio leaves no hole under it.
+*/
 const Top = styled.div`
   display: flex;
-  gap: 1.1cqw;
+  gap: 1.2cqw;
   align-items: center;
-  justify-content: space-between;
 `;
 
 // as the dialogue panel shows them (Jamie): 3:4, from the top of the picture, in its green
-// (smaller, nearer the name's height: Jamie, 2026-11-24; was 6.5cqw)
 const Portrait = styled.div`
   flex: none;
-  width: 4.2cqw;
+  width: 4.6cqw;
   aspect-ratio: 3 / 4;
   border: 0.12cqw solid ${GREEN};
   box-shadow: 0 0 0.5cqw rgba(128, 239, 128, 0.45);
@@ -59,23 +55,44 @@ const Portrait = styled.div`
   filter: sepia(1) hue-rotate(75deg) saturate(1.6) brightness(1.05);
 `;
 
+const Titles = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+  min-width: 0;
+`;
+
 const Name = styled.div`
-  font-size: 2cqw; /* (a little bigger: Jamie, 2026-11-24; was 1.6cqw) */
+  font-size: 2.2cqw;
+  line-height: 1;
   text-transform: uppercase;
 `;
 
-// the file's lines, under the bio (Jamie, 2026-11-24: they were beside the portrait)
-const Lines = styled.div``;
+// the file's number, under the name
+const FileNumber = styled.div`
+  font-size: 0.85cqw;
+  letter-spacing: 0.2cqw;
+  text-transform: uppercase;
+  opacity: 0.8;
+`;
 
+// a file's line: its label dim, its value bright
 const Line = styled.div`
   font-size: 0.72cqw;
   line-height: 1.5;
+  text-transform: uppercase;
   span { opacity: 0.6; }
+`;
+const Lines = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
 `;
 
 const Bio = styled.div`
   font-size: 0.8cqw;
   line-height: 1.6;
+  text-transform: uppercase;
 `;
 
 /*
@@ -255,6 +272,30 @@ const AgentGlitches = ({ isOn }) => {
   ));
 };
 
+/*
+  His name on the balloon (Jamie, 2026-12-01: his introduction, the first time he's seen): a label as the main monitor's
+  speech bubbles have (a box straddling the balloon's top edge), in the balloon's own green; a little left of its middle,
+  clear of the tail at its top left.
+*/
+const AGENT_NAME = "Agent";
+const NameLabel = styled.div`
+  position: absolute;
+  left: 32%;
+  top: 0;
+  translate: 0 -55%;
+  z-index: 1;
+  padding: 0.22cqw 0.5cqw;
+  font-size: 0.62cqw;
+  letter-spacing: 0.1cqw;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: ${GREEN};
+  background: rgba(6, 30, 10, 1);
+  border: 0.15cqw solid ${GREEN};
+  border-radius: 0.2cqw;
+  box-shadow: 0 0 0.6cqw rgba(128, 239, 128, 0.45);
+`;
+
 // a little grain on the balloon (Jamie, playtest 29), no glitches
 const BalloonGrain = styled.div`
   position: absolute;
@@ -290,7 +331,7 @@ const AgentBalloon = styled.div`
   right: 9%;
   bottom: 9%;
   min-height: 2.6cqw;
-  padding: 1cqw 1.2cqw;
+  padding: 1.55cqw 1.2cqw 1cqw; /* (more room above the words, for his name's label: Jamie, 2026-12-01; was 1cqw) */
   font-family: gameboy;
   font-size: 1.05cqw; /* (a little smaller: each of the two lines on one line: Jamie, playtest 29) */
   letter-spacing: 0.06cqw;
@@ -355,7 +396,7 @@ const AgentCall = ({ startDelayMs = 0 }) => {
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon style={isQuick ? { animation: "none" } : undefined}><BalloonGrain />{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon style={isQuick ? { animation: "none" } : undefined}><BalloonGrain /><NameLabel>{AGENT_NAME}</NameLabel>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>
@@ -372,17 +413,21 @@ export const AvatarBio = ({ avatar, agentDelayMs = 0 }) => {
       <AgentCall startDelayMs={agentDelayMs} />
     );
   }
+  // the status at the top, under the name; the file's other lines after the bio
+  const status = file.lines.find(([label]) => label.toLowerCase() == "status");
+  const others = file.lines.filter(line => line != status);
   return (
     <Screen>
-      <Header>{file.file}</Header>
       <Top>
-        <Name>{file.name}</Name>
         <Portrait style={{ backgroundImage: `url(/levels/portraits/${avatar}.png)` }} />
+        <Titles>
+          <Name>{file.name}</Name>
+          <FileNumber>{file.file}</FileNumber>
+        </Titles>
       </Top>
+      {status && <Line><span>{status[0]}:</span> {status[1]}</Line>}
       <Bio>{file.bio}</Bio>
-      <Lines>
-        {file.lines.map(([label, value]) => <Line key={label}><span>{label}:</span> {value}</Line>)}
-      </Lines>
+      {others.length > 0 && <Lines>{others.map(([label, value]) => <Line key={label}><span>{label}:</span> {value}</Line>)}</Lines>}
     </Screen>
   );
 };

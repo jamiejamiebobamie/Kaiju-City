@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
+import { GLITCH_SECONDS, glitchEdge, glitchSlices } from "Components/glitchKeyframes";
 import { DIALOGUE } from "Game/DataClasses/DialogueLog";
 import { playSfx } from "Utils/sfx";
 import { getIsTouchLayout } from "Utils/device";
@@ -95,29 +96,7 @@ const breakAway = keyframes`
   100% { opacity: 0; }
 `;
 
-// a glitch in its background now and then (Jamie, 2026-11-24): quick, uneven cuts (his Batman Beyond reference), never
-// on the words: slices of the rectangle thrown sideways in a split of color, and its edge doubled, for a blink each
-const GLITCH_SECONDS = 8; // (a third less often: Jamie, playtest 45; was 5.3)
-const glitchSlices = keyframes`
-  0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
-  61% { opacity: 1; transform: translateX(-1.2cqw); clip-path: inset(22% 0 70% 0); }
-  61.8% { opacity: 1; transform: translateX(0.9cqw); clip-path: inset(58% 0 30% 0); }
-  62.4% { opacity: 1; transform: translateX(-0.5cqw); clip-path: inset(12% 0 84% 0); }
-  63% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
-  87% { opacity: 1; transform: translateX(1.4cqw); clip-path: inset(74% 0 18% 0); }
-  87.7% { opacity: 1; transform: translateX(-0.7cqw); clip-path: inset(40% 0 52% 0); }
-  88.3% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
-  100% { opacity: 0; }
-`;
-const glitchEdge = keyframes`
-  0% { opacity: 0; transform: translate(0, 0); }
-  61% { opacity: 1; transform: translate(0.5cqw, -0.2cqw); }
-  62.4% { opacity: 1; transform: translate(-0.4cqw, 0.15cqw); }
-  63% { opacity: 0; transform: translate(0, 0); }
-  87% { opacity: 1; transform: translate(-0.6cqw, 0); }
-  88.3% { opacity: 0; transform: translate(0, 0); }
-  100% { opacity: 0; }
-`;
+// a glitch in its background now and then (Jamie, 2026-11-24): Components/glitchKeyframes (shared with the projector's lens)
 
 /*
   A second glitch (Jamie, playtest 38: Spider-Verse, Jet Set Radio Future): funky and many-colored, at random times, a
@@ -194,13 +173,16 @@ const PopGlitch = () => {
 };
 
 // (Jamie, playtest 34: further right, so the projector's cone has room to spread; was 6)
-const PANEL_RIGHT_CQW = 3.5;
+// (Jamie, 2026-12-01 mock-ups: 1cqw further right, was 3.5, and 0.8cqw lower: PANEL_TOP_CQW, PANEL_BOTTOM_CQW, were 6 and 6)
+const PANEL_RIGHT_CQW = 2.5;
+const PANEL_TOP_CQW = 6.8;
+const PANEL_BOTTOM_CQW = 5.2;
 // (its place can be set from outside: the touch layout's, on the right of a phone's screen, sets --log-top, --log-bottom,
 // --log-right and --log-width, and --log-cone: none, with no projector there. Jamie, 2026-11-28)
 const Panel = styled.div`
   position: absolute;
-  top: var(--log-top, 6cqw);
-  bottom: var(--log-bottom, 6cqw);
+  top: var(--log-top, ${PANEL_TOP_CQW}cqw);
+  bottom: var(--log-bottom, ${PANEL_BOTTOM_CQW}cqw);
   right: var(--log-right, ${PANEL_RIGHT_CQW}cqw);
   width: var(--log-width, 27cqw);
   z-index: 2147483640;
@@ -245,8 +227,8 @@ const Panel = styled.div`
 // the frame the panel's own pieces build and break inside of
 const Frame = styled.div`
   position: absolute;
-  top: var(--log-top, 6cqw);
-  bottom: var(--log-bottom, 6cqw);
+  top: var(--log-top, ${PANEL_TOP_CQW}cqw);
+  bottom: var(--log-bottom, ${PANEL_BOTTOM_CQW}cqw);
   right: var(--log-right, ${PANEL_RIGHT_CQW}cqw);
   width: var(--log-width, 27cqw);
   z-index: 2147483641;

@@ -10,7 +10,9 @@ import { AvatarBio } from "./AvatarBio";
 import { ClassBattle } from "./ClassBattle";
 import { CrtScreen, ScaleToFit } from "Components/CrtPower";
 import { playSfx } from "Utils/sfx";
-import { CASING_SHEEN, RUBBER_BUTTON, TV_LOOK } from "./GameBoard/PlayWindow";
+import { CASING_SHEEN, getRoomRim, RUBBER_BUTTON, TV_LOOK } from "./GameBoard/PlayWindow";
+// the lamp's green on the side units' edges, against the big monitor's (further from the lamp)
+const SIDE_RIM = 0.55;
 
 /*
   The ability picker (Jamie, UI epic, 2026-11-14). On black: the player's avatar on the left, and around it, like a
@@ -440,10 +442,14 @@ const DevPanel = styled.div`
 // 'brow': the top border, tall enough for its buttons (Jamie: swapped with the bottom's); the console sits below it
 // ('foot': the strip along its bottom with the three round buttons; the top border as thin as the sides now: Jamie,
 // playtest 30. 'brow' was the top's, with worded buttons)
-const MINI = { left: 69, top: 2.2, width: 28, height: 34, casing: 1.3, brow: 1.3, foot: 3.6 };
+// (Jamie, 2026-12-01 mock-ups: to the right, its right edge on the frame's, and a little lower; was left 69, top 2.2)
+const MINI = { left: 72, top: 3, width: 28, height: 34, casing: 1.3, brow: 1.3, foot: 3.6 };
 // (less tall, a thicker rim jutting out round a recessed face: Jamie). Under the side monitor's place: the big monitor
 // eases aside for it as it comes, from the avatar select on (Jamie)
-const CONSOLE = { left: 71, top: 40.5, width: 24, height: 10, rim: 1.2 };
+// (Jamie, 2026-12-01 mock-ups: bigger, its right edge lined up with the side monitor's, and lower; was 24 x 10 at top 40.5)
+const CONSOLE = { left: 71, top: 42.5, width: 29, height: 12, rim: 1.2 };
+// its buttons and words grown with it
+const CONSOLE_SCALE = 1.18;
 // (Jamie: after the picker's things fade in, the big monitor eases aside as the mini-monitor flies in, then the wires)
 // (the side monitor and the console come once the big monitor is nearly aside, so they never fly over it: Jamie.
 // 'consoleDelayMs': when the big monitor starts easing aside, 700 ms; 'riseDelayMs': the console's rise)
@@ -659,7 +665,8 @@ const MiniMonitor = styled.div`
   z-index: 3;
   border-radius: 2cqw;
   background: ${TV_LOOK.casing};
-  box-shadow: inset 0 0.2cqw 0 ${TV_LOOK.casingLight}, 0 0.25cqw 0 ${TV_LOOK.casingLight}, 0 0 0 0.15cqw #080808, 0 1cqw 2.5cqw rgba(0, 0, 0, 0.8);
+  /* (the room's light on its edges, as on the big one's, the lamp's green weaker this far from it: Jamie, 2026-12-01) */
+  box-shadow: ${getRoomRim(SIDE_RIM)}, inset 0 0.2cqw 0 ${TV_LOOK.casingLight}, 0 0.25cqw 0 ${TV_LOOK.casingLight}, 0 0 0 0.15cqw #080808, 0 1cqw 2.5cqw rgba(0, 0, 0, 0.8);
   ${HINGED}
   animation: ${hingeIn} ${HINGE.inMs}ms ${HINGE.inEase} ${MINI_TIMING.flyDelayMs}ms both;
   ${props => props.$isLeaving && css`animation: ${miniFlyOff} ${FLY_OFF.ms}ms linear forwards;`}
@@ -829,6 +836,7 @@ const Console = styled.div`
   border-radius: 1.4cqw;
   /* the case juts out toward the viewer: a lit top edge and a rounded lip, dark below, and a strong shadow under it */
   box-shadow:
+    ${getRoomRim(SIDE_RIM)},
     inset 0 0.22cqw 0 ${TV_LOOK.casingLight},
     inset 0 -0.3cqw 0.4cqw rgba(0, 0, 0, 0.55),
     0 0 0 0.15cqw #080808,
@@ -913,7 +921,7 @@ const ConsoleFace = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1cqw;
+  gap: ${CONSOLE_SCALE}cqw;
   /* the buttons in the face's middle, side by side (Jamie, playtest 28: Back level with Play; was the lower half) */
   border-radius: 0.7cqw;
   /* brushed metal, dimmer (Jamie): fine horizontal streaks, a little lighter toward the top. Recessed in the case:
@@ -970,9 +978,10 @@ const Screw = styled.span`
   The wires (Jamie): out of the mini-monitor's underside, slithering across (wavy as they go, settling as they
   land), to plug into the big monitor's side. In the frame's units.
 */
+// (out of its underside at the same places on it, wherever it stands: Jamie, 2026-12-01, the side monitor moved right)
 const WIRES = [
-  { from: { x: 73, y: MINI.top + MINI.height }, to: { x: 64.9, y: 30 }, sag: 5, color: "#0e0f10" },
-  { from: { x: 77.5, y: MINI.top + MINI.height }, to: { x: 64.9, y: 34.5 }, sag: 6, color: "#121a14" },
+  { from: { x: MINI.left + 4, y: MINI.top + MINI.height }, to: { x: 64.9, y: 30 }, sag: 5, color: "#0e0f10" },
+  { from: { x: MINI.left + 8.5, y: MINI.top + MINI.height }, to: { x: 64.9, y: 34.5 }, sag: 6, color: "#121a14" },
 ];
 const getWirePath = ({ from, to, sag }, wave = 0) =>
   `M ${from.x} ${from.y} C ${from.x + wave} ${from.y + sag}, ${to.x + 6 - wave} ${to.y + wave * 0.6}, ${to.x} ${to.y}`;
@@ -1386,28 +1395,27 @@ const Effect = styled.div`
 `;
 
 // (narrower than they were, clear of the screws: Jamie)
+// (all grown with the console, CONSOLE_SCALE: Jamie, 2026-12-01 mock-ups)
+const CK = CONSOLE_SCALE;
 const MetalButton = styled.button`
-  padding: 0.55cqw 1cqw;
+  padding: ${0.55 * CK}cqw ${1 * CK}cqw;
   font-family: gameboy;
-  font-size: 1.1cqw;
+  font-size: ${1.1 * CK}cqw;
   cursor: pointer;
-  border-radius: 0.45cqw;
+  border-radius: ${0.45 * CK}cqw;
   white-space: nowrap;
   ${RUBBER_BUTTON}
   /* (long labels, as the color vat's Irradiate and Back to Lab: smaller, so both fit the console. Jamie, playtest 26) */
-  ${props => props.$isCompact && css`font-size: 0.8cqw; padding: 0.5cqw 0.7cqw;`}
+  ${props => props.$isCompact && css`font-size: ${0.8 * CK}cqw; padding: ${0.5 * CK}cqw ${0.7 * CK}cqw;`}
   /* (Jamie, playtest 33: the vat's Irradiate big, as Play! is; Back to Lab small beside it, on two lines) */
-  ${props => props.$isCompact && !props.$isMain && css`white-space: normal; line-height: 1.35; max-width: 6.4cqw; text-align: center; font-size: 0.75cqw;`}
-  /* Play! (Jamie, playtest 28): bigger, up in the console's middle and a little left (not lined up with Back) */
+  ${props => props.$isCompact && !props.$isMain && css`white-space: normal; line-height: 1.35; max-width: ${6.4 * CK}cqw; text-align: center; font-size: ${0.75 * CK}cqw;`}
+  /* Play! (Jamie, playtest 28): bigger, up in the console's middle and a little left (not lined up with Back).
+     (Jamie, 2026-12-01 mock-ups) the vat's Dunk as big as Play, Back to Lab small beside it: the main button no longer
+     shrinks for a long pair */
   ${props => props.$isMain && css`
-    font-size: 1.33cqw; /* (5/6 of the first try's: Jamie, playtest 28) */
-    padding: 0.71cqw 1.25cqw;
-    translate: -0.6cqw 0; /* ('translate': the press's transform still works) */
-  `}
-  ${props => props.$isMain && props.$isCompact && css`
-    font-size: 1.2cqw;
-    padding: 0.71cqw 1cqw;
-    translate: -0.3cqw 0;
+    font-size: ${1.33 * CK}cqw; /* (5/6 of the first try's: Jamie, playtest 28) */
+    padding: ${0.71 * CK}cqw ${1.25 * CK}cqw;
+    translate: ${-0.6 * CK}cqw 0; /* ('translate': the press's transform still works) */
   `}
   &:disabled {
     cursor: default;

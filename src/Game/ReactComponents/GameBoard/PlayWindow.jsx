@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import { WIDE_SHOT } from "Game/DataClasses/Camera";
 import SAVED_WINDOW from "Game/DataClasses/playWindow.json";
 import { APARTMENT_TRIAL } from "Game/DataClasses/apartmentTrial";
 import { CrtScreen } from "Components/CrtPower";
+import { GLITCH_SECONDS, glitchEdge, glitchSlices } from "Components/glitchKeyframes";
 import { setAudioVolume } from "Utils/audio";
 import { getMonitorLookVars, MONITOR_LOOK, MONITOR_PREVIEW, SAMPLE_OBJECTIVE, useMonitorLook } from "./monitorLook";
 
@@ -126,25 +127,62 @@ export const TV_LOOK = {
   casingBottom: 5.2,
   casingRadius: 2.7, // (a little squarer: was 3.2)
   screenRadius: 1.8,
-  casing: "#1d1b1a",
-  casingLight: "#4a4542",
+  // (Jamie, 2026-12-01 mock-ups: warmer and a touch lighter, as the room lights it; was #1d1b1a and #4a4542)
+  casing: "#2a2423",
+  casingLight: "#5a514c",
   scanLineOpacity: 0.16,
   vignetteOpacity: 0.5,
   rollSeconds: 7, // the bright bar's trip down the screen
-  rollOpacity: 0.06
+  rollOpacity: 0.06,
+  // (Jamie, 2026-12-01 mock-ups) the lower part of the casing's sides steps in, below the speaker grilles
+  stepIn: 0.9
 };
 
 /*
-  The hologram projector (Jamie, playtest 33): a black half-sphere on the casing's right edge, low down, its other half
-  sunk in the casing. Off: black glass, a dull highlight. On (the dialogue panel's hologram showing: the panel sets
-  data-holo-on on the page): a green glow round its rim, and a scan line passing over it, bent by its curve.
+  The room's light on the plastic (Jamie, 2026-12-01, the mock-ups' "3D" color): the desk lamp's green from the upper
+  left, as a specular edge where the casing turns toward it and a faint spill across it; the black light's purple from
+  the back right, an ambient fill and a dim edge on the far sides. The same light on the side monitor and the console,
+  so they all sit in the one room ('strength': less of the lamp's green, further from it).
 */
-export const HOLO_DOME = { down: 0.78, radiusCqw: 0.95 };
-// (Jamie, playtest 34: on the border's face, toward the viewer, a round lens in the middle of the right border; it
-// was on the casing's side edge, a half dome)
-const domeScan = keyframes`
-  from { background-position: 0 -140%, 0 0, 0 0; }
-  to { background-position: 0 240%, 0 0, 0 0; }
+export const ROOM_LIGHT = { green: "130, 255, 115", purple: "165, 85, 235" };
+export const getRoomRim = (strength = 1) =>
+  `inset 0.2cqw 0.2cqw 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, ${(0.5 * strength).toFixed(2)}), inset -0.18cqw -0.18cqw 0.22cqw -0.05cqw rgba(${ROOM_LIGHT.purple}, 0.38)`;
+
+/*
+  The hologram projector (Jamie, playtest 33): a round lens on the right border's face, low down.
+  (Jamie, 2026-12-01 mock-ups) bigger, in a round housing that bulges past the casing's edge; a holo grid behind its
+  glass: dark while the projector's off, its green grid lit while it's on (the dialogue panel's hologram showing: the
+  panel sets data-holo-on on the page), glitching as the panel does.
+*/
+export const HOLO_DOME = { down: 0.78, radiusCqw: 1.75, housingCqw: 2.9 };
+const LensGlitch = styled.span`
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  animation-duration: ${GLITCH_SECONDS}s;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1, end);
+  animation-name: ${props => props.$isEdge ? glitchEdge : glitchSlices};
+  ${props => props.$isEdge
+    ? css`border: 0.12cqw solid rgba(255, 60, 190, 0.6); box-shadow: 0.2cqw 0 0 rgba(60, 200, 255, 0.4);`
+    : css`background: linear-gradient(to right, rgba(255, 60, 190, 0.35), rgba(109, 255, 160, 0.45) 35%, rgba(60, 200, 255, 0.4));`}
+  :root:not([data-holo-on]) & { display: none; }
+`;
+const LensGrid = styled.span`
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.75) 100%),
+    repeating-linear-gradient(to right, rgba(${ROOM_LIGHT.green}, 0.75) 0 0.08cqw, transparent 0.08cqw 0.5cqw),
+    repeating-linear-gradient(to bottom, rgba(${ROOM_LIGHT.green}, 0.75) 0 0.08cqw, transparent 0.08cqw 0.5cqw),
+    radial-gradient(circle at 50% 50%, rgba(60, 200, 90, 0.35), rgba(10, 50, 20, 0.6) 70%);
+  :root[data-holo-on] & { opacity: 1; }
 `;
 const ProjectorDome = styled.div`
   position: absolute;
@@ -152,72 +190,99 @@ const ProjectorDome = styled.div`
   top: calc(${HOLO_DOME.down * 100}% - ${HOLO_DOME.radiusCqw}cqw);
   width: ${HOLO_DOME.radiusCqw * 2}cqw;
   height: ${HOLO_DOME.radiusCqw * 2}cqw;
-  z-index: 2147483002; /* (over the casing's sheen, as the name and siren are) */
+  z-index: 2147483002; /* (over the casing, as the siren and buttons are) */
   pointer-events: none;
   border-radius: 50%;
+  /* off: dark glass, the grid behind it unlit */
   background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.28), transparent 22%),
-    radial-gradient(circle at 50% 50%, #1c1e1f 0%, #070808 62%, #000 100%);
-  box-shadow: 0 0 0 0.12cqw #0a0a0a, 0 0 0 0.22cqw #4a4542, 0.05cqw 0.15cqw 0.3cqw rgba(0, 0, 0, 0.8);
+    repeating-linear-gradient(to right, rgba(${ROOM_LIGHT.green}, 0.07) 0 0.08cqw, transparent 0.08cqw 0.5cqw),
+    repeating-linear-gradient(to bottom, rgba(${ROOM_LIGHT.green}, 0.07) 0 0.08cqw, transparent 0.08cqw 0.5cqw),
+    radial-gradient(circle at 50% 50%, #0e1410 0%, #050806 62%, #000 100%);
+  box-shadow: 0 0 0 0.14cqw #0a0a0a, 0 0 0 0.26cqw #4a4542, inset 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.9);
   transition: box-shadow 300ms;
+  /* the glint on its glass, over the grid */
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    opacity: 0;
-    transition: opacity 300ms;
-    /* the scan line, and the lens's curve over it: fish-eye, darker toward the rim */
-    background:
-      linear-gradient(to bottom, transparent 44%, rgba(160, 255, 190, 0.95) 50%, transparent 56%) 0 0 / 100% 45% no-repeat,
-      radial-gradient(circle at 50% 50%, transparent 30%, rgba(0, 0, 0, 0.7) 100%),
-      radial-gradient(circle at 50% 50%, rgba(109, 255, 160, 0.18), transparent 70%);
-    animation: ${domeScan} 1.1s ease-in-out infinite;
+    background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 9%, transparent 18%);
   }
   :root[data-holo-on] & {
-    box-shadow: inset 0 0 0.35cqw rgba(109, 255, 160, 0.9), 0 0 0 0.12cqw #0a0a0a, 0 0 0 0.22cqw #4a4542, 0 0 0.8cqw rgba(109, 255, 160, 0.6);
+    box-shadow: 0 0 0 0.14cqw #0a0a0a, 0 0 0 0.26cqw #4a4542, inset 0 0 0.4cqw rgba(${ROOM_LIGHT.green}, 0.8), 0 0 0.9cqw rgba(${ROOM_LIGHT.green}, 0.55);
   }
-  :root[data-holo-on] &::after { opacity: 1; }
 `;
+const HoloLens = () => (
+  <ProjectorDome data-holo-dome aria-hidden="true">
+    <LensGrid />
+    <LensGlitch />
+    <LensGlitch $isEdge />
+  </ProjectorDome>
+);
 
 // (each side its own thickness: TV_LOOK.casingWidth the top's, casingSide, casingBottom)
 const CASING_INSET = `-${TV_LOOK.casingWidth}cqw -${TV_LOOK.casingSide}cqw -${TV_LOOK.casingBottom}cqw`;
 const CASING_WIDTHS = `${TV_LOOK.casingWidth}cqw ${TV_LOOK.casingSide}cqw ${TV_LOOK.casingBottom}cqw`;
-const TvCasing = styled.div`
+
+/*
+  The casing as one piece (Jamie, 2026-12-01: the tabs looked like separate parts): the border, the tabs reaching onto
+  the screen (round the buttons, the ticker and the siren) and the lens's housing are drawn in one body, under one
+  outline and one shadow; the shadow falls in onto the screen along the whole inner edge, tabs and all. The parts take
+  the border's own plastic, lined up with it (getPartMaterial), so no seam shows where they meet.
+*/
+const CasingBody = styled.div`
   position: absolute;
   inset: ${CASING_INSET};
   z-index: 2147483000;
   pointer-events: none;
+  filter: drop-shadow(0 0 0.07cqw #070606) drop-shadow(0 0.45cqw 0.7cqw rgba(0, 0, 0, 0.72));
+`;
+// the border's ring, its lower sides stepped in (a clip-path set from its size)
+const CasingShape = styled.div`
+  position: absolute;
+  inset: 0;
+`;
+const TvCasing = styled.div`
+  position: absolute;
+  inset: 0;
   border: solid ${TV_LOOK.casing};
   border-width: ${CASING_WIDTHS};
   border-radius: ${TV_LOOK.casingRadius}cqw;
-  box-shadow:
-    inset 0 0.2cqw 0 ${TV_LOOK.casingLight},
-    0 0.25cqw 0 ${TV_LOOK.casingLight},
-    0 0 0 0.15cqw #080808,
-    0 1cqw 2.5cqw rgba(0, 0, 0, 0.8);
 `;
 
 /*
   The casing's plastic (Jamie, 2026-11-15: it looked flat): lit from above, so a little lighter along the top and
   darker toward the bottom; a soft diagonal sheen across it; and a fine grain, like molded plastic. It IS the casing's
-  ring (its own color under it all), drawn over the corners' fill, under the name, siren and buttons; not over the
-  screen. (Its first try lay under the corners' fill, with a light grain: a border round the border. Jamie)
+  ring (its own color under it all), drawn over the corners' fill; not over the screen. (Its first try lay under the
+  corners' fill, with a light grain: a border round the border. Jamie)
+  (Jamie, 2026-12-01) and the room's light on it: the lamp's green spilling in from the upper left, the black light's
+  purple from the right.
 */
+const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 0.07'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")`;
+const SHEEN_LAYERS = [
+  // (faint: the mock-ups' casing is an even warm brown, the colors mostly at its edges: getRoomRim)
+  `radial-gradient(ellipse 45% 60% at 0% 0%, rgba(${ROOM_LIGHT.green}, 0.05), transparent 70%)`,
+  `linear-gradient(to left, rgba(${ROOM_LIGHT.purple}, 0.05), transparent 40%)`,
+  "linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.02) 46%, transparent 54%)",
+  "linear-gradient(to bottom, rgba(255, 255, 255, 0.06), transparent 25%, transparent 65%, rgba(0, 0, 0, 0.3))",
+  GRAIN
+];
 export const CASING_SHEEN = `
-  background:
-    linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.02) 46%, transparent 54%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), transparent 25%, transparent 65%, rgba(0, 0, 0, 0.3)),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 0.07'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
-    ${TV_LOOK.casing};
-  background-size: auto, auto, 120px 120px, auto;
+  background: ${SHEEN_LAYERS.join(", ")}, ${TV_LOOK.casing};
+  background-size: ${SHEEN_LAYERS.map(layer => layer == GRAIN ? "120px 120px" : "auto").join(", ")}, auto;
 `;
+// the same plastic on a part at (x, y) in the casing's box (cqw), each layer as big as the box and moved with it
+const getPartMaterial = (box, x, y) => ({
+  backgroundColor: TV_LOOK.casing,
+  backgroundImage: SHEEN_LAYERS.join(", "),
+  backgroundSize: SHEEN_LAYERS.map(layer => layer == GRAIN ? "120px 120px" : `${box.width}cqw ${box.height}cqw`).join(", "),
+  backgroundPosition: SHEEN_LAYERS.map(() => `${-x}cqw ${-y}cqw`).join(", "),
+  backgroundRepeat: SHEEN_LAYERS.map(layer => layer == GRAIN ? "repeat" : "no-repeat").join(", ")
+});
 
 const CasingSheen = styled.div`
   position: absolute;
-  inset: ${CASING_INSET};
-  z-index: 2147483001; /* the corners' fill's, drawn after it: over it, under the name, siren and buttons (…002) */
-  pointer-events: none;
+  inset: 0;
   padding: ${CASING_WIDTHS};
   border-radius: ${TV_LOOK.casingRadius}cqw;
   ${CASING_SHEEN}
@@ -226,16 +291,94 @@ const CasingSheen = styled.div`
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 `;
-
-// fills the corners outside the rounded glass with the casing's color
-const ScreenCorners = styled.div`
+// the room's light along the casing's outer edges (getRoomRim)
+const RoomRim = styled.div`
   position: absolute;
   inset: 0;
-  z-index: 2147483001;
-  pointer-events: none;
-  border-radius: ${TV_LOOK.screenRadius}cqw;
-  box-shadow: 0 0 0 ${TV_LOOK.screenRadius}cqw ${TV_LOOK.casing}, inset 0 0 1.5cqw rgba(0, 0, 0, 0.9);
+  border-radius: ${TV_LOOK.casingRadius}cqw;
+  box-shadow: ${getRoomRim()};
 `;
+
+// the glass's darker edge, in its rounded corners (its box: the screen's, in the casing's). The corners outside the
+// rounded glass are casing: CasingParts fills them with the border's own plastic (a flat fill showed as a patch once the
+// room's light was on it)
+const ScreenCorners = styled.div`
+  position: absolute;
+  inset: ${CASING_WIDTHS};
+  border-radius: ${TV_LOOK.screenRadius}cqw;
+  box-shadow: inset 0 0 1.5cqw rgba(0, 0, 0, 0.9);
+`;
+
+// a part of the casing (a tab, the lens's housing, a fillet), placed and given its plastic in CasingParts
+const CasingPart = styled.div`
+  position: absolute;
+`;
+// where a tab meets the screen's edge, a little concave curve fills the corner, so the tab grows out of the border
+const FILLET_CQW = 0.6;
+// how far a part reaches back over the border it grows from (no seam where their edges would meet)
+const OVERLAP_CQW = 0.12;
+// a tab's side where it crosses the screen's edge: in from its widest by this much (its bottom corners round, 'radius';
+// 'below': how far it reaches onto the screen)
+const getEdgeInset = (radius, below) => below >= radius ? 0 : radius - Math.sqrt(Math.max(0, radius * radius - (radius - below) * (radius - below)));
+
+/*
+  The parts, from the screen's size and the monitor's proportions (MONITOR_LOOK), in the casing's box ('box', cqw):
+  the buttons' tab (its size measured: 'buttonsBox'), the ticker's, the siren's round one, the lens's housing.
+*/
+const CasingParts = ({ box, screen, buttonsBox }) => {
+  const { casingSide: side, casingWidth: topWidth } = TV_LOOK;
+  const { ticker, siren } = MONITOR_LOOK;
+  const parts = [];
+  const addTab = (key, x, y, width, height, radius) => {
+    parts.push(<CasingPart key={key} style={{ left: `${side + x}cqw`, top: `${topWidth + y}cqw`, width: `${width}cqw`, height: `${height}cqw`, borderRadius: `${radius}cqw`, ...getPartMaterial(box, side + x, topWidth + y) }} />);
+    // its fillets, where it comes down past the screen's top edge
+    const below = y + height;
+    if (below <= 0.05) return;
+    const size = Math.min(FILLET_CQW, below);
+    const inset = getEdgeInset(radius, below);
+    [[x + inset - size, "0 100%"], [x + width - inset, "100% 100%"]].forEach(([fx, at], k) => {
+      // (not inside a screen corner's curve: two curves meeting there left a spike)
+      if (fx < TV_LOOK.screenRadius || fx + size > screen.width - TV_LOOK.screenRadius) return;
+      const mask = `radial-gradient(circle ${size}cqw at ${at}, transparent 98%, #000 100%)`;
+      parts.push(<CasingPart key={`${key}-fillet-${k}`} style={{ left: `${side + fx}cqw`, top: `${topWidth - OVERLAP_CQW}cqw`, width: `${size}cqw`, height: `${size + OVERLAP_CQW}cqw`, WebkitMaskImage: mask, maskImage: mask, ...getPartMaterial(box, side + fx, topWidth - OVERLAP_CQW) }} />);
+    });
+  };
+  // the screen's four corners outside its rounded glass: squares with a quarter circle cut from them
+  // (each a hair bigger, out over the border: two edges meeting on one line left a faint seam)
+  const r = TV_LOOK.screenRadius;
+  const e = OVERLAP_CQW;
+  [[-e, -e, "100% 100%"], [screen.width - r, -e, "0 100%"], [-e, screen.height - r, "100% 0"], [screen.width - r, screen.height - r, "0 0"]].forEach(([cx, cy, at], k) => {
+    const mask = `radial-gradient(circle ${r}cqw at ${at}, transparent 98%, #000 100%)`;
+    parts.push(<CasingPart key={`corner-${k}`} style={{ left: `${side + cx}cqw`, top: `${topWidth + cy}cqw`, width: `${r + e}cqw`, height: `${r + e}cqw`, WebkitMaskImage: mask, maskImage: mask, ...getPartMaterial(box, side + cx, topWidth + cy) }} />);
+  });
+  if (buttonsBox) addTab("buttons", buttonsBox.x, buttonsBox.y, buttonsBox.width, buttonsBox.height, 0.35 + MONITOR_LOOK.buttons.pad);
+  const tickerHeight = ticker.height + 2 * ticker.pad;
+  addTab("ticker", screen.width - ticker.right - ticker.width - ticker.pad, ticker.top - ticker.pad, ticker.width + 2 * ticker.pad, tickerHeight, tickerHeight / 2);
+  // the round ones: the siren's, and the lens's housing
+  const addRound = (key, cx, cy, radius) => {
+    const x = cx - radius, y = cy - radius;
+    parts.push(<CasingPart key={key} style={{ left: `${x}cqw`, top: `${y}cqw`, width: `${2 * radius}cqw`, height: `${2 * radius}cqw`, borderRadius: "50%", ...getPartMaterial(box, x, y) }} />);
+  };
+  addRound("siren", side + screen.width - siren.right, topWidth + screen.height - siren.bottom, siren.size / 2 + siren.pad);
+  addRound("lens", side + screen.width + side / 2, topWidth + screen.height * HOLO_DOME.down, HOLO_DOME.housingCqw);
+  return parts;
+};
+
+// where the lower sides step in: a little below the speaker grilles (in the casing's box, cqw)
+const getStepY = screen => TV_LOOK.casingWidth + (screen.height * HOLO_DOME.down - HOLO_DOME.radiusCqw + SPEAKER.heightCqw) / 2 + 1;
+// the casing's ring, its lower sides stepped in (TV_LOOK.stepIn), with a short slant between (Jamie, 2026-12-01 mock-ups)
+const getStepClip = (box, screen) => {
+  const s = TV_LOOK.stepIn;
+  const y = getStepY(screen);
+  const { width: w, height: h } = box;
+  return `polygon(0 0, ${w}cqw 0, ${w}cqw ${y}cqw, ${w - s}cqw ${y + s}cqw, ${w - s}cqw ${h}cqw, ${s}cqw ${h}cqw, ${s}cqw ${y + s}cqw, 0 ${y}cqw)`;
+};
+// the lamp's green along the stepped-in lower left edge (the ring's own rim is cut off there)
+const getLowerRimStyle = (box, screen) => {
+  const { stepIn: s, casingRadius } = TV_LOOK;
+  const y = getStepY(screen) + s;
+  return { position: "absolute", left: `${s}cqw`, top: `${y}cqw`, width: `${casingRadius}cqw`, height: `${box.height - y}cqw`, borderBottomLeftRadius: `${casingRadius - s}cqw`, boxShadow: `inset 0.2cqw 0 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, 0.5)` };
+};
 
 const roll = keyframes`
   from { top: -15%; }
@@ -265,42 +408,140 @@ const RollingBar = styled.div`
 `;
 
 /*
-  The Kaiju siren (Jamie, 2026-12-01 mock-ups): a big red beacon on the screen's bottom right corner, breaking the
-  casing's inner edge, on a round tab of casing. FOR NOW a stand-in (the tuning step): its size, place, color and
-  brightness from MONITOR_LOOK.siren, to set the proportions; the turning beacon comes once they're set. On: it pulses
-  with the border (the same beat).
+  The Kaiju siren (Jamie, 2026-12-01 mock-ups and reference): a police beacon on the screen's bottom right corner,
+  breaking the casing's inner edge, set in a round tab of the casing (CasingParts). A CYLINDER of red glass standing
+  out of the casing toward the viewer, not a ball (Jamie): its flat top seen nearly end-on, and, as it's low and to
+  the right of the eye, a sliver of its side showing up and to the left. Inside: a bulb, and a mirror behind it that
+  turns in place. On (whenever the border flashes red: a Kaiju fight, the Agent's radio call with Kaiju coming), the
+  mirror turns, its beam sweeping round inside the glass and out across the casing, and the glass flashes with the
+  border's beat (Jamie liked the stand-in's flash). Size, place, color and brightness: MONITOR_LOOK.siren.
 */
-const SIREN_SECONDS = 1.1; // the same beat as the border's pulse
+const SIREN_SECONDS = 1.1; // the same beat as the border's pulse; one turn of the mirror
+const SIREN_DEPTH = 0.11; // how much of the cylinder's side shows, as a share of its size
 const sirenFlash = keyframes`
-  0%, 100% { filter: brightness(var(--siren-bright)); box-shadow: 0 0 0 transparent; }
-  50% { filter: brightness(calc(var(--siren-bright) * 1.8)); box-shadow: 0 0 calc(var(--siren-size) * 0.35) rgba(255, 40, 40, 0.7); }
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 transparent; }
+  50% { filter: brightness(1.8); box-shadow: 0 0 calc(var(--siren-size) * 0.35) rgba(255, 40, 40, 0.7); }
 `;
-const SirenTab = styled.div`
+const sirenSpin = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`;
+const SirenBox = styled.div`
   position: absolute;
   z-index: 2147483002;
   pointer-events: none;
-  border-radius: 50%;
-  background: ${TV_LOOK.casing};
-  /* its shadow falls on the screen, down and in */
-  box-shadow: 0 0.3cqw 0.45cqw -0.1cqw rgba(0, 0, 0, 0.75);
 `;
-const SirenDome = styled.div`
+// the glass and all, dimmed by its brightness (the beam isn't: it's light)
+const SirenBody = styled.div`
   position: absolute;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.45), transparent 16%),
-    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--siren-color) 70%, white) 0%, var(--siren-color) 38%, color-mix(in srgb, var(--siren-color) 45%, black) 100%);
-  box-shadow: inset 0 0 0 0.12cqw rgba(0, 0, 0, 0.55), inset 0 -0.4cqw 0.8cqw rgba(0, 0, 0, 0.45);
+  inset: 0;
   filter: brightness(var(--siren-bright));
+`;
+// the rubber ring it stands in
+const SirenGasket = styled.div`
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #050505 60%, #1a1717 72%, #0b0a0a 100%);
+  box-shadow: inset 0 0.1cqw 0.15cqw rgba(255, 255, 255, 0.08);
+`;
+// the cylinder's side: the hull of its base and its top, a stadium turned toward the upper left; shaded across, as round
+// glass is, with a bright line down it
+const SirenWall = styled.div`
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: calc(100% * (1 + ${SIREN_DEPTH}));
+  border-radius: calc(var(--siren-size) / 2);
+  transform-origin: calc(var(--siren-size) / 2) 50%;
+  transform: rotate(45deg); /* (toward the lower right, where its top stands out to) */
+  background:
+    linear-gradient(to bottom, transparent 20%, rgba(255, 220, 210, 0.28) 27%, transparent 34%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--siren-color) 45%, black), color-mix(in srgb, var(--siren-color) 90%, black) 42%, color-mix(in srgb, var(--siren-color) 35%, black));
+  box-shadow: inset 0 0 0 0.08cqw rgba(0, 0, 0, 0.5);
+`;
+// its flat top, toward the viewer: see-through red, flat (not a ball's shading), fine fresnel rings, a straight glint
+const SirenTop = styled.div`
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--siren-color) 92%, white), var(--siren-color) 60%, color-mix(in srgb, var(--siren-color) 70%, black));
+  box-shadow: inset 0 0 0 0.12cqw color-mix(in srgb, var(--siren-color) 50%, black), inset 0 0 calc(var(--siren-size) * 0.08) rgba(0, 0, 0, 0.45);
   ${props => props.$isOn && css`animation: ${sirenFlash} ${SIREN_SECONDS}s ease-in-out infinite;`}
 `;
-const SirenStandIn = ({ isOn }) => {
-  const { size, right, bottom, pad, color, brightness } = MONITOR_LOOK.siren;
-  const tab = size + 2 * pad;
+// inside: the mirror, a curved dish behind the bulb, turning when on
+const SirenMirror = styled.div`
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(235, 225, 225, 0.5) 41%, rgba(120, 100, 100, 0.45) 56%, transparent 60%);
+  clip-path: inset(0 55% 0 0);
+  ${props => props.$isOn && css`animation: ${sirenSpin} ${SIREN_SECONDS}s linear infinite;`}
+`;
+const SirenBulb = styled.div`
+  position: absolute;
+  inset: 42%;
+  border-radius: 50%;
+  background: ${props => props.$isOn ? "radial-gradient(circle, #fff6ee, #ffb0a0 60%, #ff5040)" : "radial-gradient(circle, #6a2020, #2a0808)"};
+  box-shadow: ${props => props.$isOn ? "0 0 0.6cqw 0.2cqw rgba(255, 150, 130, 0.8)" : "none"};
+`;
+// the glass over it all: fresnel rings and the glint
+const SirenGlass = styled.div`
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(118deg, transparent 20%, rgba(255, 255, 255, 0.34) 25%, rgba(255, 255, 255, 0.1) 31%, transparent 35%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0 0.05cqw, transparent 0.05cqw 0.42cqw),
+    color-mix(in srgb, var(--siren-color) 30%, transparent);
+`;
+// the beam: inside the glass, from the bulb out, turning with the mirror (not dimmed: it's light)
+const SirenBeam = styled.div`
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  /* (a broad fan off the mirror, brightest in its middle, not a thin radar line) */
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 235, 225, 0.5) 0 12%, transparent 30%),
+    conic-gradient(from 35deg at 50% 50%, transparent 0deg, rgba(255, 170, 150, 0.45) 25deg, rgba(255, 230, 215, 0.85) 55deg, rgba(255, 170, 150, 0.45) 85deg, transparent 110deg 360deg);
+  animation: ${sirenSpin} ${SIREN_SECONDS}s linear infinite;
+`;
+// and out across the casing round it
+const SirenSweep = styled.div`
+  position: absolute;
+  inset: -65%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: conic-gradient(from 35deg at 50% 50%, transparent 0deg, rgba(255, 50, 40, 0.5) 55deg, transparent 110deg 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 28%, #000 32%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 28%, #000 32%, transparent 72%);
+  animation: ${sirenSpin} ${SIREN_SECONDS}s linear infinite;
+`;
+const KaijuSiren = ({ isOn }) => {
+  const { size, right, bottom, color, brightness } = MONITOR_LOOK.siren;
+  const shift = (SIREN_DEPTH * size) / Math.SQRT2; // the top stands out toward the lower right of its base
+  const top = { transform: `translate(${shift}cqw, ${shift}cqw)` };
   return (
-    <SirenTab style={{ width: `${tab}cqw`, height: `${tab}cqw`, right: `${right - tab / 2}cqw`, bottom: `${bottom - tab / 2}cqw` }} aria-hidden="true">
-      <SirenDome $isOn={isOn} style={{ inset: `${pad}cqw`, "--siren-color": color, "--siren-bright": brightness, "--siren-size": `${size}cqw` }} />
-    </SirenTab>
+    <SirenBox aria-hidden="true" style={{ width: `${size}cqw`, height: `${size}cqw`, right: `${right - size / 2}cqw`, bottom: `${bottom - size / 2}cqw`, "--siren-color": color, "--siren-bright": brightness, "--siren-size": `${size}cqw` }}>
+      <SirenBody>
+        <SirenGasket />
+        <SirenWall />
+        <SirenTop $isOn={isOn} style={top}>
+          <SirenMirror $isOn={isOn} />
+          <SirenBulb $isOn={isOn} />
+          <SirenGlass />
+        </SirenTop>
+      </SirenBody>
+      {isOn && (
+        <>
+          <SirenBeam style={top} />
+          <SirenSweep style={top} />
+        </>
+      )}
+    </SirenBox>
   );
 };
 
@@ -606,27 +847,8 @@ const BezelButtons = styled.div`
   z-index: 2147483002;
   pointer-events: none;
 `;
-/*
-  A tab (Jamie, 2026-12-01): the casing reaching onto the screen round a thing that breaks its inner edge, 'pad' of it
-  showing between the thing and the screen. Drawn from the screen's top edge down (the border above is casing already),
-  its shadow falling on the screen. 'prefix': its values' CSS variables (monitorLook.js); 'radius': its bottom corners'.
-*/
-const tabUnder = (prefix, radius) => css`
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: calc(var(${prefix}-pad) - var(${prefix}-top));
-    border-radius: 0 0 ${radius} ${radius};
-    background: ${TV_LOOK.casing};
-    box-shadow: 0 0.3cqw 0.4cqw -0.1cqw rgba(0, 0, 0, 0.75);
-  }
-  [data-open] &::before { display: none; }
-`;
-export const ButtonTab = styled.div`
+// (their tabs of casing are drawn in the casing's body: CasingParts; these only place what sits on them)
+export const ButtonTab = styled.div.attrs({ "data-button-tab": "" })`
   position: absolute;
   z-index: 0;
   left: calc(var(--mb-left) - var(--mb-pad));
@@ -635,7 +857,6 @@ export const ButtonTab = styled.div`
   display: flex;
   gap: 0.6cqw;
   pointer-events: auto;
-  ${tabUnder("--mb", "calc(var(--mb-pad) + 0.35cqw)")}
   /* (the window open wide: no casing, the buttons over the picture's top left) */
   [data-open] & {
     left: 1cqw;
@@ -650,7 +871,6 @@ export const TickerTab = styled.div`
   top: calc(var(--mt-top) - var(--mt-pad));
   padding: var(--mt-pad);
   pointer-events: auto;
-  ${tabUnder("--mt", "calc(var(--mt-height) / 2 + var(--mt-pad))")}
 `;
 
 // set into the casing beside the buttons, like a clock radio's display
@@ -853,7 +1073,27 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
   const windowRef = useRef(null);
   const { left, top, right, bottom } = isOpen ? FULL_WINDOW : playWindow;
   const isCased = !isOpen && !isBare;
-  useMonitorLook(); // (its proportions change live from the Monitor (dev) panel)
+  const lookVersion = useMonitorLook(); // (its proportions change live from the Monitor (dev) panel)
+  // the screen and the casing's box, in cqw (the cased monitor is on the 16:9 game frame)
+  const screen = { width: (right - left) * 100, height: (bottom - top) * 100 * (9 / 16) };
+  const casingBox = { width: screen.width + 2 * TV_LOOK.casingSide, height: screen.height + TV_LOOK.casingWidth + TV_LOOK.casingBottom };
+  // the buttons' tab: its size as laid out (their words decide it), in cqw from the screen's top left
+  const [buttonsBox, setButtonsBox] = useState(undefined);
+  useLayoutEffect(() => {
+    const element = windowRef.current && windowRef.current.querySelector("[data-button-tab]");
+    const frame = windowRef.current && windowRef.current.parentElement;
+    if (!element || !frame || !frame.offsetWidth) return;
+    const measure = () => {
+      const cqw = frame.offsetWidth / 100;
+      const next = { x: element.offsetLeft / cqw, y: element.offsetTop / cqw, width: element.offsetWidth / cqw, height: element.offsetHeight / cqw };
+      setButtonsBox(last => last && ["x", "y", "width", "height"].every(key => Math.abs(last[key] - next[key]) < 0.01) ? last : next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [isCased, !!buttons, lookVersion]);
 
   const dragHandle = ({ clientX, clientY, buttons }, { edges }) => {
     if (!buttons) return;
@@ -880,15 +1120,22 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
       {!isBare && <ScreenGlass><RollingBar /></ScreenGlass>}
       {isCased && (
         <>
-          <ScreenCorners />
-          <TvCasing data-tv-casing />
-          <ProjectorDome data-holo-dome aria-hidden="true" />
-          <CasingSheen />
+          <CasingBody>
+            <CasingShape style={{ clipPath: getStepClip(casingBox, screen) }}>
+              <TvCasing data-tv-casing />
+              <ScreenCorners />
+              <CasingSheen />
+              <RoomRim />
+              <div style={getLowerRimStyle(casingBox, screen)} />
+            </CasingShape>
+            <CasingParts box={casingBox} screen={screen} buttonsBox={buttons ? buttonsBox : undefined} />
+          </CasingBody>
+          <HoloLens />
           {/* (no "KAIJU-VISION" on it any more: Jamie, 2026-11-25) */}
           <SpeakerGrille isMirrored style={{ left: `calc(-${TV_LOOK.casingSide / 2}cqw - ${SPEAKER.widthCqw / 2}cqw)` }} />
           <SpeakerGrille style={{ right: `calc(-${TV_LOOK.casingSide / 2}cqw - ${SPEAKER.widthCqw / 2}cqw)` }} />
           <VolumeControls />
-          <SirenStandIn isOn={isSiren || MONITOR_PREVIEW.isSirenOn} />
+          <KaijuSiren isOn={isSiren || MONITOR_PREVIEW.isSirenOn} />
         </>
       )}
       {buttons && <BezelButtons data-open={isCased ? undefined : ""}>{buttons}</BezelButtons>}
