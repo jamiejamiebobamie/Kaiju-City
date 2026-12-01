@@ -64,6 +64,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    - [ ] **Color vat (Lab, and multiplayer):** Dunk as big as Play, "Back to Lab" small on two lines. (I couldn't reach the vat in my automated run, so this one is unchecked.)
    - [ ] **Fight:** the HUDs further right, near the frame's edge; the dialogue panel 1cqw right and a little lower.
    - [ ] **HUD lighting:** a thin green edge (upper left) and purple (lower right). Keep it or drop it? Add `?hudLight=0` to the address to see it without.
+   > Claude (2026-12-01, 6d4df42), after your sounds and phone bugs:
+   - [ ] **Vat voices:** the scream as the feet touch the fluid (higher for Girl), then a random short or long "wow" from the Lab Tech once they're up and the scream is over. If the scream starts too early or late, it's one number (`VAT_VOICES.touchMs`, 450 ms).
+   - [ ] **Credits and README:** the three sounds credited. Note: freesound lists all three as CC0 (public domain), not CC BY, so the credit is a courtesy, not required.
+   - [ ] **Phone, radio call:** the answers and Go! show across the foot of the radar. They had been under the radar since playtest 44.
+   - [ ] **Phone, avatar select:** the Agent's words fit inside his balloon.
 2. Mobile and responsive layout, one feature:
    - breakpoints and a placement tool (layout phase 4);
    - cqw sizing on all the UI;
