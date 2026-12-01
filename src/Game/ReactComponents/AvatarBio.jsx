@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import DIALOGUE from "Game/DataClasses/Dialogue/dialogueFile";
 import { playSfx } from "Utils/sfx";
@@ -101,6 +101,8 @@ const Bio = styled.div`
   top left pointing up and right, at him. Always there while nothing's hovered.
 */
 const AGENT_CALL = { line: "Welcome, recruit.\nWho are you?" }; // (Jamie's words, playtest 29: two lines)
+// (its longest line: the balloon's words are sized so it fits)
+const AGENT_LONGEST_LINE = AGENT_CALL.line.split("\n").reduce((longest, part) => part.length > longest.length ? part : longest, "");
 // (Jamie, playtest 28) he walks out of the shadows into a light from above, then his balloon pops in and types out;
 // the feed is unstable (grain, rolling bars, now and then a tear). The walk-in plays once a visit; back to him after
 // a hover, he's simply there (a quick fade)
@@ -296,6 +298,16 @@ const NameLabel = styled.div`
   box-shadow: 0 0 0.6cqw rgba(128, 239, 128, 0.45);
 `;
 
+// the whole line, unseen, to measure it by (the typed one grows letter by letter)
+const MeasureLine = styled.span`
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+`;
+
 // a little grain on the balloon (Jamie, playtest 29), no glitches
 const BalloonGrain = styled.div`
   position: absolute;
@@ -333,7 +345,9 @@ const AgentBalloon = styled.div`
   min-height: 2.6cqw;
   padding: 1.55cqw 1.2cqw 1cqw; /* (more room above the words, for his name's label: Jamie, 2026-12-01; was 1cqw) */
   font-family: gameboy;
-  font-size: 1.05cqw; /* (a little smaller: each of the two lines on one line: Jamie, playtest 29) */
+  /* (a little smaller: each of the two lines on one line: Jamie, playtest 29). Smaller still where the screen is narrower
+     (a phone's avatar select, behind the tanks: the words ran out of it. Jamie, 2026-12-01): --fit, from AgentCall */
+  font-size: calc(1.05cqw * var(--fit, 1));
   letter-spacing: 0.06cqw;
   line-height: 1.6;
   white-space: nowrap;
@@ -377,6 +391,28 @@ const AgentCall = ({ startDelayMs = 0 }) => {
   const [isBalloonUp, setIsBalloonUp] = useState(isQuick);
   const [typed, setTyped] = useState(isQuick ? AGENT_CALL.line.length : 0);
   useEffect(() => { if (isStarted) shownListeners.forEach(listener => listener()); }, [isStarted]);
+  // his words' size: as designed, or smaller so the longest line fits the balloon's width (less its padding)
+  const balloonRef = useRef(null);
+  const measureRef = useRef(null);
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const balloon = balloonRef.current;
+    const measure = measureRef.current;
+    if (!balloon || !measure) return;
+    const update = () => {
+      const style = getComputedStyle(balloon);
+      const room = balloon.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      // (measured at the size it has now, so taken back to the designed size's width first)
+      const needed = measure.offsetWidth / fitRef.current;
+      const next = needed > room && needed > 0 ? Math.max(0.5, (room / needed) * 0.97) : 1;
+      if (Math.abs(next - fitRef.current) > 0.005) { fitRef.current = next; setFit(next); }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(balloon);
+    return () => observer.disconnect();
+  }, [isBalloonUp]);
+  const fitRef = useRef(1);
   useEffect(() => {
     if (isQuick) return;
     const at = Math.max(0, startDelayMs);
@@ -396,7 +432,7 @@ const AgentCall = ({ startDelayMs = 0 }) => {
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon style={isQuick ? { animation: "none" } : undefined}><BalloonGrain /><NameLabel>{AGENT_NAME}</NameLabel>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{AGENT_NAME}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{AGENT_LONGEST_LINE}</MeasureLine>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>

@@ -17,6 +17,8 @@ export const CREDITS = [
   { heading: "AI-generated art", lines: ["Sprite sheets and level art", "made with Google Gemini (Nano Banana)"] },
   { heading: "Sea creature icons", lines: ["Game Icons, game-icons.net", "CC BY 3.0, creativecommons.org/licenses/by/3.0"] },
   { heading: "Icons", lines: ["Font Awesome"] },
+  // (Jamie, 2026-12-01: CC0 on freesound.org, credited anyway)
+  { heading: "Sound effects", lines: ["Cartoon scream, short wow, longer wow", "by riippumattog, freesound.org", "Creative Commons 0"] },
   { heading: "Thanks to", lines: ["everyone who playtested"] }
 ];
 

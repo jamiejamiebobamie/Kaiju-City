@@ -36,6 +36,16 @@ During gameplay, feel free to zoom-in/zoom-out the browser content (Ctrl and +/-
 
 * **Jamie McCrory**
 
+## Credits and attributions
+
+Sound effects from [freesound.org](https://freesound.org), by riippumattog, released under [Creative Commons 0](http://creativecommons.org/publicdomain/zero/1.0/) (public domain), credited with thanks:
+
+* [cartoon scream 3](https://freesound.org/people/riippumattog/sounds/823503/): the avatar's scream in the color vat
+* [short wow](https://freesound.org/people/riippumattog/sounds/848609/): the Lab Tech's wow
+* [longer wow](https://freesound.org/people/riippumattog/sounds/848610/): the Lab Tech's wow
+
+Sea creature icons from [Game Icons](https://game-icons.net), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details

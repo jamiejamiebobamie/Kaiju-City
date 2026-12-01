@@ -9,6 +9,7 @@ import { getDialogueLine } from "Game/DataClasses/Dialogue/dialogue";
 import { DIRECTIVE_COLOR, directivePulse } from "./AvatarChoice";
 import { ElectricArcs } from "./ElectricArcs";
 import { playSfx } from "Utils/sfx";
+import { getSampleMs, loadSamples, playSample } from "Utils/sampleSfx";
 import { setAmbience } from "Utils/ambience";
 
 // what the Lab Tech says as the color takes (Dialogue/dialogue.json)
@@ -26,6 +27,16 @@ const VAT_LOOK = {
   praiseScale: 1.8, // and this much bigger than that
   praisePan: "-7%" // the scene slides left as they speak: they are off to the right
 };
+
+/*
+  The dunk's voices (Jamie, 2026-12-01, recorded sounds: Utils/sampleSfx): the avatar screams as they touch the fluid
+  ('touchMs' into the dip: its feet reach the brim about halfway down), Girl's higher ('girlRate'). Once they're back up
+  and the scream is over, the Lab Tech's "wow", a short or a long one at random.
+*/
+const VAT_VOICES = { touchMs: 450, girlRate: 1.25, wows: ["lab-tech-wow-short", "lab-tech-wow-long"], screamGain: 0.9, wowGain: 1 };
+const getScreamRate = avatar => (avatar == "girl" ? VAT_VOICES.girlRate : 1);
+// when the wow comes, from the dip's start (ms)
+const getWowAt = avatar => Math.max(VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs, VAT_VOICES.touchMs + getSampleMs("vat-scream", getScreamRate(avatar)));
 
 const hsvToHex = (hue, saturation, value) => {
   const getChannel = shift => {
@@ -406,7 +417,8 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
     setIsGoing(true); // (Back off from here on)
     irradiate();
     // (touch: the lab tech's words read in full before it goes: Jamie, playtest 43)
-    setTimeout(leave, VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs + (isTouch ? VAT_LOOK.praiseMs + 200 : 600));
+    // (and not before the lab tech's wow has started: Jamie, 2026-12-01)
+    setTimeout(leave, Math.max(VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs + (isTouch ? VAT_LOOK.praiseMs + 200 : 600), getWowAt(avatar) + 500));
   };
   if (isInPlace) actions.current = { play: dunkThenGo, leave };
   useEffect(() => { onColor(color); }, [color]);
@@ -416,8 +428,15 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
     const timer = setInterval(() => setAmbience({ vat: 0.7 }, "vat"), 120);
     return () => { clearInterval(timer); setAmbience({}, "vat"); };
   }, []);
+  // the recorded voices, ready before the first dunk
+  useEffect(() => { loadSamples(["vat-scream", ...VAT_VOICES.wows]); }, []);
   const irradiate = () => {
-    playSfx("vat-dip-scream");
+    // the scream as they touch the fluid (the made one if the recording isn't ready), then the lab tech's wow
+    setTimeout(() => {
+      if (!playSample("vat-scream", { rate: getScreamRate(avatar), gain: VAT_VOICES.screamGain })) playSfx("vat-dip-scream");
+    }, VAT_VOICES.touchMs);
+    const wow = VAT_VOICES.wows[Math.floor(Math.random() * VAT_VOICES.wows.length)];
+    setTimeout(() => playSample(wow, { gain: VAT_VOICES.wowGain }), getWowAt(avatar));
     setIsBusy(true);
     setIsDunked(true);
     setIsPraising(false);

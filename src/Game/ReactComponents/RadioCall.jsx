@@ -43,7 +43,9 @@ const TouchAnswers = styled.div`
   left: 2.5dvh;
   right: 2.5dvh;
   bottom: max(2.5dvh, env(safe-area-inset-bottom));
-  z-index: 5;
+  /* (over the radar, whose canvas is z 2147482900 in the same Page: at 5 they were under it, unseen and untappable, and
+     the call couldn't go on. Jamie, 2026-12-01, on a phone) */
+  z-index: 2147482950;
   display: flex;
   flex-direction: column;
   gap: 1.6dvh;
