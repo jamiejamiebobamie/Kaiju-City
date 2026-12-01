@@ -1,0 +1,24 @@
+{
+ "linkPads": true,
+ "buttons": {
+  "left": 2.2,
+  "top": -1.4,
+  "pad": 0.4
+ },
+ "ticker": {
+  "width": 28.6,
+  "height": 3.3,
+  "right": 1.7,
+  "top": -2.26,
+  "font": 1.6,
+  "pad": 0.4
+ },
+ "siren": {
+  "size": 10.6,
+  "right": 5,
+  "bottom": 0.9,
+  "pad": 0.3,
+  "color": "#8a1a1a",
+  "brightness": 1
+ }
+}

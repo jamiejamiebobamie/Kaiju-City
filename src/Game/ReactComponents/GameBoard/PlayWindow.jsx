@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import { WIDE_SHOT } from "Game/DataClasses/Camera";
 import SAVED_WINDOW from "Game/DataClasses/playWindow.json";
 import { APARTMENT_TRIAL } from "Game/DataClasses/apartmentTrial";
 import { CrtScreen } from "Components/CrtPower";
 import { setAudioVolume } from "Utils/audio";
+import { getMonitorLookVars, MONITOR_LOOK, MONITOR_PREVIEW, SAMPLE_OBJECTIVE, useMonitorLook } from "./monitorLook";
 
 /*
   A dev tool for trying out smaller play areas: the part of the game frame the board fills.
@@ -263,95 +264,45 @@ const RollingBar = styled.div`
   animation: ${roll} ${TV_LOOK.rollSeconds}s linear infinite;
 `;
 
-// the bottom right of the casing: a little pixel-art emergency light. a red see-through dome on a base, with a lamp inside
-// whose light turns: a bright stripe sweeps across the dome, and its beam flashes out with each pulse of the red border.
-// off (no siren), it sits dark.
-const SIREN_LIGHT = { seconds: 1.1 }; // the same beat as the border's pulse
-
-// its light turns: a beam sweeping round the dome, in pixel steps
-const sirenTurn = keyframes`
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/*
+  The Kaiju siren (Jamie, 2026-12-01 mock-ups): a big red beacon on the screen's bottom right corner, breaking the
+  casing's inner edge, on a round tab of casing. FOR NOW a stand-in (the tuning step): its size, place, color and
+  brightness from MONITOR_LOOK.siren, to set the proportions; the turning beacon comes once they're set. On: it pulses
+  with the border (the same beat).
+*/
+const SIREN_SECONDS = 1.1; // the same beat as the border's pulse
+const sirenFlash = keyframes`
+  0%, 100% { filter: brightness(var(--siren-bright)); box-shadow: 0 0 0 transparent; }
+  50% { filter: brightness(calc(var(--siren-bright) * 1.8)); box-shadow: 0 0 calc(var(--siren-size) * 0.35) rgba(255, 40, 40, 0.7); }
 `;
-
-const sirenBeam = keyframes`
-  0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.6); }
-  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.15); }
-`;
-
-const SirenBox = styled.div`
+const SirenTab = styled.div`
   position: absolute;
-  right: 1.1cqw;
-  bottom: calc(-${TV_LOOK.casingBottom / 2}cqw - 0.95cqw); /* (the middle of the bottom border) */
   z-index: 2147483002;
-  width: 1.9cqw;
-  height: 1.9cqw;
   pointer-events: none;
-  & svg {
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-    shape-rendering: crispEdges;
-    overflow: visible;
-  }
-  & .turn {
-    transform-origin: 6px 6px;
-    animation: ${sirenTurn} ${SIREN_LIGHT.seconds}s steps(8) infinite;
-  }
-`;
-
-// the beam: a soft red flash round the dome, as the turning light faces out
-const SirenBeam = styled.div`
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  width: 4.5cqw;
-  height: 4.5cqw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 60, 60, 0.75), rgba(255, 30, 30, 0.25) 40%, transparent 70%);
-  animation: ${sirenBeam} ${SIREN_LIGHT.seconds}s ease-in-out infinite;
+  background: ${TV_LOOK.casing};
+  /* its shadow falls on the screen, down and in */
+  box-shadow: 0 0.3cqw 0.45cqw -0.1cqw rgba(0, 0, 0, 0.75);
 `;
-
-// seen from above: a round base set into the casing, the red glass dome on it, the lamp in the middle, and its turning beam
-const PIXEL_CIRCLE = (cx, r) => {
-  // rows of a pixel circle: for each row, the run of pixels inside it
-  const rows = [];
-  for (let y = -r; y < r; y++) {
-    const half = Math.round(Math.sqrt(r * r - (y + 0.5) * (y + 0.5)));
-    rows.push({ x: cx - half, y: cx + y, width: half * 2 });
-  }
-  return rows;
+const SirenDome = styled.div`
+  position: absolute;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.45), transparent 16%),
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--siren-color) 70%, white) 0%, var(--siren-color) 38%, color-mix(in srgb, var(--siren-color) 45%, black) 100%);
+  box-shadow: inset 0 0 0 0.12cqw rgba(0, 0, 0, 0.55), inset 0 -0.4cqw 0.8cqw rgba(0, 0, 0, 0.45);
+  filter: brightness(var(--siren-bright));
+  ${props => props.$isOn && css`animation: ${sirenFlash} ${SIREN_SECONDS}s ease-in-out infinite;`}
+`;
+const SirenStandIn = ({ isOn }) => {
+  const { size, right, bottom, pad, color, brightness } = MONITOR_LOOK.siren;
+  const tab = size + 2 * pad;
+  return (
+    <SirenTab style={{ width: `${tab}cqw`, height: `${tab}cqw`, right: `${right - tab / 2}cqw`, bottom: `${bottom - tab / 2}cqw` }} aria-hidden="true">
+      <SirenDome $isOn={isOn} style={{ inset: `${pad}cqw`, "--siren-color": color, "--siren-bright": brightness, "--siren-size": `${size}cqw` }} />
+    </SirenTab>
+  );
 };
-
-const PixelDisc = ({ r, fill }) => PIXEL_CIRCLE(6, r).map(({ x, y, width }) => <rect key={y} x={x} y={y} width={width} height={1} fill={fill} />);
-
-const SirenLight = ({ isOn }) => (
-  <SirenBox>
-    {isOn && <SirenBeam />}
-    <svg viewBox="0 0 12 12">
-      <defs>
-        <clipPath id="sirenTop">{PIXEL_CIRCLE(6, 5).map(({ x, y, width }) => <rect key={y} x={x} y={y} width={width} height={1} />)}</clipPath>
-      </defs>
-      {/* the base, coming up out of the casing, with its lit rim */}
-      <PixelDisc r={6} fill="#26262b" />
-      <rect x="2" y="1" width="8" height="1" fill="#5c5c64" />
-      {/* the dome from above: see-through red, darker when off */}
-      <PixelDisc r={5} fill={isOn ? "rgba(255, 45, 45, 0.6)" : "rgba(95, 14, 18, 0.8)"} />
-      {/* the turning light: a beam from the lamp out to the dome's edge */}
-      {isOn && (
-        <g clipPath="url(#sirenTop)">
-          <g className="turn">
-            <rect x="6" y="5" width="5" height="2" fill="rgba(255, 230, 215, 0.9)" />
-            <rect x="6" y="4" width="4" height="4" fill="rgba(255, 150, 130, 0.35)" />
-          </g>
-        </g>
-      )}
-      {/* the lamp, and a glint on the glass */}
-      <rect x="5" y="5" width="2" height="2" fill={isOn ? "#fff1ea" : "#4a1416"} />
-      <rect x="3" y="3" width="1" height="1" fill="rgba(255, 255, 255, 0.5)" />
-    </svg>
-  </SirenBox>
-);
 
 /*
   A mock-up toward the casing's redesign (Jamie, 2026-11-25; early-90s TV / monitor):
@@ -647,13 +598,59 @@ const SirenEdge = styled.div`
 
 // the game's buttons, set into the top of the casing like a TV's own buttons (back at the top: Jamie, 2026-11-25, after
 // trying them along the bottom)
+// (Jamie, 2026-12-01 mock-ups: the buttons top left and the ticker top right, each on its own tab: BezelButtons only
+// holds them, over the whole screen)
 const BezelButtons = styled.div`
   position: absolute;
-  left: 2.2cqw;
-  top: -2.05cqw;
+  inset: 0;
   z-index: 2147483002;
+  pointer-events: none;
+`;
+/*
+  A tab (Jamie, 2026-12-01): the casing reaching onto the screen round a thing that breaks its inner edge, 'pad' of it
+  showing between the thing and the screen. Drawn from the screen's top edge down (the border above is casing already),
+  its shadow falling on the screen. 'prefix': its values' CSS variables (monitorLook.js); 'radius': its bottom corners'.
+*/
+const tabUnder = (prefix, radius) => css`
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: calc(var(${prefix}-pad) - var(${prefix}-top));
+    border-radius: 0 0 ${radius} ${radius};
+    background: ${TV_LOOK.casing};
+    box-shadow: 0 0.3cqw 0.4cqw -0.1cqw rgba(0, 0, 0, 0.75);
+  }
+  [data-open] &::before { display: none; }
+`;
+export const ButtonTab = styled.div`
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--mb-left) - var(--mb-pad));
+  top: calc(var(--mb-top) - var(--mb-pad));
+  padding: var(--mb-pad);
   display: flex;
   gap: 0.6cqw;
+  pointer-events: auto;
+  ${tabUnder("--mb", "calc(var(--mb-pad) + 0.35cqw)")}
+  /* (the window open wide: no casing, the buttons over the picture's top left) */
+  [data-open] & {
+    left: 1cqw;
+    top: 1cqw;
+    padding: 0;
+  }
+`;
+export const TickerTab = styled.div`
+  position: absolute;
+  z-index: 0;
+  right: calc(var(--mt-right) - var(--mt-pad));
+  top: calc(var(--mt-top) - var(--mt-pad));
+  padding: var(--mt-pad);
+  pointer-events: auto;
+  ${tabUnder("--mt", "calc(var(--mt-height) / 2 + var(--mt-pad))")}
 `;
 
 // set into the casing beside the buttons, like a clock radio's display
@@ -684,7 +681,7 @@ const KillGlow = styled.span`
   position: absolute;
   inset: -0.12cqw;
   pointer-events: none;
-  border-radius: 0.35cqw;
+  border-radius: var(--glow-radius, 0.35cqw); /* (the ticker's: round ended) */
   box-shadow: 0 0 0.9cqw 0.25cqw rgba(60, 255, 90, 0.85), inset 0 0 0.5cqw 0.1cqw rgba(60, 255, 90, 0.7), 0 0 0 0.1cqw #3cff5a;
   animation: ${killPulse} ${KILL_GLOW.seconds / KILL_GLOW.pulses}s ease-in-out ${KILL_GLOW.pulses} forwards;
 `;
@@ -720,7 +717,8 @@ export const KaijuCounter = ({ count, toWin, style = undefined }) => {
 };
 
 // the objective's display in the casing (Jamie): it is always there; the objective runs across it, right to left
-const OBJECTIVE_TICKER = { width: "16cqw", pxPerSecond: 7 }; // how fast it runs, in cqw a second
+// (its size: MONITOR_LOOK.ticker, Jamie's 2026-12-01 mock-ups: longer, taller, round ended, bigger words)
+const OBJECTIVE_TICKER = { pxPerSecond: 7 }; // how fast it runs, in cqw a second
 
 const tickerRun = keyframes`
   from { transform: translateX(var(--from)); }
@@ -728,10 +726,16 @@ const tickerRun = keyframes`
 `;
 
 const TickerDisplay = styled(BezelDisplay)`
-  width: ${OBJECTIVE_TICKER.width};
-  min-height: 1.1cqw;
+  box-sizing: border-box;
+  width: var(--mt-width);
+  height: var(--mt-height);
+  padding: 0 calc(var(--mt-height) * 0.4);
+  font-size: var(--mt-font);
+  line-height: var(--mt-height);
+  border-radius: calc(var(--mt-height) / 2);
   overflow: hidden;
   text-align: center;
+  text-shadow: 0 0 calc(var(--mt-font) * 0.45) rgba(113, 255, 113, 0.85);
 `;
 
 const TickerText = styled.span`
@@ -741,17 +745,22 @@ const TickerText = styled.span`
 `;
 
 // 'text': the objective ('' for none: the display stays, empty). 'isKaijuCount': the Kaiju count, as before.
-export const ObjectiveTicker = ({ text, isKaijuCount, count, toWin }) => {
+export const ObjectiveTicker = ({ text: objective, isKaijuCount, count, toWin }) => {
+  useMonitorLook();
   const glowKey = useKillGlow(count, isKaijuCount);
-  // from just past the right edge to just past the left one: the run's length, in cqw (gameboy letters are about 0.85cqw)
-  const textCqw = text.length * 0.85 + 2;
-  const seconds = (16 + textCqw) / OBJECTIVE_TICKER.pxPerSecond;
+  // (the Monitor (dev) panel's sample, on an empty ticker)
+  const text = objective || (MONITOR_PREVIEW.isSampleText ? SAMPLE_OBJECTIVE : "");
+  const { width, font } = MONITOR_LOOK.ticker;
+  // from just past the right edge to just past the left one: the run's length, in cqw (a gameboy letter is about its
+  // size wide, and the spacing)
+  const textCqw = text.length * (font + 0.15) + 2;
+  const seconds = (width + textCqw) / OBJECTIVE_TICKER.pxPerSecond;
   return (
-    <CounterHolder>
+    <CounterHolder style={{ "--glow-radius": "calc(var(--mt-height) / 2)" }}>
       <TickerDisplay>
         {isKaijuCount
           ? `KAIJU ${String(count).padStart(2, "0")}/${toWin}`
-          : text && <TickerText key={text} style={{ "--from": OBJECTIVE_TICKER.width, "--to": `-${textCqw}cqw`, animationDuration: `${seconds}s` }}>{text.toUpperCase()}</TickerText>}
+          : text && <TickerText key={`${text} ${width} ${font}`} style={{ "--from": `${width}cqw`, "--to": `-${textCqw}cqw`, animationDuration: `${seconds}s` }}>{text.toUpperCase()}</TickerText>}
       </TickerDisplay>
       {isKaijuCount && glowKey !== undefined && <KillGlow key={glowKey} />}
     </CounterHolder>
@@ -844,6 +853,7 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
   const windowRef = useRef(null);
   const { left, top, right, bottom } = isOpen ? FULL_WINDOW : playWindow;
   const isCased = !isOpen && !isBare;
+  useMonitorLook(); // (its proportions change live from the Monitor (dev) panel)
 
   const dragHandle = ({ clientX, clientY, buttons }, { edges }) => {
     if (!buttons) return;
@@ -860,6 +870,7 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
       height: `${(bottom - top) * 100}%`,
       // (the screen's share of the frame's width, for what's sized to the screen in the frame's cqw: the notices. Jamie, 2026-11-25)
       "--screen-share": right - left,
+      ...getMonitorLookVars(),
       borderRadius: isBare ? 0 : `${TV_LOOK.screenRadius}cqw`,
       transition: isAdjusting || isCut ? "none" : `left ${WIDE_SHOT.pullMs}ms ease-in-out, top ${WIDE_SHOT.pullMs}ms ease-in-out, width ${WIDE_SHOT.pullMs}ms ease-in-out, height ${WIDE_SHOT.pullMs}ms ease-in-out`
     }}>
@@ -877,10 +888,10 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
           <SpeakerGrille isMirrored style={{ left: `calc(-${TV_LOOK.casingSide / 2}cqw - ${SPEAKER.widthCqw / 2}cqw)` }} />
           <SpeakerGrille style={{ right: `calc(-${TV_LOOK.casingSide / 2}cqw - ${SPEAKER.widthCqw / 2}cqw)` }} />
           <VolumeControls />
-          <SirenLight isOn={isSiren} />
+          <SirenStandIn isOn={isSiren || MONITOR_PREVIEW.isSirenOn} />
         </>
       )}
-      {buttons && <BezelButtons style={isOpen ? { top: "1cqw", left: "1cqw" } : undefined}>{buttons}</BezelButtons>}
+      {buttons && <BezelButtons data-open={isCased ? undefined : ""}>{buttons}</BezelButtons>}
       {isAdjusting && <Outline />}
       {isAdjusting && HANDLES.map(handle => (
         <Handle

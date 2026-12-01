@@ -183,6 +183,9 @@ export const musicReviewSave = (reviewPath: string): Plugin => reviewFileSave('m
 export const soundVolumesSave = (filePath: string): Plugin => reviewFileSave('sound-volumes', filePath);
 // the touch HUD's placement and the per-device tuning (mobile step 3): Touch/touchTuning.json
 export const touchTuningSave = (filePath: string): Plugin => reviewFileSave('touch-tuning', filePath);
+// the monitor's proportions (buttons, ticker, siren and their casing tabs), from the game's Monitor (dev) panel
+// (Jamie, 2026-12-01): GameBoard/monitorLook.json
+export const monitorLookSave = (filePath: string): Plugin => reviewFileSave('monitor-look', filePath);
 const reviewFileSave = (name: string, reviewPath: string): Plugin => ({
   name: `${name}-save`,
   apply: 'serve',

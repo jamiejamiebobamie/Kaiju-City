@@ -12,7 +12,7 @@ import { useSnapshot } from "valtio";
 import { GlobalSettingsContext } from "Home";
 import { GameBoard } from "./GameBoard/GameBoard";
 import { CRT } from "Components/CrtPower";
-import { BezelButton, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow } from "./GameBoard/PlayWindow";
+import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow } from "./GameBoard/PlayWindow";
 import { UI } from "./UI/UI";
 import { RadioCall } from "./RadioCall";
 import { IrradiationVat } from "./IrradiationVat";
@@ -36,6 +36,7 @@ import { setMusicDuck, setSfxRoom } from "Utils/audio";
 import { setAmbience, stopAmbience } from "Utils/ambience";
 import { playSfx } from "Utils/sfx";
 import { AudioDevPanel } from "./AudioDevPanel";
+import { MonitorLookPanel } from "./MonitorLookPanel";
 import { setSoundScene } from "Utils/soundVolumes";
 import { ROOM_HANDOFF, RoomBackdrop } from "Components/RoomScene";
 import { CAMERA, setIsShakyCam } from "Utils/camera";
@@ -2446,12 +2447,15 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   // the Kaiju-Vision's bezel, the same on every screen it shows (Jamie, playtest 23): Pause, Controls and Leave, and the
   // display top right. Pause is off once a fight is decided (nothing left to hold)
+  // (Jamie, 2026-12-01 mock-ups: the buttons top left and the ticker top right, each on its own tab of the casing)
   const getBezelButtons = ({ isPauseOff = false, ticker }) => (
     <>
-      <BezelButton title="Pause" onClick={handleClickPause} disabled={isPauseOff}>Pause</BezelButton>
-      <BezelButton title="How to play" onClick={openControls}>Controls</BezelButton>
-      <BezelButton title="Goodbye!" onClick={quitGame}>Quit</BezelButton>
-      {ticker}
+      <ButtonTab>
+        <BezelButton title="Pause" onClick={handleClickPause} disabled={isPauseOff}>Pause</BezelButton>
+        <BezelButton title="How to play" onClick={openControls}>Controls</BezelButton>
+        <BezelButton title="Goodbye!" onClick={quitGame}>Quit</BezelButton>
+      </ButtonTab>
+      {ticker && <TickerTab>{ticker}</TickerTab>}
     </>
   );
 
@@ -2934,6 +2938,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   // dev (Jamie, 2026-11-26): the sound's switches, and its verdicts, on every screen of the game
   const audioDevPanel = import.meta.env.DEV && !isDevHidden ? <AudioDevPanel /> : null;
+  // dev (Jamie, 2026-12-01): the monitor's proportions (buttons, ticker, siren, inner border), tuned live; not on touch
+  const monitorLookPanel = import.meta.env.DEV && !isDevHidden && !isTouch ? <MonitorLookPanel /> : null;
   const screen = (
     isPreGame ?
       <>
@@ -3327,5 +3333,5 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         </GameArea>)
   );
 
-  return <>{screen}{sceneFades}{devShowButton}{audioDevPanel}</>;
+  return <>{screen}{sceneFades}{devShowButton}{audioDevPanel}{monitorLookPanel}</>;
 };
