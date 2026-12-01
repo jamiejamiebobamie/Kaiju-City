@@ -1499,38 +1499,30 @@
         "name": "Guy",
         "lines": [
           [
-            "Augments",
-            "Spinal relay, reactive plating"
-          ],
-          [
             "Cyborg",
-            "Rebuildable while a teammate survives"
+            "Rebuildable if even one teammate survives a battle"
           ],
           [
             "Status",
             "Cleared for field trials"
           ]
         ],
-        "bio": "Pulled from a collapsed overpass the night the Kaiju first made landfall, more wreck than man. The Lab took what was left. He still takes his coffee black."
+        "bio": "Ex-marine. Would've made a career out of it if not for his bum heart. The Agent offered him a devil's deal: a new ticker and a new mission. Oorah."
       },
       "girl": {
         "file": "Subject 02",
         "name": "Girl",
         "lines": [
           [
-            "Augments",
-            "Neural lattice, grip servos"
-          ],
-          [
             "Cyborg",
-            "Rebuildable while a teammate survives"
+            "Rebuildable if even one teammate survives a battle"
           ],
           [
             "Status",
             "Cleared for field trials"
           ]
         ],
-        "bio": "Kept a whole squad alive through the harbor attack, then took a fall no one walks away from. The Lab rebuilt her from scratch. Her mind now makes the split-second calls that keep her team alive. She hasn't lost anyone yet."
+        "bio": "Ex-police officer paralyzed in the line of duty. The Lab rebuilt her body and mind. Now she works for the Agent, his unbreakable doll."
       }
     },
     "recruits": {
@@ -1548,7 +1540,7 @@
           ]
         ],
         "status": "Active, In field training",
-        "bio": "Hard worker. Punctual. Never noticed the tear in his suit while sweeping up one day. Now he's part of the crew."
+        "bio": "Hard worker. Punctual. Never noticed the tear in his suit while sweeping one day. Now he's part of the crew."
       },
       "punk": {
         "file": "Subject 04",
@@ -1564,7 +1556,7 @@
           ]
         ],
         "status": "Active. Re-educated",
-        "bio": "Touched a Kaiju part on a dare. Grew a garden out of the subway platform and a chip on his shoulder to match. Re-education took. The mohawk stays."
+        "bio": "Used to ride the trains \"Just 'cause\". Cheapest ticket in town, and the best show too. Touched a Kaiju part on a dare one day. Now he rides with a different crew, but the mohawk stays."
       },
       "black_female": {
         "file": "Subject 05",
@@ -1580,7 +1572,7 @@
           ]
         ],
         "status": "Active. Re-educated",
-        "bio": "Says the dead talk to her. Since the Kaiju part, they talk back, with teeth. Her powers are like none on file, and they eat away at her health. A glass cannon with heat-seeking missiles."
+        "bio": "Her elders always knew what to do and what to say, but then they all died and left her alone. She used to talk to their grave stones for hours, hoping for a reply. Now they do, or she thinks it's them..."
       },
       "mermaid": {
         "file": "Subject 06",
