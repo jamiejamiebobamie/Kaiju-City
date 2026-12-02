@@ -170,7 +170,7 @@ type AgentDrops = {
   headStartMs: [number, number]; // every attempt, the Agents run and hold their powers for a time between these
 };
 
-type MapSite = { spot: { x: number; y: number }; color: string; icon?: string; isDetour?: boolean; visitLevelId?: string };
+type MapSite = { spot: { x: number; y: number }; color: string; icon?: string; isDetour?: boolean; visitLevelId?: string; isIdle?: boolean };
 
 export type LevelConfig = {
   id: string;
@@ -959,7 +959,9 @@ const LAB_SITE = { spot: LAB_SPOT, color: '#4a8fb0', icon: 'lab', isDetour: true
 // where to go next pulses: a bright ring of its color, in and out, under its icon
 const MISSION_PULSE = { size: 190, seconds: 1.3, lowOpacity: 0.1, highOpacity: 0.95 };
 
-const getSiteElements = ({ spot, color, icon, isDetour = false, visitLevelId = undefined }) => [
+// ('isIdle': a battleground won with nothing left to do there: dark and half seen, and not to be gone into. Jamie,
+// playtest 46; it was left off the map)
+const getSiteElements = ({ spot, color, icon, isDetour = false, visitLevelId = undefined, isIdle = false }) => [
   ...(isDetour ? [] : [{
     id: `${icon}Pulse`, type: 'light' as const, color, x: spot.x - MISSION_PULSE.size / 2, y: spot.y - MISSION_PULSE.size / 2,
     width: MISSION_PULSE.size, height: MISSION_PULSE.size, zIndex: -1, seconds: MISSION_PULSE.seconds, lowOpacity: MISSION_PULSE.lowOpacity, highOpacity: MISSION_PULSE.highOpacity
@@ -969,13 +971,14 @@ const getSiteElements = ({ spot, color, icon, isDetour = false, visitLevelId = u
     id: `${icon}Mist${n}`, type: 'light' as const, color, x: spot.x + x - size / 2, y: spot.y + y - size / 2, width: size, height: size, zIndex: -2, seconds, delaySeconds: -n, lowOpacity: 0.2, highOpacity: 0.75
   })),
   {
-    id: `${icon}Icon`, type: 'image' as const, src: `/levels/map/${icon}.png`, x: spot.x - MAP_ICONS[icon].width / 2, y: spot.y - MAP_ICONS[icon].height / 2, width: MAP_ICONS[icon].width, height: MAP_ICONS[icon].height, zIndex: 5 // above the tiles
+    id: `${icon}Icon`, type: 'image' as const, src: `/levels/map/${icon}.png`, x: spot.x - MAP_ICONS[icon].width / 2, y: spot.y - MAP_ICONS[icon].height / 2, width: MAP_ICONS[icon].width, height: MAP_ICONS[icon].height, zIndex: 5, // above the tiles
+    isIdle
   },
   // its word, under (or over) it
   {
     id: `${icon}Label`, type: 'mapLabel' as const, text: MAP_LABELS[icon] || icon, isOver: MAP_LABEL.position == 'top' || MAP_LABELS_OVER.includes(icon),
     x: spot.x, y: MAP_LABEL.position == 'top' || MAP_LABELS_OVER.includes(icon) ? spot.y - MAP_ICONS[icon].height / 2 - MAP_LABEL.gapPx : spot.y + MAP_ICONS[icon].height / 2 + MAP_LABEL.gapPx,
-    width: 0, height: 0, zIndex: 6
+    width: 0, height: 0, zIndex: 6, isIdle
   }
 ];
 
@@ -1048,12 +1051,13 @@ const VISIT_LINES = getDialogueTexts('visit');
 
 // the map walks show the battlegrounds already won on, as well as where to go next
 // only those that come before this walk in the campaign: a battleground not reached yet never shows, even if won in an earlier playthrough
-export const updateMapWalkSites = (visitedIds: Array<string>) => {
+// ('idleIds': those won with nothing left to do: shown dark, not gone into)
+export const updateMapWalkSites = (visitedIds: Array<string>, idleIds: Array<string> = []) => {
   const getWalkIndex = levelId => MAP_WALKS.findIndex(([, , , sites]) => sites.includes(BATTLEGROUND_SITES[levelId]));
   MAP_WALKS.forEach(([id, name, start, sites], walkIndex) => {
     const visited = visitedIds
       .filter(levelId => BATTLEGROUND_SITES[levelId] && !sites.includes(BATTLEGROUND_SITES[levelId]) && getWalkIndex(levelId) < walkIndex)
-      .map(levelId => ({ ...BATTLEGROUND_SITES[levelId], isDetour: true, visitLevelId: getVisitLevelId(levelId) }));
+      .map(levelId => ({ ...BATTLEGROUND_SITES[levelId], isDetour: true, visitLevelId: getVisitLevelId(levelId), isIdle: idleIds.includes(levelId) }));
     LEVELS[id] = buildMapWalk(id, name, start, [...sites, ...visited]);
   });
 };

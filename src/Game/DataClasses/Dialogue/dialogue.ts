@@ -1,4 +1,5 @@
 import DIALOGUE from './dialogueFile';
+import { CHARACTER_NAMES, showNames } from '../characterNames';
 
 /*
   Every line in the game lives in dialogue.json, by scene. The game reads its lines from here; /dialogue edits that file.
@@ -30,10 +31,18 @@ export type DialogueContext = { powerName?: string; choices?: Record<string, str
 
 const SCENES = DIALOGUE.scenes as Record<string, DialogueScene>;
 
+// (the characters' names in the words, not in 'speaker': that's who says it, the game's key. Jamie, playtest 46)
+const withNames = (line: DialogueLine): DialogueLine => ({
+  ...line,
+  ...(line.text !== undefined ? { text: showNames(line.text) } : {}),
+  ...(line.choices ? { choices: line.choices.map(choice => ({ ...choice, text: showNames(choice.text), reply: choice.reply.map(withNames) })) } : {})
+});
+const NAMED_SCENES: Record<string, DialogueScene> = {};
 export const getDialogueScene = (sceneId: string): DialogueScene => {
   const scene = SCENES[sceneId];
   if (!scene) throw new Error(`no dialogue scene '${sceneId}'`);
-  return scene;
+  if (!CHARACTER_NAMES.isNamed) return scene;
+  return NAMED_SCENES[sceneId] || (NAMED_SCENES[sceneId] = { ...scene, lines: scene.lines.map(withNames) });
 };
 
 const getIsSaid = ({ when }: DialogueLine, { choices = {} }: DialogueContext) => !when || !when.recruit || choices[when.recruit] == when.choice;

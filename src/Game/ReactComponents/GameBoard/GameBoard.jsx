@@ -1,4 +1,5 @@
 import { getIsTouchLayout } from "Utils/device";
+import { showNames } from "Game/DataClasses/characterNames";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
@@ -722,6 +723,7 @@ const ChoiceConfirm = ({ choice, from, board }) => {
           ? WARP_LINES.map(({ left, seconds, delay }, k) => <WarpLine key={k} style={{ left, "--seconds": seconds, "--delay": delay }} />)
           : BUBBLES.map(({ left, size, seconds, delay, sway }, k) => <Bubble key={k} style={{ left, "--size": size, "--seconds": seconds, "--delay": delay, "--sway": sway }} />)}
       </EffectLayer>
+      {choice == "terminate" && <GoodNight />}
       <EffectLayer style={{ zIndex: 2147482450 }}>
         <ChoiceWord style={{ top: `${wordTop * 100}%`, fontSize: `${sizePx}px`, "--from-x": `${fromX}px`, "--from-y": `${fromY}px`, "--from-scale": fromScale }}>
           {choice == "recruit" ? letters.map((letter, k) => {
@@ -735,6 +737,24 @@ const ChoiceConfirm = ({ choice, from, board }) => {
     </>
   );
 };
+/*
+  Terminate's good night (Jamie, playtest 46): from 1.5 s into TERMINATED, everything on the screen fades to black (the
+  red, the bubbles, the spotlight, the scene, the team and the one terminated) by the time the unlock cards come (5 s,
+  RECRUIT_TIMING.confirmMs); only the word goes on, over the dark. Downbeat, ominous: a dark choice.
+*/
+const GOOD_NIGHT = { delayMs: 1500, untilMs: 5000 };
+const goodNight = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+const GoodNight = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2147482445; /* (over the wash, the bubbles and the spotlit body; under the word) */
+  pointer-events: none;
+  background: black;
+  animation: ${goodNight} ${GOOD_NIGHT.untilMs - GOOD_NIGHT.delayMs}ms ease-in ${GOOD_NIGHT.delayMs}ms both;
+`;
 const PARTS_CLIMAX_FADE_SECONDS = 2.5;
 
 const getIsEnemyInPlay = (player, piece) => piece.getTeamIndex() != player.getTeamIndex() && !piece.isDead && piece.isOnTiles;
@@ -1555,8 +1575,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
           );
         })()}
         {isMain && speech && !isPaused && !speech.isLogged && (speech.lines
-          ? <PagedSpeechBalloon name={speech.name} lines={speech.lines} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />
-          : <SpeechBalloon name={speech.name} text={speech.text} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)}
+          ? <PagedSpeechBalloon name={showNames(speech.name)} lines={speech.lines} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />
+          : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)}
         <WorldContent style={{ left: `${contentOffset.x}px`, top: `${contentOffset.y}px` }}>
           {/* canvases are sized from the zoom, which means nothing until the frame has been measured */}
           {isFrameMeasured && <TileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}

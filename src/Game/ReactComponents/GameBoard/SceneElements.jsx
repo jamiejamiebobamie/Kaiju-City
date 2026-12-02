@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import { getSortZIndex } from "Game/DataClasses/Levels/levels";
@@ -519,8 +520,8 @@ export const SpeechBalloon = ({ name, text, x, y, zIndex, scale = 1, isFlipped =
           {getLayer(outlineColor, getPixelTail(0))}
           {getLayer(fillColor, getPixelTail(pixel))}
         </SpeechTail>
-        <SpeechLabel>{name}</SpeechLabel>
-        <SpeechContent><TypedText text={text} /></SpeechContent>
+        <SpeechLabel>{showNames(name)}</SpeechLabel>
+        <SpeechContent><TypedText text={showNames(text)} /></SpeechContent>
       </SpeechBubbleElement>
     </SpeechAnchor>
   );
@@ -821,11 +822,11 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         top: `${y}px`,
         width: `${width}px`,
         height: `${height}px`,
-        opacity: isPaused ? 0 : undefined,
+        opacity: isPaused ? 0 : element.isIdle ? 0.5 : undefined, // (a map site with nothing to do: Jamie, playtest 46)
         mixBlendMode: blend,
         animationPlayState: isPaused ? "paused" : "running",
         zIndex: sortY !== undefined ? getSortZIndex(level, sortY) : zIndex,
-        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : undefined,
+        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : element.isIdle ? "brightness(0.45)" : undefined,
         // (a touch screen's map walk: each its own layer, as the avatars, so Safari keeps the sites' icons and words over
         // the tiles' canvas as they come into the shot. Jamie, playtest 44: the tiles showed over them a moment)
         willChange: level.isMapWalk && getIsTouchLayout() ? "transform" : undefined
@@ -906,7 +907,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         );
       }
       // a map site's word, under (or over) its icon
-      if (type == "mapLabel") return <MapLabel key={id} $isOver={element.isOver} style={{ left: `${x}px`, top: `${y}px`, zIndex: style.zIndex, willChange: style.willChange }}>{element.text}</MapLabel>;
+      if (type == "mapLabel") return <MapLabel key={id} $isOver={element.isOver} style={{ left: `${x}px`, top: `${y}px`, zIndex: style.zIndex, willChange: style.willChange, opacity: element.isIdle ? 0.5 : undefined, filter: element.isIdle ? "brightness(0.45)" : undefined }}>{element.text}</MapLabel>;
       if (type == "door") {
         // a sign, and a button too: walking there or a click or tap on it takes the team out (Jamie, playtest 45)
         const signY = element.touchY !== undefined && getIsTouchLayout() ? y + element.touchY - element.y : y;

@@ -13,6 +13,7 @@ import { GameBoardPieceAgent } from './GameBoard/Pieces/GameBoardPieceAgent';
 import { GameBoardPieceExtra } from './GameBoard/Pieces/GameBoardPieceExtra';
 import { WIDE_SHOT } from './Camera';
 import { addUnlock, getRecruitChoices, getUnlocks } from './Unlocks';
+import { storage } from 'Utils/storage';
 import { getIsDetourLevel, getIsSameObjective, KAIJU_OBJECTIVE, MAP_OBJECTIVES, OBJECTIVES } from './Objectives';
 import { getIsSkillOpen, getSkillUnlock, ROSTER, SKILL_UNLOCKS } from './Avatars';
 import { getSpeechMs } from './speechTiming';
@@ -125,6 +126,7 @@ export const ALLY_LEASH = { minTiles: 5, defaultViewTiles: 10 };
 
 // the Lab fight's music comes in this far through the Agent's line before "Agents, assemble!!" (Jamie, playtest 46)
 export const SHOWDOWN_MUSIC = { leadShare: 0.75 };
+const HAZMAT_CREW_KEY = 'kaijuHazmatCrewSaid'; // (withHazmatCrewLines: said once)
 export const TELEPORT_ALERT = { nearTiles: 7, slowMs: 2400 }; // (an enemy's teleport: onTeleported. Jamie, playtest 45)
 
 export const CAMERA_THREATS = {
@@ -3879,7 +3881,8 @@ export class GameManager {
         const zoomScale = this.level.cameraZoom * CUTSCENE.recruitZoomScale;
         const recruitLines = teammate ? getRecruitLines(pronoun, RECRUIT_ORDER.filter(id => id != avatar && getRecruitChoices()[id]).map(id => getRecruitChoices()[id])) : [];
         // with the log, the teammate's words go there, each once
-        if (teammate && getIsDialogueLog()) this.addTalk(recruitLines.map(text => ({ name: this.getTeammateName(), text, avatar: teammate.avatar, speakerIndex: teammate.pieceIndex })), () => !!this.recruitScene);
+        const recruitTalk = recruitLines.map(text => ({ name: this.getTeammateName(), text, avatar: teammate && teammate.avatar, speakerIndex: teammate && teammate.pieceIndex }));
+        if (teammate && getIsDialogueLog()) this.addTalk(this.withHazmatCrewLines(recruitTalk, teammate), () => !!this.recruitScene);
         this.speech = teammate && !getIsDialogueLog() ? {
             name: this.getTeammateName(),
             lines: recruitLines.map(line => fillPronouns(line, player.avatar)),
@@ -3898,6 +3901,25 @@ export class GameManager {
             body: { x, y: y + (isStandingBeside ? CUTSCENE.besideBodyDropRows * rowStep * scale : 0), avatar, spriteSheetSrc: this.rivalPiece && this.rivalPiece.spriteSheetSrc, color: this.rivalPiece && this.rivalPiece.color, isGhostForm: !!this.rivalPiece && !!this.rivalPiece.isGhostForm },
             prompt: { x: player.charLocation.x, y: player.charLocation.y - CUTSCENE.recruitButtonRows * rowStep * scale }
         };
+    }
+
+    /*
+        "There's no crew to grow...": the first time the teammate says it with the Hazmat Worker along, him the only
+        recruit, they add him, and he answers (Jamie, playtest 46: an easter egg). Once, ever (HAZMAT_CREW_KEY).
+    */
+    withHazmatCrewLines(talk, teammate) {
+        const at = talk.findIndex(({ text }) => /no crew to grow/i.test(text));
+        const recruited = Object.entries(getRecruitChoices()).filter(([, choice]) => choice == 'recruit').map(([avatar]) => avatar);
+        const isHazmatOnly = getUnlocks().includes('hazmat') && recruited.every(avatar => avatar == 'hazmat');
+        if (at < 0 || !isHazmatOnly || storage.getItem(HAZMAT_CREW_KEY)) return talk;
+        storage.setItem(HAZMAT_CREW_KEY, 'said');
+        const hazmat = this.getPieces().find(piece => piece.avatar == 'hazmat' && !piece.isDead);
+        const [sorry, answer] = getSpokenLines('recruit.hazmatCrew');
+        const lines = [
+            { name: this.getTeammateName(), text: sorry.text, avatar: teammate.avatar, speakerIndex: teammate.pieceIndex },
+            { name: answer.speaker, text: answer.text, avatar: 'hazmat', speakerIndex: hazmat && hazmat.pieceIndex }
+        ];
+        return [...talk.slice(0, at + 1), ...lines, ...talk.slice(at + 1)];
     }
 
     // stepping on a level's hidden tile unlocks a character
@@ -4054,6 +4076,12 @@ export class GameManager {
         if (this.isSceneOver) return true;
         sites.filter(({ spot }) => !this.getIsPlayerNear(spot, SITE_ROWS + 1)).forEach(site => this.armedSites.add(site));
         const site = sites.find(site => this.armedSites.has(site) && this.getIsPlayerNear(site.spot, SITE_ROWS));
+        // one with nothing to do there: not gone into; the teammate says so, once each time they come up to it
+        if (site && site.isIdle) {
+            this.armedSites.delete(site);
+            if (!this.cutscene) this.sayIdleSite();
+            return false;
+        }
         if (site) {
             this.reachedSite = site;
             return true;
@@ -4067,6 +4095,17 @@ export class GameManager {
         const piece = this.gameBoardPiecesManager.getPlayerPiece();
         const { i, j } = piece.getTileIndex();
         return piece.isThere && goalTiles.some(tile => tile.i == i && tile.j == j);
+    }
+
+    // "No point in going there...": the teammate, in a balloon over them, a moment (Jamie, playtest 46)
+    sayIdleSite() {
+        const teammate = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex())[1];
+        if (!teammate || teammate.isDead || !teammate.charLocation) return;
+        const { text } = getDialogueLine('map.idleSite');
+        const speech = { ...this.getSpeechOver(teammate, this.getTeammateName(), text), isShout: true };
+        const { rowStep, scale } = this.level.grid;
+        const shot = { point: { x: teammate.charLocation.x, y: teammate.charLocation.y - CUTSCENE.shotHeadRows * rowStep * scale }, zoomScale: 1, isCover: true };
+        this.startCutscene([{ shot, ms: getSpeechMs(text), speech }], { isBalloonOnly: true });
     }
 
     updateAgentDrops() {

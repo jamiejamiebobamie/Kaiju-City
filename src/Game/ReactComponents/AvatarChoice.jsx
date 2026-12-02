@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import { GlobalSettingsContext } from "Home";
 import { SpeedBlurFilter, slideAway } from "Components/SlideAway";
@@ -443,7 +444,7 @@ const ChoiceAvatar = ({ id, sheet, keyName, figureOffset, chosen, isLeaving, onC
         <Sprite $sheet={sheet} $color={CHOICE.colors[id]} $isChosen={chosen == id} $isLocked={!!chosen} />
       </SpriteBox>
       <NumberRow style={{ left: `${(FIGURE_SPOTS[id]?.middle ?? FRAME_WIDTH / 2) - FRAME_WIDTH / 2 + (NAME_NUDGE[id] ?? 0)}px` }}>
-        <AvatarName $isHovered={isHovered} $isHidden={isNameHidden}>{id}</AvatarName>
+        <AvatarName $isHovered={isHovered} $isHidden={isNameHidden}>{showNames(id.charAt(0).toUpperCase() + id.slice(1))}</AvatarName>
         <NumberUnder>
           <ElectricNumber isElectric={isHovered && !chosen} isHidden={isNameHidden} sparks={sparks}>{keyName}</ElectricNumber>
         </NumberUnder>

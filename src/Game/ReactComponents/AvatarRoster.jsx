@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { CircuitDiscSpriteSheet, Doodads } from "Components/AvatarSelection";
@@ -161,7 +162,7 @@ const RosterCell = ({ avatar, index, player, teammate, onPick }) => {
   return (
     <Cell
       disabled={!isOpen}
-      aria-label={isOpen ? avatar.name : "Locked"}
+      aria-label={isOpen ? showNames(avatar.name) : "Locked"}
       onClick={() => onPick(avatar.id)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -176,7 +177,7 @@ const RosterCell = ({ avatar, index, player, teammate, onPick }) => {
       <Figure $isHovered={isOpen && isHovered} style={{ backgroundImage: `url(/${PIECES_INFO[avatar.id].spriteSheetSrc})`, ...(isOpen ? {} : { filter: "brightness(0) drop-shadow(0 0 1px #8d9097) drop-shadow(0 0 5px #5a5d64)" }) }} />
       {avatar.id == player && <Tag $isPlayer>Player</Tag>}
       {avatar.id == teammate && <Tag>Teammate</Tag>}
-      <Name>{isOpen ? avatar.name : "???"}</Name>
+      <Name>{isOpen ? showNames(avatar.name) : "???"}</Name>
     </Cell>
   );
 };

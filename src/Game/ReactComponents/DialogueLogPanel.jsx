@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import { GLITCH_SECONDS, glitchEdge, glitchSlices } from "Components/glitchKeyframes";
 import { DIALOGUE } from "Game/DataClasses/DialogueLog";
@@ -831,11 +832,11 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
               {!isRepeat && !isInHeaderRun && (
                 <Speaker>
                   <Portrait style={{ backgroundImage: avatar ? `url(/levels/portraits/${avatar}.png)` : undefined }} />
-                  <Name style={{ color: LOG_LOOK.names[who] || LOG_LOOK.names.other }}>{name}</Name>
+                  <Name style={{ color: LOG_LOOK.names[who] || LOG_LOOK.names.other }}>{showNames(name)}</Name>
                 </Speaker>
               )}
               <Words>
-                <TypedText text={text} avatar={avatar} isTyping={isNewest} isRushed={rushedKey === key} onType={keepAtBottom} onDone={() => setDoneKey(key)} />
+                <TypedText text={showNames(text)} avatar={avatar} isTyping={isNewest} isRushed={rushedKey === key} onType={keepAtBottom} onDone={() => setDoneKey(key)} />
               </Words>
             </Chunk>
           );
@@ -850,7 +851,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
             <Header ref={headerRef}>
               <Speaker style={{ marginBottom: 0 }}>
                 <Portrait $isLarge style={{ backgroundImage: avatar ? `url(/levels/portraits/${avatar}.png)` : undefined }} />
-                <Name $isLarge style={{ color: LOG_LOOK.names[who] || LOG_LOOK.names.other }}>{name}</Name>
+                <Name $isLarge style={{ color: LOG_LOOK.names[who] || LOG_LOOK.names.other }}>{showNames(name)}</Name>
               </Speaker>
             </Header>
           );
@@ -859,7 +860,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
       <BottomArea ref={bottomRef}>
       {isBuilt && isWaiting && !actions.length && <ContinueBar data-enter data-log-continue data-choice-key={1} onClick={event => { event.stopPropagation(); handleContinue(); }}><span>Continue <NextCaret /></span><KeyNumber><EnterKey /></KeyNumber></ContinueBar>}
       {isBuilt && actions.map(({ text, onClick, isEnter }, index) => (
-        <ContinueBar key={text} data-enter={isEnter ? "" : undefined} data-choice-key={index + 1} onClick={event => { event.stopPropagation(); onClick(); }}><span>{text} <NextCaret /></span><KeyNumber>{actions.length == 1 ? <EnterKey /> : index + 1}</KeyNumber></ContinueBar>
+        <ContinueBar key={text} data-enter={isEnter ? "" : undefined} data-choice-key={index + 1} onClick={event => { event.stopPropagation(); onClick(); }}><span>{showNames(text)} <NextCaret /></span><KeyNumber>{actions.length == 1 ? <EnterKey /> : index + 1}</KeyNumber></ContinueBar>
       ))}
       {isBuilt && footer && <Footer onClick={event => event.stopPropagation()}>{footer}</Footer>}
       </BottomArea>

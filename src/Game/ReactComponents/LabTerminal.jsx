@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import { OLD_ROOM as ROOM, RoomExtras } from "Components/RoomScene"; // (the Lab desk is built on the old room picture)
 import { enterUnlockCode } from "Game/DataClasses/UnlockCodes";
@@ -456,15 +457,15 @@ const getMenuLines = (context, picked, isDone) => {
 const getFileLines = (file, index, count) => [
   `C:\\AGENT\\RECRUITS> TYPE ${file.file.replace(" ", "_").toUpperCase()}.TXT`,
   "",
-  { text: `${file.file.toUpperCase()}  ${file.name.toUpperCase()}`, isBright: true },
+  { text: `${file.file.toUpperCase()}  ${showNames(file.name).toUpperCase()}`, isBright: true },
   {
     photo: true,
     facts: [
-      ...file.lines.map(([label, value]) => `${label}: ${value}`),
+      ...file.lines.map(([label, value]) => `${label}: ${showNames(value)}`),
       file.isDeceased ? { text: "STATUS: DECEASED", isRed: true } : `STATUS: ${file.status || "Active"}`
     ]
   },
-  file.bio,
+  showNames(file.bio),
   "",
   { text: `File ${index + 1} of ${count}.`, isDim: true }
 ];

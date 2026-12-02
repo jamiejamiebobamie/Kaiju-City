@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
+import { CHARACTER_NAMES, setCharacterNames, showNames } from "Game/DataClasses/characterNames";
 import { GHOST_BOSS } from 'Game/DataClasses/GhostBoss';
 import { AQUARIUM_FLOOD } from 'Game/DataClasses/AquariumFlood';
 import { GIANT_KAIJU } from 'Game/DataClasses/GiantKaiju';
@@ -1425,7 +1426,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const startMatch = (matchLevel = level, hasArrival = false, killsToWin = undefined, { returnSpot = undefined, isRetry = false, isSolo = false, multiplayerSetup = undefined as any } = {}) => {
     // (a map walk: its sites as things stand now, Jamie, playtest 42)
     if (matchLevel && matchLevel.isMapWalk && !multiplayerSetup) {
-      updateMapWalkSites(getOpenBattlegrounds());
+      // (the ones won with nothing left to do there are shown too, dark: Jamie, playtest 46)
+      const open = getOpenBattlegrounds();
+      updateMapWalkSites(getWonBattlegrounds(), getWonBattlegrounds().filter(levelId => !open.includes(levelId)));
       matchLevel = LEVELS[matchLevel.id] || matchLevel;
     }
     settingsManager.updatePlayerAvatar(selectedAvatar);
@@ -3019,6 +3022,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               <label title="Gentle bobbing, as someone at the desk (Jamie)">
                 <input type="checkbox" checked={isShakyCam} onChange={event => { setIsShakyCam(event.target.checked); setIsShakyCamShown(event.target.checked); event.target.blur(); }} /> Shaky cam
               </label>
+              {/* (Jamie, playtest 46: Brett, Kate, Spike, Zora, Summer, Bob, Agent Smith; saved to characterNames.json, the
+                  page reloads with them on or off) */}
+              <label title="The characters' own names in place of their archetypes (saved for packaging)">
+                <input type="checkbox" checked={CHARACTER_NAMES.isNamed} onChange={event => setCharacterNames(event.target.checked)} /> Character names
+              </label>
               <a href="/dialogue" target="_blank" rel="noreferrer" style={{ color: "#6dffa0" }}>Dialogue viewer</a>
               <a href="/classes" target="_blank" rel="noreferrer" style={{ color: "#6dffa0" }}>Class review</a>
               <select aria-label="Level" value={level.id} onChange={e => { switchLevel(e.target.value); e.target.blur(); }}>
@@ -3194,7 +3202,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               ticker: !isWindowOpen && (gameManager.current && gameManager.current.getMultiplayerScore
                 // (defense: each side's Kaiju, on the casing's display: Jamie)
                 ? (score => <ObjectiveTicker text={`You ${score.mine} - Them ${score.theirs} of ${score.toWin}`} isKaijuCount={false} count={0} toWin={0} />)(gameManager.current.getMultiplayerScore())
-                : <ObjectiveTicker text={tickerText} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
+                : <ObjectiveTicker text={showNames(tickerText)} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
             })}>
               {/* for a Lab screen, the scene slides away inside the monitor, and the screen takes its place there */}
               <SlideClip><SlideAway style={leavingFor
@@ -3234,7 +3242,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               </SlideAway></SlideClip>
               {matchEnd && (
                 <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={matchEnd.title} subtitle={matchEnd.subtitle} onDone={endWithMonitorOff} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(matchEnd.title)), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(matchEnd.title)}</EndTitle>}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endWithMonitorOff} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title))}</EndTitle>}
                   {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
               )}
@@ -3250,21 +3258,21 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 return text ? createPortal(<NetNotice>{text}</NetNotice>, document.querySelector("[data-play-screen]") || document.body) : null;
               })()}
               {/* (touch: the objective's the smoke words instead, TouchHud's: Jamie, playtest 44; a match's countdown still shows here) */}
-              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(objectiveNotice.text), ...getPausedNoticeStyle(isPaused) }}>{objectiveNotice.text}</BlinkingObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
-              {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(takeOverNotice.text), ...getPausedNoticeStyle(isPaused) }}>{takeOverNotice.text}</TakeOverNotice>, document.querySelector("[data-play-screen]") || document.body)}
-              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{rewardNotice.text}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
-                return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{rewardNotice.text}</ClearUnlockCard>;
+                return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
               })()}
-              {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{unlockMessage}</UnlockCard></ClearUnlockStack>}
-              {fadeCards && <FadeToBlack><CardStack>{fadeCards.map(({ label, image, power }, index) => (
+              {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
+              {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {
                     const look = getPowerLook(power);
                     return look ? <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile> : null;
                   })() : image && <UnlockPortrait src={image} />}
-                  {label}
+                  {showNames(label)}
                 </Toast>
               ))}</CardStack></FadeToBlack>}
               {campaignIndex !== null && level.isWalkingLevel && !level.sites && !level.exit && !level.walkIn && !isEditingTiles && (

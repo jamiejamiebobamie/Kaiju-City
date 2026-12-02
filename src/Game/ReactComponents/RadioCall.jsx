@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 import { getIsClickThrough } from "Game/DataClasses/DialogueLog";
@@ -138,7 +139,7 @@ export const RadioCall = ({ lines, playerAvatar, teammateAvatar, isResuming, onG
           <TouchAnswers>
             {actions.map(({ text, onClick }) => (
               <TouchAnswer key={text} onClick={onClick}>
-                <span>{text}</span><i className="fa fa-caret-right" aria-hidden="true" />
+                <span>{showNames(text)}</span><i className="fa fa-caret-right" aria-hidden="true" />
               </TouchAnswer>
             ))}
           </TouchAnswers>

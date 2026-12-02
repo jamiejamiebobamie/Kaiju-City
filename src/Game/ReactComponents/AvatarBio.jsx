@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showNames, showShortName } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import DIALOGUE from "Game/DataClasses/Dialogue/dialogueFile";
 import { playSfx } from "Utils/sfx";
@@ -433,7 +434,7 @@ const AgentCall = ({ startDelayMs = 0 }) => {
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{AGENT_NAME}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{AGENT_LONGEST_LINE}</MeasureLine>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{AGENT_LONGEST_LINE}</MeasureLine>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>
@@ -458,13 +459,13 @@ export const AvatarBio = ({ avatar, agentDelayMs = 0 }) => {
       <Top>
         <Portrait style={{ backgroundImage: `url(/levels/portraits/${avatar}.png)` }} />
         <Titles>
-          <Name>{file.name}</Name>
+          <Name>{showNames(file.name)}</Name>
           <FileNumber>{file.file}</FileNumber>
         </Titles>
       </Top>
       {status && <Line><span>{status[0]}:</span> {status[1]}</Line>}
-      <Bio>{file.bio}</Bio>
-      {others.length > 0 && <Lines>{others.map(([label, value]) => <Line key={label}><span>{label}:</span> {value}</Line>)}</Lines>}
+      <Bio>{showNames(file.bio)}</Bio>
+      {others.length > 0 && <Lines>{others.map(([label, value]) => <Line key={label}><span>{label}:</span> {showNames(value)}</Line>)}</Lines>}
     </Screen>
   );
 };

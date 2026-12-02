@@ -1403,6 +1403,37 @@
         }
       ]
     },
+    "recruit.hazmatCrew": {
+      "label": "The recruit choice, the first time the teammate says there is no crew, the Hazmat Worker the only recruit (Jamie, playtest 46)",
+      "lines": [
+        {
+          "speaker": "teammate",
+          "text": "...And the Hazmat Worker, of course... Sorry, Hazmat Worker. Can't forget about you.",
+          "note": "jamie",
+          "original": "",
+          "id": "recruit.hazmatCrew.0"
+        },
+        {
+          "speaker": "Hazmat Worker",
+          "text": "No offense taken.",
+          "note": "jamie",
+          "original": "",
+          "id": "recruit.hazmatCrew.1"
+        }
+      ]
+    },
+    "map.idleSite": {
+      "label": "The map walk: walking onto a battleground with nothing left to do there (Jamie, playtest 46)",
+      "lines": [
+        {
+          "speaker": "teammate",
+          "text": "No point in going there...",
+          "note": "jamie",
+          "original": "",
+          "id": "map.idleSite.0"
+        }
+      ]
+    },
     "labIntro.vatPraise": {
       "label": "Lab: the color vat",
       "lines": [

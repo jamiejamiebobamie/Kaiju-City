@@ -186,6 +186,8 @@ export const touchTuningSave = (filePath: string): Plugin => reviewFileSave('tou
 // the monitor's proportions (buttons, ticker, siren and their casing tabs), from the game's Monitor (dev) panel
 // (Jamie, 2026-12-01): GameBoard/monitorLook.json
 export const monitorLookSave = (filePath: string): Plugin => reviewFileSave('monitor-look', filePath);
+// the characters' names on or off (Jamie, playtest 46): DataClasses/characterNames.json, from the dev options
+export const characterNamesSave = (filePath: string): Plugin => reviewFileSave('character-names', filePath);
 const reviewFileSave = (name: string, reviewPath: string): Plugin => ({
   name: `${name}-save`,
   apply: 'serve',
