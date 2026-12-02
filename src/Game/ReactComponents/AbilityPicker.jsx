@@ -106,8 +106,10 @@ const FadingIn = styled.div`
 // the count of powers picked, "0/3" to "3/3", at the top right (Jamie)
 const PickCount = styled.div`
   position: absolute;
-  left: ${(20 / STAGE.width) * 100}%; /* (on the left, a smaller indent: Jamie, 2026-11-25; 40 since playtest 32) */
-  top: ${(36 / STAGE.height) * 100}%;
+  /* (on the left, a smaller indent: Jamie, 2026-11-25; 40 since playtest 32. Down and a little left, clear of the
+     buttons' tab, where Jamie put it in a picture: playtest 46; was 20, 36) */
+  left: ${(-24 / STAGE.width) * 100}%;
+  top: ${(112 / STAGE.height) * 100}%;
   font-family: gameboy;
   font-size: ${(44 / STAGE.height) * 100}cqh; /* (bigger: Jamie; was 26) */
   letter-spacing: ${(2 / STAGE.height) * 100}cqh;
@@ -1417,6 +1419,8 @@ const MetalButton = styled.button`
     padding: ${0.71 * CK}cqw ${1.25 * CK}cqw;
     translate: ${-0.6 * CK}cqw 0; /* ('translate': the press's transform still works) */
   `}
+  /* (alone on the face, as the vat's Back to Lab after the dunk: in the middle. Jamie, playtest 46) */
+  ${props => props.$isMain && props.$isAlone && css`translate: 0 0;`}
   &:disabled {
     cursor: default;
     opacity: 0.35;
@@ -1591,7 +1595,7 @@ const FaceSide = ({ isReady, playLabel, onPlay, onBack, backLabel = "Back", isBa
       ))}
       {/* (no ready light: Jamie, playtest 28) */}
       <EtchedRings faceRef={faceRef} buttonRefs={[playRef, backRef]} glowingIndex={glowingIndex} />
-      <MetalButton ref={playRef} style={{ position: "relative", zIndex: 1 }} disabled={!isReady} $isBacklit={glowingIndex === 0} $isLit={isReady && glowingIndex !== 0} $isCompact={isCompact} $isMain onClick={onPlay} data-sfx="play-confirm">
+      <MetalButton ref={playRef} style={{ position: "relative", zIndex: 1 }} disabled={!isReady} $isBacklit={glowingIndex === 0} $isLit={isReady && glowingIndex !== 0} $isCompact={isCompact} $isMain $isAlone={!onBack} onClick={onPlay} data-sfx="play-confirm">
         {playLabel}
       </MetalButton>
       {onBack && <MetalButton ref={backRef} style={{ position: "relative", zIndex: 1 }} disabled={isBackDisabled} $isBacklit={glowingIndex === 1} $isCompact={isCompact} onClick={onBack} data-sfx="side-button">{backLabel}</MetalButton>}

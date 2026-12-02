@@ -145,8 +145,10 @@ export const TV_LOOK = {
   so they all sit in the one room ('strength': less of the lamp's green, further from it).
 */
 export const ROOM_LIGHT = { green: "130, 255, 115", purple: "165, 85, 235" };
+// (the black light's purple: along the right side as it was, softer along the bottom, where it was too vivid. Jamie,
+// playtest 46; one shadow at 0.38 for both before)
 export const getRoomRim = (strength = 1) =>
-  `inset 0.2cqw 0.2cqw 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, ${(0.5 * strength).toFixed(2)}), inset -0.18cqw -0.18cqw 0.22cqw -0.05cqw rgba(${ROOM_LIGHT.purple}, 0.38)`;
+  `inset 0.2cqw 0.2cqw 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, ${(0.5 * strength).toFixed(2)}), inset -0.18cqw 0 0.22cqw -0.05cqw rgba(${ROOM_LIGHT.purple}, 0.38), inset 0 -0.16cqw 0.3cqw -0.06cqw rgba(${ROOM_LIGHT.purple}, 0.17)`;
 
 /*
   The hologram projector (Jamie, playtest 33): a round lens on the right border's face, low down.
@@ -376,8 +378,10 @@ const getStepClip = (box, screen) => {
 // the lamp's green along the stepped-in lower left edge (the ring's own rim is cut off there)
 const getLowerRimStyle = (box, screen) => {
   const { stepIn: s, casingRadius } = TV_LOOK;
-  const y = getStepY(screen) + s;
-  return { position: "absolute", left: `${s}cqw`, top: `${y}cqw`, width: `${casingRadius}cqw`, height: `${box.height - y}cqw`, borderBottomLeftRadius: `${casingRadius - s}cqw`, boxShadow: `inset 0.2cqw 0 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, 0.5)` };
+  // (begun a little above the step and that part clipped away: the inset light's blur along its top edge drew a line
+  // across the casing at the step. Jamie, playtest 46, by the left speaker)
+  const y = getStepY(screen) + s - 1;
+  return { position: "absolute", left: `${s}cqw`, top: `${y}cqw`, width: `${casingRadius}cqw`, height: `${box.height - y}cqw`, borderBottomLeftRadius: `${casingRadius - s}cqw`, boxShadow: `inset 0.2cqw 0 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, 0.5)`, clipPath: "inset(1cqw 0 0 0)" };
 };
 
 const roll = keyframes`
@@ -445,22 +449,52 @@ const SirenGasket = styled.div`
   background: radial-gradient(circle, #050505 60%, #1a1717 72%, #0b0a0a 100%);
   box-shadow: inset 0 0.1cqw 0.15cqw rgba(255, 255, 255, 0.08);
 `;
-// the cylinder's side: the hull of its base and its top, a stadium turned toward the upper left; shaded across, as round
-// glass is, with a bright line down it
-const SirenWall = styled.div`
+/*
+  The cylinder's side: the outline round its base and its top (the hull of the two circles), shaded across as round
+  glass is, with a bright line down it. It tapers (Jamie, playtest 46): the top's radius SIREN_TAPER of the base's, so
+  the red casing narrows toward the viewer and its side shows all round, most up and to the left.
+*/
+const SIREN_TAPER = 0.8;
+// the hull's path in a 100 x 100 box (the base: the whole box)
+const getSirenHullPath = () => {
+  const r1 = 50, r2 = 50 * SIREN_TAPER;
+  const lean = (SIREN_DEPTH * 100) / Math.SQRT2;
+  const c1 = [50, 50], c2 = [50 + lean, 50 + lean];
+  const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]);
+  if (d <= r1 - r2) return `M 0 50 A 50 50 0 1 0 100 50 A 50 50 0 1 0 0 50 Z`;
+  const toward = Math.atan2(c2[1] - c1[1], c2[0] - c1[0]);
+  const spread = Math.acos((r1 - r2) / d);
+  const at = (c, r, angle) => `${(c[0] + r * Math.cos(angle)).toFixed(2)} ${(c[1] + r * Math.sin(angle)).toFixed(2)}`;
+  const a = toward + spread, b = toward - spread;
+  return `M ${at(c1, r1, a)} L ${at(c2, r2, a)} A ${r2} ${r2} 0 0 0 ${at(c2, r2, b)} L ${at(c1, r1, b)} A ${r1} ${r1} 0 1 0 ${at(c1, r1, a)} Z`;
+};
+const SIREN_HULL = getSirenHullPath();
+const SirenWallSvg = styled.svg`
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  width: calc(100% * (1 + ${SIREN_DEPTH}));
-  border-radius: calc(var(--siren-size) / 2);
-  transform-origin: calc(var(--siren-size) / 2) 50%;
-  transform: rotate(45deg); /* (toward the lower right, where its top stands out to) */
-  background:
-    linear-gradient(to bottom, transparent 20%, rgba(255, 220, 210, 0.28) 27%, transparent 34%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--siren-color) 45%, black), color-mix(in srgb, var(--siren-color) 90%, black) 42%, color-mix(in srgb, var(--siren-color) 35%, black));
-  box-shadow: inset 0 0 0 0.08cqw rgba(0, 0, 0, 0.5);
+  overflow: visible;
 `;
+const SirenWall = () => (
+  <SirenWallSvg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      {/* (across the axis, which leans to the lower right: so from the lower left to the upper right) */}
+      <linearGradient id="siren-wall-shade" x1="15" y1="85" x2="85" y2="15" gradientUnits="userSpaceOnUse">
+        <stop offset="0" style={{ stopColor: "color-mix(in srgb, var(--siren-color) 45%, black)" }} />
+        <stop offset="0.42" style={{ stopColor: "color-mix(in srgb, var(--siren-color) 90%, black)" }} />
+        <stop offset="1" style={{ stopColor: "color-mix(in srgb, var(--siren-color) 35%, black)" }} />
+      </linearGradient>
+      <linearGradient id="siren-wall-glint" x1="15" y1="85" x2="85" y2="15" gradientUnits="userSpaceOnUse">
+        <stop offset="0.2" stopColor="rgb(255, 220, 210)" stopOpacity="0" />
+        <stop offset="0.27" stopColor="rgb(255, 220, 210)" stopOpacity="0.28" />
+        <stop offset="0.34" stopColor="rgb(255, 220, 210)" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <path d={SIREN_HULL} fill="url(#siren-wall-shade)" stroke="rgba(0, 0, 0, 0.5)" strokeWidth="1.2" />
+    <path d={SIREN_HULL} fill="url(#siren-wall-glint)" />
+  </SirenWallSvg>
+);
 // its flat top, toward the viewer: see-through red, flat (not a ball's shading), fine fresnel rings, a straight glint
 const SirenTop = styled.div`
   position: absolute;
@@ -523,7 +557,8 @@ const SirenSweep = styled.div`
 const KaijuSiren = ({ isOn }) => {
   const { size, right, bottom, color, brightness } = MONITOR_LOOK.siren;
   const shift = (SIREN_DEPTH * size) / Math.SQRT2; // the top stands out toward the lower right of its base
-  const top = { transform: `translate(${shift}cqw, ${shift}cqw)` };
+  // (and is smaller than it: the taper)
+  const top = { transform: `translate(${shift}cqw, ${shift}cqw) scale(${SIREN_TAPER})` };
   return (
     <SirenBox aria-hidden="true" style={{ width: `${size}cqw`, height: `${size}cqw`, right: `${right - size / 2}cqw`, bottom: `${bottom - size / 2}cqw`, "--siren-color": color, "--siren-bright": brightness, "--siren-size": `${size}cqw` }}>
       <SirenBody>
@@ -964,10 +999,46 @@ const TickerText = styled.span`
   animation: ${tickerRun} linear infinite;
 `;
 
+/*
+  The ticker's glow (Jamie, playtest 46: it glowed outside the ticker): from inside, at the capsule's edge, where it meets
+  the casing, as if a ring of LEDs behind its rim lit up; it flashes when the Kaiju count goes up, and when a new
+  objective comes onto it.
+*/
+const TickerGlow = styled.span`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: calc(var(--mt-height) / 2);
+  mix-blend-mode: screen;
+  box-shadow:
+    inset 0 0 0 0.12cqw rgba(120, 255, 140, 0.95),
+    inset 0 0 0.35cqw 0.12cqw rgba(60, 255, 90, 0.85),
+    inset 0 0 1.1cqw 0.2cqw rgba(60, 255, 90, 0.45);
+  animation: ${killPulse} ${KILL_GLOW.seconds / KILL_GLOW.pulses}s ease-in-out ${KILL_GLOW.pulses} forwards;
+`;
+// a new key whenever a new objective comes onto the ticker (not the first, as the scene opens)
+const useNewTextGlow = text => {
+  const [glowKey, setGlowKey] = useState(undefined);
+  const last = useRef(text);
+  useEffect(() => {
+    if (text && last.current && text != last.current) setGlowKey(`${text} ${Date.now()}`);
+    last.current = text || last.current;
+  }, [text]);
+  useEffect(() => {
+    if (glowKey === undefined) return;
+    const timeout = setTimeout(() => setGlowKey(undefined), KILL_GLOW.seconds * 1000);
+    return () => clearTimeout(timeout);
+  }, [glowKey]);
+  return glowKey;
+};
+
 // 'text': the objective ('' for none: the display stays, empty). 'isKaijuCount': the Kaiju count, as before.
 export const ObjectiveTicker = ({ text: objective, isKaijuCount, count, toWin }) => {
   useMonitorLook();
-  const glowKey = useKillGlow(count, isKaijuCount);
+  const countGlowKey = useKillGlow(count, isKaijuCount);
+  const textGlowKey = useNewTextGlow(objective);
+  const glowKey = countGlowKey !== undefined ? `count ${countGlowKey}` : textGlowKey;
   // (the Monitor (dev) panel's sample, on an empty ticker)
   const text = objective || (MONITOR_PREVIEW.isSampleText ? SAMPLE_OBJECTIVE : "");
   const { width, font } = MONITOR_LOOK.ticker;
@@ -982,7 +1053,7 @@ export const ObjectiveTicker = ({ text: objective, isKaijuCount, count, toWin })
           ? `KAIJU ${String(count).padStart(2, "0")}/${toWin}`
           : text && <TickerText key={`${text} ${width} ${font}`} style={{ "--from": `${width}cqw`, "--to": `-${textCqw}cqw`, animationDuration: `${seconds}s` }}>{text.toUpperCase()}</TickerText>}
       </TickerDisplay>
-      {isKaijuCount && glowKey !== undefined && <KillGlow key={glowKey} />}
+      {glowKey !== undefined && <TickerGlow key={glowKey} />}
     </CounterHolder>
   );
 };
@@ -1114,7 +1185,7 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
       borderRadius: isBare ? 0 : `${TV_LOOK.screenRadius}cqw`,
       transition: isAdjusting || isCut ? "none" : `left ${WIDE_SHOT.pullMs}ms ease-in-out, top ${WIDE_SHOT.pullMs}ms ease-in-out, width ${WIDE_SHOT.pullMs}ms ease-in-out, height ${WIDE_SHOT.pullMs}ms ease-in-out`
     }}>
-      <CrtScreen isOn={isPoweredOn} isClipped={isClipped} hasGlare={hasGlare}>{children}</CrtScreen>
+      <CrtScreen isOn={isPoweredOn} isClipped={isClipped} hasGlare={hasGlare} isUnderCasing={isCased}>{children}</CrtScreen>
       {isCased && <VolumeDisplay />}
       {isSiren && isCased && <SirenEdge />}
       {!isBare && <ScreenGlass><RollingBar /></ScreenGlass>}

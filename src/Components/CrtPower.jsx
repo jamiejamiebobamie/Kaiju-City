@@ -35,6 +35,9 @@ export const PoweredPicture = styled.div`
   position: absolute;
   inset: 0;
   ${props => props.$isClipped && css`overflow: hidden; border-radius: inherit;`}
+  /* (in a casing: all the picture, however high its own layers, under the casing, its tabs and the siren: the unlock cards,
+     the fades to black, the Lab's computer were over them. Jamie, playtest 46) */
+  ${props => props.$isUnderCasing && css`z-index: 0;`}
   /* (not visibility: a child setting its own visibility would show through the dead glass. Jamie found the avatar
      select's words showing before the switch-on) */
   ${props => props.$state == "dead" && css`opacity: 0; pointer-events: none;`}
@@ -124,12 +127,13 @@ export const useCrtPower = isOn => {
 
 // a screen's picture, behind dead glass until it is switched on
 // 'hasGlare': the glass's reflection stays over the picture once it's on
-export const CrtScreen = ({ isOn, isClipped = false, hasGlare = false, children }) => {
+// 'isUnderCasing': the picture a layer of its own, under the casing round it
+export const CrtScreen = ({ isOn, isClipped = false, hasGlare = false, isUnderCasing = false, children }) => {
   const state = useCrtPower(isOn);
   return (
     <>
       {state != "on" && <DeadGlass />}
-      <PoweredPicture $state={state} $isClipped={isClipped}>{children}</PoweredPicture>
+      <PoweredPicture $state={state} $isClipped={isClipped} $isUnderCasing={isUnderCasing}>{children}</PoweredPicture>
       {state == "turningOff" && <Sparkle />}
       {hasGlare && state != "dead" && <Glare />}
     </>

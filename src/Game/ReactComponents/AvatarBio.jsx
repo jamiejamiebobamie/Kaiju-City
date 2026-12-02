@@ -280,9 +280,10 @@ const AgentGlitches = ({ isOn }) => {
   clear of the tail at its top left.
 */
 const AGENT_NAME = "Agent";
+// (toward the right of its top edge, as in Jamie's picture: playtest 46; it was a little left of the middle)
 const NameLabel = styled.div`
   position: absolute;
-  left: 32%;
+  right: 10%;
   top: 0;
   translate: 0 -55%;
   z-index: 1;

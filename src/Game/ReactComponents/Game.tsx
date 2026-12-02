@@ -401,10 +401,10 @@ const EndTitle = styled.div`
 `;
 
 // the last win's line ("Unlock code: Kaiju"): at the top of the screen, in the middle, a little down from its edge
-// (Jamie, playtest 40; it was under the title)
+// (Jamie, playtest 40; it was under the title. Lower: Jamie, playtest 46, clear of the casing's new tabs; was 4cqw)
 const EndSubtitle = styled.div`
   position: absolute;
-  top: 4cqw;
+  top: 7.5cqw;
   left: 0;
   right: 0;
   font-family: gameboy;
@@ -551,6 +551,11 @@ const getOneLineNoticeStyle = (text: string, maxCqw = 3.6) => {
   // grew, so "Defeat Ghost Girl" ran onto the border, off-centre to the right. Jamie, 2026-11-25)
   return { whiteSpace: "nowrap" as const, fontSize: `min(${maxCqw}cqw, calc(var(--safe-w) * ${(maxCqw * 0.03523 / 3.6).toFixed(5)}), calc(var(--screen-share, 1) * ${fit.toFixed(2)}cqw))` };
 };
+// (Jamie, playtest 46) a new objective's title blinks as it lands
+const noticeBlink = keyframes`
+  0%, 49% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+`;
 const ObjectiveNotice = styled.div`
   position: absolute;
   top: 22%;
@@ -574,6 +579,10 @@ const ObjectiveNotice = styled.div`
     -0.6cqw 0.6cqw 0 #001f07, -0.72cqw 0.72cqw 0 black, -0.9cqw 0.9cqw 0.6cqw rgba(0, 0, 0, 0.8),
     0 0 1.6cqw rgba(0, 255, 64, 0.6);
   animation: ${noticeInOut} ${OBJECTIVE_NOTICE_MS}ms ease-out both;
+`;
+// (the objective's own, not the reward's or the take-over's: they're styled from ObjectiveNotice)
+const BlinkingObjectiveNotice = styled(ObjectiveNotice)`
+  animation: ${noticeInOut} ${OBJECTIVE_NOTICE_MS}ms ease-out both, ${noticeBlink} 180ms steps(1) 320ms 4;
 `;
 
 /*
@@ -1612,6 +1621,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setObjectiveNotice({ key: objectiveCount, text: objectiveText });
   }, [objectiveCount]);
   usePausableNotice(objectiveNotice, setObjectiveNotice, OBJECTIVE_NOTICE_MS, isPaused);
+  // the ticker's objective: a new one only once its title in the middle of the screen has gone (Jamie, playtest 46);
+  // the one before stays on it till then
+  const [tickerText, setTickerText] = useState(objectiveText || "");
+  useEffect(() => {
+    if (objectiveNotice && objectiveNotice.text == objectiveText) return;
+    setTickerText(objectiveText || "");
+  }, [objectiveText, objectiveNotice]);
   // the objective before a detour (the walking Lab off a map walk): it carries over there
   const lastObjective = useRef(null);
   useEffect(() => {
@@ -3173,7 +3189,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               ticker: !isWindowOpen && (gameManager.current && gameManager.current.getMultiplayerScore
                 // (defense: each side's Kaiju, on the casing's display: Jamie)
                 ? (score => <ObjectiveTicker text={`You ${score.mine} - Them ${score.theirs} of ${score.toWin}`} isKaijuCount={false} count={0} toWin={0} />)(gameManager.current.getMultiplayerScore())
-                : <ObjectiveTicker text={objectiveText || ""} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
+                : <ObjectiveTicker text={tickerText} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
             })}>
               {/* for a Lab screen, the scene slides away inside the monitor, and the screen takes its place there */}
               <SlideClip><SlideAway style={leavingFor
@@ -3229,7 +3245,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 return text ? createPortal(<NetNotice>{text}</NetNotice>, document.querySelector("[data-play-screen]") || document.body) : null;
               })()}
               {/* (touch: the objective's the smoke words instead, TouchHud's: Jamie, playtest 44; a match's countdown still shows here) */}
-              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<ObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(objectiveNotice.text), ...getPausedNoticeStyle(isPaused) }}>{objectiveNotice.text}</ObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(objectiveNotice.text), ...getPausedNoticeStyle(isPaused) }}>{objectiveNotice.text}</BlinkingObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(takeOverNotice.text), ...getPausedNoticeStyle(isPaused) }}>{takeOverNotice.text}</TakeOverNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{rewardNotice.text}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
               {rewardNotice && rewardNotice.power && (() => {

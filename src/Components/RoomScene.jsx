@@ -478,9 +478,9 @@ export const RoomBackdrop = () => {
   // (and what's in front of the monitor, over the game frame: placed as the room is. Layout phase 3)
   return (
     <>
-      <Box ref={ref} data-room-box aria-hidden="true" style={{ visibility: "hidden", ...getEdgeFade(ROOM_EDGE_FADE) }}><RoomExtras hasSteam={false} /><RoomMonitor isShown={isStandInShown} /></Box>
+      <Box ref={ref} data-room-box aria-hidden="true" style={{ visibility: "hidden", ...getEdgeFade(ROOM_EDGE_FADE) }}><RoomExtras hasSteam /><RoomMonitor isShown={isStandInShown} /></Box>
       {ROOM.front && <FrontBox ref={frontRef} aria-hidden="true" style={{ visibility: "hidden", backgroundImage: `url(${ROOM.front})`, ...getEdgeFade(ROOM_EDGE_DARK.across / 100) }} />}
-      <SteamBox ref={steamRef} aria-hidden="true" style={{ visibility: "hidden" }}><Steam style={at(...ROOM.steam)} size={ROOM.steam.slice(2)} /></SteamBox>
+      {/* (the steam back in the room, behind the side units: in front of them didn't work. Jamie, playtest 46) */}
     </>
   );
 };
