@@ -1250,11 +1250,14 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   }, [isChoosingAvatar, isPlayingGame]);
   useEffect(() => { if (isPlayingGame) setIsSkippingPicker(false); }, [isPlayingGame]);
   const [radioLines, setRadioLines] = useState(undefined);
-  // (Jamie, playtest 42) the siren's wail with the radar's red light, until the call's done
+  // (Jamie, playtest 42) the siren's wail with the radar's red light, until the call's done; and all through the call, the
+  // sonar's ping (Jamie, playtest 46). (Asked again and again: a loop's events, the pings, come as it's asked.)
   useEffect(() => {
-    if (!isRadioAlarm || !radioLines) return;
-    setAmbience({ siren: 0.6 }, "radar");
-    return () => setAmbience({}, "radar");
+    if (!radioLines) return;
+    const ask = () => setAmbience({ sonar: 0.8, siren: isRadioAlarm ? 0.6 : 0 }, "radar");
+    ask();
+    const timer = setInterval(ask, 150);
+    return () => { clearInterval(timer); setAmbience({}, "radar"); };
   }, [isRadioAlarm, !!radioLines]);
   const [matchEnd, setMatchEnd] = useState(undefined); // the title over the board once a match is decided
   const [recruitChoice, setRecruitChoice] = useState(undefined);

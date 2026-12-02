@@ -38,11 +38,26 @@ During gameplay, feel free to zoom-in/zoom-out the browser content (Ctrl and +/-
 
 ## Credits and attributions
 
-Sound effects from [freesound.org](https://freesound.org), by riippumattog, released under [Creative Commons 0](http://creativecommons.org/publicdomain/zero/1.0/) (public domain), credited with thanks:
+Sound effects from [freesound.org](https://freesound.org), trimmed (cut, levelled and, for the siren, filtered) for the game.
 
-* [cartoon scream 3](https://freesound.org/people/riippumattog/sounds/823503/): the avatar's scream in the color vat
-* [short wow](https://freesound.org/people/riippumattog/sounds/848609/): the Lab Tech's wow
-* [longer wow](https://freesound.org/people/riippumattog/sounds/848610/): the Lab Tech's wow
+Under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/):
+
+* [Monster 2](https://freesound.org/people/Sea%20Fury/sounds/48673/) by Sea Fury: a Kaiju's roar
+* [Female Scared Scream](https://freesound.org/people/AlbertTrepat/sounds/222531/) by AlbertTrepat: the Aquarium Worker's scream
+
+Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+* [Warning Siren 1 Filtered](https://freesound.org/people/mugwood/sounds/273616/) by mugwood: the Kaiju siren
+
+Released under [Creative Commons 0](http://creativecommons.org/publicdomain/zero/1.0/) (public domain), credited with thanks:
+
+* [cartoon scream 3](https://freesound.org/people/riippumattog/sounds/823503/) by riippumattog: the avatar's scream in the color vat
+* [short wow](https://freesound.org/people/riippumattog/sounds/848609/) and [longer wow](https://freesound.org/people/riippumattog/sounds/848610/) by riippumattog: the Lab Tech's wow
+* [High pitch Godzilla Roaring Sound effect](https://freesound.org/people/Mastersoundboy2005/sounds/745198/) by Mastersoundboy2005: Kaiju roars
+* [Monster Roars, Snarls, Grunts & Breaths](https://freesound.org/people/JSilverSound/sounds/620563/) by JSilverSound: Kaiju roars
+* [Gut Rip (L to R)](https://freesound.org/people/magnuswaker/sounds/522169/) by magnuswaker: a Kaiju dying
+* [Scream, female x2](https://freesound.org/people/peridactyloptrix/sounds/208893/) by peridactyloptrix: Ghost Girl's screams
+* [Submarine Sonar](https://freesound.org/people/Breviceps/sounds/493162/) by Breviceps: the radar's sonar
 
 Sea creature icons from [Game Icons](https://game-icons.net), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 

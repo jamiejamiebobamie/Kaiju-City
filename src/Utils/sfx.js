@@ -9,6 +9,7 @@
 
 import { AUDIO_LEVEL, getAudio, getAudioNodes, setAudioVolume } from "./audio";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
+import { playRecordedInto, preloadSamples } from "./sampleSfx";
 import SOUND_REVIEW_FILE from "../Game/ReactComponents/SoundReview/soundReview.json";
 
 // (the review page's volume: the same as the game's, 0 to 1)
@@ -373,8 +374,8 @@ export const SOUNDS = [
       crackle(k, { start: start + 0.03, dur: 0.25, count: 8, gain: 0.05, f: 2000 });
     });
   } },
-  { id: "kaiju-roar", group: "Fighting", name: "Kaiju roar", context: "A Kaiju from the sea stepping onto the Peninsula: a long, throaty roar (Jamie, playtest 42).", play: k => roar(k, {}) },
-  { id: "kaiju-death", group: "Fighting", name: "Kaiju death", context: "A Kaiju dying: an explosion, and a last roar falling away under it (Jamie, playtest 42).", play: k => {
+  { id: "kaiju-roar", group: "Fighting", name: "Kaiju roar", context: "A Kaiju from the sea stepping onto the Peninsula: one of eight recorded roars at random (Jamie, playtest 46: Mastersoundboy2005, JSilverSound and Sea Fury on freesound); this made one only until they load.", play: k => roar(k, {}) },
+  { id: "kaiju-death", group: "Fighting", name: "Kaiju death", context: "A Kaiju dying: one of three crops of magnuswaker's recorded gut rip (Jamie, playtest 46); this made one (an explosion and a last roar) only until they load.", play: k => {
     explosion(k, { gain: 0.35, dur: 1.8 });
     roar(k, { start: 0.15, f: 170, peak: 230, end: 70, dur: 1.6, gain: 0.15 });
   } },
@@ -506,6 +507,9 @@ export const SOUNDS = [
   } },
 
   // - - - the levels - - -
+  { id: "sonar-ping", group: "Peninsula", name: "Sonar ping", context: "The radar call: a submarine's sonar pinging every few seconds (Jamie, playtest 46: Breviceps's recording on freesound; this made one only until it loads).", play: k => {
+    k.bell({ f: 1180, dur: 2.4, gain: 0.08, partials: [1, 2.01] });
+  } },
   { id: "peninsula-city", group: "Peninsula", name: "City", context: "The Peninsula map: the city's low traffic hum with a far siren rising and falling.", play: k => {
     k.noise({ dur: 4, gain: 0.15, color: "brown", type: "lowpass", f: 300, attack: 0.5, hold: 2.8 });
     k.tone({ f: 620, to: [[900, 0.8], [620, 1.6], [900, 2.4], [620, 3.2]], dur: 3.6, gain: 0.025, attack: 0.6, filter: { f: 1500 } });
@@ -518,8 +522,17 @@ export const SOUNDS = [
     k.tone({ f: NOTE("E5"), type: "triangle", dur: 0.15, gain: 0.09 });
     k.tone({ f: NOTE("A5"), type: "triangle", start: 0.14, dur: 0.3, gain: 0.09 });
   } },
-  { id: "train-crossing-bell", group: "Subway", name: "Train warning bell", context: "The Subway: the crossing lights flashing before a train (the warning stage), a bell ringing about twice a second.", play: k => {
-    for (let n = 0; n < 6; n++) k.bell({ f: 760, start: n * 0.45, dur: 0.5, gain: 0.1, partials: [1, 2.4, 4.1] });
+  /*
+    (Jamie, playtest 46: the timing was right, but it sounded like a wood block: a ding ding ding now. A metal bell struck:
+    a hammer's tick, then a ring with the partials of FunWithSound's crossing bell (its 2.7, 3.4 and 4 kHz over a 1.37 kHz
+    hum: measured from the recording, whose bell rings on without single strikes to cut out), ringing on under the next.)
+  */
+  { id: "train-crossing-bell", group: "Subway", name: "Train warning bell", context: "The Subway: the crossing lights flashing before a train (the warning stage): a crossing bell, ding ding ding, about twice a second.", play: k => {
+    for (let n = 0; n < 6; n++) {
+      const start = n * 0.45;
+      k.noise({ start, dur: 0.008, gain: 0.12, type: "highpass", f: 4000 });
+      k.bell({ f: 1367, start, dur: 1.1, gain: 0.11, partials: [1, 2, 2.457, 2.937] });
+    }
   } },
   { id: "train-arrival", group: "Subway", name: "Train arriving", context: "The Subway: a train coming through, a rumble building with wheels clacking over joints and a horn.", play: k => {
     k.noise({ dur: 3.5, gain: 0.45, color: "brown", type: "lowpass", f: 200, to: 600, attack: 2.5 });
@@ -544,7 +557,7 @@ export const SOUNDS = [
   { id: "rooftop-wind", group: "Rooftop", name: "Wind", context: "The Rooftop: wind gusting across the roof. Would loop quietly.", play: k => {
     k.noise({ dur: 4, gain: 0.25, f: 600, q: 1.5, sweep: { rate: 0.35, depth: 300 }, attack: 0.8, hold: 2.4, trem: { rate: 0.3, depth: 0.7 } });
   } },
-  { id: "rooftop-scream", group: "Rooftop", name: "Ghost Girl's scream", context: "The Rooftop: Ghost Girl's scream as she teleports. Made in code, so it sounds synthetic; a recorded voice would be better if you want it to sound real.", play: k => {
+  { id: "rooftop-scream", group: "Rooftop", name: "Ghost Girl's scream", context: "The Rooftop: Ghost Girl's scream as she teleports: peridactyloptrix's recording, split in two, the first for her first teleport and the second for her next (Jamie, playtest 46).", play: k => {
     const room = k.echo({ delay: 0.2, feedback: 0.4 });
     scream(k, { out: room });
     k.tone({ f: 1800, to: 120, start: 1, dur: 0.35, gain: 0.08, vib: { rate: 25, depth: 60 } });
@@ -573,7 +586,7 @@ export const SOUNDS = [
     k.noise({ dur: 3.2, gain: 0.4, color: "brown", type: "lowpass", f: 400, to: 1200, attack: 0.3, hold: 1.8 });
     k.noise({ dur: 3.2, gain: 0.15, type: "bandpass", f: 2500, q: 0.6, attack: 0.3, hold: 1.8, trem: { rate: 4, depth: 0.4 } });
   } },
-  { id: "stop-scream", group: "Aquarium", name: "\"Stop!!!\" scream", context: "The Aquarium: the Mermaid's \"Stop!!!\": three hard bursts of voice. Made in code, so it's a synthetic voice; a recorded one would sound more real.", play: k => {
+  { id: "stop-scream", group: "Aquarium", name: "\"Stop!!!\" scream", context: "The Aquarium: the Mermaid's \"Stop!!!\": AlbertTrepat's recorded scream (Jamie, playtest 46).", play: k => {
     [0, 0.32, 0.64].forEach((start, n) => k.voice({ f: 520 + n * 60, to: 460 + n * 60, start, dur: 0.26, gain: 0.3, formants: [700, 1200], vib: { rate: 12, depth: 25 }, attack: 0.01 }));
   } },
   { id: "sea-creature", group: "Aquarium", name: "Sea creature", context: "The Aquarium: a sea creature appearing or moving on a tile, a muffled bloop.", play: k => {
@@ -928,7 +941,9 @@ const makeWaveTones = k => {
 const makeWaveKit = (ctx, out) => makeWaveTones(makeKit(ctx, makeWaveSpace(ctx, out)));
 
 // a sound, played in a style, into a kit's output
-const playStyled = (id, style, ctx, dest) => {
+// (a recorded sound, if it has clips and they're loaded: sampleSfx.js's RECORDED, Jamie, playtest 46)
+const playStyled = (id, style, ctx, dest, clip = undefined) => {
+  if (playRecordedInto(id, ctx, dest, { take: clip })) return;
   const sound = BY_ID[id];
   const take = getTake(id, style);
   if (style == "synthwave") return (take || sound.play)(take ? makeKit(ctx, makeWaveSpace(ctx, dest)) : makeWaveKit(ctx, dest));
@@ -971,9 +986,11 @@ export { getReviewedId };
 const lastPlayedAt = {};
 let voices = [];
 // ('style': this time's, as /sounds plays each; else the one it's set to: getSfxStyle)
-export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = undefined } = {}) => {
+// ('clip': which of a recorded sound's clips, from 0; else one at random)
+export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = undefined, clip = undefined } = {}) => {
   const sound = BY_ID[id];
   if (!sound) return;
+  preloadSamples();
   const ctx = getAudio();
   const nodes = getAudioNodes();
   if (!ctx || !nodes) return;
@@ -991,7 +1008,7 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = 
     const level = ctx.createGain();
     level.gain.value = gain * getSoundVolume(key);
     level.connect(nodes.sfx);
-    playStyled(id, style || getSfxStyle(getReviewedId(id) || id), ctx, level);
+    playStyled(id, style || getSfxStyle(getReviewedId(id) || id), ctx, level, clip);
     setTimeout(() => level.disconnect(), 6000);
   } catch { /* (no sound) */ }
 };

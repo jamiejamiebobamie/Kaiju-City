@@ -108,7 +108,8 @@ export const useCrtPower = isOn => {
   useLayoutEffect(() => {
     if (last.current === isOn) return;
     last.current = isOn;
-    playSfx(isOn ? "crt-on" : "crt-off", { minGapMs: 300 }); // (Jamie, 2026-11-26)
+    // (Jamie, 2026-11-26; the power-on's sound taken out everywhere: Jamie, playtest 46. Switching off keeps its sound.)
+    if (!isOn) playSfx("crt-off", { minGapMs: 300 });
     if (isOn) {
       setState("turningOn");
       const timeout = setTimeout(() => setState("on"), CRT.onMs);

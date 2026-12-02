@@ -1980,7 +1980,8 @@ export class GameManager {
     // the keys are off only for this.
     startGhostScream() {
         this.isGhostScreamPending = false;
-        playSfx('rooftop-scream');
+        // (her first teleport, the recording's first scream; her next, the second: Jamie, playtest 46)
+        playSfx('rooftop-scream', { clip: Math.max(0, (this.ghostBossDowns || 1) - 1) });
         playSfx('turn-tone', { gain: 0.8 });
         this.isGhostPhase = true; // until the ring is spent
         const rival = this.rivalPiece;

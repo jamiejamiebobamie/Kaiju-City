@@ -18,7 +18,19 @@ export const CREDITS = [
   { heading: "Sea creature icons", lines: ["Game Icons, game-icons.net", "CC BY 3.0, creativecommons.org/licenses/by/3.0"] },
   { heading: "Icons", lines: ["Font Awesome"] },
   // (Jamie, 2026-12-01: CC0 on freesound.org, credited anyway)
-  { heading: "Sound effects", lines: ["Cartoon scream, short wow, longer wow", "by riippumattog, freesound.org", "Creative Commons 0"] },
+  // (freesound.org; CC BY ones need their credit, and the license, and that they were changed: trimmed. Jamie, playtest 46)
+  { heading: "Sound effects", lines: [
+    "from freesound.org, trimmed for the game",
+    "Monster 2 by Sea Fury (CC BY 3.0)",
+    "Female Scared Scream by AlbertTrepat (CC BY 3.0)",
+    "Warning Siren 1 Filtered by mugwood (CC BY 4.0)",
+    "Cartoon scream, short wow, longer wow by riippumattog (CC0)",
+    "High pitch Godzilla Roaring by Mastersoundboy2005 (CC0)",
+    "Monster Roars, Snarls, Grunts & Breaths by JSilverSound (CC0)",
+    "Gut Rip by magnuswaker (CC0)",
+    "Scream, female x2 by peridactyloptrix (CC0)",
+    "Submarine Sonar by Breviceps (CC0)"
+  ] },
   { heading: "Thanks to", lines: ["everyone who playtested"] }
 ];
 

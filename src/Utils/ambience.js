@@ -6,6 +6,7 @@
 import { getAudio, getAudioNodes } from "./audio";
 import { getNoiseBuffer, playSfxInto } from "./sfx";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
+import { getSampleBuffer, preloadSamples } from "./sampleSfx";
 
 const random = (min, max) => min + Math.random() * (max - min);
 
@@ -34,6 +35,11 @@ const LOOPS = {
       tone(ctx, out, { f: 1150, gain: 0.006, sweep: { rate: 0.13, depth: 160 }, filter: { type: "bandpass", f: 1200, q: 4 } })
     ]
   },
+  // the radar call: a submarine's sonar, a ping every few seconds (Jamie, playtest 46: Breviceps's recording)
+  sonar: {
+    build: () => [],
+    events: { id: "sonar-ping", everyMs: [3400, 3400] }
+  },
   // the city's low hum (the far siren in it was the map walk's "siren going off", Jamie, playtest 42: now its own loop)
   city: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 300, gain: 0.15 })]
@@ -43,8 +49,9 @@ const LOOPS = {
     third apart, winding slowly up to a scream and back down, over and over. For the Peninsula's fights and the radar's
     alarm.
   */
+  // (Jamie, playtest 46: mugwood's recorded siren, looped, once it's loaded: sampleSfx.js; the made one till then)
   siren: {
-    build: (ctx, out) => [1, 1.19].map(ratio => tone(ctx, out, { f: 620 * ratio, type: "sawtooth", gain: 0.022, sweep: { rate: 0.16, depth: 330 * ratio }, filter: { type: "lowpass", f: 1900 } }))
+    build: (ctx, out) => getSampleBuffer("kaiju-siren") ? [sample(ctx, out, { id: "kaiju-siren", gain: 0.55 })] : [1, 1.19].map(ratio => tone(ctx, out, { f: 620 * ratio, type: "sawtooth", gain: 0.022, sweep: { rate: 0.16, depth: 330 * ratio }, filter: { type: "lowpass", f: 1900 } }))
   },
   // (Jamie, playtest 43: the cars passing were the periodic "whoosh", heard as waves: a steady hum only now)
   traffic: {
@@ -105,6 +112,17 @@ function noise(ctx, out, { color = "white", type, f, q = 1, sweep, ...rest }) {
   if (sweep) sources.push(wobble(ctx, shape.frequency, sweep.rate, sweep.depth));
   return sources;
 }
+// a recording, looped
+function sample(ctx, out, { id, gain = 1 }) {
+  const source = ctx.createBufferSource();
+  source.buffer = getSampleBuffer(id);
+  source.loop = true;
+  const level = ctx.createGain();
+  level.gain.value = gain;
+  source.connect(level).connect(out);
+  source.start();
+  return [source];
+}
 function tone(ctx, out, { f, type = "sine", filter, sweep, ...rest }) {
   const osc = ctx.createOscillator();
   osc.type = type;
@@ -130,6 +148,7 @@ const FADE_SECONDS = 0.8;
 const bySource = {};
 export const setAmbience = (levels, source = "scene") => {
   bySource[source] = levels;
+  preloadSamples();
   const ctx = getAudio();
   const nodes = getAudioNodes();
   if (!ctx || !nodes) return;
