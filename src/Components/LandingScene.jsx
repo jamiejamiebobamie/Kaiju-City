@@ -436,6 +436,65 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `;
 
+/*
+  The landing's intro (Jamie, playtest 46): the scene doesn't fade in whole; it opens as an iris does at the start or end
+  of an old film, from the Kaiju City logo outward: inside, the Peninsula; outside, black; a soft edge between. Not a
+  clean circle: a vertically squashed, ill-defined, jagged asterisk (its arms uneven, its edge ragged), widening until the
+  whole scene is in. An SVG mask, redrawn as it grows; gone once it's open.
+*/
+// ('ease': how slowly it starts, a power of the time gone; the arms run far past the screen before the dark between them
+// is gone, so a high one, for an even widening)
+const IRIS = { arms: 8, points: 120, squash: 0.55, armDepth: 0.55, jag: 0.16, blur: 14, wobble: 0.04, ease: 4 };
+const irisSeed = k => {
+  const x = Math.sin(k * 91.17 + 7.3) * 43758.5453;
+  return x - Math.floor(x);
+};
+const getIrisMask = (width, height, cx, cy, radius, nowMs) => {
+  const points = [...Array(IRIS.points).keys()].map(k => {
+    const angle = (k / IRIS.points) * Math.PI * 2;
+    // the arms: peaks round the shape, each its own length; the edge between them ragged
+    const arm = Math.pow(Math.abs(Math.cos((angle * IRIS.arms) / 2)), 3) * (0.7 + 0.6 * irisSeed(Math.round((angle * IRIS.arms) / (2 * Math.PI))));
+    const jag = (irisSeed(k) - 0.5) * 2 * IRIS.jag + Math.sin(nowMs / 140 + k) * IRIS.wobble;
+    const r = radius * (1 - IRIS.armDepth + IRIS.armDepth * arm) * (1 + jag);
+    return `${(cx + Math.cos(angle) * r).toFixed(1)},${(cy + Math.sin(angle) * r * IRIS.squash).toFixed(1)}`;
+  }).join(" ");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${IRIS.blur}'/></filter><polygon points='${points}' fill='white' filter='url(#b)'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+};
+// the iris's mask, while it opens over 'ms' from when 'isHidden' goes off; 'center': where it opens from, in the stage's px
+const useIris = (isHidden, ms, center) => {
+  const [mask, setMask] = useState(undefined);
+  const centerRef = useRef(center);
+  centerRef.current = center;
+  useEffect(() => {
+    if (isHidden || !ms) return;
+    const start = performance.now();
+    let frameId;
+    const grow = () => {
+      const now = performance.now();
+      const share = Math.min(1, (now - start) / ms);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const at = centerRef.current || { x: width / 2, y: height / 2 };
+      // (slow from a pinhole, then opening fast; big enough at the end that even its shortest reach, squashed, is
+      // past every corner)
+      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * IRIS.squash * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
+      const radius = full * Math.pow(share, IRIS.ease);
+      if (share >= 1) {
+        setMask(undefined);
+        return;
+      }
+      setMask(getIrisMask(width, height, at.x, at.y, Math.max(radius, 1), now));
+      frameId = requestAnimationFrame(grow);
+    };
+    setMask(getIrisMask(window.innerWidth, window.innerHeight, 0, 0, 0, 0));
+    frameId = requestAnimationFrame(grow);
+    return () => cancelAnimationFrame(frameId);
+  }, [isHidden, ms]);
+  if (!mask) return undefined;
+  return { WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" };
+};
+
 const Stage = styled.div`
   position: fixed;
   inset: 0;
@@ -479,9 +538,12 @@ const Fade = styled.div`
 export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift = 0, tune = LANDING_TUNE_DEFAULTS, event = undefined, isEventFading = false, onBuoyFacing = undefined, isKaijuFading = false, onKaijuDone = undefined, onKaijuFire = undefined, isHidden = false, fadeMs = 0 }) => {
   // ('isHidden': not shown, for the landing's intro, faded in (opacity) over 'fadeMs'; 'isKaijuFading': the Kaiju in the
   // water fading out before the event ends; 'onKaijuDone': each has finished breathing fire)
-  const hiddenStyle = { opacity: isHidden ? 0 : 1, transition: `opacity ${fadeMs}ms ease-in-out` };
   const stageRef = useRef(null);
   const [vanish, setVanish] = useState(undefined);
+  // (it opens as an iris, from the logo: no fade. Jamie, playtest 46)
+  // (the mask is in the stage's own box, as the vanishing point is: the stage fills the window)
+  const iris = useIris(isHidden, fadeMs, vanish ? { x: vanish.x, y: vanish.y } : undefined);
+  const hiddenStyle = { opacity: isHidden ? 0 : 1, ...(iris || {}) };
   useLayoutEffect(() => {
     // placed from the logo's box (its wrapper's, scaled, and its offsets in it: they leave out the zoom's transforms)
     // and the stage's own (so a shift of the whole landing moves both alike)
