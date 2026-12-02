@@ -29,6 +29,7 @@ export const gameUiStore = proxy({
   dialogueLog: [], // every line said in the scene so far (DialogueLog.ts)
   isDialogueWaiting: false,
   isTalking: false, // talk outside of a cutscene is going on
+  isLogAhead: false, // lines for the dialogue panel are on their way: in the scene playing, or a talk begun (playtest 46)
   isRecruitTalkDone: false,
   speakingPieceIndex: undefined,
   // the theme the scene calls for (musicCue.js): its id, the light take, the tense layer

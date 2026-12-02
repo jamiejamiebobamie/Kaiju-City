@@ -2450,6 +2450,14 @@ export class GameManager {
     */
     // (the player's and the team's too: the same nova shows it's the same power. Only an enemy's slows the fight.
     // Jamie, playtest 46)
+    // a Kaiju on the player's screen for the first time, 2 tiles into the shot (GameBoard's camera): its roar, once
+    // (Jamie, playtest 46; it roared stepping onto the Peninsula, on screen or not). Not the player's own Kaiju.
+    onKaijuSeen = piece => {
+        if (piece.hasRoared || piece.isPlayerKaiju) return;
+        piece.hasRoared = true;
+        playSfx('kaiju-roar', { gain: 0.7, minGapMs: 1500 });
+    };
+
     // (the team's only by the power itself, not walking through a portal)
     onTeleported = (piece, isPower = false) => {
         const player = this.getFocusPiece && this.getFocusPiece();
@@ -2702,6 +2710,19 @@ export class GameManager {
     }
 
     // talk is going on outside of cutscenes, so the log stays open for it
+    /*
+        Lines on their way to the dialogue panel (Jamie, playtest 46: the monitor centers whenever nothing's beside it, with
+        no waiting, unless something is coming): the scene playing has words for the log still to come, or a talk has
+        begun (its first line may not be in the log yet). Not a talk that waits for a place or a phase: that comes only
+        when the player goes to it.
+    */
+    getIsLogAhead() {
+        if (!getIsDialogueLog()) return false;
+        const scene = this.cutscene;
+        const isSceneAhead = !!scene && !scene.isBalloonOnly && scene.steps.slice(Math.max(scene.index, 0)).some(step => step.speech && (typeof step.speech == 'function' || !step.speech.isShout));
+        return isSceneAhead || this.getIsTalking();
+    }
+
     getIsTalking() {
         return this.talks.some(({ lines, index, isWaiting, msLeft, isActive }) => isActive() && (index < lines.length || isWaiting || msLeft > 0));
     }
@@ -4371,6 +4392,7 @@ export class GameManager {
             dialogueLog: this.dialogueLog,
             isDialogueWaiting: this.getIsDialogueWaiting(),
             isTalking: this.getIsTalking(),
+            isLogAhead: this.getIsLogAhead(),
             isRecruitTalkDone: this.getIsRecruitTalkDone(),
             speakingPieceIndex: this.getSpeakingPieceIndex(),
             winner: this.getGameResult(),

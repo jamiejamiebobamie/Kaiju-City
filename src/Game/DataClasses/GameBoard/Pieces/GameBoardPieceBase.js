@@ -734,8 +734,8 @@ export class GameBoardPieceBase {
 
         if (!this.isOnTiles && this.isThere && !this.moveToTiles.length) {
             this.isOnTiles = true;
-            // a Kaiju from the sea stepping onto the Peninsula: its roar (Jamie, playtest 42)
-            if (this.avatar == "kaiju" && this.isVisible !== false && !this.isDead && this.getIsWormholeBarred()) playSfx("kaiju-roar", { gain: 0.7, minGapMs: 1500 });
+            // (its roar: no longer as it steps onto the Peninsula, but the first time it's on the player's screen, 2 tiles
+            // in: GameManager.onKaijuSeen. Jamie, playtest 46)
         }
     }
 

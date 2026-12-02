@@ -821,6 +821,8 @@ const makeEnemyFocus = (focus = ENEMY_FOCUS) => {
   An enemy's teleport (Jamie, playtest 45; GameManager.onTeleported): a nova where it lands, a bright ring blasting out
   and sparks flung all round, in its color, gone in under a second
 */
+// (a Kaiju's roar: once it's this many tiles inside the camera's view, the first time. Jamie, playtest 46)
+const KAIJU_ROAR = { tilesIn: 2 };
 const NOVA = { ms: 900, ringPx: 150, sparks: 14, sparkPx: 110, squash: 0.45, feetPx: 0 };
 const novaRing = keyframes`
   0% { transform: translate(-50%, -50%) scale(0.05); opacity: 1; }
@@ -1207,6 +1209,16 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
             .filter(piece => piece != player && !piece.isDead && piece.isOnTiles && piece.isVisible !== false && piece.getTeamIndex() == player.getTeamIndex() && !piece.kaijuBody && piece.charLocation)
             .map(piece => getWorldLocation(piece.charLocation))
         );
+      }
+      // a Kaiju roars the first time it's on the screen, 2 tiles into the shot (Jamie, playtest 46)
+      if (gameManager.onKaijuSeen) {
+        const camera = isWide ? wideCamera : closeCamera;
+        const inset = KAIJU_ROAR.tilesIn * grid.colStep * grid.scale;
+        gameManager.getPieces().forEach(piece => {
+          if (piece.avatar != "kaiju" || piece.hasRoared || piece.isDead || piece.isVisible === false || !piece.charLocation) return;
+          const { x, y } = getWorldLocation(piece.charLocation);
+          if (x > camera.x + inset && x < camera.x + camera.viewWidth - inset && y > camera.y + inset && y < camera.y + camera.viewHeight - inset) gameManager.onKaijuSeen(piece);
+        });
       }
       worldRef.current.style.transform = (isWide ? wideCamera : closeCamera).getTransform();
     };

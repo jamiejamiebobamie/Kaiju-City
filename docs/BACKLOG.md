@@ -104,6 +104,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    - **Dreamwave** (soft, hazy): Ghost Girl (a glassy bell for the music box), the Mermaid (a soft half-time beat added), the teammate's slow take, the Lab, the Sewers.
    - Measured: as loud as the other styles, no clipping. In the game the Sound (dev) panel's Style has "all 80s synthwave" too.
    - [ ] Listen to each at /music; Approve, Redo (say what to change) or Cut, as before. If one should stay 8-bit or "not 8-bit", pick it under "Use".
+6. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
+7. **Backlog clean-up** (Jamie, 2026-12-01; priority to confirm):
+   - remove the items that are done (into DONE.md, as usual);
+   - move a tool tied only to done items to the bottom of the Tools table;
+   - add a column to the Tools table showing which remaining items each tool is for, naming the feature.
 
 
 ### LOW (Jamie's order, before merging to master)
@@ -261,10 +266,11 @@ Status: `[b]` built (please check), `[x]` checked by you. Numbers are the list's
 - [b] 13. **Rooftop**: the close-up on an incoming ghost keeps the ghost in the shot.
 - [b] 43. **Draw order**: someone a tile behind is drawn behind (the Hazmat Worker over Guy).
 - [b] 36. **HUDs** lift on a blue **anti-grav glow with electric arcs** under their hulls; **steam** bursts only when they move sideways.
-- [b] 12. With **no HUDs left** (the team down), the monitor centers after a few seconds.
+- [b] 12. **Re-centering, with no waiting rules** (your follow-up): the monitor centers the moment nothing is beside it, unless the game knows something is coming there (a fight's HUDs after its opening scene, or lines on their way to the panel); anything beside it moves it aside at once. The 5 s wait is gone. With no HUDs left (the team down), it centers straight away. The radar call's panel now counts as beside it.
+  > Claude: checked with two scripted runs through the campaign (fights won, choices made, sections skipped): no flip-flops. The one quick center-then-aside was the end-of-fight title (centered, nothing beside it) followed by the radar call when Continue was pressed: player-paced, so left as is.
 
 ### Walking, choices and the map
-- [b] 10. After a choice closes the panel in a walking scene, the monitor **re-centers** in a quarter second.
+- [b] 10. After a choice closes the panel in a walking scene, the monitor **re-centers** straight away (the rule in 12).
 - [b] 18. **Map sites with nothing to do** are dark at half opacity; walking onto one, the teammate says "No point in going there...".
 - [b] 11. **Daytime map**: the ground is darker, and the woods' blue edges are green.
 - [b] 42. Choice scenes: the first time the teammate says "There's no crew to grow...", if the Hazmat Worker is your only recruit, they add "...And Bob, of course..." and he answers "No offense taken." (Once, ever. Both lines are in /dialogue to edit.)
@@ -275,10 +281,11 @@ Status: `[b]` built (please check), `[x]` checked by you. Numbers are the list's
 ### Aquarium, Rooftop and portraits
 - [b] 17. The Aquarium's tank animation is gone. In its place, **what's in the tanks wavers** as through water and glass (the character select's ripple), cut to traced outlines (desktop only). If it reaches past the glass, an image marking the tanks' pixels would sharpen it.
 - [b] 16. **Rooftop sea**: surf rolls in and breaks along the beach, the far waves twinkle, and the wind's drift stays over both.
-- [b] 19. **Hazmat Worker's portrait**: the gaps between his hands and body are clear.
+- [ ] 19. **Hazmat Worker's portrait**: the gaps between his hands and body are clear; **the armpits are still to do**.
+  > Claude: in the picture the suit's white runs straight into the arms there, so I couldn't find the gap's edges from the pixels (an automatic try cut blocky holes, and isn't used). Could you mark the area (a screenshot with it circled, or the PNG with it erased)?
 
 ### Answered here
-- 34. **When the roars play now**: once, when a Kaiju from the sea steps onto the Peninsula, on screen or not. Changing it to their first time on your screen is on hold, as you said.
+- [b] 34. **Kaiju roars**: once each, the first time a Kaiju is on your screen, 2 tiles into the shot (was: as it stepped onto the Peninsula, on screen or not). Not your own Kaiju in the final fight.
 
 ---
 

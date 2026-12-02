@@ -91,16 +91,7 @@ const GameArea = styled.div`
 const MONITOR_SHIFT = { ms: 950, deadBeatMs: 350, endDeadMs: 700 };
 
 // with nothing beside it (no HUDs, no side screen, no dialogue panel), the monitor stands in the middle of the frame;
-// when something comes in beside it, it eases aside (Jamie, UI epic)
-// (5 s: a gap that the game fills again by itself within it, the HUDs back or the panel coming, doesn't center it.
-// Jamie, playtest 40; it was 1.5 s)
-const CENTER_AFTER_MS = 5000;
-// (not that long where the game knows nothing's coming: a walking scene with its panel gone (nothing comes till the player
-// walks up to something), just long enough for the side things to go. A fight's scene, before the fight, never: its HUDs
-// come once it's over. Jamie, 2026-11-25: the 5 s showed)
-// (a choice made and the panel gone: at once, near enough; was 1 s. Jamie, playtest 46. The panel's own closing still
-// counts as beside it, and anything coming puts the monitor aside again at once)
-const CENTER_SOON_MS = 250;
+// when something comes in beside it, it eases aside (Jamie, UI epic). When: the effect by gameWindow (no timers: playtest 46)
 const getCenteredWindow = window => {
   const width = window.right - window.left;
   const left = (1 - width) / 2 + getTrialCameraShift(false); // (?apartment: moved across as in the layout. dev)
@@ -1003,7 +994,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const touchVatActions = useRef<any>(null);
   const [touchVatColor, setTouchVatColor] = useState<string | undefined>(undefined);
   const isMenuPaused = useRef<false | 'game' | 'radio'>(false);
-  const { isPaused, winner, isPlayerDead, players, recruits, kaijuKillCount, kaijuToWin, activePhases, isWideShot, isCutscene, unlockMessage, unlockImage, speech, recruitScene, dialogueLog, isDialogueWaiting, isTalking, isRecruitTalkDone, speakingPieceIndex, isHudsKept, isBalloonScene, musicId, musicLight, musicIntensity } = useSnapshot(gameUiStore);
+  const { isPaused, winner, isPlayerDead, players, recruits, kaijuKillCount, kaijuToWin, activePhases, isWideShot, isCutscene, unlockMessage, unlockImage, speech, recruitScene, dialogueLog, isDialogueWaiting, isTalking, isRecruitTalkDone, speakingPieceIndex, isHudsKept, isBalloonScene, isLogAhead, musicId, musicLight, musicIntensity } = useSnapshot(gameUiStore);
   const [isRadioAlarm, setIsRadioAlarm] = useState(false); // the radio call has told of Kaiju coming: the siren glows
   const recruitChoiceFrom = useRef(undefined); // where the pressed Recruit or Terminate button was, for its word to fly from
   const [isClickThrough, setClickThrough] = useState(getIsClickThrough); // a playtest: each line in the log waits for a key or a click
@@ -2703,9 +2694,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   /*
     The monitor in the middle when nothing is beside it (Jamie, playtest 33, a rule for every screen: e.g. after the
     Peninsula fight, the HUDs gone, it centers; the dialogue panel coming, it eases aside again). Not for a hand-off:
-    one side thing going and another coming right after (the panel out, the HUDs in) keeps it aside, so it centers
-    only once nothing has been beside it for CENTER_AFTER_MS (long enough for the HUDs to fly off, too). Anything
-    coming, it goes aside at once. (Playtest 27 had it hold its place always: it shifted at every gap.)
+    one side thing going and another coming right after (the panel out, the HUDs in) keeps it aside: by what the game
+    knows is coming, not by a wait (playtest 46; it was a 5 s wait). (Playtest 27 had it hold its place always.)
   */
   // (the panel only when it is drawn: it has lines, or is still coming apart. A shouted line is a balloon, no panel)
   // (once Recruit or Terminate is pressed, the panel goes at once and the monitor centers, on every platform: Jamie,
@@ -2714,24 +2704,37 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // (HUDs only while someone's left to have one: the whole team down, they've all flown off, and the monitor centers.
   // Jamie, playtest 46)
   const isAnyHudLeft = [...(players || []), ...(recruits || [])].some(pd => !pd.isDead);
-  const isSideContent = (isHudsShowing && isAnyHudLeft) || (isLogShowing && dialogueLog.length > 0 && !isChoiceMade) || (isLogClosing && !isChoiceMade) || labScreen == "colors";
+  const isSideContent = (isHudsShowing && isAnyHudLeft) || (isLogShowing && dialogueLog.length > 0 && !isChoiceMade) || (isLogClosing && !isChoiceMade) || labScreen == "colors"
+    // (the radar call's panel, beside the monitor on a desktop: playtest 46's audit, with no wait to cover it)
+    || (!!radioLines && !isTouch);
   const [isMonitorCentered, setIsMonitorCentered] = useState(false);
   // a game starting (from the picker, where the monitor stood aside): it starts aside too, and centers later if
   // nothing comes beside it, rather than jumping to the middle (Jamie, playtest 34)
   useEffect(() => { if (!isPlayingGame) setIsMonitorCentered(false); }, [isPlayingGame]);
   // (and on each game's start: back from the Lab's power picker, nothing beside it before or after, it stayed aside.
   // Jamie, playtest 40)
+  /*
+    (Jamie, playtest 46: no waiting rules) the monitor centers the moment nothing is beside it, unless the game knows
+    something is coming there: a fight's scene before the fight (its HUDs come once it's over), or lines on their way to
+    the dialogue panel (GameManager.getIsLogAhead: the scene playing has words to come, or a talk has begun). Anything
+    beside it, it goes aside at once. So one thing going and the next coming (the panel out, the HUDs in) never centers
+    it between them, and nothing coming centers it straight away.
+  */
   useEffect(() => {
     if (isSideContent || !isPlayingGame) {
       setIsMonitorCentered(false);
       return;
     }
     const isFightComing = !level.isWalkingLevel && isCutscene && !matchEnd;
-    if (isFightComing) return;
-    const isNothingComing = !!level.isWalkingLevel && !recruitScene && !multiplayer;
-    const timeout = setTimeout(() => setIsMonitorCentered(true), isNothingComing ? CENTER_SOON_MS : CENTER_AFTER_MS);
-    return () => clearTimeout(timeout);
-  }, [isSideContent, isPlayingGame, matchCount, !!level.isWalkingLevel, isCutscene, !!recruitScene, !!matchEnd]);
+    if (isFightComing || isLogAhead) return;
+    setIsMonitorCentered(true);
+  }, [isSideContent, isPlayingGame, matchCount, !!level.isWalkingLevel, isCutscene, !!recruitScene, !!matchEnd, isLogAhead]);
+  // dev: each center or aside, with what was beside it, for scripted checks of the rule (window.__kaiju.centerLog)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const log = ((window as any).__kaijuCenterLog = (window as any).__kaijuCenterLog || []);
+    log.push({ at: Math.round(performance.now()), isCentered: isMonitorCentered, level: level.id, huds: isHudsShowing && isAnyHudLeft, log: isLogShowing && dialogueLog.length > 0, closing: isLogClosing, ahead: isLogAhead, cutscene: isCutscene, radio: !!radioLines });
+  }, [isMonitorCentered]);
   const gameWindow = isMonitorCentered && !isAdjustingWindow ? getCenteredWindow(playWindow) : playWindow;
   // (touch: the whole screen, or left of the dialogue panel while it's there)
   // the color the Lab's vat opens with (its touch CANCEL / CONFIRM is against it)
