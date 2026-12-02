@@ -735,6 +735,40 @@ const seeded = (k, salt) => {
   const x = Math.sin(k * 12.9898 + salt * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
+/*
+  The Aquarium's tanks (Jamie, playtest 46: the stripes and bubbles didn't look right, and are gone): instead, what's in
+  them wavers as through water and glass, as the avatars do in the character select's tanks (MonitorLabBackdrop's
+  underwater filter): a copy of the scene's picture, cut to the tank's outline, through a slowly shifting ripple. A first
+  try from the outlines traced here; if it reaches past the glass, Jamie can mark the tanks' pixels in the picture.
+  Not on a touch screen (its frame rate).
+*/
+const TANK_REFRACTION = { scale: 4, seconds: 7 };
+const TankRefractionFilter = () => (
+  <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+    <filter id="tank-refraction" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.05" numOctaves="2" seed="5" result="ripple">
+        <animate attributeName="baseFrequency" dur={`${TANK_REFRACTION.seconds}s`} values="0.014 0.05;0.018 0.06;0.014 0.05" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="ripple" scale={TANK_REFRACTION.scale} xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+);
+const TankRefraction = ({ element, style, level }) => {
+  const { points } = element;
+  const picture = (level.layers || []).find(layer => !layer.box && layer.src);
+  if (!picture || getIsTouchLayout()) return null;
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const box = { left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  const clip = `polygon(${points.map(([x, y]) => `${x - box.left}px ${y - box.top}px`).join(", ")})`;
+  return (
+    <div style={{ position: "absolute", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, overflow: "hidden", pointerEvents: "none", opacity: style.opacity }}>
+      <TankRefractionFilter />
+      <img src={picture.src} alt="" style={{ position: "absolute", left: `${-box.left}px`, top: `${-box.top}px`, width: `${level.world.width}px`, height: `${level.world.height}px`, filter: "url(#tank-refraction)", imageRendering: "pixelated" }} />
+    </div>
+  );
+};
+
 const WaterLife = ({ element, style, isPaused }) => {
   const { points, kind = "tank", bubbles = 0 } = element;
   const look = WATER_LOOK[kind];
@@ -884,7 +918,10 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
           </React.Fragment>
         );
       }
-      if (type == "waterLife") return isActive && !(element.hidePhase && activePhases.includes(element.hidePhase)) ? <WaterLife key={id} element={element} style={style} isPaused={isPaused} /> : null;
+      if (type == "waterLife") {
+        if (!isActive || (element.hidePhase && activePhases.includes(element.hidePhase))) return null;
+        return element.kind == "tank" ? <TankRefraction key={id} element={element} style={style} level={level} /> : <WaterLife key={id} element={element} style={style} isPaused={isPaused} />;
+      }
       if (type == "walker") return <WalkerElement key={id} element={element} level={level} isPaused={isPaused} />;
       if (type == "hotspot") {
         if (element.isDesktopOnly && getIsTouchLayout()) return null;
