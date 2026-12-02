@@ -214,6 +214,74 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ---
 
+## Playtest 46 (2026-12-01, `feature/playtest-46`): all high, built: please check
+
+Status: `[b]` built (please check), `[x]` checked by you. Numbers are the list's (your two messages, 1–46).
+
+### Landing and the room
+- [b] 21. The Peninsula opens as an **iris** from the logo: a squashed, ragged asterisk with a soft edge, no fade.
+- [b] 15. The **title theme in a new genre, Noir** (dark film score): "bum bum bummm", pause, "bum bum bummm", a recorded Kaiju roar, then a lament. The other styles are untouched; at /music it shows as the title's style, and can be switched back.
+- [b] 14. **No power-on sound** anywhere (the power-off sound stays).
+- [b] 23. The **coffee steam** is back behind the side units.
+
+### The monitor
+- [b] 4. No **green line** at the left speaker's step.
+- [b] 5. The **siren** tapers: the top is narrower than the base.
+- [b] 6, 7, 9. **Screen content stays under the casing**: unlock cards under the siren, fades to black no longer cover the tabs, ticker or buttons, and the Lab computer no longer covers the inner edge.
+- [b] 29. The **purple along the bottom edge** is softer.
+- [b] 35. The **ticker glows from inside** (an LED ring at its edge) when the Kaiju count goes up, and when a new objective comes onto it.
+- [b] 25. A new objective's **title blinks** as it lands; the ticker waits until it's gone before showing the new objective.
+- [b] 20. The **unlock code** is lower.
+
+### Avatar select, picker and vat
+- [b] 22. The Agent's **name label** sits at the balloon's top right.
+- [b] 24. The **0/3 counter** is where your picture put it.
+- [b] 8. **Back to Lab**, on its own after the dunk, is centered in the console.
+
+### Names (28)
+- [b] **Brett, Kate, Spike, Zora, Summer, Bob, Agent Smith** (his clones: "Agent Smiths"; "Smith" on his balloon's label) everywhere words are shown: dialogue, labels, cards, titles, bios, the Lab computer, the tanks' names.
+- [b] Turn them on or off with **"Character names"** in the dev options. It's saved to `src/Game/DataClasses/characterNames.json` (on), and the page reloads.
+
+### Sounds (all from your downloads, trimmed; credited in the README and the end credits)
+- [b] 26. **Kaiju roars**: 8 clips, random.
+- [b] 27. **Kaiju death**: 3 crops of the gut rip, random, in place of the made sound (you can hear them at /sounds too).
+- [b] 33. **Siren**: mugwood's, looped, birdsong filtered out.
+- [b] 39. **Ghost Girl's screams**: the recording's first for her first teleport, its second for the next.
+- [b] 40. **Aquarium Worker's scream**: AlbertTrepat's, for "Stop!!!".
+- [b] 31. **Crossing bell**: a metal "ding ding ding", same timing. (The recording's bell rings without single strikes to cut out, so it's made in code from that bell's pitches; the recording isn't used, so it isn't credited.)
+- [b] 41. **Radar calls**: the sonar pinging throughout; with no alarm, a fast dance version of the map's tune.
+- [b] 30. **Battle music** starts once the touch transition is fully over.
+- [b] 45. **Lab fight music** is already up when he shouts "Agents, assemble!!".
+
+### Fights
+- [b] 1. **Punk Guy** teleports every 16 s in his fight (was 8).
+- [b] 2. The **teleport nova** is squashed flat at the feet, and shows for your own Teleport (and your team's) too.
+- [b] 3, 46. With take-over on, the **Hazmat Worker, last one standing**, is played on as, with **Wildfire** as a 4th power on his HUD. (Off, he alone is still a loss.)
+- [b] 38. **Rooftop**: the teammate always brings Dispel; their line only when you don't have it.
+- [b] 13. **Rooftop**: the close-up on an incoming ghost keeps the ghost in the shot.
+- [b] 43. **Draw order**: someone a tile behind is drawn behind (the Hazmat Worker over Guy).
+- [b] 36. **HUDs** lift on a blue **anti-grav glow with electric arcs** under their hulls; **steam** bursts only when they move sideways.
+- [b] 12. With **no HUDs left** (the team down), the monitor centers after a few seconds.
+
+### Walking, choices and the map
+- [b] 10. After a choice closes the panel in a walking scene, the monitor **re-centers** in a quarter second.
+- [b] 18. **Map sites with nothing to do** are dark at half opacity; walking onto one, the teammate says "No point in going there...".
+- [b] 11. **Daytime map**: the ground is darker, and the woods' blue edges are green.
+- [b] 42. Choice scenes: the first time the teammate says "There's no crew to grow...", if the Hazmat Worker is your only recruit, they add "...And Bob, of course..." and he answers "No offense taken." (Once, ever. Both lines are in /dialogue to edit.)
+- [b] 32. **Terminated**: from 1.5 s, the whole screen fades to black by 5 s; only the word stays, over the cards too.
+- [b] 37. **Teammate training** can't cost your temporary health (`SPARRING.isPointsKept`, on).
+- [b] 44. **Aquarium**: up on the walkway or the middle stairs, the ground floor's stairs never pull the camera.
+
+### Aquarium, Rooftop and portraits
+- [b] 17. The Aquarium's tank animation is gone. In its place, **what's in the tanks wavers** as through water and glass (the character select's ripple), cut to traced outlines (desktop only). If it reaches past the glass, an image marking the tanks' pixels would sharpen it.
+- [b] 16. **Rooftop sea**: surf rolls in and breaks along the beach, the far waves twinkle, and the wind's drift stays over both.
+- [b] 19. **Hazmat Worker's portrait**: the gaps between his hands and body are clear.
+
+### Answered here
+- 34. **When the roars play now**: once, when a Kaiju from the sea steps onto the Peninsula, on screen or not. Changing it to their first time on your screen is on hold, as you said.
+
+---
+
 ## Playtest 45 (2026-11-28 night, `feature/playtest-45`): all high, in order of cost (smallest first)
 
 Status: `[ ]` to build, `[b]` built (please check), `[x]` checked by you. If a session is cut off, the next one picks up at the first `[ ]`.
