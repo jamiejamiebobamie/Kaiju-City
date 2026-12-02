@@ -434,9 +434,17 @@ export class GameBoardManager {
         return tile ? this.getFlattenedArrayIndex(tile) : 0;
     };
 
+    /*
+        A tile's place in the drawing order, front to back by how low it sits. The odd columns sit half a row lower than
+        the even ones, so in each row the even columns come first, then the odd: one standing in an even column just
+        behind one in an odd column is drawn behind them (Jamie, playtest 46: the Hazmat Worker, a tile behind, was drawn
+        over Guy). Each row keeps its range (columns * row to the next), so scenes' sort lines still fall between rows.
+    */
     getFlattenedArrayIndex = (tileIndex) => {
         const { i, j } = tileIndex;
-        return i !== undefined && j !== undefined ? this.numTileColumns * j + i : 0;
+        if (i === undefined || j === undefined) return 0;
+        const evens = Math.ceil(this.numTileColumns / 2);
+        return this.numTileColumns * j + (i % 2 ? evens + (i - 1) / 2 : i / 2);
     };
 
     resetHightlightedTiles = () => {

@@ -44,7 +44,8 @@ export const getMusicCue = gm => {
     if (level.isTraining) return cue(area.battle, { isLight: true }); // (sparring too: Jamie, 2026-11-26)
     const touch = level.rival && level.rival.touchPhase;
     // (their intro: the Kaiju part not yet touched. Once touched, the fight's on for good, whatever the phases do after)
-    if (touch && phases.has(touch)) gm.isMusicFightOn = true;
+    // (not till the touch's whole transition is over, its wide shot and scenes: Jamie, playtest 46; it came in as it began)
+    if (touch && phases.has(touch) && !gm.cutscene && !(gm.wideShotMs > 0)) gm.isMusicFightOn = true;
     if (touch && !gm.isMusicFightOn) return cue(area.character);
     const isTense = (baseId == "rooftop" && (!!gm.ghostRing || !!gm.isGhostPhase)) || (baseId == "aquarium" && (!!gm.aquariumFlood || !!gm.isShattered));
     return cue(area.battle, { intensity: isTense ? 1 : 0 });

@@ -123,6 +123,8 @@ export const CAMERA_WAY = { nearTiles: 5 };
 */
 export const ALLY_LEASH = { minTiles: 5, defaultViewTiles: 10 };
 
+// the Lab fight's music comes in this far through the Agent's line before "Agents, assemble!!" (Jamie, playtest 46)
+export const SHOWDOWN_MUSIC = { leadShare: 0.75 };
 export const TELEPORT_ALERT = { nearTiles: 7, slowMs: 2400 }; // (an enemy's teleport: onTeleported. Jamie, playtest 45)
 
 export const CAMERA_THREATS = {
@@ -370,6 +372,7 @@ export class GameManager {
         this.gameManagerProxy = new GameManagerProxy();
         this.playerInputHandler = new PlayerInputHandler({ gameManagerProxy: this.gameManagerProxy });
         this.gameBoardPiecesManager = new GameBoardPiecesManager({ gameManagerProxy: this.gameManagerProxy });
+        this.gameBoardPiecesManager.isHazmatPlayable = this.isTakeOverOnDeath; // (the last one standing, he's played as: playtest 46)
         this.gameBoardManager = new GameBoardManager({ gameManagerProxy: this.gameManagerProxy, level });
         this.kaijuManager = new KaijuManager({ gameManagerProxy: this.gameManagerProxy });
     }
@@ -780,6 +783,8 @@ export class GameManager {
     // the training points left now, for Game.tsx to keep (one not here, like the teammate in a training fight, keeps theirs)
     getTrainingPoints() {
         const points = { ...this.trainingPoints };
+        // (a teammate training battle can't cost them: SPARRING.isPointsKept, Jamie, playtest 46)
+        if (this.level.rival && this.level.rival.isSparring && SPARRING.isPointsKept) return points;
         this.getTrainingPieces().forEach(([piece, who]) => {
             if (piece.trainingBase !== undefined) points[who] = Math.max(0, piece.maxLives - piece.trainingBase);
         });
@@ -935,6 +940,9 @@ export class GameManager {
             // (the Aquarium: never a way well below where they stand: from the walkway by the middle stairs, not counted as
             // upstairs, the ground floor's stairs pulled the camera in. Jamie, playtest 45)
             if (this.level.aquariumFlood && spot.y > player.charLocation.y + 1.5 * rowPx) return;
+            // (nor, while they're anywhere up off the ground floor, the walkway or the middle stairs' top, a way on the
+            // ground floor at all: Jamie, playtest 46, on the second floor's catwalk by the first floor's stairs)
+            if (this.level.aquariumFlood && player.charLocation.y < this.level.aquariumFlood.topFloor.maxY && spot.y >= this.level.aquariumFlood.topFloor.maxY) return;
             const tiles = Math.hypot(spot.x - player.charLocation.x, spot.y - player.charLocation.y) / tilePx;
             if (tiles <= CAMERA_WAY.nearTiles && (!nearest || tiles < nearest.tiles)) nearest = { key: `way ${key}`, charLocation: spot, tiles };
         });
@@ -2165,9 +2173,12 @@ export class GameManager {
     setUpGhostGuardian() {
         const { player, teammate } = this.getGhostTeam();
         if (!player || !teammate || this.followers.includes(teammate)) return;
+        // (the teammate brings the kit, Dispel in it, whatever the player chose: if the player goes down and plays on as
+        // the teammate, they have Dispel. Only without the player's own Dispel does the teammate stay by them, and say
+        // their line: as it was. Jamie, playtest 46)
+        teammate.abilities = this.settingsManager.getAbilitiesFromElements(GHOST_BOSS.guardianKit);
         const hasDispel = player.abilities.some(ability => ability.gameBoardPieceAbilityData.element == 'bubble');
         if (hasDispel) return;
-        teammate.abilities = this.settingsManager.getAbilitiesFromElements(GHOST_BOSS.guardianKit);
         teammate.isGuardian = true;
         this.ghostGuardian = teammate;
     }
@@ -2435,10 +2446,15 @@ export class GameManager {
         lands, to catch the eye ('novas', drawn by GameBoard's NovaBursts); and if it's within TELEPORT_ALERT.nearTiles of
         the player, and so on screen, the fight slows a moment (the chase's slow motion, TELEPORT_ALERT.slowMs)
     */
-    onTeleported = piece => {
+    // (the player's and the team's too: the same nova shows it's the same power. Only an enemy's slows the fight.
+    // Jamie, playtest 46)
+    // (the team's only by the power itself, not walking through a portal)
+    onTeleported = (piece, isPower = false) => {
         const player = this.getFocusPiece && this.getFocusPiece();
-        if (!piece || !player || piece.getTeamIndex() == player.getTeamIndex() || !piece.charLocation || this.level.isWalkingLevel) return;
+        if (!piece || !player || !piece.charLocation || this.level.isWalkingLevel) return;
+        if (piece.getTeamIndex() == player.getTeamIndex() && !isPower) return;
         this.novas = [...(this.novas || []).filter(({ at }) => Date.now() - at < 2000), { key: `${piece.pieceIndex} ${Date.now()}`, x: piece.charLocation.x, y: piece.charLocation.y, at: Date.now(), color: piece.color || '#ff3df0' }];
+        if (piece.getTeamIndex() == player.getTeamIndex()) return this.notifyBoard();
         const tilePx = this.level.grid.colStep * this.level.grid.scale;
         const tiles = Math.hypot(piece.charLocation.x - player.charLocation.x, piece.charLocation.y - player.charLocation.y) / tilePx;
         if (tiles <= Math.min(TELEPORT_ALERT.nearTiles, this.viewTileRadius || Infinity) && !this.isChaseSlowed && !this.isSlowMotion && !this.cutscene) {
@@ -3341,8 +3357,13 @@ export class GameManager {
         this.startCutscene([
             ...script
                 .filter(({ who }) => who != 'teammate' || !!teammate)
-                // (Jamie, playtest 42: the battle music from his last line, "Agents, assemble!!", on)
-                .map((line, n, lines) => ({ shot: getLineShot(line, shot), ms: getSpeechMs(line.text), speech: getSpeech(line), ...(n == lines.length - 1 ? { onStart: () => { this.isMusicFightOn = true; } } : {}) })),
+                // (Jamie, playtest 42: the battle music from his last line, "Agents, assemble!!", on. Playtest 46: it came in
+                // late, after its fade: now from the last part of the line before, so it's up as he shouts it)
+                .map((line, n, lines) => ({
+                    shot: getLineShot(line, shot), ms: getSpeechMs(line.text), speech: getSpeech(line),
+                    ...(n == lines.length - 1 ? { onStart: () => { this.isMusicFightOn = true; } } : {}),
+                    ...(n == lines.length - 2 ? { onTick: share => { if (share >= SHOWDOWN_MUSIC.leadShare) this.isMusicFightOn = true; } } : {})
+                })),
             { shot, ms: 0, onStart: this.startShowdownFight },
             ...(this.level.agentDrops ? [dropStep] : [])
         ]);
@@ -3971,6 +3992,11 @@ export class GameManager {
         const next = this.getTakeOverOrder().find(piece => !piece.getIsDead() && piece.isOnTiles && !piece.inputHandler);
         if (!next) return;
         next.isNpc = false;
+        // the Hazmat Worker played as: Wildfire, a fourth power, only while the player has him (Jamie, playtest 46); shown on
+        // his HUD as the extra powers are in the player-turned-Kaiju fight
+        if (next.avatar == 'hazmat' && !next.abilities.some(ability => ability.gameBoardPieceAbilityData.element == 'fire')) {
+            next.abilities = [...next.abilities, ...this.settingsManager.getAbilitiesFromElements(['fire'])];
+        }
         next.moveToTiles = [];
         next.walkToTile = undefined;
         next.escapeTile = undefined;

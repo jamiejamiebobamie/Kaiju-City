@@ -801,7 +801,7 @@ const makeEnemyFocus = (focus = ENEMY_FOCUS) => {
   An enemy's teleport (Jamie, playtest 45; GameManager.onTeleported): a nova where it lands, a bright ring blasting out
   and sparks flung all round, in its color, gone in under a second
 */
-const NOVA = { ms: 900, ringPx: 150, sparks: 14, sparkPx: 110 };
+const NOVA = { ms: 900, ringPx: 150, sparks: 14, sparkPx: 110, squash: 0.45, feetPx: 0 };
 const novaRing = keyframes`
   0% { transform: translate(-50%, -50%) scale(0.05); opacity: 1; }
   70% { opacity: 0.7; }
@@ -843,8 +843,10 @@ const NovaBursts = ({ gameManager }) => {
     const timer = setTimeout(() => setTick(tick => tick + 1), NOVA.ms + 50);
     return () => clearTimeout(timer);
   });
+  // (squashed flat on the floor round their feet, in perspective, as the Sewers' and the Aquarium's ripples are: Jamie,
+  // playtest 46; it was a round ring at their middle)
   return live.map(({ key, x, y, color }) => (
-    <div key={key} style={{ position: "absolute", left: `${x}px`, top: `${y - 30}px`, zIndex: 2147481000, "--nova": color, pointerEvents: "none" }}>
+    <div key={key} style={{ position: "absolute", left: `${x}px`, top: `${y + NOVA.feetPx}px`, zIndex: 2147481000, "--nova": color, pointerEvents: "none", transform: `scaleY(${NOVA.squash})` }}>
       <NovaRing />
       {[...Array(NOVA.sparks).keys()].map(k => <NovaSpark key={k} style={{ "--angle": `${(360 / NOVA.sparks) * k + (k % 2) * 9}deg` }} />)}
     </div>

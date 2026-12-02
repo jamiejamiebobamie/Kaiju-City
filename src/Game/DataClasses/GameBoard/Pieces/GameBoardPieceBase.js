@@ -708,7 +708,7 @@ export class GameBoardPieceBase {
             this.moveFromLocation = teleportLocation;
             this.moveToTiles = [];
             this.isThere = true;
-            this.gameManagerProxy.onTeleported(this); // (an enemy's: a nova where it lands. Jamie, playtest 45)
+            this.gameManagerProxy.onTeleported(this, true); // (a nova where it lands: Jamie, playtests 45 and 46)
 
             if (!this.isNpc) {
                 this.gameManagerProxy.resetHightlightedTiles();

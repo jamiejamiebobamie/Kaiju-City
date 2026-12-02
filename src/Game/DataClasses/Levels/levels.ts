@@ -447,7 +447,9 @@ const RAPID_TRANSIT_SCENE = {
     avatar: 'punk',
     abilities: ['wood', 'glass', 'metal'], touchPhase: 'eyeTouched', spot: { x: 1213, y: 530 }, recruitSpot: { x: 690, y: 560 }, pronoun: 'him',
     canTeleportAcross: true, // his Teleport takes him over the tracks to another platform, away from the team
-    cooldownScales: { glass: 0.5 }, // he teleports twice as often, in this fight only: 8 s, not 16 (Jamie, playtest 18)
+    // (he teleported twice as often in this fight, 8 s, since playtest 18; doubled back to 16 s, he used it too much:
+    // Jamie, playtest 46)
+    cooldownScales: { glass: 1 },
     startFacing: 'up',
     introSortY: 640, // stands in front of the eye
     intro: {
@@ -1038,7 +1040,9 @@ export const getSparringLevelId = (levelId: string) => `spar-${levelId}`;
 // each win, one more training point (temporary health) for the player and the teammate both, to maxPoints each (Jamie):
 // 4 health and 6 points, 10 in all. points go first when hit, and are lost for good. the glow is shorter, and the player
 // stands still through it
-export const SPARRING = { maxPlayerLives: 10, maxPoints: 6, bonusPerWin: 1, rewardPulseMs: 2200 };
+// 'isPointsKept' (Jamie, playtest 46): the temporary health points brought into a teammate training battle can't be lost
+// in it, by the player or the teammate (a win still adds one). Off: they're staked, and a loss can wipe them all out.
+export const SPARRING = { maxPlayerLives: 10, maxPoints: 6, bonusPerWin: 1, rewardPulseMs: 2200, isPointsKept: true };
 export const TRAINING_PHASE = 'trainingOpen'; // the visit's "Do Training" spot is open
 const VISIT_LINES = getDialogueTexts('visit');
 

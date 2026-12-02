@@ -37,7 +37,8 @@ export class GameBoardPiecesManager {
     getIsPlayerTeamDead() {
         // recruits called in count too: while one still fights, the fight goes on. not the Hazmat Worker: a helper with no
         // attack, left on his own the fight is lost (Jamie, playtest 23)
-        return this.getTeamPieces(this.getPlayerTeamIndex()).every(piece => piece.getIsDead() || piece.avatar == 'hazmat');
+        // (but with take-over on, the player can play on as him, with Wildfire to fight with: Jamie, playtest 46)
+        return this.getTeamPieces(this.getPlayerTeamIndex()).every(piece => piece.getIsDead() || (piece.avatar == 'hazmat' && !this.isHazmatPlayable));
     }
 
     getRecruitsUiState() {

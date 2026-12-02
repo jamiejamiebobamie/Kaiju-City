@@ -25,7 +25,7 @@ describe('playtest 18', () => {
   it('E1: Punk Guy teleports twice as often in his fight, not in his training', () => {
     const gm = makeGame(LEVELS.rapidTransit);
     const teleport = gm.rivalPiece.abilities.find(ability => ability.gameBoardPieceAbilityData.element == 'glass');
-    expect(teleport.cooldownScale).toBe(0.5);
+    expect(teleport.cooldownScale).toBe(1); // (8 s in playtest 18; 16 s again since playtest 46: he used it too much)
     expect((LEVELS['training-rapidTransit'] || Object.values(LEVELS).find(level => level.isTraining && level.rival.avatar == 'punk')).rival.cooldownScales).toBeUndefined();
   });
 

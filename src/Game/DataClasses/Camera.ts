@@ -168,7 +168,10 @@ export class Camera {
     const isClose = isTense || (isWay && !!enemy); // (a way across: the sea creature's close, quick look. Jamie, playtest 39)
     const topZoom = baseZoom * (isClose ? CAMERA.tense.zoomIn : 1);
     const lookZoom = topZoom * (1 - CAMERA.lookZoomOut * easeOut);
-    const enemyZoom = enemy && isClose ? topZoom : enemy ? this.getZoomToShow(player, enemy, topZoom) : baseZoom;
+    // (one coming for the player, a ghost or a sea creature: still in close, but never so close it's out of the shot, and
+    // the view between the two. Jamie, playtest 46: the Rooftop's ghost was off screen in the extreme zoom)
+    const isChased = isTense && !!enemy && !isWay;
+    const enemyZoom = enemy && isChased ? this.getZoomToShow(player, enemy, topZoom) : enemy && isClose ? topZoom : enemy ? this.getZoomToShow(player, enemy, topZoom) : baseZoom;
     // (the team: those within reach, fitted with the player, the enemy too if there is one)
     // (not on touch: there it stays on the player, the leash keeping the team near. Jamie, playtest 43)
     const near = isClose || this.isTouch ? [] : allies.filter(ally => Math.abs(ally.x - player.x) < (this.viewPxWidth / this.baseZoom) * CAMERA.allies.reach && Math.abs(ally.y - player.y) < (this.viewPxHeight / this.baseZoom) * CAMERA.allies.reach);
@@ -217,7 +220,8 @@ export class Camera {
     };
     const lift = this.isTouch ? CAMERA.touch.lift * this.viewHeight : 0; // (the view a little below the player: they sit higher)
     const margin = isClose ? CAMERA.tense.edgeMargin : this.isTouch ? CAMERA.touch.edgeMargin : CAMERA.edgeMargin;
-    this.follow({ x: player.x + getLean('x', this.viewWidth), y: player.y + lift + getLean('y', this.viewHeight) }, margin);
+    if (isChased && enemy) this.follow({ x: (player.x + enemy.x) / 2, y: (player.y + enemy.y) / 2 + lift }, margin);
+    else this.follow({ x: player.x + getLean('x', this.viewWidth), y: player.y + lift + getLean('y', this.viewHeight) }, margin);
     // then slid, if need be, to take the team in too, when they fit (the player stays in: they're one of them)
     if (near.length) {
       const fit = (lo: number, hi: number, at: number, view: number) => {

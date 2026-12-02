@@ -97,7 +97,9 @@ const CENTER_AFTER_MS = 5000;
 // (not that long where the game knows nothing's coming: a walking scene with its panel gone (nothing comes till the player
 // walks up to something), just long enough for the side things to go. A fight's scene, before the fight, never: its HUDs
 // come once it's over. Jamie, 2026-11-25: the 5 s showed)
-const CENTER_SOON_MS = 1000;
+// (a choice made and the panel gone: at once, near enough; was 1 s. Jamie, playtest 46. The panel's own closing still
+// counts as beside it, and anything coming puts the monitor aside again at once)
+const CENTER_SOON_MS = 250;
 const getCenteredWindow = window => {
   const width = window.right - window.left;
   const left = (1 - width) / 2 + getTrialCameraShift(false); // (?apartment: moved across as in the layout. dev)
@@ -2705,7 +2707,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // (once Recruit or Terminate is pressed, the panel goes at once and the monitor centers, on every platform: Jamie,
   // mobile playtest 1 for touch, playtest 45 for the rest)
   const isChoiceMade = !!recruitScene && !!recruitChoice;
-  const isSideContent = isHudsShowing || (isLogShowing && dialogueLog.length > 0 && !isChoiceMade) || (isLogClosing && !isChoiceMade) || labScreen == "colors";
+  // (HUDs only while someone's left to have one: the whole team down, they've all flown off, and the monitor centers.
+  // Jamie, playtest 46)
+  const isAnyHudLeft = [...(players || []), ...(recruits || [])].some(pd => !pd.isDead);
+  const isSideContent = (isHudsShowing && isAnyHudLeft) || (isLogShowing && dialogueLog.length > 0 && !isChoiceMade) || (isLogClosing && !isChoiceMade) || labScreen == "colors";
   const [isMonitorCentered, setIsMonitorCentered] = useState(false);
   // a game starting (from the picker, where the monitor stood aside): it starts aside too, and centers later if
   // nothing comes beside it, rather than jumping to the middle (Jamie, playtest 34)
