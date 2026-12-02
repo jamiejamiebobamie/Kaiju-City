@@ -17,16 +17,29 @@ import { AUDIO_LEVEL, getAudio, getAudioNodes, onAudioUnlock } from "./audio";
 import { getNoiseBuffer } from "./sfx";
 import { getSoundVolume, noteHeard, onSoundVolumes } from "./soundVolumes";
 import { THEMES, DRUMS } from "./musicThemes";
+import { getSampleBuffer, preloadSamples } from "./sampleSfx";
 import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
 
-export const MUSIC_STYLES = ["chip", "synth", "synthwave"];
+/*
+  'noir' (Jamie, playtest 46: the title theme in a genre of its own, the others as they were): a dark film score, Blade
+  Runner's brooding brass in a deep hall, and the dread of Vampire Hunter D: Bloodlust's approach to the castle. Slow
+  brass that swells in, dark strings, a sub, big taiko-like booms, a very long hall; a theme's 'roarSteps' put a Kaiju's
+  recorded roar in it. A theme's 'noir' take (musicThemes.js) over the rest, as 'synthwave' is.
+*/
+export const MUSIC_STYLES = ["chip", "synth", "synthwave", "noir"];
 // Jamie's verdicts, notes and picked styles (the dev panel adds to them in the game: MusicReview's save)
 export const MUSIC_REVIEW = { ...REVIEW };
 // dev (Jamie, 2026-11-26): every theme in one style, to hear it in the game: 'chip', 'synth', or undefined (each its pick)
 export const MUSIC_STYLE_OVERRIDE = { value: undefined };
-export const getThemeStyle = id => MUSIC_STYLE_OVERRIDE.value || (MUSIC_REVIEW[id] && MUSIC_REVIEW[id].style) || "synthwave";
-// a theme as a style plays it: synthwave's own take over the theme's ('synthwave' in musicThemes.js)
-export const getStyledTheme = (theme, style) => (style == "synthwave" && theme.synthwave ? { ...theme, ...theme.synthwave } : theme);
+// (a theme's own 'defaultStyle' before synthwave: the title's is noir, Jamie, playtest 46)
+export const getThemeStyle = id => MUSIC_STYLE_OVERRIDE.value || (MUSIC_REVIEW[id] && MUSIC_REVIEW[id].style) || (THEMES[id] && THEMES[id].defaultStyle) || "synthwave";
+// a theme as a style plays it: synthwave's own take over the theme's ('synthwave' in musicThemes.js); noir's ('noir'), or
+// without one, the synthwave take in noir's sounds
+export const getStyledTheme = (theme, style) => {
+  if (style == "synthwave" && theme.synthwave) return { ...theme, ...theme.synthwave };
+  if (style == "noir" && (theme.noir || theme.synthwave)) return { ...theme, ...(theme.noir || theme.synthwave) };
+  return theme;
+};
 
 // - - - notes and chords - - -
 
@@ -234,12 +247,20 @@ const INSTRUMENTS = {
   waveClav: { wave: 0.25, gain: 0.026, attack: 0.002, decay: 0.07, sustain: 0.2, release: 0.03, filter: 2200, filterEnv: { from: 4200, to: 900, seconds: 0.06 } },
   waveSlap: { wave: "sawtooth", gain: 0.07, attack: 0.002, decay: 0.08, sustain: 0.4, release: 0.04, filter: 800, filterEnv: { from: 3000, to: 600, seconds: 0.08 }, layer: { wave: "sine", gain: 0.12, filter: 300 } },
   waveMallet: { wave: "sine", gain: 0.13, attack: 0.002, decay: 0.22, sustain: 0.08, release: 0.15, partial: 4, send: ["echo"] },
+  // noir's (playtest 46): brass that swells in and opens up, a low horn, dark strings, a slow pad, a sub you feel
+  noirBrass: { wave: "sawtooth", gain: 0.05, attack: 0.09, decay: 0.6, sustain: 0.8, release: 0.9, filter: 1500, filterEnv: { from: 600, to: 2200, seconds: 0.5 }, detunePair: 16, vibrato: 7, send: ["echo", "reverb", "chorus"] },
+  noirHorn: { wave: "sawtooth", gain: 0.04, attack: 0.2, decay: 0.6, sustain: 0.85, release: 1, filter: 700, detunePair: 10, send: ["reverb"] },
+  noirStab: { wave: "sawtooth", gain: 0.035, attack: 0.01, decay: 0.5, sustain: 0.3, release: 0.6, filter: 800, filterEnv: { from: 2600, to: 700, seconds: 0.4 }, detunePair: 14, send: ["reverb", "chorus"] },
+  noirPad: { wave: "sawtooth", gain: 0.016, attack: 1.4, decay: 1, sustain: 0.85, release: 2, filter: 900, detunePair: 18, vibrato: 4, send: ["reverb", "chorus"] },
+  noirStrings: { wave: "sawtooth", gain: 0.012, attack: 0.9, decay: 0.8, sustain: 0.85, release: 1.6, filter: 2000, detunePair: 9, vibrato: 9, send: ["reverb", "chorus"] },
+  noirSub: { wave: "sine", gain: 0.2, attack: 0.04, decay: 0.4, sustain: 0.9, release: 0.8, layer: { wave: "sawtooth", gain: 0.06, filter: 220 } },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
   chip: { lead: "pulse25", counter: "pulse12", harmony: "pulse12", bass: "triangle", musicbox: "chipBox" },
   synth: { lead: "saw", counter: "softLead", harmony: "pluck", pad: "pad", chug: "pluckLow", bass: "sub", musicbox: "bell" },
-  synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell", strings: "waveStrings", clav: "waveClav" }
+  synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell", strings: "waveStrings", clav: "waveClav" },
+  noir: { lead: "noirBrass", counter: "noirHorn", harmony: "noirPad", stabs: "noirStab", pad: "noirPad", underPad: "noirPad", chug: "noirStab", tremolo: "noirPad", arp8: "waveBell", arp16: "waveBell", bass: "noirSub", musicbox: "waveBell", strings: "noirStrings", clav: "noirStab" }
 };
 
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {
@@ -342,6 +363,7 @@ const playDrum = (ctx, outs, style, drum, start, isAccent) => {
   };
   const isChip = style == "chip";
   if (style == "synthwave") return playWaveDrum(drum, { noise, thud, accent, ctx, outs, start });
+  if (style == "noir") return playNoirDrum(drum, { noise, thud });
   switch (drum) {
     case "k":
       if (isChip) thud({ from: 190, to: 45, seconds: 0.1, gain: 0.38, wave: "triangle" });
@@ -421,10 +443,44 @@ const playWaveDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
   }
 };
 
+/*
+  noir's kit: taiko-like booms for the kick, deep and long; huge toms; a snare that's a crack into the hall; a soft hat;
+  a long, dark crash
+*/
+const playNoirDrum = (drum, { noise, thud }) => {
+  switch (drum) {
+    case "k":
+      thud({ from: 95, to: 32, seconds: 1.1, gain: 0.8 });
+      noise({ gain: 0.05, type: "lowpass", frequency: 400, seconds: 0.25, send: true });
+      break;
+    case "t":
+      thud({ from: 130, to: 48, seconds: 0.8, gain: 0.5 });
+      noise({ gain: 0.03, type: "bandpass", frequency: 500, seconds: 0.15, send: true });
+      break;
+    case "s":
+      noise({ gain: 0.14, type: "bandpass", frequency: 1400, q: 0.7, seconds: 0.25, send: true });
+      thud({ from: 180, to: 120, seconds: 0.15, gain: 0.12, wave: "triangle" });
+      break;
+    case "r":
+      noise({ gain: 0.06, type: "bandpass", frequency: 2400, q: 3, seconds: 0.05, send: true });
+      break;
+    case "h":
+      noise({ gain: 0.018, type: "highpass", frequency: 8000, seconds: 0.04 });
+      break;
+    case "o":
+      noise({ gain: 0.02, type: "highpass", frequency: 6500, seconds: 0.4, send: true });
+      break;
+    case "c":
+      noise({ gain: 0.05, type: "highpass", frequency: 3000, seconds: 3, send: true });
+      break;
+    default:
+  }
+};
+
 // - - - a playing theme - - -
 
 const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
-const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72 }; // (synthwave measured as loud as the others: offline renders, 2026-11-28)
+const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
 class ThemePlayer {
   constructor(id, { style = getThemeStyle(id), isLight = false, isLooping = true, bars, intensity = 0 } = {}) {
@@ -445,7 +501,8 @@ class ThemePlayer {
     this.step = 0;
     this.lastMidi = {};
     // (the two styles about as loud as each other; and the theme's volume in this scene, from the Sound (dev) panel)
-    this.level = (STYLE_LEVELS[style] || 1) * getSoundVolume(`music:${id}`);
+    // ('gain': a theme's own, measured against the others: the radar's dance take, playtest 46)
+    this.level = (STYLE_LEVELS[style] || 1) * (theme.gain || 1) * getSoundVolume(`music:${id}`);
   }
 
   start(fadeSeconds = 1.2) {
@@ -473,10 +530,12 @@ class ThemePlayer {
     this.out.gain.exponentialRampToValueAtTime(this.level, ctx.currentTime + Math.max(fadeSeconds, 0.02));
     this.out.connect(dest);
     this.outs = { dry: this.out };
-    if (this.style == "synth" || this.style == "synthwave") {
-      const isWave = this.style == "synthwave";
+    if (this.style == "synth" || this.style == "synthwave" || this.style == "noir") {
+      // (noir: synthwave's chain, its hall longer still and its echo slower, a dotted quarter)
+      const isNoir = this.style == "noir";
+      const isWave = this.style == "synthwave" || isNoir;
       const echo = ctx.createDelay(2);
-      echo.delayTime.value = (60 / this.sections[0].theme.bpm) * 0.75; // (a dotted eighth)
+      echo.delayTime.value = (60 / this.sections[0].theme.bpm) * (isNoir ? 1.5 : 0.75); // (a dotted eighth)
       const back = ctx.createGain();
       back.gain.value = isWave ? 0.42 : 0.3; // (synthwave's echo longer)
       const echoLevel = ctx.createGain();
@@ -484,7 +543,7 @@ class ThemePlayer {
       echo.connect(back).connect(echo);
       echo.connect(echoLevel).connect(this.out);
       const room = ctx.createConvolver();
-      const length = Math.floor(ctx.sampleRate * (isWave ? 3 : 1.8)); // (synthwave's: a big hall)
+      const length = Math.floor(ctx.sampleRate * (isNoir ? 5.5 : isWave ? 3 : 1.8)); // (synthwave's: a big hall)
       const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
       for (let channel = 0; channel < 2; channel++) {
         const data = impulse.getChannelData(channel);
@@ -492,7 +551,7 @@ class ThemePlayer {
       }
       room.buffer = impulse;
       const roomLevel = ctx.createGain();
-      roomLevel.gain.value = isWave ? 0.32 : 0.4;
+      roomLevel.gain.value = isNoir ? 0.45 : isWave ? 0.32 : 0.4;
       room.connect(roomLevel).connect(this.out);
       this.outs.echo = echo;
       this.outs.reverb = room;
@@ -527,6 +586,8 @@ class ThemePlayer {
       const { theme, stepSeconds, voices } = section;
       const swing = this.step % 4 == 2 ? (theme.swing || 0) * stepSeconds : 0;
       const at = this.nextTime + swing;
+      // (a Kaiju's roar, in the music: 'roarSteps', noir's title. Jamie, playtest 46)
+      if ((theme.roarSteps || []).includes(this.step)) this.playRoar(at);
       section.events[this.step].forEach(event => {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
@@ -556,6 +617,20 @@ class ThemePlayer {
 
   setIntensity(intensity) {
     this.intensity = intensity;
+  }
+
+  // one of the recorded roars, the deep ones, into the theme's own output and hall (none till they've loaded)
+  playRoar(at) {
+    preloadSamples();
+    const ids = ["kaiju-roar-3", "kaiju-roar-4", "kaiju-roar-6", "kaiju-roar-1"].filter(id => getSampleBuffer(id));
+    if (!ids.length || !this.ctx) return;
+    const source = this.ctx.createBufferSource();
+    source.buffer = getSampleBuffer(ids[Math.floor(Math.random() * ids.length)]);
+    const level = this.ctx.createGain();
+    level.gain.value = 0.85 / (this.level || 1) * getSoundVolume(`music:${this.id}`);
+    source.connect(level).connect(this.out);
+    if (this.outs.reverb) level.connect(this.outs.reverb);
+    source.start(at);
   }
 
   stop(fadeSeconds = 1.2, afterSeconds = 0) {

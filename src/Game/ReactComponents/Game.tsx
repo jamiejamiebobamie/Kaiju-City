@@ -1321,7 +1321,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     if (matchEnd && matchEnd.isFinale) return playMusic("credits");
     // the radar's call (Jamie, playtest 42): quiet, then with its red light the Kaiju fight's music fades in, on into the fight
-    if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : stopMusic(1.5);
+    // (no alarm: the map's tune for dancing, not silence. Jamie, playtest 46)
+    if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : playMusic("radar", { fadeSeconds: 1.5 });
     // (Jamie, playtest 42: a fight's music plays on under its win and its retry screen, every fight's)
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });

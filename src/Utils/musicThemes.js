@@ -54,7 +54,17 @@ export const DRUMS = {
   funk: { k: "x..x......x..x..", s: "....X..x.x..X...", h: "xxxxxxxxxxxxxxxx", o: "..............x." },
   funkFill: { k: "x..x......x.....", s: "....X..x.x..XxXx", h: "xxxxxxxxxxxx....", c: "x..............." },
   workshop: { k: "x.......x.x.....", r: "...x..x....x..x.", h: "x.x.x.x.x.x.x.x." },
-  workshopFill: { k: "x.......x.x.....", r: "...x..x....x....", t: "............x.xx", h: "x.x.x.x.x.x....." }
+  workshopFill: { k: "x.......x.x.....", r: "...x..x....x....", t: "............x.xx", h: "x.x.x.x.x.x....." },
+  // (Jamie, playtest 46) noir's title: a boom under each "bum" of "bum bum bummm", the bar of waiting after it, the roar's
+  // bar (a boom and a long crash), a slow heartbeat under the lament and a tom roll into the motif's return
+  bum: { k: "X.X.X...........", t: "....x..........." },
+  noirRest: {},
+  bumRoar: { k: "X...............", c: "X..............." },
+  noirPulse: { k: "x.......x.......", h: "....x.......x..." },
+  noirBuild: { k: "x.......x.......", t: "........x.x.xxxx", o: "..............x." },
+  // (the radar's dance take: four on the floor, sixteenth hats, a clap on the backbeat)
+  rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
+  raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
 
 export const THEMES = {
@@ -191,6 +201,18 @@ export const THEMES = {
     melody: "E5:4 G5:4 C6:6 B5:2 | A5:4 F#5:4 D5:8 | G5:4 B5:4 D6:4 B5:4 | G5:12 .:4 | E5:4 G5:4 C6:4 E6:4 | D6:6 C6:2 A5:8 | B5:4 G5:4 D5:4 G5:4 | G5:12 .:4",
     voices: { chip: { lead: "pulse50" } }
   },
+  // (Jamie, playtest 46) the radar calls with no Kaiju coming: the map's happy tune, faster, electronic, for dancing
+  radar: {
+    name: "Radar (the map's, for dancing)", group: "Places",
+    synthwave: { flavor: "Outrun, a dance take: four on the floor, rolling bass, sixteenth arps, a staccato lead", bpm: 128, bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false, pulseLead: true, drums: ["rave", "rave", "rave", "raveFill"], voices: { synthwave: { lead: "wavePluckLead" } } },
+    context: "The Peninsula map's tune made fast, electronic and edgy, to dance to: the radar calls when there's no alarm.",
+    gain: 0.5, // (measured twice as loud as the others: offline renders, playtest 46)
+    bpm: 128,
+    chords: "C | D | G | Em | C | D | G | G",
+    bass: "octave8", harmony: "arp16", drums: ["rave", "rave", "rave", "raveFill"],
+    melody: "E5:4 G5:4 C6:6 B5:2 | A5:4 F#5:4 D5:8 | G5:4 B5:4 D6:4 B5:4 | G5:12 .:4 | E5:4 G5:4 C6:4 E6:4 | D6:6 C6:2 A5:8 | B5:4 G5:4 D5:4 G5:4 | G5:12 .:4",
+    voices: { chip: { lead: "pulse25" }, synth: { lead: "saw" } }
+  },
   lab: {
     name: "The Lab", group: "Places",
     synthwave: { flavor: "Outrun, whimsical (Jamie, playtest 42): a gnomes' workshop with no moral limits, bright and bouncing, mallets hopping over a sly minor turn", bpm: 122, bass: "bounce", harmony: "arp16", harmony2: "stabs", wavePad: false, drums: ["workshop", "workshop", "workshop", "workshopFill"], melody: "A4:1 .:1 C5:1 .:1 E5:1 .:1 A5:1 .:1 G#5:1 .:1 A5:1 .:1 E5:2 C5:2 | D5:1 .:1 F5:1 .:1 A5:1 .:1 Bb5:1 .:1 A5:1 .:1 F5:1 .:1 D5:4 | C5:1 .:1 E5:1 .:1 A5:1 .:1 C6:1 .:1 B5:1 .:1 A5:1 .:1 E5:2 F5:2 | G#5:2 .:2 E5:1 .:1 B4:1 .:1 G#4:2 .:2 F5:1 E5:1 D#5:1 E5:1 | A5:1 .:1 E5:1 .:1 A5:1 .:1 C6:1 .:1 E6:2 D6:1 C6:1 B5:2 A5:2 | Bb5:1 .:1 F5:1 .:1 D5:1 .:1 F5:1 .:1 A5:2 G5:1 F5:1 E5:2 F5:2 | D5:1 .:1 F5:1 .:1 A5:1 .:1 D6:1 .:1 C#6:1 .:1 D6:1 .:1 F6:2 E6:2 | D#6:1 E6:1 .:2 B5:1 .:1 G#5:1 .:1 E5:2 .:2 F5:1 .:1 E5:2", voices: { synthwave: { lead: "waveMallet" } } },
@@ -224,7 +246,25 @@ export const THEMES = {
     isCounterAlways: true,
     counter: "D4:12 F4:4 | D4:8 Bb3:8 | G3:12 Bb3:4 | A3:8 C#4:8 | D4:12 F4:4 | C4:8 A3:8 | Bb3:8 D4:8 | A3:8 E3:8",
     melody: "D5:6 A4:2 D5:4 F5:4 | Bb5:8 A5:4 F5:4 | G5:6 F5:2 E5:4 D5:4 | C#5:12 A4:4 | D5:6 A4:2 D5:4 F5:4 | A5:8 C6:4 A5:4 | Bb5:6 A5:2 G5:4 Bb5:4 | A5:12 E5:2 C#5:2",
-    voices: { chip: { lead: "pulse25", counter: "pulse50", harmony: "pulse12" }, synth: { lead: "saw", counter: "pluckLow" } }
+    voices: { chip: { lead: "pulse25", counter: "pulse50", harmony: "pulse12" }, synth: { lead: "saw", counter: "pluckLow" } },
+    /*
+      noir (Jamie, playtest 46: "bum bum bummm", a pause, "bum bum bummm", a Kaiju's roar; moody as Blade Runner, ominous
+      and dramatic as Bloodlust's approach to Carmilla's castle): the motif in low brass over booms, twice, the roar in
+      the hall; then a lament over dark strings and a slow heartbeat; the motif again, falling, and the roar again.
+      Its own genre: the title plays in it unless another style is picked at /music.
+    */
+    defaultStyle: "noir",
+    noir: {
+      flavor: "Noir: a dark film score",
+      bpm: 60,
+      chords: "Dm | Dm | Dm | Dm | Dm | Bb | Gm | A | Dm | F | Bb | A | Dm | Dm | Bb | A",
+      melody: "D3:1 .:1 D3:1 .:1 D3:10 .:2 | .:16 | D3:1 .:1 D3:1 .:1 D3:10 .:2 | .:16 | A4:8 ~Bb4:4 A4:4 | F4:12 .:4 | G4:6 A4:2 Bb4:4 D5:4 | C#5:12 .:4 | D5:8 ~E5:4 F5:4 | E5:6 D5:2 C5:8 | D5:4 Bb4:4 G4:4 Bb4:4 | A4:12 .:4 | D3:1 .:1 D3:1 .:1 F3:10 .:2 | .:16 | D3:1 .:1 D3:1 .:1 A2:10 .:2 | .:16",
+      counter: ".:16 | .:16 | .:16 | .:16 | D3:16 | Bb2:16 | G2:16 | A2:16 | D3:16 | F3:16 | Bb2:16 | A2:16 | .:16 | .:16 | .:16 | .:16",
+      isCounterAlways: true,
+      bass: "long", harmony: "pad", harmony2: "strings",
+      drums: ["bum", "noirRest", "bum", "bumRoar", "noirPulse", "noirPulse", "noirPulse", "noirBuild", "noirPulse", "noirPulse", "noirPulse", "noirBuild", "bum", "noirRest", "bum", "bumRoar"],
+      roarSteps: [48, 240]
+    }
   },
   menu: {
     name: "Avatar select and picker", group: "Screens",

@@ -19,7 +19,7 @@ const VERDICTS = [
   { id: "redo", label: "Redo", color: "#e0b030" },
   { id: "cut", label: "Cut", color: "#d24a4a" }
 ];
-const STYLE_CHOICES = [{ value: "", label: "each its /music pick" }, { value: "synthwave", label: "all 80s synthwave" }, { value: "chip", label: "all 8-bit" }, { value: "synth", label: "all not 8-bit" }];
+const STYLE_CHOICES = [{ value: "", label: "each its /music pick" }, { value: "synthwave", label: "all 80s synthwave" }, { value: "chip", label: "all 8-bit" }, { value: "synth", label: "all not 8-bit" }, { value: "noir", label: "all noir" }];
 // the sound effects' style for all of them, or each its own /sounds pick (Jamie, playtest 42)
 const SFX_STYLE_CHOICES = [{ value: "", label: "each its /sounds pick" }, { value: "synthwave", label: "all synthwave" }, { value: "real", label: "all realistic (where made)" }, { value: "8bit", label: "all 8-bit" }];
 const STYLE_NAMES = { chip: "8-bit", synth: "not 8-bit", synthwave: "80s synthwave" };

@@ -17,7 +17,7 @@ const VERDICTS = [
   { id: "cut", label: "Cut", color: "#d24a4a" }
 ];
 // (80s synthwave first, the default now: Jamie, 2026-11-28)
-const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label: "8-bit" }, { id: "synth", label: "Not 8-bit" }];
+const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label: "8-bit" }, { id: "synth", label: "Not 8-bit" }, { id: "noir", label: "Noir (film score)" }];
 const getStyleLabel = id => (STYLES.find(style => style.id == id) || STYLES[0]).label.toLowerCase();
 
 const Page = styled.div`
@@ -173,7 +173,7 @@ export const MusicReview = () => {
           {Object.entries(THEMES).filter(([, theme]) => theme.group == group).map(([id, theme]) => {
             const entry = review[id] || {};
             const verdict = VERDICTS.find(({ id: verdictId }) => verdictId == entry.verdict);
-            const style = entry.style || "synthwave";
+            const style = entry.style || theme.defaultStyle || "synthwave"; // (the title: noir, its own genre. playtest 46)
             return (
               <Row key={id} $color={verdict && verdict.color}>
                 <div>
