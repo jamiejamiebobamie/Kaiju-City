@@ -357,7 +357,7 @@
         {
           "speaker": "Punk Guy",
           "key": "punk",
-          "text": "My skull's on fire... Get away from me, fool! I can't hold it!",
+          "text": "My skull's on fire... Get away from me, fools! I can't hold it!",
           "id": "peninsula.finalTurnRecruits.0",
           "note": "draft"
         },
@@ -888,7 +888,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Ha... ha ha...",
+          "text": "And you touched them? Ha... ha ha...",
           "id": "lab.showdown.2"
         },
         {
