@@ -724,6 +724,26 @@ const WaterBubble = styled.div`
   background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.05) 60%);
   animation: ${bubbleRise} var(--seconds) ease-in var(--delay) infinite;
 `;
+/*
+  The Rooftop's sea, near the beach (Jamie, playtest 46): the surf rolling in toward the viewer, seen from afar: lines of
+  foam rising out of the water a little off the shore, widening as they come in, breaking white on the sand and gone;
+  one after another, along the beach. With the wind's drift over it all, and the far waves twinkling.
+*/
+const SURF = { lines: 18, seconds: [4, 6.5], from: 0.6, to: 0.97 };
+const surfIn = keyframes`
+  0% { transform: translateY(0) scaleX(0.55); opacity: 0; }
+  25% { opacity: 0.55; }
+  78% { transform: translateY(var(--run)) scaleX(1); opacity: 0.9; }
+  88% { transform: translateY(var(--run)) scaleX(1.12) scaleY(2.2); opacity: 0.75; }
+  100% { transform: translateY(var(--run)) scaleX(1.2) scaleY(2.6); opacity: 0; }
+`;
+const SurfLine = styled.div`
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, transparent, rgba(240, 250, 255, 0.95) 25%, rgba(255, 255, 255, 1) 50%, rgba(240, 250, 255, 0.95) 75%, transparent);
+  animation: ${surfIn} var(--seconds) ease-in var(--delay) infinite;
+`;
 const SeaGlint = styled.div`
   position: absolute;
   height: 2px;
@@ -781,9 +801,16 @@ const WaterLife = ({ element, style, isPaused }) => {
   return (
     <WaterBox style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, opacity: style.opacity }}>
       <WaterLight style={{ backgroundImage: `${stripes(look.angle)}, ${stripes(look.angle + 160)}`, "--drift": `${look.driftPx}px`, "--seconds": `${look.seconds}s`, animationPlayState: play }} />
-      {kind == "sea" && [...Array(look.glints).keys()].map(k => (
-        <SeaGlint key={k} style={{ left: `${seeded(k, 1) * 96}%`, top: `${10 + seeded(k, 2) * 80}%`, width: `${6 + seeded(k, 3) * 16}px`, "--seconds": `${2 + seeded(k, 4) * 3}s`, "--delay": `${-seeded(k, 5) * 5}s`, animationPlayState: play }} />
-      ))}
+      {/* (the far waves twinkling: out toward the horizon, smaller the farther: playtest 46) */}
+      {kind == "sea" && [...Array(look.glints).keys()].map(k => {
+        const far = seeded(k, 2);
+        return <SeaGlint key={k} style={{ left: `${seeded(k, 1) * 96}%`, top: `${4 + far * 50}%`, width: `${3 + far * 10 + seeded(k, 3) * 5}px`, "--seconds": `${1.6 + seeded(k, 4) * 2.4}s`, "--delay": `${-seeded(k, 5) * 5}s`, animationPlayState: play }} />;
+      })}
+      {kind == "sea" && [...Array(SURF.lines).keys()].map(k => {
+        const [least, most] = SURF.seconds;
+        const seconds = least + seeded(k, 12) * (most - least);
+        return <SurfLine key={`surf${k}`} style={{ left: `${seeded(k, 13) * 88}%`, top: `${SURF.from * 100}%`, width: `${50 + seeded(k, 14) * 140}px`, "--run": `${(SURF.to - SURF.from) * box.height}px`, "--seconds": `${seconds}s`, "--delay": `${-seeded(k, 15) * seconds}s`, animationPlayState: play }} />;
+      })}
       {[...Array(bubbles).keys()].map(k => {
         const size = 3 + seeded(k, 6) * 7;
         const [least, most] = look.bubbleSeconds || [3, 6];
