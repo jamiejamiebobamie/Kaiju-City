@@ -108,10 +108,14 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### LOW (Jamie's order, before merging to master)
 1. Re-enable localStorage saves: one compressed save of all unlocks, maybe one-word codes read on load or on Play.
-   > Claude: this is also listed under Shelved (Jamie said to move it there too). Which one?
-   > Jamie: Woops! Sorry, we just want to implement so that it is clean / not saving a bunch of localstorage data to user's comp, and ensure the app is able to read it cleanly. the unlocked content should be done "intelligently" so that it adds to singleplayer/multiplayer experience w/o detracting from it. will need to discuss.
-   > Jamie: please remove this one from "Shelved" section if repeated there.
-   > Claude: done: removed from Shelved. Noted: a small, clean save that the app reads reliably, and unlocks designed to add to single player and multiplayer without taking away from either. We'll discuss the design before building it.
+   > Claude (2026-12-03): **built on `feature/saves` (d139dd0), please check.** In the dev build, untick **Fresh visit** in the dev panel to test it (it's on by default: nothing kept between visits, so each playtest starts as a first-time player; the built game always saves).
+   - [ ] **One save:** a single `kaiju-save` entry: the volume, what's opened for Multiplayer (characters, battlegrounds, powers) and Multiplayer itself, and the campaign for Continue. It's versioned and checked piece by piece: anything damaged is ignored, never a crash.
+   - [ ] **Start screen:** after PLAY, **Continue** (only with a campaign saved) and **New Game**, with Multiplayer and Settings. On a phone, with a campaign saved, a full-screen Continue / New Game (not on the monitor); with none, straight on as before.
+   - [ ] **Continue:** back to the start of the section you were on, with your team, powers, recruits, terminations, fallen and temporary health. Checked: a New Game saved, a reload, Continue went straight back to Peninsula 1's radio call.
+   - [ ] **Progress codes:** in red at the top, as the final unlock code: after leaving the Street (`NEON`, or `HAZMAT` if you found the Hazmat Worker), over each recruit's cards (Subway `MOHAWK`/`THORN`, Rooftop `ECTO`/`WRAITH`, Aquarium `MER`/`CHARM`), and as the final battle begins (`CLONE`). They join with dashes, e.g. `HAZMAT-MOHAWK-WRAITH`.
+   - [ ] **Entering a code:** Settings > UNLOCK.EXE (dashes allowed): "PROGRESS RESTORED. CHOOSE CONTINUE.", with cards for what it opened. Continue then goes through the avatar select and the picker (a code has no team or powers in it), then into its section.
+   - [ ] **Reset:** Settings > RESET.EXE asks first (Y or N), then erases it all.
+   - [ ] **Game beaten:** the campaign's cleared (no Continue), what's opened is kept, KAIJU as before.
 2. Sound system: 42 proposed effects waiting on Jamie's review. The volume buttons and bars exist for it (`VOLUME_LEVEL` in PlayWindow.jsx).
    > Claude (2026-11-25): built for your review at **/sounds** (dev server): 94 sounds, all made in code (no files). The landing's and the shelved final battle's are left out, and so is music. Each has where it plays, a Play button, Approve / Redo / Cut and a note; your verdicts save to `src/Game/ReactComponents/SoundReview/soundReview.json`. Nothing plays in the game yet.
    - (The review, putting the sounds in and the music question, all ticked: moved to DONE.md, 2026-12-03.)
@@ -186,6 +190,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Jamie: Ok, sounds great.
 
 ### STRETCH
+- **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Submitting creates a GitHub issue on the project's repo with that text. No backend.
+  > Claude: doable, with care over the key. Notes in the chat (2026-12-03): a token in the page's code can be read by anyone, so the options are (a) a prefilled "new issue" link (no key; the player needs a GitHub account), (b) a tiny serverless function holding the key (Cloudflare Workers or Netlify, free tier), or (c) a form service that emails you. Your call when it comes up.
 - A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
   > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
 - Player hand and drink obstacle (desktop only):
