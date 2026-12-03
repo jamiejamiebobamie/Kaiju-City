@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { getSavedCampaign } from "Game/DataClasses/saveGame";
 import styled, { css, keyframes } from "styled-components";
 import { loadAssets } from "Utils/assetLoader";
 import { getIsGameBeaten } from "../DataClasses/Unlocks";
@@ -359,6 +360,27 @@ const ModeNote = styled.span`
   text-shadow: 0 0 0.3cqw rgba(171, 72, 64, 0.3);
 `;
 
+/*
+  A phone's Continue / New Game (Jamie, 2026-12-03): the whole screen, not the monitor in the apartment; only when there's
+  a campaign to continue (with none, a phone goes straight on, as before)
+*/
+const PhoneModeScreen = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4dvh;
+  background: #05030a;
+  & > button { min-width: 50vw; padding: 3dvh 4dvh; font-size: 4.5dvh; }
+`;
+const PhoneLogo = styled.img`
+  height: 34dvh;
+  image-rendering: pixelated;
+`;
+
 // Settings (Jamie, 2026-11-24): the screen fades to black, then the Lab's computer slides in from the right (LabTerminal,
 // its start-screen menu: unlock codes and Quit); its Quit slides it back out, and the screen fades back up
 const blackIn = keyframes`from { opacity: 0; } to { opacity: 1; }`;
@@ -420,7 +442,8 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
     // (opened from a host's link: past the mode, straight to joining them. Jamie)
     // (a phone: no mode screen at all, straight on to single player: no multiplayer yet, and Settings there is only for
     // unlocks. An iPad keeps it. Jamie, 2026-11-28)
-    const afterPlay = getDeviceKind() == "phone" ? "done" : getLinkedRoomCode() ? "lobby" : "mode";
+    // (a phone with a campaign to continue: its own full-screen Continue / New Game. Jamie, 2026-12-03)
+    const afterPlay = getDeviceKind() == "phone" ? (getSavedCampaign() ? "mode" : "done") : getLinkedRoomCode() ? "lobby" : "mode";
     const steps = { pressed: [afterPlay, BOOT.clickHoldMs] }[phase];
     if (!steps) return;
     const timeout = setTimeout(() => {
@@ -444,9 +467,17 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
           <Bar><div style={{ width: `${Math.round(progress * 100)}%` }} /></Bar>
           <Label>Loading {Math.round(progress * 100)}%</Label>
         </>
+      ) : phase == "mode" && getDeviceKind() == "phone" ? (
+        <PhoneModeScreen>
+          <PhoneLogo src="/Logo.gif" alt="" />
+          <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isContinue: true }), BOOT.afterClickMs); }}>Continue</ModeButton>
+          <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isNewGame: true }), BOOT.afterClickMs); }}>New Game</ModeButton>
+        </PhoneModeScreen>
       ) : phase == "mode" ? (
         <ModeRow>
-          <ModeButton onClick={() => { hasBooted = true; setTimeout(onDone, BOOT.afterClickMs); }}>Single Player</ModeButton>
+          {/* (Single Player is Continue, with a campaign saved, and New Game: Jamie, 2026-12-03) */}
+          {!!getSavedCampaign() && <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isContinue: true }), BOOT.afterClickMs); }}>Continue</ModeButton>}
+          <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isNewGame: true }), BOOT.afterClickMs); }}>New Game</ModeButton>
           <ModeButton disabled={!isMultiplayerOpen} onClick={() => setPhase("lobby")}>
             Multiplayer
             {multiplayerNote && <ModeNote>{multiplayerNote}</ModeNote>}

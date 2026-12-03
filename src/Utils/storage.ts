@@ -1,7 +1,7 @@
 /*
-  Where the game remembers things: unlocks, recruit choices, avatar colors, and the dev panel's switches.
-  For now nothing is saved in the browser (Jamie, 2026-11-05): it is all kept for this visit only, so every
-  playthrough starts clean. Turning saves back on is a backlog item for when development is done: set IS_SAVING.
+  Where the game remembers things for the visit: unlocks, recruit choices, avatar colors, and the dev panel's switches.
+  Nothing here goes to the browser's storage (Jamie, 2026-11-05). What's kept between visits (the volume, what's opened,
+  the campaign for Continue) is the save's, one entry of its own: Game/DataClasses/saveGame.ts (Jamie, 2026-12-03).
 */
 const IS_SAVING = false;
 

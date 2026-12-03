@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { eraseSave } from "Game/DataClasses/saveGame";
 import { showNames } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import { OLD_ROOM as ROOM, RoomExtras } from "Components/RoomScene"; // (the Lab desk is built on the old room picture)
@@ -360,7 +361,9 @@ const MENUS = {
   ],
   // (Jamie: only these make sense outside the Lab)
   landing: [
-    { id: "codes", name: "UNLOCK.EXE", note: "Enter an unlock code" },
+    { id: "codes", name: "UNLOCK.EXE", note: "Enter an unlock or progress code" },
+    // (erases the save: Jamie, 2026-12-03)
+    { id: "reset", name: "RESET.EXE", note: "Erase saved progress" },
     { id: "quit", name: "QUIT", note: "Back to the start screen" }
   ]
 };
@@ -635,6 +638,20 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
       ...codeResults,
       { code: true, label: "PASSWORD", isMasked: true }
     ];
+    // (Reset: asked first, Y or N)
+    if (view == "reset") return [
+      "C:\\SETTINGS> RESET.EXE",
+      { text: "RESET.EXE  v1.0", isBright: true },
+      "",
+      ...codeResults,
+      ...(codeResults.length ? [{ text: "ESC back.", isDim: true }] : [
+        { text: "Erase all saved progress?", isRed: true },
+        "Unlocks, Multiplayer and the campaign to Continue",
+        "will be gone. This can't be undone.",
+        "",
+        { text: "Press Y to erase, N or ESC to keep it.", isDim: true }
+      ])
+    ];
     if (view == "plan") return ["C:\\AGENT\\MASTPLAN> TYPE PLAN.TXT", "", ...MASTER_PLAN, "", { text: "ESC back.", isDim: true }];
     if (view == "photos") return getPhotoLines(VACATION[page], page);
     if (view == "bios") return files.length ? getFileLines(files[page], page, files.length) : ["C:\\AGENT\\RECRUITS> DIR", "", "No files.", "", { text: "ESC back.", isDim: true }];
@@ -695,6 +712,14 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
       return;
     }
     if (key == "Escape") return back();
+    if (view == "reset") {
+      if (codeResults.length) return;
+      if (key.toLowerCase() == "y") {
+        eraseSave();
+        setCodeResults([{ text: "SAVED PROGRESS ERASED.", isBright: true }, ""]);
+      } else if (key.toLowerCase() == "n") back();
+      return;
+    }
     if (view == "planLock") {
       if (key == "Enter") {
         if (!code) return;
@@ -714,12 +739,12 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
       if (key == "Enter") {
         if (!code) return;
         const entered = enterUnlockCode(code);
-        const result = entered && (entered.cards.length ? entered.result : "NOTHING NEW: ALL OPEN ALREADY.");
+        const result = entered && (entered.cards.length || entered.isProgress ? entered.result : "NOTHING NEW: ALL OPEN ALREADY.");
         setCodeResults(lines => [...lines.slice(-6), `CODE: ${code.toUpperCase()}`, result ? { text: `ACCESS GRANTED. ${result}`, isBright: true } : { text: "INVALID CODE.", isRed: true }, ""]);
         setCode("");
         if (entered && entered.cards.length) setCards(entered.cards);
       } else if (key == "Backspace") setCode(typed => typed.slice(0, -1));
-      else if (/^[a-z0-9]$/i.test(key) && code.length < 16) setCode(typed => typed + key);
+      else if (/^[a-z0-9 -]$/i.test(key) && code.length < 40) setCode(typed => typed + key.toUpperCase());
       return;
     }
     // Left and Right: the other files or photos; Up and Down: scroll (Jamie, 2026-11-24)

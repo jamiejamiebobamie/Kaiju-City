@@ -55,6 +55,8 @@ import { GameManager, GameResult } from '../DataClasses/GameManager';
 import { getActiveHotspots } from "./GameBoard/SceneElements";
 import { getIsDetourLevel } from "../DataClasses/Objectives";
 import { getIsFirstPlay, getIsSkillOpen, markPlaythroughStarted, SKILL_UNLOCKS } from "../DataClasses/Avatars";
+import { getIsFreshVisit, getSavedCampaign, restoreCampaignStorage, saveCampaign, setIsFreshVisit } from '../DataClasses/saveGame';
+import { getMilestonesBefore, getProgressCode, MILESTONES } from '../DataClasses/progressCodes';
 import { addUnlock, GAME_BEATEN_UNLOCK, clearRecruitChoices, getBattlegroundUnlockId, getRecruitChoices, getUnlocks, getWonBattlegrounds, resetUnlocks, saveRecruitChoice } from '../DataClasses/Unlocks';
 
 // the map walks show the battlegrounds already won on, from whatever was saved
@@ -498,6 +500,20 @@ const CardStack = styled.div`
   gap: 0.8cqw;
 `;
 
+// a progress code at the top of the screen: this long (Jamie, 2026-12-03)
+const PROGRESS_CODE_MS = 9000;
+const progressCodeInOut = keyframes`
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+`;
+// (a progress code: the unlock code's look, over the cards and the fades, fading in and out: Jamie, 2026-12-03)
+const ProgressCodeLine = styled(EndSubtitle)`
+  z-index: 2147483647;
+  pointer-events: none;
+  animation: ${progressCodeInOut} ${PROGRESS_CODE_MS}ms linear both;
+`;
 // an unlock's card: at the top right of the screen (Jamie)
 // a new objective's title: in the screen's upper part, a while, then gone
 const OBJECTIVE_NOTICE_MS = 2600;
@@ -1649,8 +1665,71 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const labVisits = useRef(0);
   // the Agent's nervous answer: once a playthrough (Jamie, 2026-11-24)
   const hasHeardLabTalk = useRef(false);
+  /*
+    The save's campaign (saveGame.ts): as each section begins, the state it begins with, so Continue starts it again from
+    there. 'campaignRef' keeps the latest of each value (a section can start from a callback set up renders ago).
+  */
+  const campaignRef = useRef<any>({});
+  campaignRef.current = { selectedAvatar, selectedTeammate, pickedAbilities, recruitedAvatars, terminatedAvatars, fallenRecruits, trainingPoints, sparredLevelIds };
+  const saveCampaignAt = index => {
+    const now = campaignRef.current;
+    let colors;
+    try { colors = { ...(getAvatarColor(now.selectedAvatar) ? { [now.selectedAvatar]: getAvatarColor(now.selectedAvatar) } : {}), ...(getAvatarColor(now.selectedTeammate) ? { [now.selectedTeammate]: getAvatarColor(now.selectedTeammate) } : {}) }; } catch { colors = undefined; }
+    saveCampaign({
+      section: index, avatar: now.selectedAvatar, teammate: now.selectedTeammate,
+      powers: now.pickedAbilities && now.pickedAbilities.length == 3 ? [...now.pickedAbilities] : undefined,
+      recruited: now.recruitedAvatars, terminated: now.terminatedAvatars, fallen: now.fallenRecruits, trainingPoints: now.trainingPoints,
+      sparred: now.sparredLevelIds, choices: getRecruitChoices(), colors, labVisits: labVisits.current
+    });
+  };
+  // the progress code (progressCodes.ts): shown in red at the top a while, as the final unlock code is
+  const [progressCode, setProgressCode] = useState<string | undefined>(undefined);
+  const lastCodeShown = useRef(0);
+  const showProgressCode = count => {
+    const code = getProgressCode(count, { isHazmatFound: getUnlocks().includes('hazmat'), choices: getRecruitChoices() });
+    if (!code) return;
+    setProgressCode(code);
+    setTimeout(() => setProgressCode(shown => shown == code ? undefined : shown), PROGRESS_CODE_MS);
+  };
+
+  /*
+    Continue (Jamie, 2026-12-03): the saved campaign's section begun again, with the state it began with. With its team and
+    powers (saved as it was played), straight in; from a progress code (no team or powers in it), the avatar select and
+    the picker first, then its section.
+  */
+  const resumeCampaign = useRef<any>(undefined);
+  const isContinuing = useRef(false);
+  const continueCampaign = () => {
+    const saved = getSavedCampaign();
+    if (!saved) return startNewGame();
+    restoreCampaignStorage(saved);
+    setRecruitedAvatars(saved.recruited);
+    setTerminatedAvatars(saved.terminated);
+    setFallenRecruits(saved.fallen);
+    setTrainingPoints(saved.trainingPoints);
+    setSparredLevelIds(saved.sparred);
+    labVisits.current = saved.labVisits || 0;
+    lastCodeShown.current = getMilestonesBefore(saved.section);
+    setCampaignIndex(saved.section);
+    markPlaythroughStarted();
+    if (saved.avatar && saved.teammate && saved.powers) {
+      chooseTeam(saved.avatar, saved.teammate);
+      settingsManager.setSortedPlayerChosenAbilityElementsString(saved.powers);
+      setPickedAbilities(saved.powers);
+      setIsChoosingAvatar(false);
+      isContinuing.current = true;
+    } else resumeCampaign.current = saved;
+  };
+  // New Game: the campaign from its start (a saved one's left until the new one's first section saves over it)
+  const startNewGame = () => {
+    resumeCampaign.current = undefined;
+    isContinuing.current = false;
+    setCampaignIndex(0);
+  };
+
   const startNewPlaythrough = () => {
     hasHeardLabTalk.current = false;
+    lastCodeShown.current = 0;
     setRecruitedAvatars([]);
     setTerminatedAvatars([]);
     setTrainingPoints({ player: 0, teammate: 0 });
@@ -1701,6 +1780,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   const showSection = index => {
     const { levelId: sectionLevelId, radio, kills } = CAMPAIGN_SECTIONS[index];
+    // (each section's start: the campaign saved as it begins it, for Continue; Jamie, 2026-12-03)
+    saveCampaignAt(index);
+    // a milestone just passed (the Street, the Lab fight): its progress code, a while, at the top
+    // (the recruits' show with their cards, at their choice)
+    const milestones = getMilestonesBefore(index);
+    if (milestones > lastCodeShown.current && ['street', 'lab'].includes((MILESTONES[milestones - 1] || {} as any).id)) showProgressCode(milestones);
+    lastCodeShown.current = Math.max(lastCodeShown.current, milestones);
     endMatch();
     resetGameUi();
     setCampaignIndex(index);
@@ -2163,6 +2249,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     const isDestroyed = !!gameManager.current && gameManager.current.finalTurnState == "destroyed";
     const isFinale = isWon && (level.giantKaiju || (campaignIndex !== null && getIsLastSection(campaignIndex)));
     if (isFinale) addUnlock(GAME_BEATEN_UNLOCK); // (the game beaten: Multiplayer opens on the start screen)
+    if (isFinale) saveCampaign(undefined); // (and no campaign to Continue: it's done)
     // the unlock code for beating it, for Settings' UNLOCK.EXE (Jamie, 2026-11-24; the "sole defender" line gone: playtest 39)
     const subtitle = [`Unlock code: ${BEATEN_CODE}`];
     if (isFinale) return { title: isDestroyed ? "You destroyed the city!" : "You have saved the city!", subtitle, buttons: [], isFinale: true };
@@ -2350,6 +2437,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       skill ? { label: choiceLabel, power: skill.element } : { label: choiceLabel, image: portrait }
     ];
     setTimeout(() => { setFadeCards(cards); if (cards && cards.length) playSfx("unlock-ding"); }, RECRUIT_TIMING.confirmMs);
+    // and the progress code for the way so far, over the cards (Jamie, 2026-12-03)
+    const milestone = MILESTONES.findIndex(({ recruit }) => recruit == level.rival.avatar);
+    if (campaignIndex !== null && milestone >= 0) setTimeout(() => { showProgressCode(milestone + 1); lastCodeShown.current = Math.max(lastCodeShown.current, milestone + 1); }, RECRUIT_TIMING.confirmMs);
     setTimeout(leaveLevel, RECRUIT_TIMING.confirmMs + RECRUIT_TIMING.cardMs);
   };
 
@@ -2822,8 +2912,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     markPlaythroughStarted();
     chooseTeam(player, teammate);
     // (co-op: the guest is the other one, the teammate)
+    const isResuming = !!resumeCampaign.current;
+    resumeCampaign.current = undefined;
     if (mp.current.link && mp.current.link.role == 'host' && multiplayerSetup && multiplayerSetup.mode == 'coop') mp.current.link.send({ t: 'coopAvatar', avatar: player });
-    startNewPlaythrough();
+    // (from a progress code: its campaign's state kept, not a new playthrough's)
+    if (!isResuming) startNewPlaythrough();
     // (Jamie, playtest 34: the first play shows the picker too, nothing picked; "Recommended" on the
     // first fight's powers. It skipped it before, with Discharge, Wildfire and Dispel set)
     if (isFirstPlay) {
@@ -2834,6 +2927,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setIsChoosingAvatar(false); // the picker comes up on the same monitor
   };
   if (import.meta.env.DEV) (window as any).__kaijuChooseAvatar = chooseAvatar;
+  useEffect(() => {
+    if (!isContinuing.current || !isBooted || isChoosingAvatar || pickedAbilities.length != 3) return;
+    isContinuing.current = false;
+    handleClickPlay();
+  }, [isBooted, isChoosingAvatar, pickedAbilities, campaignIndex, selectedAvatar]);
   /*
     The picker on a touch screen (Jamie, 2026-11-28; mobile step 2): the Agent's panel on the right, the picker on the
     left, one button at the panel's foot. From the avatar select: BACK until three are picked, then PLAY. From the Lab:
@@ -2878,7 +2976,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         })}>
           {/* multiplayer's match setup: the host's, the guest waiting on it (Jamie) */}
           {isMonitorOn && isBooted && multiplayer && !multiplayerSetup && <MatchSetup isWaiting={multiplayer.link.role == 'guest'} progress={multiplayerProgress} onProgress={progress => mp.current.link && mp.current.link.send({ t: 'setupProgress', progress })} onDone={chooseMultiplayerSetup} />}
-          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); setIsBooted(true); }} />}
+          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); if (linked && linked.isNewGame) startNewGame(); setIsBooted(true); }} />}
           {/* (the avatar select, the picker and the vat: in the screen's design box, today's size on a wider screen; the
               Lab picture runs on past it. Layout phase 2) */}
           <TouchSlide key={isTouch ? (isChoosingAvatar ? "select" : "picker") : "box"} $from={isTouch && isBooted && !isMultiplayerSetupOpen && !isMultiplayerVat ? (isChoosingAvatar ? (isBackFromPicker ? "left" : undefined) : "right") : undefined}>
@@ -3032,6 +3130,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                   page reloads with them on or off) */}
               <label title="The characters' own names in place of their archetypes (saved for packaging)">
                 <input type="checkbox" checked={CHARACTER_NAMES.isNamed} onChange={event => setCharacterNames(event.target.checked)} /> Character names
+              </label>
+              {/* (Jamie, 2026-12-03: on, the dev build keeps nothing between visits, as a first-time player; off, it saves as
+                  the built game does, to test Continue, codes and Reset. The page reloads) */}
+              <label title="On: nothing saved between visits (each playtest starts fresh). Off: saves as the built game does">
+                <input type="checkbox" checked={getIsFreshVisit()} onChange={event => { setIsFreshVisit(event.target.checked); window.location.reload(); }} /> Fresh visit
               </label>
               <a href="/dialogue" target="_blank" rel="noreferrer" style={{ color: "#6dffa0" }}>Dialogue viewer</a>
               <a href="/classes" target="_blank" rel="noreferrer" style={{ color: "#6dffa0" }}>Class review</a>
@@ -3272,6 +3375,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
+              {progressCode && <ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

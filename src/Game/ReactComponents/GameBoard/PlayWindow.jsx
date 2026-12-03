@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { getSavedVolume, saveVolume } from "Game/DataClasses/saveGame";
 import styled, { css, keyframes } from "styled-components";
 import { WIDE_SHOT } from "Game/DataClasses/Camera";
 import SAVED_WINDOW from "Game/DataClasses/playWindow.json";
@@ -771,13 +772,8 @@ const VolumeIcon = () => (
   through: Utils/audio), shared by the monitor's -/+ and the touch menu's, and kept on the device ('VOLUME_KEY'), so a
   Quit, a reload or the next visit keeps it
 */
-const VOLUME_KEY = "kaiju-volume";
-const readSavedVolume = () => {
-  try {
-    const saved = Number(window.localStorage.getItem(VOLUME_KEY));
-    return window.localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(saved) ? saved : undefined;
-  } catch { return undefined; }
-};
+// (in the save now: Game/DataClasses/saveGame.ts, Jamie 2026-12-03; it had its own entry, "kaiju-volume")
+const readSavedVolume = () => getSavedVolume();
 export const VOLUME_LEVEL = { value: 10, steps: 16, shownMs: 2200 };
 if (typeof window != "undefined" && readSavedVolume() !== undefined) {
   VOLUME_LEVEL.value = Math.max(0, Math.min(VOLUME_LEVEL.steps, readSavedVolume()));
@@ -792,7 +788,7 @@ export const onVolumeChange = listener => {
 export const stepVolume = by => {
   VOLUME_LEVEL.value = Math.max(0, Math.min(VOLUME_LEVEL.steps, VOLUME_LEVEL.value + by));
   setAudioVolume(VOLUME_LEVEL.value / VOLUME_LEVEL.steps); // (the sound effects', the music's and the loops' volume: Utils/audio)
-  try { window.localStorage.setItem(VOLUME_KEY, String(VOLUME_LEVEL.value)); } catch { /* (kept for this visit only) */ }
+  saveVolume(VOLUME_LEVEL.value);
   volumeListeners.forEach(listener => listener());
 };
 const VolumeControls = () => (

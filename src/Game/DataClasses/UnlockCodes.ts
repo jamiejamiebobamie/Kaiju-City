@@ -1,5 +1,7 @@
 import { ROSTER, SKILL_UNLOCKS, unlockEverything } from './Avatars';
 import { GAME_BEATEN_UNLOCK, getBattlegroundUnlockId, getUnlocks } from './Unlocks';
+import { applyProgressUnlocks, readProgressCode } from './progressCodes';
+import { saveCampaign } from './saveGame';
 
 /*
   Unlock codes (Jamie, 2026-11-24): typed into the Lab monitor's UNLOCK.EXE (LabTerminal), in the walking Lab or from
@@ -34,7 +36,16 @@ export const UNLOCK_CODES: Record<string, { result: string; getCards: () => Arra
 // the code typed: what it opened and the cards for what's new, or undefined if it's not a code
 export const enterUnlockCode = (typed: string) => {
   const code = UNLOCK_CODES[String(typed || '').trim().toUpperCase()];
-  if (!code) return undefined;
+  // (a progress code, Jamie 2026-12-03: the campaign put where it left off, for Continue, and what it had opened)
+  if (!code) {
+    const progress = readProgressCode(typed);
+    if (!progress) return undefined;
+    const before = getUnlocks();
+    applyProgressUnlocks(progress.unlocks);
+    saveCampaign(progress.campaign);
+    const cards = getEverythingCards().filter(({ id }) => progress.unlocks.includes(id) && !before.includes(id));
+    return { result: 'PROGRESS RESTORED. CHOOSE CONTINUE.', cards, isProgress: true };
+  }
   const opened = getUnlocks();
   const cards = code.getCards().filter(({ id }) => !opened.includes(id));
   code.apply();

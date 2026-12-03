@@ -1,8 +1,9 @@
 import { storage } from 'Utils/storage';
+import { onUnlocksChanged } from './saveGame';
 const UNLOCKS_KEY = 'kaiju-unlocks';
 const CHOICES_KEY = 'kaiju-recruit-choices';
 
-// remembered through Utils/storage: for now, for this visit only
+// remembered through Utils/storage for the visit; what is opened also goes into the save (saveGame.ts)
 const load = (key: string, fallback: string) => {
   try {
     return JSON.parse(storage.getItem(key) || fallback);
@@ -15,6 +16,8 @@ const save = (key: string, value: unknown) => {
   try {
     storage.setItem(key, JSON.stringify(value));
   } catch { /* (not remembered) */ }
+  // (what's opened is in the save, kept between visits: saveGame.ts)
+  if (key == UNLOCKS_KEY) onUnlocksChanged();
 };
 
 export const getUnlocks = (): Array<string> => load(UNLOCKS_KEY, '[]');
