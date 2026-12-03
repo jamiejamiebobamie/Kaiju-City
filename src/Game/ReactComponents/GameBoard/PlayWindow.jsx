@@ -157,7 +157,10 @@ export const getRoomRim = (strength = 1) =>
   glass: dark while the projector's off, its green grid lit while it's on (the dialogue panel's hologram showing: the
   panel sets data-holo-on on the page), glitching as the panel does.
 */
-export const HOLO_DOME = { down: 0.78, radiusCqw: 1.75, housingCqw: 2.9 };
+// ('clearCqw': its housing kept this far off the screen's edge, so it doesn't break the inner edge: Jamie's mock-up, playtest
+// 46; it bulges out past the casing's stepped-in lower side instead. 'outCqw': its middle, out from the screen's edge)
+export const HOLO_DOME = { down: 0.78, radiusCqw: 1.75, housingCqw: 2.9, clearCqw: 0.35 };
+HOLO_DOME.outCqw = HOLO_DOME.housingCqw + HOLO_DOME.clearCqw;
 const LensGlitch = styled.span`
   position: absolute;
   inset: 0;
@@ -189,7 +192,7 @@ const LensGrid = styled.span`
 `;
 const ProjectorDome = styled.div`
   position: absolute;
-  left: calc(100% + ${TV_LOOK.casingSide / 2}cqw - ${HOLO_DOME.radiusCqw}cqw);
+  left: calc(100% + ${HOLO_DOME.outCqw}cqw - ${HOLO_DOME.radiusCqw}cqw);
   top: calc(${HOLO_DOME.down * 100}% - ${HOLO_DOME.radiusCqw}cqw);
   width: ${HOLO_DOME.radiusCqw * 2}cqw;
   height: ${HOLO_DOME.radiusCqw * 2}cqw;
@@ -358,23 +361,40 @@ const CasingParts = ({ box, screen, buttonsBox }) => {
   const tickerHeight = ticker.height + 2 * ticker.pad;
   addTab("ticker", screen.width - ticker.right - ticker.width - ticker.pad, ticker.top - ticker.pad, ticker.width + 2 * ticker.pad, tickerHeight, tickerHeight / 2);
   // the round ones: the siren's, and the lens's housing
-  const addRound = (key, cx, cy, radius) => {
+  const addRound = (key, cx, cy, radius, extra = {}) => {
     const x = cx - radius, y = cy - radius;
-    parts.push(<CasingPart key={key} style={{ left: `${x}cqw`, top: `${y}cqw`, width: `${2 * radius}cqw`, height: `${2 * radius}cqw`, borderRadius: "50%", ...getPartMaterial(box, x, y) }} />);
+    parts.push(<CasingPart key={key} style={{ left: `${x}cqw`, top: `${y}cqw`, width: `${2 * radius}cqw`, height: `${2 * radius}cqw`, borderRadius: "50%", ...getPartMaterial(box, x, y), ...extra }} />);
   };
   addRound("siren", side + screen.width - siren.right, topWidth + screen.height - siren.bottom, siren.size / 2 + siren.pad);
-  addRound("lens", side + screen.width + side / 2, topWidth + screen.height * HOLO_DOME.down, HOLO_DOME.housingCqw);
+  // (the black light's purple along its outer side, as on the right speaker's tab above it: Jamie, playtest 46)
+  addRound("lens", side + screen.width + HOLO_DOME.outCqw, topWidth + screen.height * HOLO_DOME.down, HOLO_DOME.housingCqw, { boxShadow: `inset -0.18cqw 0 0.22cqw -0.05cqw rgba(${ROOM_LIGHT.purple}, 0.38)` });
   return parts;
 };
 
 // where the lower sides step in: a little below the speaker grilles (in the casing's box, cqw)
 const getStepY = screen => TV_LOOK.casingWidth + (screen.height * HOLO_DOME.down - HOLO_DOME.radiusCqw + SPEAKER.heightCqw) / 2 + 1;
-// the casing's ring, its lower sides stepped in (TV_LOOK.stepIn), with a short slant between (Jamie, 2026-12-01 mock-ups)
+// and where they step out again, a little above the grilles: the speakers stand out from the casing as tabs, its sides
+// above them stepped in too (Jamie's mock-up, playtest 46)
+const getTopStepY = screen => TV_LOOK.casingWidth + (screen.height * HOLO_DOME.down - HOLO_DOME.radiusCqw - SPEAKER.heightCqw) / 2 - 1;
+// the casing's ring, its sides stepped in above and below the speakers (TV_LOOK.stepIn), with a short slant at each step
+// (Jamie, 2026-12-01 mock-ups; the top step: playtest 46)
 const getStepClip = (box, screen) => {
   const s = TV_LOOK.stepIn;
   const y = getStepY(screen);
+  const t = getTopStepY(screen);
   const { width: w, height: h } = box;
-  return `polygon(0 0, ${w}cqw 0, ${w}cqw ${y}cqw, ${w - s}cqw ${y + s}cqw, ${w - s}cqw ${h}cqw, ${s}cqw ${h}cqw, ${s}cqw ${y + s}cqw, 0 ${y}cqw)`;
+  return `polygon(${s}cqw 0, ${w - s}cqw 0, ${w - s}cqw ${t - s}cqw, ${w}cqw ${t}cqw, ${w}cqw ${y}cqw, ${w - s}cqw ${y + s}cqw, ${w - s}cqw ${h}cqw, ${s}cqw ${h}cqw, ${s}cqw ${y + s}cqw, 0 ${y}cqw, 0 ${t}cqw, ${s}cqw ${t - s}cqw)`;
+};
+// the room's light along the stepped-in sides above the speakers (the ring's own rim is cut off there): the lamp's green on
+// the left, the black light's purple on the right
+const getUpperRimStyles = (box, screen) => {
+  const { stepIn: s, casingRadius } = TV_LOOK;
+  const height = getTopStepY(screen) - s + 1;
+  const common = { position: "absolute", top: 0, width: `${casingRadius}cqw`, height: `${height}cqw`, clipPath: "inset(0 0 1cqw 0)" };
+  return [
+    { ...common, left: `${s}cqw`, borderTopLeftRadius: `${casingRadius - s}cqw`, boxShadow: `inset 0.2cqw 0 0.14cqw -0.04cqw rgba(${ROOM_LIGHT.green}, 0.5)` },
+    { ...common, left: `${box.width - s - casingRadius}cqw`, borderTopRightRadius: `${casingRadius - s}cqw`, boxShadow: `inset -0.18cqw 0 0.22cqw -0.05cqw rgba(${ROOM_LIGHT.purple}, 0.38)` }
+  ];
 };
 // the lamp's green along the stepped-in lower left edge (the ring's own rim is cut off there)
 const getLowerRimStyle = (box, screen) => {
@@ -1194,6 +1214,7 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
               <CasingSheen />
               <RoomRim />
               <div style={getLowerRimStyle(casingBox, screen)} />
+              {getUpperRimStyles(casingBox, screen).map((style, k) => <div key={k} style={style} />)}
             </CasingShape>
             <CasingParts box={casingBox} screen={screen} buttonsBox={buttons ? buttonsBox : undefined} />
           </CasingBody>
