@@ -106,6 +106,18 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Claude (2026-12-03): done, please check. Only ticked boxes moved (mobile step 1's eight, and the sound system's three): everything else is built but waiting on your check, so it stays. The Tools table has the new column, ordered by what's still open; the Level editor, Class review and Press-key effects have nothing open and sit at the bottom. The Monitor (dev) panel was missing from it and is in now.
 
 
+### END OF PROJECT
+- **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
+  - **Decided (2026-12-03):**
+    - **Host:** the game goes on Netlify.
+    - **Sending:** Submit goes to a small Netlify Function. The function sends the report on to the email service (Netlify Forms, or another free one), so it arrives in Jamie's email and stays private.
+    - **Key:** any key lives in a Netlify environment variable, read only inside the function. Never prefix it `VITE_`: Vite would copy it into the game's code, where anyone can read it.
+    - **Daily limit, for everyone:** one report a day in total. The function keeps the count and refuses a second one, so editing the page or the button can't get round it.
+    - **Bad words:** the function checks the text before sending (a word list such as `obscenity`, or a moderation service).
+    - **The button:** the modal opens at once. The game asks the function whether the service is up and whether today's report is still free (the last 24 hours). The button pops in only if both are yes. The check runs once, the first time the modal opens.
+    - **Size cap:** on the text.
+  - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
+
 ### LOW (Jamie's order, before merging to master)
 1. Re-enable localStorage saves: one compressed save of all unlocks, maybe one-word codes read on load or on Play.
    > Claude (2026-12-03): **built on `feature/saves` (d139dd0), please check.** In the dev build, untick **Fresh visit** in the dev panel to test it (it's on by default: nothing kept between visits, so each playtest starts as a first-time player; the built game always saves).
@@ -190,8 +202,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Jamie: Ok, sounds great.
 
 ### STRETCH
-- **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Submitting creates a GitHub issue on the project's repo with that text. No backend.
-  > Claude: doable, with care over the key. Notes in the chat (2026-12-03): a token in the page's code can be read by anyone, so the options are (a) a prefilled "new issue" link (no key; the player needs a GitHub account), (b) a tiny serverless function holding the key (Cloudflare Workers or Netlify, free tier), or (c) a form service that emails you. Your call when it comes up.
 - A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
   > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
 - Player hand and drink obstacle (desktop only):
