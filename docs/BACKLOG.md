@@ -286,7 +286,7 @@ Status: `[b]` built (please check), `[x]` checked by you. Numbers are the list's
 - [b] **Punk Guy's fight**: while his own portal is open, its two ends and the 8 tiles round each push him off. Fleeing someone too close and getting off the tracks for a train always come first. He drops no ivy while he's in that ring. It ends with the portal (8 s, or as soon as someone follows him through).
 - [b] **Portals** stay open 8 s (was 6).
 - [b] **Allies' teleports** (the Peninsula fights especially): they land at least 3 tiles from you where they can, and don't teleport while within 2 tiles of you unless they're in danger, so their portals aren't underfoot. With nowhere else to go, they go where they would have.
-- [b] **Desktop setup picker**: the side monitor shows the Agent saying "Pick three abilities." (written out, as on the other screens), then "You're ready to go." once three are picked; hovering a power shows its details there. No Stompy and no class preview: those are the walking Lab's picker's. His "SMITH" label shows on his balloon (desktop), and on mobile his name shows on his panel and on the avatar select's screen.
+- [b] **Desktop setup picker**: the side monitor shows the Agent saying "Pick three abilities." (written out, as on the other screens), then "You're ready to go." only at 3/3 (back to "Pick three abilities." if you drop one); each change erases the line letter by letter and types the new one in; hovering a power shows its details there. No Stompy and no class preview: those are the walking Lab's picker's. His "SMITH" label shows on his balloon (desktop), and on mobile his name shows on his panel and on the avatar select's screen.
 
 ---
 

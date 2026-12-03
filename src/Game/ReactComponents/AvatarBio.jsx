@@ -105,7 +105,7 @@ const AGENT_CALL = { line: "Welcome, recruit.\nWho are you?" }; // (Jamie's word
 // (Jamie, playtest 28) he walks out of the shadows into a light from above, then his balloon pops in and types out;
 // the feed is unstable (grain, rolling bars, now and then a tear). The walk-in plays once a visit; back to him after
 // a hover, he's simply there (a quick fade)
-const AGENT_TIMING = { walkMs: 1700, balloonAtMs: 1750, typeMs: 55, quickMs: 260 };
+const AGENT_TIMING = { walkMs: 1700, balloonAtMs: 1750, typeMs: 55, eraseMs: 22, quickMs: 260 }; // (eraseMs: a line going, letter by letter)
 let isAgentIntroDone = false;
 // told as he shows on the side screen: the Sleazy Agent's theme starts then (Jamie, 2026-11-27: no music before it, for
 // the lights and the tanks coming up)
@@ -392,7 +392,10 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
   const [isStarted, setIsStarted] = useState(isQuick || startDelayMs <= 0);
   const [isBalloonUp, setIsBalloonUp] = useState(isQuick);
   const [typed, setTyped] = useState(isQuick && isIntro ? line.length : 0);
-  const longestLine = line.split("\n").reduce((longest, part) => part.length > longest.length ? part : longest, "");
+  // (another line: the one shown now, while the next waits for it to be erased)
+  const [shownLine, setShownLine] = useState(line);
+  const words = isIntro ? line : shownLine;
+  const longestLine = words.split("\n").reduce((longest, part) => part.length > longest.length ? part : longest, "");
   useEffect(() => { if (isStarted && isIntro) shownListeners.forEach(listener => listener()); }, [isStarted]);
   // his words' size: as designed, or smaller so the longest line fits the balloon's width (less its padding)
   const balloonRef = useRef(null);
@@ -416,11 +419,18 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
     return () => observer.disconnect();
   }, [isBalloonUp]);
   const fitRef = useRef(1);
-  // (another line: typed out afresh, each time it changes)
+  // (another line: each time it changes, the one shown is erased letter by letter, then the new one typed in letter by
+  // letter. Jamie, playtest 46)
+  const typedRef = useRef(typed);
+  typedRef.current = typed;
   useEffect(() => {
     if (isIntro) return;
-    setTyped(0);
-    const timeouts = [...line].map((char, k) => setTimeout(() => { setTyped(k + 1); if (k % 2 == 0 && char.trim()) playSfx("blip-agent-one", { gain: 0.6 }); }, 250 + k * AGENT_TIMING.typeMs));
+    const timeouts = [];
+    const erasing = shownLine == line ? 0 : typedRef.current;
+    for (let k = 0; k < erasing; k++) timeouts.push(setTimeout(() => setTyped(erasing - k - 1), k * AGENT_TIMING.eraseMs));
+    const typeAt = erasing ? erasing * AGENT_TIMING.eraseMs + 150 : 250;
+    timeouts.push(setTimeout(() => setShownLine(line), Math.max(typeAt - 1, 0)));
+    [...line].forEach((char, k) => timeouts.push(setTimeout(() => { setTyped(k + 1); if (k % 2 == 0 && char.trim()) playSfx("blip-agent-one", { gain: 0.6 }); }, typeAt + k * AGENT_TIMING.typeMs)));
     return () => timeouts.forEach(clearTimeout);
   }, [line]);
   useEffect(() => {
@@ -442,7 +452,7 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...words.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>
