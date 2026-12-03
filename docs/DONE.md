@@ -18,6 +18,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Screens and UI
 (the landing and start screen, avatar select and picker, side monitor and console, HUDs, notices and titles)
+- (2026-12-03) Start screen: "Single Player" fits inside its button (Chrome); the column of buttons grows to the longest name (playtest 41)
 - (2026-12-03) Mobile step 1, all checked: a phone held upright says "Turn your phone sideways to play"; in a level, no room or casing, the game fills the screen; the joystick walks in 8 directions; the three power buttons, their cooldown wedge and ready bead; health capsules and passive dots with smoke; the objective across the top every 7 s; the menu button (Resume, Controls, volume, Quit); dialogue in the right-hand panel with the scene beside it
 - (2026-11-25) Landing: the walking Kaiju goes farther out on the left; no Gemini star in the zoom photos; the landing Kaiju's inner-arm lines back to the original
 - (2026-11-25) Side console: Back blinks with its rings, Play lit and still; Enter presses the pulsing button
