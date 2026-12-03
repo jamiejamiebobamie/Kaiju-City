@@ -210,6 +210,22 @@ export class GameManagerProxy {
         return !!this.props.getIsOffLimitsTile && this.props.getIsOffLimitsTile(pieceIndex, tileIndex);
     }
 
+    // an ally's Teleport, kept clear of the player (GameManager's ALLY_TELEPORT)
+    getIsAllyTeleportHeld(piece, isInDanger) {
+        return !!this.props.getIsAllyTeleportHeld && this.props.getIsAllyTeleportHeld(piece, isInDanger);
+    }
+    getAllyTeleportLanding(piece, tile) {
+        return this.props.getAllyTeleportLanding ? this.props.getAllyTeleportLanding(piece, tile) : tile;
+    }
+
+    // a rival on or round its own open portal (Punk Guy: GameManager.getPortalRepelTiles), and its way off it
+    getIsInPortalRepel(piece) {
+        return !!this.props.getIsInPortalRepel && this.props.getIsInPortalRepel(piece);
+    }
+    getPortalRepelPath(piece) {
+        return this.props.getPortalRepelPath ? this.props.getPortalRepelPath(piece) : undefined;
+    }
+
     // what each tile adds to this piece's path: others standing there, or headed there (empty with spacing off)
     getCrowdCosts(pieceIndex) {
         return this.props.getCrowdCosts ? this.props.getCrowdCosts(pieceIndex) : new Map();

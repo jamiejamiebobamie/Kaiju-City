@@ -142,6 +142,8 @@ type Rival = {
   linkRestMs?: number; // each link rests this long for her after she takes it, so she takes the other
   canTeleportAcross?: boolean; // a Teleport may land on tiles it can't walk to, like the other platforms // for the choice, the team stands either side of them (the Rooftop, below the RIP stone)
   cooldownScales?: Record<string, number>; // by element: this rival's cooldowns times this (the fight only, not training)
+  leashTiles?: number; // a rival kept within this many tiles of the player (GameManager.getAllyLeash)
+  repelsOwnPortal?: boolean; // a rival kept off its own open portal and the tiles round it (GameManager.getPortalRepelTiles)
   pronoun: string;
   intro: {
     focus: { x: number; y: number }; // what the camera pulls in on, in scene pixels
@@ -450,6 +452,7 @@ const RAPID_TRANSIT_SCENE = {
     // (he teleported twice as often in this fight, 8 s, since playtest 18; doubled back to 16 s, he used it too much:
     // Jamie, playtest 46)
     cooldownScales: { glass: 1 },
+    repelsOwnPortal: true, // he runs off from his own portal while it's open, and drops no ivy by it (Jamie, playtest 46)
     startFacing: 'up',
     introSortY: 640, // stands in front of the eye
     intro: {
@@ -597,7 +600,9 @@ const AQUARIUM_SCENE = {
   rival: {
     ...RIVAL_LOOK,
     avatar: 'mermaid',
-    abilities: ['glass', 'bubble', 'wink'], touchPhase: 'tongueTouched', spot: { x: 872, y: 655 }, recruitSpot: { x: 430, y: 700 }, pronoun: 'her', // (Teleport, not Heal: Jamie, playtest 26)
+    // (Charm, Dispel and Ice: Jamie, playtest 46; Teleport since playtest 26 had her running off too much)
+    abilities: ['wink', 'bubble', 'ice'], touchPhase: 'tongueTouched', spot: { x: 872, y: 655 }, recruitSpot: { x: 430, y: 700 }, pronoun: 'her',
+    leashTiles: 15, // she stays within this many tiles of the player (not the flood: she's kept upstairs then). Jamie, playtest 46
     roam: { everyMs: 6000, minRows: 8, topFloorMinRows: 5 }, // all over the hall (Jamie); the top floor in the flood (playtest 18)
     linkRestMs: 15000, // a stairway she took rests: she runs to the other one
     screamFlashColor: '#ff7ad9', // her teleport flash: pink, as her Charm's, not the Rooftop's red (Jamie)

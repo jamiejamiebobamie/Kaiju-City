@@ -2854,11 +2854,12 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const touchPickerButton = isLabPicker
     ? (isLabPicksChanged && isPickedThree ? { text: "CONFIRM", tone: "go", onClick: playFromConsole } : { text: "CANCEL", tone: "stop", onClick: cancelLabPicker })
     : (isPickedThree ? { text: "PLAY", tone: "go", onClick: playFromConsole } : { text: "BACK", tone: "stop", onClick: goBackFromPicker });
-  // (the Agent's words: "Pick 3 abilities" while fewer are picked, as Jamie asked; the other is Claude's, to check)
+  // (the Agent's words: "Pick three abilities." while fewer are picked, as Jamie asked, written out as on the other
+  // screens: playtest 46; the other is Claude's, to check)
   // (Jamie, playtest 43: the Lab's, before and after a change; the first picker's ready line his too)
   const touchPickerLine = isLabPicker
     ? (isLabPicksChanged && isPickedThree ? "You're ready to go." : "Choose new abilities or keep the ones you have.")
-    : (isPickedThree ? "You're ready to go." : "Pick 3 abilities.");
+    : (isPickedThree ? "You're ready to go." : "Pick three abilities.");
   const preGameMonitor = (
     <GameArea style={pullStyle}>
       {IS_LINKED_ENTRY && <LinkFadeIn />}
@@ -2905,6 +2906,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               setIsTeammate={setIsTeammate}
               recommended={multiplayerSetup && multiplayerSetup.mode != 'coop' ? [] : getRecommendedPowers(isLabPicker ? campaignIndex : 0) /* (none in a match: only the campaign has its fights to recommend for. Jamie) */}
               isTouch={isTouch}
+              isAgentScreen={!isTouch && !isLabPicker /* (the first picker: the Agent, not Stompy or the class. Jamie, playtest 46) */}
             />
           )}
           {/* the chosen one's name and number on the picker: the avatar select's own, where the camera left them (Jamie) */}

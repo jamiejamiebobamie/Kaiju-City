@@ -3070,7 +3070,7 @@ export const TILE_STATUSES_AND_ABILITY_DATA = [
 
     // PASSIVE ability data
     isTriggerPassiveImmediately: false,
-    wormholeMs: 6000, // the wormhole left behind: anyone can use it, both ways, until it closes
+    wormholeMs: 8000, // the wormhole left behind: anyone can use it, both ways, until it closes (8 s: Jamie, playtest 46; was 6)
     modifierVal: 0,
     fieldToModify: '',
     // - - - - - - - - - - -

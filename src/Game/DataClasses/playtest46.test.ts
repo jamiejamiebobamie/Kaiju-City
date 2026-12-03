@@ -81,4 +81,44 @@ describe('playtest 46', () => {
     expect(elementsOf(without.getGhostTeam().teammate)).toContain('bubble');
     expect(without.ghostGuardian).toBe(without.getGhostTeam().teammate);
   });
+
+  it('follow-up: the Aquarium Worker has Charm, Dispel and Ice, and is kept within 15 tiles of the player (not in the flood)', () => {
+    const gm = makeGame(LEVELS.aquarium);
+    for (let k = 0; k < 4000 && gm.cutscene; k++) gm.stepPieces();
+    const rival = gm.rivalPiece;
+    expect(elementsOf(rival)).toEqual(['wink', 'bubble', 'ice']);
+    const leash = gm.getAllyLeash(rival);
+    expect(leash && leash.radius).toBe(15.5);
+    const player = gm.getControlledPiece();
+    const far = gm.gameBoardManager.walkableTiles.find(tile => gm.getTilesApart(tile, player.getTileIndex()) > 16);
+    if (far) expect(gm.getIsInLeash(leash, far)).toBe(false);
+    gm.isShattered = true;
+    expect(gm.getAllyLeash(rival)).toBeUndefined();
+  });
+
+  it('follow-up: Punk Guy is pushed off his own open portal (its ends and the tiles round them), till it shuts', () => {
+    const gm = makeGame(LEVELS.rapidTransit);
+    for (let k = 0; k < 4000 && gm.cutscene; k++) gm.stepPieces();
+    const rival = gm.rivalPiece;
+    const board = gm.gameBoardManager;
+    const from = rival.getTileIndex();
+    const to = board.walkableTiles.find(tile => gm.getTilesApart(tile, from) > 4 && !board.getIsClosedTile(tile));
+    board.addWormhole(from, to, gm.accTime, 8000, rival.pieceIndex);
+    expect(gm.getPortalRepelTiles(rival).length).toBeGreaterThanOrEqual(9);
+    expect(gm.getIsInPortalRepel(rival)).toBe(true);
+    const way = gm.getPortalRepelPath(rival);
+    expect(way && way.length).toBeGreaterThan(0);
+    board.useWormhole(to, gm.accTime);
+    expect(gm.getPortalRepelTiles(rival)).toEqual([]);
+  });
+
+  it('follow-up: an ally teleporting lands at least 3 tiles from the player where it can; portals stay open 8 s', () => {
+    const gm = makeGame(LEVELS.peninsula);
+    for (let k = 0; k < 4000 && gm.cutscene; k++) gm.stepPieces();
+    const [player, teammate] = gm.getPieces();
+    const near = gm.gameBoardManager.getAdjacentTileIndices(player.getTileIndex()).find(tile => gm.gameBoardManager.getIsInBounds(tile));
+    const landing = gm.getAllyTeleportLanding(teammate, near);
+    expect(gm.getTilesApart(landing, player.getTileIndex())).toBeGreaterThanOrEqual(3);
+    expect(gm.settingsManager.getAbilityAndTileStatusData().isTeleportTile.wormholeMs).toBe(8000);
+  });
 });

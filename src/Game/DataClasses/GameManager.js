@@ -126,6 +126,14 @@ export const ALLY_LEASH = { minTiles: 5, defaultViewTiles: 10 };
 
 // the Lab fight's music comes in this far through the Agent's line before "Agents, assemble!!" (Jamie, playtest 46)
 export const SHOWDOWN_MUSIC = { leadShare: 0.75 };
+/*
+  An ally's Teleport and the player (Jamie, playtest 46: the portals they left were in the player's way, and the player
+  ran into them): an ally lands at least 'landTiles' from the player where it can, and doesn't teleport from within
+  'leaveTiles' of the player unless it's in danger. Preferences only: with nowhere else, it goes where it would have.
+*/
+export const ALLY_TELEPORT = { landTiles: 3, leaveTiles: 2 };
+// a rival's own portal round it, as a path's cost per tile (getPortalRepelTiles)
+export const PORTAL_REPEL = { cost: 6 };
 const HAZMAT_CREW_KEY = 'kaijuHazmatCrewSaid'; // (withHazmatCrewLines: said once)
 export const TELEPORT_ALERT = { nearTiles: 7, slowMs: 2400 }; // (an enemy's teleport: onTeleported. Jamie, playtest 45)
 
@@ -426,11 +434,13 @@ export class GameManager {
     // so they take a free tile beside others rather than walking through or onto them. off with spacing off.
     getCrowdCosts = (pieceIndex) => {
         const costs = new Map();
-        if (!getIsSpacing(this.level.isWalkingLevel ? 'walking' : 'battle')) return costs;
         const add = ({ i, j }, cost) => {
             const key = `${i} ${j}`;
             costs.set(key, Math.max(costs.get(key) || 0, cost));
         };
+        // (Punk Guy's own open portal and the tiles round it: costly, not closed, so he can still cross if it's his way out)
+        this.getPortalRepelTiles(this.gameBoardPiecesManager.getPiece(pieceIndex)).forEach(tile => add(tile, PORTAL_REPEL.cost));
+        if (!getIsSpacing(this.level.isWalkingLevel ? 'walking' : 'battle')) return costs;
         this.getPieces().forEach(piece => {
             if (piece.pieceIndex == pieceIndex || piece.isDead || !piece.isOnTiles || !piece.tileIndex) return;
             add(piece.tileIndex, CROWD_COST.standing);
@@ -439,6 +449,64 @@ export class GameManager {
         });
         return costs;
     }
+
+    /*
+        A rival kept off its own portal (level.rival.repelsOwnPortal: Punk Guy, Jamie, playtest 46): while a portal he opened
+        is open (8 s, or until someone goes through and it shuts), its two ends and the 8 tiles round each push him away.
+    */
+    getPortalRepelTiles = piece => {
+        if (!piece || piece != this.rivalPiece || !(this.level.rival && this.level.rival.repelsOwnPortal)) return [];
+        const board = this.gameBoardManager;
+        return board.getWormholes()
+            .filter(({ ownerIndex, from }) => ownerIndex == piece.pieceIndex && !!board.getLinkedTile(from))
+            .flatMap(({ from, to }) => [from, to])
+            .flatMap(end => [end, ...board.getAdjacentTileIndices(end).filter(board.getIsInBounds)]);
+    };
+    getIsInPortalRepel = piece => !!piece && !!piece.tileIndex && this.getPortalRepelTiles(piece).some(({ i, j }) => i == piece.tileIndex.i && j == piece.tileIndex.j);
+    // his way out of the ring: to the nearest tile outside it he may stand on (not the tracks while they're closed)
+    getPortalRepelPath = piece => {
+        const ring = this.getPortalRepelTiles(piece);
+        if (!ring.length || !this.getIsInPortalRepel(piece)) return undefined;
+        const board = this.gameBoardManager;
+        const inRing = new Set(ring.map(({ i, j }) => `${i} ${j}`));
+        const here = board.getCharXAndYFromTileIndex(piece.tileIndex);
+        const apart = tile => { const at = board.getCharXAndYFromTileIndex(tile); return Math.hypot(at.x - here.x, at.y - here.y); };
+        const outside = board.walkableTiles.filter(tile => !inRing.has(`${tile.i} ${tile.j}`) && !board.getIsClosedTile(tile) && piece.getIsAllowedTile(tile));
+        if (!outside.length) return undefined;
+        const goal = outside.reduce((best, tile) => apart(tile) < apart(best) ? tile : best);
+        return board.getPathFromTileToTile({ fromTile: piece.tileIndex, toTile: goal, pieceIndex: piece.pieceIndex });
+    };
+
+    // the player an ally's Teleport keeps clear of (ALLY_TELEPORT), or undefined for anyone else
+    getAllyTeleportPlayer = piece => {
+        if (!piece || !piece.isNpc || piece.isDead) return undefined;
+        if (piece.teamIndex != this.gameBoardPiecesManager.getPlayerTeamIndex()) return undefined;
+        const player = this.getControlledPiece();
+        return player && player != piece && !player.isDead && player.isOnTiles && player.getTileIndex() ? player : undefined;
+    };
+    getTilesApart = (a, b) => {
+        const board = this.gameBoardManager;
+        const at = board.getCharXAndYFromTileIndex(a), to = board.getCharXAndYFromTileIndex(b);
+        return Math.hypot(at.x - to.x, at.y - to.y) / (this.level.grid.colStep * this.level.grid.scale);
+    };
+    // an ally standing this close to the player holds its Teleport, unless it's in danger
+    getIsAllyTeleportHeld = (piece, isInDanger) => {
+        const player = this.getAllyTeleportPlayer(piece);
+        return !!player && !isInDanger && this.getTilesApart(piece.getTileIndex(), player.getTileIndex()) <= ALLY_TELEPORT.leaveTiles;
+    };
+    // where an ally lands: 'tile', or if that's too near the player, the nearest tile to it that isn't (in its leash, safe)
+    getAllyTeleportLanding = (piece, tile) => {
+        const player = this.getAllyTeleportPlayer(piece);
+        if (!player || !tile || this.getTilesApart(tile, player.getTileIndex()) >= ALLY_TELEPORT.landTiles) return tile;
+        const board = this.gameBoardManager;
+        const leash = this.getAllyLeash(piece);
+        const taken = new Set(this.getPieces().filter(other => !other.isDead && other.isOnTiles && other.tileIndex).map(({ tileIndex: { i, j } }) => `${i} ${j}`));
+        const options = board.walkableTiles.filter(each => this.getTilesApart(each, player.getTileIndex()) >= ALLY_TELEPORT.landTiles
+            && this.getIsInLeash(leash, each) && piece.getIsAllowedTile(each) && !board.getIsClosedTile(each) && !taken.has(`${each.i} ${each.j}`)
+            && !(board.tiles[each.i][each.j].getIsDmgTile(piece.getTeamIndex()) && board.tiles[each.i][each.j].getDmgAmt() > 0));
+        if (!options.length) return tile;
+        return options.reduce((best, each) => this.getTilesApart(each, tile) < this.getTilesApart(best, tile) ? each : best);
+    };
 
     getIsPowersOff = (piece = undefined) => {
         if (this.isRecruitsFighting && !this.cutscene && piece && piece.isRecruit) return false; // the Lab trap: the recruits hold the Agents off
@@ -770,7 +838,7 @@ export class GameManager {
         const far = this.gameBoardManager.walkableTiles.filter(tile => {
             const spot = this.gameBoardManager.getCharXAndYFromTileIndex(tile);
             return Math.hypot(spot.x - here.x, spot.y - here.y) > minRows * this.getGhostRowPx() && !this.gameBoardManager.getLinkedTile(tile)
-                && rival.getIsAllowedTile(tile);
+                && rival.getIsAllowedTile(tile) && this.getIsInLeash(this.getRivalLeash(rival), tile);
         });
         if (far.length) rival.walkToTile = far[Math.floor(Math.random() * far.length)];
     }
@@ -1869,6 +1937,10 @@ export class GameManager {
     updateAquariumFlood() {
         const flood = this.aquariumFlood;
         const rival = this.rivalPiece;
+        // the flood is over early once the player leaves the ground floor (up to the top floor: Jamie, playtest 46). Not in a
+        // scene, and only once it's begun (the scream's scene puts the team on the ground floor first)
+        const player = this.getControlledPiece();
+        if (!this.cutscene && player && !player.isDead && player.isOnTiles && player.getTileIndex() && this.getIsTopFloor(player.getTileIndex())) flood.endNow();
         const team = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex()).filter(piece => !piece.isDead && piece.isOnTiles);
         this.stepFloodWater();
         // wading: a step slower for each touch of the water, up to three, each wearing off after a second
@@ -2106,7 +2178,10 @@ export class GameManager {
             piece.lastHitBy = this.rivalPiece.pieceIndex;
             piece.decrementHealth(this.accTime, 1);
         });
-        if (ring.getIsSpent()) {
+        // (over early, too, once the player leaves the graveyard roof for hers: Jamie, playtest 46)
+        const player = this.getControlledPiece();
+        const isPlayerOff = !!player && !player.isDead && player.isOnTiles && !!player.getTileIndex() && this.getIsRivalGround(player.getTileIndex());
+        if (ring.getIsSpent() || (isPlayerOff && !this.cutscene)) {
             this.isGhostPhase = false;
             this.endGhostRing();
         }
@@ -3017,6 +3092,9 @@ export class GameManager {
     // most it reaches is what the play camera shows round the player at its usual zoom)
     getAllyLeash = piece => {
         if (this.cutscene || this.recruitScene || this.level.isWalkingLevel) return undefined; // (fights only)
+        // a rival on a leash of its own (level.rival.leashTiles: the Aquarium Worker, Jamie, playtest 46): so many tiles from
+        // the player, on any floor; not while the flood keeps her upstairs
+        if (piece && piece == this.rivalPiece) return this.getRivalLeash(piece);
         if (!piece || !piece.isNpc || piece.isDead || piece.isCharmed) return undefined;
         // (off the leash while holding a portal open for the player: updateShadowingTeammate)
         if ((piece.leashFreeUntil || 0) > this.accTime) return undefined;
@@ -3040,7 +3118,17 @@ export class GameManager {
         if (!leash || !tile) return true;
         const spot = this.gameBoardManager.getCharXAndYFromTileIndex(tile);
         const { x, y } = leash.center.charLocation;
-        return Math.hypot(spot.x - x, spot.y - y) <= leash.radius * leash.tilePx && this.getTeleportRegion(tile) == leash.region;
+        return Math.hypot(spot.x - x, spot.y - y) <= leash.radius * leash.tilePx && (leash.region === undefined || this.getTeleportRegion(tile) == leash.region);
+    };
+
+    getRivalLeash = piece => {
+        const leashTiles = this.level.rival && this.level.rival.leashTiles;
+        if (!leashTiles || !piece.isNpc || piece.isDead || piece.isCharmed || !piece.isOnTiles) return undefined;
+        if (this.isShattered || this.aquariumFlood) return undefined;
+        const player = this.controlledPiece && !this.controlledPiece.getIsDead() ? this.controlledPiece : this.gameBoardPiecesManager.getPlayerPiece();
+        if (!player || player.isDead || !player.isOnTiles || !player.getTileIndex()) return undefined;
+        // (15 tiles from the player's tile, not counting it: the radius out to the 15th tile's middle, and half a tile more)
+        return { center: player, radius: leashTiles + 0.5, region: undefined, tilePx: this.level.grid.colStep * this.level.grid.scale, isRival: true };
     };
 
     // a tile inside the leash, the nearest to 'tile' (an ally's Teleport landing), not the player's own
@@ -3091,7 +3179,7 @@ export class GameManager {
             const beside = over.map(tile => ({ tile, apart: Math.hypot(tile.i - rivalTile.i, tile.j - rivalTile.j) })).sort((a, b) => a.apart - b.apart).slice(0, 4);
             const { wormholeMs } = this.settingsManager.getAbilityAndTileStatusData().isTeleportTile;
             teammate.hasCrossedForPortal = 0;
-            teammate.leashFreeUntil = this.accTime + (wormholeMs || 6000);
+            teammate.leashFreeUntil = this.accTime + (wormholeMs || 8000);
             teammate.teleportTarget = beside[Math.floor(Math.random() * beside.length)].tile;
             teleport.useAbility({ accTime: this.accTime, piece: teammate, registerTimeout: this.gameManagerProxy.registerTimeout, updateTileWithAbilityStatus: this.gameManagerProxy.updateTileWithAbilityStatus });
             return;
@@ -4458,7 +4546,17 @@ export class GameManager {
             getIsWormholeTile: this.gameBoardManager.getIsWormholeTile,
             onTeleported: this.onTeleported,
             getCrowdCosts: this.getCrowdCosts,
+            getIsInPortalRepel: this.getIsInPortalRepel,
+            getIsAllyTeleportHeld: this.getIsAllyTeleportHeld,
+            getAllyTeleportLanding: this.getAllyTeleportLanding,
+            getPortalRepelPath: this.getPortalRepelPath,
             getIsOffLimitsTile: (pieceIndex, tileIndex) => {
+                // a leashed rival's safe spots and landings: inside its leash (playtest 46)
+                const leashed = this.gameBoardPiecesManager.getPiece(pieceIndex);
+                if (leashed && leashed == this.rivalPiece) {
+                    const leash = this.getRivalLeash(leashed);
+                    if (leash && !this.getIsInLeash(leash, tileIndex)) return true;
+                }
                 if (!this.catwalkAgent) return false;
                 const piece = this.gameBoardPiecesManager.getPiece(pieceIndex);
                 // the talker, held up there, can't escape down before his clones

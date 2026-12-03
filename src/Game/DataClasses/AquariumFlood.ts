@@ -93,6 +93,12 @@ export class AquariumFlood {
     this.nextGhostMs = AQUARIUM_FLOOD.ghostEveryMs * 0.5;
   }
 
+  // all of it over at once: no more pouring, the water gone (the player has left the ground floor: Jamie, playtest 46)
+  endNow() {
+    this.ms = Math.max(this.ms, AQUARIUM_FLOOD.floodMs);
+    this.water.clear();
+  }
+
   getIsPouring() {
     return this.ms < AQUARIUM_FLOOD.floodMs;
   }

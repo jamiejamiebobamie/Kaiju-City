@@ -6,7 +6,7 @@ import { getSciFiClass, SCI_FI_CLASSES } from "../DataClasses/sciFiClasses";
 import { getIsSkillOpen, OUT_OF_PLAY_POWERS } from "../DataClasses/Avatars";
 import { PIECES_INFO } from "Utils/gameState";
 import { getHasTamagotchiIntroduced, holdTamagotchi, markTamagotchiIntroduced, Tamagotchi } from "./Tamagotchi";
-import { AvatarBio } from "./AvatarBio";
+import { AgentSays, AvatarBio } from "./AvatarBio";
 import { ClassBattle } from "./ClassBattle";
 import { CrtScreen, ScaleToFit } from "Components/CrtPower";
 import { playSfx } from "Utils/sfx";
@@ -1824,7 +1824,11 @@ export const AbilityPicker = ({
   isTeammate = undefined, // (no longer shown: there's always a teammate now)
   setIsTeammate = undefined,
   recommended = [], // the powers suggested for the fight ahead (Jamie, playtest 34): "Recommended" on their details
-  isTouch = false // a touch screen's (mobile step 2): no side monitor, so no Stompy: the pendants are live at once
+  isTouch = false, // a touch screen's (mobile step 2): no side monitor, so no Stompy: the pendants are live at once
+  // the first picker on a desktop (Jamie, playtest 46: less to take in at first): the side monitor shows the Agent saying
+  // "Pick three abilities." (then "You're ready to go."), a power's details on hover, and no Stompy and no class preview;
+  // those are the walking Lab's picker's
+  isAgentScreen = false
 }) => {
   const { settingsManager, selectedAvatar } = useContext(GlobalSettingsContext);
   const [hovered, setHovered] = useState(undefined); // the index of the hovered (or key-chosen) pendant
@@ -2028,10 +2032,10 @@ export const AbilityPicker = ({
     if (pickedAbilities.length > 0) markTamagotchiIntroduced();
     return getHasTamagotchiIntroduced();
   });
-  const isPendantsLive = isTouch || wasIntroduced || pendantFlash > 0;
+  const isPendantsLive = isTouch || isAgentScreen || wasIntroduced || pendantFlash > 0;
   // (a touch screen's: the unpicked pendants blink round clockwise as the Agent's panel says "Pick 3 abilities.", as the
   // picker opens and whenever it's said again. Jamie, playtest 45)
-  const isAskingForThree = isTouch && pickedAbilities.length < 3;
+  const isAskingForThree = (isTouch || isAgentScreen) && pickedAbilities.length < 3;
   useEffect(() => {
     if (!isAskingForThree) return;
     const timer = setTimeout(() => setPendantFlash(count => count + 1), 600);
@@ -2080,14 +2084,23 @@ export const AbilityPicker = ({
     const timeout = setTimeout(() => setIsTamaHeld(false), MINI_TIMING.onAtMs + TAMA_FIRST_MS);
     return () => clearTimeout(timeout);
   }, []);
-  const isTamaShowing = !isClassReview && (isTamaHeld || (hovered === undefined && !playerClass));
+  const isTamaShowing = !isAgentScreen && !isClassReview && (isTamaHeld || (hovered === undefined && !playerClass));
   // Stompy waits, his clock and his happiness with it, while he can't be seen (a power's details or the class on the
   // screen instead): Jamie, playtest 35, back from reading to find Stompy Gen 2
   useEffect(() => {
     holdTamagotchi(!isTamaShowing, "unseen");
     return () => holdTamagotchi(false, "unseen");
   }, [isTamaShowing]);
-  const sideScreen = (
+  const sideScreen = isAgentScreen ? (
+    <>
+            <ClassLayer style={{ opacity: hovered === undefined ? 1 : 0, transitionDelay: hovered === undefined ? `${CROSSFADE.holdMs}ms` : "0ms" }}>
+              <AgentSays line={pickedAbilities.length >= PICK_COUNT ? "You're ready to go." : "Pick three abilities."} />
+            </ClassLayer>
+            <CrossFade id={hovered === undefined ? "none" : `power-${hovered}`} restIds={["none"]}>
+              {hovered === undefined ? null : <Info $isClass={false}>{getInfo()}</Info>}
+            </CrossFade>
+    </>
+  ) : (
     <>
             {/* the tamagotchi stays on (its own state), faded in and out as the rest crossfades (Jamie, playtest 29) */}
             <ClassLayer style={{ opacity: isTamaShowing ? 1 : 0, transitionDelay: isTamaShowing ? `${CROSSFADE.holdMs}ms` : "0ms", pointerEvents: isTamaShowing ? undefined : "none" }}>

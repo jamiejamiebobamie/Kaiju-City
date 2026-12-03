@@ -102,8 +102,6 @@ const Bio = styled.div`
   top left pointing up and right, at him. Always there while nothing's hovered.
 */
 const AGENT_CALL = { line: "Welcome, recruit.\nWho are you?" }; // (Jamie's words, playtest 29: two lines)
-// (its longest line: the balloon's words are sized so it fits)
-const AGENT_LONGEST_LINE = AGENT_CALL.line.split("\n").reduce((longest, part) => part.length > longest.length ? part : longest, "");
 // (Jamie, playtest 28) he walks out of the shadows into a light from above, then his balloon pops in and types out;
 // the feed is unstable (grain, rolling bars, now and then a tear). The walk-in plays once a visit; back to him after
 // a hover, he's simply there (a quick fade)
@@ -387,12 +385,15 @@ const AgentBalloon = styled.div`
 
 // 'startDelayMs': how long till the side screen is on (it waits for its wires): his walk-in and words start then, so
 // they're seen (Jamie, playtest 29: they were over before the screen came on)
-const AgentCall = ({ startDelayMs = 0 }) => {
-  const [isQuick] = useState(isAgentIntroDone);
+// 'line': his words ("Welcome, recruit..." on the avatar select). Another line ('isIntro' false: the first picker's "Pick
+// three abilities." Jamie, playtest 46) is typed out each time it changes, with him already there (no walk-in)
+const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true }) => {
+  const [isQuick] = useState(isAgentIntroDone || !isIntro);
   const [isStarted, setIsStarted] = useState(isQuick || startDelayMs <= 0);
   const [isBalloonUp, setIsBalloonUp] = useState(isQuick);
-  const [typed, setTyped] = useState(isQuick ? AGENT_CALL.line.length : 0);
-  useEffect(() => { if (isStarted) shownListeners.forEach(listener => listener()); }, [isStarted]);
+  const [typed, setTyped] = useState(isQuick && isIntro ? line.length : 0);
+  const longestLine = line.split("\n").reduce((longest, part) => part.length > longest.length ? part : longest, "");
+  useEffect(() => { if (isStarted && isIntro) shownListeners.forEach(listener => listener()); }, [isStarted]);
   // his words' size: as designed, or smaller so the longest line fits the balloon's width (less its padding)
   const balloonRef = useRef(null);
   const measureRef = useRef(null);
@@ -415,6 +416,13 @@ const AgentCall = ({ startDelayMs = 0 }) => {
     return () => observer.disconnect();
   }, [isBalloonUp]);
   const fitRef = useRef(1);
+  // (another line: typed out afresh, each time it changes)
+  useEffect(() => {
+    if (isIntro) return;
+    setTyped(0);
+    const timeouts = [...line].map((char, k) => setTimeout(() => { setTyped(k + 1); if (k % 2 == 0 && char.trim()) playSfx("blip-agent-one", { gain: 0.6 }); }, 250 + k * AGENT_TIMING.typeMs));
+    return () => timeouts.forEach(clearTimeout);
+  }, [line]);
   useEffect(() => {
     if (isQuick) return;
     const at = Math.max(0, startDelayMs);
@@ -434,12 +442,15 @@ const AgentCall = ({ startDelayMs = 0 }) => {
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{AGENT_LONGEST_LINE}</MeasureLine>{[...AGENT_CALL.line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...line.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>
   );
 };
+
+// the Agent on the side screen, saying 'line' (the first picker's, on a desktop: Jamie, playtest 46)
+export const AgentSays = ({ line }) => <AgentCall line={line} isIntro={false} />;
 
 // 'avatar': the one hovered ("guy" or "girl"), or none
 export const AvatarBio = ({ avatar, agentDelayMs = 0 }) => {

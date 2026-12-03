@@ -1273,7 +1273,7 @@ describe('Charm', () => {
   });
 
   it('the Mermaid fights with Teleport, Bubble and Charm', () => {
-    expect(LEVELS.aquarium.rival.abilities).toEqual(['glass', 'bubble', 'wink']);
+    expect(LEVELS.aquarium.rival.abilities).toEqual(['wink', 'bubble', 'ice']); // (Charm, Dispel, Ice: playtest 46)
     expect(makeFight().rival.abilities.length).toBe(3);
   });
 });

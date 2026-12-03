@@ -673,6 +673,8 @@ export class GameBoardPieceBase {
         // an ally on a leash lands inside it (Jamie, 2026-11-25: no teleporting off to fight out of sight)
         const leash = this.isNpc && this.gameManagerProxy.getAllyLeash(this);
         if (leash && pickedTileIndex && !this.gameManagerProxy.getIsInLeash(leash, pickedTileIndex)) pickedTileIndex = this.gameManagerProxy.getLeashTile(leash, pickedTileIndex);
+        // (and not right by the player, where its portal would be in their way: Jamie, playtest 46)
+        if (this.isNpc && !this.teleportTarget && pickedTileIndex) pickedTileIndex = this.gameManagerProxy.getAllyTeleportLanding(this, pickedTileIndex);
         this.teleportTarget = undefined;
         const teleportTileIndex = this.getIsAllowedTile(pickedTileIndex) ? pickedTileIndex : undefined;
         if (!teleportTileIndex) this.shouldTeleport = false; // nowhere it may go: the Teleport is spent
@@ -764,7 +766,12 @@ export class GameBoardPieceBase {
 
         // use abilities
         const isPowersOff = this.gameManagerProxy.getIsPowersOff(this);
+        // (no ivy by his own portal: it carpeted the way through for anyone following. Jamie, playtest 46)
+        const isIvyHeld = this.gameManagerProxy.getIsInPortalRepel(this);
         this.abilities.forEach(a => {
+            if (isIvyHeld && a.gameBoardPieceAbilityData.element == 'wood') return;
+            // (an ally by the player holds its Teleport, unless in danger: its portal would be in the player's way)
+            if (a.gameBoardPieceAbilityData.element == 'glass' && this.gameManagerProxy.getIsAllyTeleportHeld(this, isInDanger)) return;
             if (!isPowersOff && !hasUsedOneAbility && !a.getIsOnCooldown(accTime, this.isNpc) && this.getIsCostAffordable(a)) {
                 const type = a.getType();
                 const desiredAIRange = a.getDesiredAIRange();
@@ -817,7 +824,12 @@ export class GameBoardPieceBase {
         const isEnemyTooFar = moveToTilesToEnemy.length > idealDistance + this.enemyDistanceBias || isOutOfReach;
         const isEnemyTooClose = moveToTilesToEnemy.length < idealDistance;
 
-        if (isEnemyTooFar) {
+        // (on or round his own open portal: off it, unless someone's too close, when getting away comes first. Jamie,
+        // playtest 46. The tracks' rule, before all this, comes first too)
+        const repelPath = isEnemyTooClose ? undefined : this.gameManagerProxy.getPortalRepelPath(this);
+        if (repelPath && repelPath.length) {
+            this.moveToTiles = this.getSpacedPath(repelPath);
+        } else if (isEnemyTooFar) {
             // move closer to enemy
             this.setMoveToTilesGivenIdealDistanceFromEnemy(moveToTilesToEnemy, isOutOfReach ? Math.min(idealDistance, attackReach) : idealDistance);
         } else if (isEnemyTooClose) {
@@ -867,7 +879,9 @@ export class GameBoardPieceBase {
         if (!leash) return;
         if (!this.gameManagerProxy.getIsInLeash(leash, this.tileIndex)) {
             const path = this.gameManagerProxy.getPathFromTileToTile({ fromTile: this.tileIndex, toTile: leash.center.getTileIndex(), pieceIndex: this.pieceIndex }) || [];
-            this.moveToTiles = this.getSpacedPath(path.slice(0, Math.max(path.length - 1, 0)));
+            // (a rival only back inside it, not up to the player: playtest 46)
+            const backIn = leash.isRival ? path.findIndex(tile => this.gameManagerProxy.getIsInLeash(leash, tile)) : -1;
+            this.moveToTiles = this.getSpacedPath(backIn >= 0 ? path.slice(0, backIn + 1) : path.slice(0, Math.max(path.length - 1, 0)));
             return;
         }
         const out = this.moveToTiles.findIndex(tile => !this.gameManagerProxy.getIsInLeash(leash, tile));
