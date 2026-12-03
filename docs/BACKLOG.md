@@ -10,31 +10,31 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 - New items can go anywhere. Claude will sort them into place and ask about anything unclear.
 - Once Jamie marks an item done, Claude moves it to [DONE.md](DONE.md), into its section there (newest at the top).
 
-Last updated: 2026-11-28.
+Last updated: 2026-12-03.
 
 ---
 
 ## Tools (dev only)
 
-Start the dev server with `npm run dev`, then open the address in the browser (`localhost:5173`). None of these are in the built game.
+Start the dev server with `npm run dev`, then open the address in the browser (`localhost:5173`). None of these are in the built game. Ordered by what's still open; tools with nothing open are at the bottom.
 
-| Tool | Where | What it's for, and how |
-|---|---|---|
-| Level editor | `/level-editor` | Lay out a level's tiles, links and scene pieces. Pick a level, paint or erase tiles, save into the game's files. |
-| Dialogue viewer | `/dialogue` | Every line of the story in play order. Read, edit and tag lines; edits save to the dialogue file. |
-| Class review | `/classes` | Name each power combo's class: cycle the combos, pick from the name options, confirm; progress saves. |
-| Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. |
-| Icon tool | `/icon` | Make the browser tab and app icons, and save them into the game. |
-| Sound review | `/sounds` | Hear every sound effect; mark each Approve, Redo (with a note) or Cut. Verdicts save to soundReview.json. |
-| Music review | `/music` | Hear every theme in each style (8-bit, not 8-bit, 80s synthwave); mark each, and pick the style the game uses ("Use"). |
-| Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. |
-| Press-key effects | `/?press=mix` | On the start screen: the "[Press any key]" effects side by side. |
-| Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath and more. F2 hides or shows it. |
-| Sound (dev) panel | `/game`, bottom left | The music style for every theme, music or effects off, each sound's volume for this scene. |
-| Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. |
-| Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). |
-| Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. |
-
+| Tool | Where | What it's for, and how | For what's still open |
+|---|---|---|---|
+| Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | Every playtest checklist (46, 45, 44, 43, 42, 41) |
+| Monitor (dev) panel | `/game`, top right ("◀ to the left" moves it) | The monitor's proportions: the inner border, the buttons' and ticker's tabs, the siren's size, place and color. Save writes monitorLook.json. | Monitor mock-ups (MEDIUM 1), the speaker tabs and hologram sphere (feature/monitor-edge) |
+| Sound (dev) panel | `/game`, bottom left | The music style for every theme, music or effects off, each sound's volume for this scene, a verdict on what's playing. | Sound checks (LOW 2), playtest 46's sounds and music |
+| Music review | `/music` | Hear every theme in each style (8-bit, not 8-bit, 80s synthwave, Noir); mark each, and pick the style the game uses ("Use"). | Synthwave listen (MEDIUM 5), the title's Noir take and the radar's dance take (playtest 46) |
+| Sound review | `/sounds` | Hear every sound effect (the recordings too); mark each Approve, Redo (with a note) or Cut. Verdicts save to soundReview.json. | Playtest 46's recorded sounds (Kaiju roars and death, screams, siren, sonar, the crossing bell) |
+| Dialogue viewer | `/dialogue` | Every line of the story in play order. Read, edit and tag lines; edits save to the dialogue file. | Review the dialogue polish (Other open lists); the Hazmat crew lines and "No point in going there..." (playtest 46) |
+| Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile layout (MEDIUM 2), iPad test (MEDIUM 6) |
+| Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile layout (MEDIUM 2), iPad test (MEDIUM 6) |
+| Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad test (MEDIUM 6) |
+| Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom check (MEDIUM 4), the landing's iris (playtest 46) |
+| Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room (HIGH 3), the window's little monitor (LOW 8) |
+| Icon tool | `/icon` | Make the browser tab and app icons, and save them into the game. | Tab icon, waiting on your tick (MEDIUM 3) |
+| Level editor | `/level-editor` | Lay out a level's tiles, links and scene pieces. Pick a level, paint or erase tiles, save into the game's files. | (none open) |
+| Class review | `/classes` | Name each power combo's class: cycle the combos, pick from the name options, confirm; progress saves. | (none open) |
+| Press-key effects | `/?press=mix` | On the start screen: the "[Press any key]" effects side by side. | (none open) |
 ---
 
 ## Backlog
@@ -47,7 +47,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 4. Playtest 42's bugs (below): built, please check.
 5. Playtest 43 (below): built, please check.
 6. Playtest 44 (below): built, please check.
-7. Playtest 45 (below): being built, in cost order.
+7. Playtest 45 (below): built, please check (item 21 needs your repro).
+8. Playtest 46 (below): built, please check.
 
 ### MEDIUM
 1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
@@ -76,14 +77,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    - controls: a virtual joystick on the left and three ability buttons on the right, all clear "Liquid Glass";
    - framing: the apartment only during the landing zoom, then a tighter game frame without the monitor and side elements, and no drink mechanic.
    > Claude (2026-11-28): agreed with Jamie and started on `feature/mobile`. Four steps: (1) touch mode, full-screen game and the touch HUD; (2) the screens before a level; (3) the placement tool and per-device tuning (playWindow.json needs a section per device); (4) polish. **Step 1 built, please check** (on your phone: run `npm run dev -- --host` and open the Network address it prints; or on the PC add `?device=phone` to the address, or pick Device in the touch menu):
-   - [x] A phone held upright shows "Turn your phone sideways to play".
-   - [x] In a level (fight, walk or radio call): no room, no monitor casing; the game fills the screen.
-   - [x] The joystick (left) walks in 8 directions; letting go stops.
-   - [x] The three power buttons fire 1, 2, 3; their cooldown is a dark wedge sweeping away; the bead on the rim lights when ready.
-   - [x] Health capsules; passive dots, dim until they work, with their smoke rising.
-   - [x] The objective runs across the top every 7 s (tune `TICKER` in Touch/touchLayouts.js).
-   - [x] The menu button (top left) pauses; Resume, Controls, volume, Quit.
-   - [x] Dialogue: the panel on the right; the scene pushed left beside it, same size; tap the panel or Continue.
+   - (Step 1's checks, all ticked: moved to DONE.md, 2026-12-03.)
    > Claude (2026-11-28): Jamie's iPhone playtest of step 1 is built; everything to check is in the **Mobile feature checklist** below, which grows with each step. Jamie playtests once all steps are done.
    - Known for later steps: the screens before a level (start, avatar select, picker, vat) still show the monitor; the whole-scene shots in cutscenes leave black at the side (a phone is wider than the scenes); the camera can put the player near the joystick.
 3. Tab icon (favicon):
@@ -105,10 +99,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    - Measured: as loud as the other styles, no clipping. In the game the Sound (dev) panel's Style has "all 80s synthwave" too.
    - [ ] Listen to each at /music; Approve, Redo (say what to change) or Cut, as before. If one should stay 8-bit or "not 8-bit", pick it under "Use".
 6. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
-7. **Backlog clean-up** (Jamie, 2026-12-01; priority to confirm):
+7. **Backlog clean-up** (Jamie, 2026-12-01; MEDIUM):
    - remove the items that are done (into DONE.md, as usual);
    - move a tool tied only to done items to the bottom of the Tools table;
    - add a column to the Tools table showing which remaining items each tool is for, naming the feature.
+   > Claude (2026-12-03): done, please check. Only ticked boxes moved (mobile step 1's eight, and the sound system's three): everything else is built but waiting on your check, so it stays. The Tools table has the new column, ordered by what's still open; the Level editor, Class review and Press-key effects have nothing open and sit at the bottom. The Monitor (dev) panel was missing from it and is in now.
 
 
 ### LOW (Jamie's order, before merging to master)
@@ -119,9 +114,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Claude: done: removed from Shelved. Noted: a small, clean save that the app reads reliably, and unlocks designed to add to single player and multiplayer without taking away from either. We'll discuss the design before building it.
 2. Sound system: 42 proposed effects waiting on Jamie's review. The volume buttons and bars exist for it (`VOLUME_LEVEL` in PlayWindow.jsx).
    > Claude (2026-11-25): built for your review at **/sounds** (dev server): 94 sounds, all made in code (no files). The landing's and the shelved final battle's are left out, and so is music. Each has where it plays, a Play button, Approve / Redo / Cut and a note; your verdicts save to `src/Game/ReactComponents/SoundReview/soundReview.json`. Nothing plays in the game yet.
-   - [x] Jamie: go through /sounds, Approve / Redo / Cut each. (2026-11-26: all 94 approved)
-   - [x] Claude: put the approved sounds in the game. (2026-11-26: done, low priority as you said; checks below)
-   - [x] Jamie: music (landing theme, level loops, boss theme, credits): made in code like these, from a library, or by a composer? (2026-11-26: made in code, some 8-bit, some not; a /music tool like /sounds)
+   - (The review, putting the sounds in and the music question, all ticked: moved to DONE.md, 2026-12-03.)
    - **Music: the proposed themes, held for your confirmation (2026-11-26).** Strike any, add any, and say 8-bit or not where you have a view. Each is an original loop; the place it plays is in brackets.
      - Character themes (each shared with that area's walking level, as you said):
        - [ ] 1. **Sleazy Agent**: slinky and creeping, swung walking bass, sly sliding lead. (The Street walk; a ~4 s sting of it whenever an Agent shows: the Lab showdown, the Agents dropping in, the radio calls.)
@@ -281,11 +274,19 @@ Status: `[b]` built (please check), `[x]` checked by you. Numbers are the list's
 ### Aquarium, Rooftop and portraits
 - [b] 17. The Aquarium's tank animation is gone. In its place, **what's in the tanks wavers** as through water and glass (the character select's ripple), cut to traced outlines (desktop only). If it reaches past the glass, an image marking the tanks' pixels would sharpen it.
 - [b] 16. **Rooftop sea**: surf rolls in and breaks along the beach, the far waves twinkle, and the wind's drift stays over both.
-- [ ] 19. **Hazmat Worker's portrait**: the gaps between his hands and body are clear; **the armpits are still to do**.
-  > Claude: in the picture the suit's white runs straight into the arms there, so I couldn't find the gap's edges from the pixels (an automatic try cut blocky holes, and isn't used). Could you mark the area (a screenshot with it circled, or the PNG with it erased)?
+- [b] 19. **Hazmat Worker's portrait**: rebuilt from your fix ([marked](images/hazmat-portrait-armpits.png), [your fix](images/hazmat-portrait-armpits-FIX.png)): the armpits and the gaps by his hands are clear, and so is the background now (only his body is opaque; the dialogue panel's dark green shows behind him). Check him in the dialogue panel and on the Lab computer's files.
 
 ### Answered here
 - [b] 34. **Kaiju roars**: once each, the first time a Kaiju is on your screen, 2 tiles into the shot (was: as it stepped onto the Peninsula, on screen or not). Not your own Kaiju in the final fight.
+
+### Follow-ups (2026-12-03, 2bdb255)
+- [b] **Aquarium Worker's fight**: her powers are Charm, Dispel and Ice (no Teleport). She stays within 15 tiles of you: her paths stop at that edge, she picks her escape and roam spots inside it, and if she's outside she walks back only to its edge. Not during the flood. (Her roaming is unchanged, to see what the leash does first.)
+- [b] **Aquarium flood**: it ends as soon as you go up to the top floor (the water stops and clears, and she comes back down and can be hurt).
+- [b] **Rooftop ghost phase**: it ends as soon as you step onto her roof (the left building) from the graveyard roof.
+- [b] **Punk Guy's fight**: while his own portal is open, its two ends and the 8 tiles round each push him off. Fleeing someone too close and getting off the tracks for a train always come first. He drops no ivy while he's in that ring. It ends with the portal (8 s, or as soon as someone follows him through).
+- [b] **Portals** stay open 8 s (was 6).
+- [b] **Allies' teleports** (the Peninsula fights especially): they land at least 3 tiles from you where they can, and don't teleport while within 2 tiles of you unless they're in danger, so their portals aren't underfoot. With nowhere else to go, they go where they would have.
+- [b] **Desktop setup picker**: the side monitor shows the Agent saying "Pick three abilities." (written out, as on the other screens), then "You're ready to go." once three are picked; hovering a power shows its details there. No Stompy and no class preview: those are the walking Lab's picker's. His "SMITH" label shows on his balloon (desktop), and on mobile his name shows on his panel and on the avatar select's screen.
 
 ---
 
