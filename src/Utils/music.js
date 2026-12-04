@@ -542,6 +542,22 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
 // - - - a playing theme - - -
 
 const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
+
+/*
+  The mixer (dev, /music: Jamie, 2026-12-03, to pick the parts of the title's cyber take to keep): 'muted' holds the
+  layers turned off (getEventLayer's names), 'loop' a range of bars, [from, to] counted from 1, played over and over.
+  Read as the music plays, so a change is heard within a beat. Empty in the game.
+*/
+export const MUSIC_MIXER = { muted: new Set(), loop: undefined };
+const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms" };
+export const getEventLayer = event => event.part == "drums" ? `drums:${DRUM_LAYERS[event.drum] || event.drum}` : event.part == "harmony" ? `harmony:${event.pattern || "chords"}` : event.part;
+// the layers a theme has (in a style), in the order they're listed, and whether it has a roar
+export const getThemeLayers = (id, style) => {
+  const theme = getStyledTheme(THEMES[id], style);
+  const { events } = compileTheme(theme, { style });
+  const layers = [...new Set(events.flat().map(getEventLayer))];
+  return (theme.roarSteps || []).length ? [...layers, "roar"] : layers;
+};
 const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
 class ThemePlayer {
@@ -649,10 +665,15 @@ class ThemePlayer {
       const swing = this.step % 4 == 2 ? (theme.swing || 0) * stepSeconds : 0;
       const at = this.nextTime + swing;
       // (a Kaiju's roar, in the music: 'roarSteps', noir's title. Jamie, playtest 46)
-      if ((theme.roarSteps || []).includes(this.step)) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
+      // (the mixer's loop: back to its first bar once past its last, or straight there from outside it)
+      const loop = MUSIC_MIXER.loop;
+      if (loop && this.sections.length == 1 && (this.step < (loop[0] - 1) * 16 || this.step >= Math.min(loop[1] * 16, section.length))) this.step = Math.min((loop[0] - 1) * 16, section.length - 1);
+      this.position = { bar: Math.floor(this.step / 16) + 1, bars: Math.ceil(section.length / 16), at };
+      if ((theme.roarSteps || []).includes(this.step) && !MUSIC_MIXER.muted.has("roar")) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
       section.events[this.step].forEach(event => {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
+        if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;
         if (event.part == "drums") return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent);
         const harmonyStyle = event.pattern || (event.layer == "intense" ? theme.intense.harmony : theme.harmony);
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
@@ -799,6 +820,11 @@ export const refreshMusicStyle = () => {
   playMusic(player.id, { ...options, style: undefined, intensity: player.intensity, fadeSeconds: 0.4 });
 };
 export const getCurrentMusic = () => (current ? current.player.id : undefined);
+// the bar playing now, of how many (the mixer's counter): { bar, bars }
+export const getMusicPosition = () => {
+  const position = current && current.player.position;
+  return position ? { bar: position.bar, bars: position.bars } : undefined;
+};
 
 // the tense layer: 0 calm, 1 tense (the ghost rings, the flood, the door near)
 export const setMusicIntensity = intensity => {

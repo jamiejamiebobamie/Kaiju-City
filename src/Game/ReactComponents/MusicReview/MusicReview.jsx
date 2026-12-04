@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { THEMES } from "Utils/musicThemes";
-import { getCurrentMusic, playMusicSting, previewMusic, setMusicIntensity, stopMusic } from "Utils/music";
+import { MUSIC_MIXER, getCurrentMusic, getMusicPosition, getThemeLayers, playMusicSting, previewMusic, setMusicIntensity, stopMusic } from "Utils/music";
 import { AUDIO_LEVEL, setAudioVolume } from "Utils/audio";
 import SAVED from "./musicReview.json";
 
@@ -21,6 +21,39 @@ const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label
 // (cyber only for a theme with its own take: the title's. Jamie, playtest 47)
 const getThemeStyles = theme => STYLES.filter(({ id }) => id != "cyber" || theme.cyber);
 const getStyleLabel = id => (STYLES.find(style => style.id == id) || STYLES[0]).label.toLowerCase();
+
+/*
+  The mixer (Jamie, 2026-12-03): while a theme plays, each of its layers on or off, and a range of bars to loop, to hear
+  which parts to keep (the title's cyber take first). Heard live; the summary line is what to tell Claude.
+*/
+const LAYER_NAMES = {
+  lead: "Lead (the tune)", counter: "Counter-melody", bass: "Bass",
+  "harmony:arp16": "Bells, fast run (16ths)", "harmony:arp8": "Arpeggio (8ths)", "harmony:stabs": "Stabs (short chords)",
+  "harmony:pad": "Pad", "harmony:underPad": "Under-pad", "harmony:strings": "Strings", "harmony:chords": "Chords",
+  "drums:kick": "Kick", "drums:snare": "Snare", "drums:hats": "Hi-hats", "drums:gamelan": "Gamelan hits (drum kit)",
+  "drums:crash": "Crash", "drums:toms": "Toms", roar: "Kaiju roar"
+};
+const getLayerName = layer => LAYER_NAMES[layer] || layer;
+const LAYER_ORDER = Object.keys(LAYER_NAMES);
+const sortLayers = layers => [...layers].sort((a, b) => (LAYER_ORDER.indexOf(a) + 1 || 99) - (LAYER_ORDER.indexOf(b) + 1 || 99));
+const Mixer = styled.div`
+  flex-basis: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: #18222c;
+  border: 1px solid #2f6f9f;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+const NumberInput = styled.input`
+  width: 48px;
+  background: #0c1014;
+  color: #d8e0e8;
+  border: 1px solid #3a4652;
+  border-radius: 4px;
+  padding: 3px;
+`;
 
 const Page = styled.div`
   height: 100vh;
@@ -115,6 +148,29 @@ export const MusicReview = () => {
   const [playing, setPlaying] = useState(undefined); // { id, style, isLight, isTense }
   const [status, setStatus] = useState("");
   const saveTimer = useRef(undefined);
+  const [muted, setMuted] = useState(() => new Set(MUSIC_MIXER.muted));
+  const [loop, setLoop] = useState({ isOn: false, from: 1, to: 4 });
+  const [position, setPosition] = useState(undefined);
+  useEffect(() => {
+    MUSIC_MIXER.muted = muted;
+  }, [muted]);
+  useEffect(() => {
+    MUSIC_MIXER.loop = loop.isOn ? [Math.max(1, Math.min(loop.from, loop.to)), Math.max(loop.from, loop.to)] : undefined;
+  }, [loop]);
+  useEffect(() => {
+    const timer = setInterval(() => setPosition(getMusicPosition()), 100);
+    return () => {
+      clearInterval(timer);
+      MUSIC_MIXER.muted = new Set();
+      MUSIC_MIXER.loop = undefined;
+    };
+  }, []);
+  const toggleLayer = layer => setMuted(old => {
+    const next = new Set(old);
+    if (next.has(layer)) next.delete(layer);
+    else next.add(layer);
+    return next;
+  });
 
   useEffect(() => { setAudioVolume(volume); }, [volume]);
   useEffect(() => () => stopMusic(0.2), []);
@@ -161,6 +217,33 @@ export const MusicReview = () => {
         <Button onClick={stop}>■ Stop</Button>
         <Muted>{playing ? `Playing: ${THEMES[playing.id].name} (${getStyleLabel(playing.style)}${playing.isLight ? ", light" : ""}${playing.isTense ? ", tense" : ""})` : ""}</Muted>
         <Muted>{status}</Muted>
+      {playing && (() => {
+        const layers = sortLayers(getThemeLayers(playing.id, playing.style));
+        const off = layers.filter(layer => muted.has(layer));
+        return (
+          <Mixer>
+            <Muted>
+              Mixer: {THEMES[playing.id].name} ({getStyleLabel(playing.style)}){position ? ` · bar ${position.bar} of ${position.bars}` : ""}. Click a layer to turn it off or on.
+            </Muted>
+            <Buttons>
+              {layers.map(layer => (
+                <Button key={layer} $isOn={!muted.has(layer)} onClick={() => toggleLayer(layer)}>{muted.has(layer) ? "✕ " : "✓ "}{getLayerName(layer)}</Button>
+              ))}
+              <Button onClick={() => setMuted(new Set())}>All on</Button>
+              <Button onClick={() => setMuted(new Set(layers))}>All off</Button>
+            </Buttons>
+            <Buttons style={{ alignItems: "center" }}>
+              <label style={{ fontSize: 14 }}><input type="checkbox" checked={loop.isOn} onChange={event => setLoop({ ...loop, isOn: event.target.checked })} /> Loop bars</label>
+              <NumberInput type="number" min={1} max={position ? position.bars : 64} value={loop.from} onChange={event => setLoop({ ...loop, from: Number(event.target.value) || 1 })} />
+              <Muted>to</Muted>
+              <NumberInput type="number" min={1} max={position ? position.bars : 64} value={loop.to} onChange={event => setLoop({ ...loop, to: Number(event.target.value) || 1 })} />
+            </Buttons>
+            <Muted style={{ userSelect: "all" }}>
+              To tell Claude: {THEMES[playing.id].name}, {getStyleLabel(playing.style)}; off: {off.length ? off.map(getLayerName).join(", ") : "none"}{loop.isOn ? `; looping bars ${Math.min(loop.from, loop.to)}–${Math.max(loop.from, loop.to)}` : ""}
+            </Muted>
+          </Mixer>
+        );
+      })()}
       </Top>
       <Context style={{ maxWidth: 950, marginTop: 12 }}>
         Each theme loops until you press another or Stop. Every theme plays in all three styles (80s synthwave, the game's

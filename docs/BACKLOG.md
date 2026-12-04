@@ -426,6 +426,10 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
+### Title music: pick the parts (2026-12-03)
+> Jamie: likes parts of the cyber title take, not the Pokémon / Game Boy-sounding part (thinks it's the lead; the bells are cool). Claude: built a **mixer on /music**: play the title's "Cyber", then turn each layer off or on (lead, bells, stabs, bass, kick, snare, hats, gamelan hits, crash, toms, roar) and loop a range of bars; it's heard live. Copy the "To tell Claude" line under it and paste it here or in chat, plus what you like or don't in what's left, and the take gets reworked from that.
+- [ ] Listen with the mixer and send the "To tell Claude" line.
+
 ### Playtest 47 (2026-12-03, desktop Chrome): all built, please check (Review checklist, tagged `47`)
 > Claude: two notes. (13) The alert's license is CC BY-NC 4.0: non-commercial use only, with credit; fine for a free portfolio game, but it would have to go if the game were ever sold. (12) "The fire siren doesn't work": I took it out of the radio calls only; the Peninsula fights still have it. Say if it should go from the fights too.
 > Jamie (2026-12-03): remove the siren from the fights too; the license is fine (the game is free, the sound won't be reused commercially). Claude: done; the siren sound isn't played anywhere now. Its recording and credit are still in the project: say if they should go.
