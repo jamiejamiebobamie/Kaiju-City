@@ -207,6 +207,15 @@ const compileTheme = (theme, mods = {}) => {
   const hasIntenseDrums = theme.intense && theme.intense.drums;
   addDrums(mods.drums || theme.drums, hasIntenseDrums ? "calm" : undefined);
   if (hasIntenseDrums && !mods.isLight) addDrums(theme.intense.drums, "intense");
+  // ('partBars': a part only in some bars, { [mixer layer]: [first bar, last bar] }: the final battle's bass and gated
+  // pulse only once its horn has broken. Jamie, 2026-12-04)
+  if (theme.partBars) events.forEach((list, step) => {
+    const bar = Math.floor(step / 16) + 1;
+    for (let k = list.length - 1; k >= 0; k--) {
+      const range = theme.partBars[getEventLayer(list[k])];
+      if (range && (bar < range[0] || bar > range[1])) list.splice(k, 1);
+    }
+  });
   return { events, length };
 };
 
@@ -294,6 +303,13 @@ const INSTRUMENTS = {
   cySub: { wave: "sine", gain: 0.065, attack: 0.012, decay: 0.3, sustain: 0.8, release: 0.12, layer: { wave: "triangle", gain: 0.016, filter: 500 } },
   // (the title's treated lead, a little louder: the teammate's tune, over the piano)
   cyTapeUp: { wave: "sawtooth", gain: 0.065, attack: 0.07, decay: 0.5, sustain: 0.85, release: 0.45, filter: 1500, filterEnv: { from: 2200, to: 1300, seconds: 0.4 }, detunePair: 7, wow: { rate: 0.6, cents: 9 }, layer: { wave: "triangle", gain: 0.065, filter: 900 }, send: ["echo", "reverb"] },
+  /*
+    (the final battle's cyber take, Jamie, 2026-12-04: "have this horn be the rising action that breaks and then a drum
+    part starts with the main melody, maybe on bells or cymbals") cyHornSwell: noir's brass, each note swelling open;
+    cyBellLead: the gamelan bells as a lead, struck, ringing, a metal partial on the strike
+  */
+  cyHornSwell: { wave: "sawtooth", gain: 0.095, attack: 0.35, decay: 0.8, sustain: 0.9, release: 0.9, filter: 2400, filterEnv: { from: 400, to: 2400, seconds: 1.4 }, detunePair: 12, vibrato: 8, layer: { wave: "square", gain: 0.032, filter: 900 }, send: ["echo", "reverb", "chorus"] },
+  cyBellLead: { wave: "sine", gain: 0.19, attack: 0.001, decay: 0.8, sustain: 0.25, release: 0.5, partial: 2.76, tine: { ratio: 5.4, gain: 0.4, seconds: 0.12 }, layer: { wave: "triangle", gain: 0.048, filter: 2000 }, send: ["echo", "reverb"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {

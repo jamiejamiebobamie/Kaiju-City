@@ -88,6 +88,17 @@ export const DRUMS = {
   tpBells: { k: "x......x..x.....", s: "....X.......X...", h: "x.x.x.x.x.x.x.x.", g: "x.......x......." },
   tpFill: { k: "x......x..x.....", s: "....X.......X.xx", h: "x.x.x.x.x.x.....", o: "..........x....." },
   tpBreath: { k: "x...............", h: "....x.......x...", g: "x..............." },
+  // (the final battle's cyber take, Jamie, 2026-12-04) the build under the horn, its snare roll into the break, then
+  // the fight's breakbeat with crashes on the phrases (no gamelan: its bells are D major's)
+  fbPulse: { k: "x.......x......." },
+  fbToms: { k: "x.......x.......", t: "......x.......x." },
+  fbRise: { k: "x...x...x...x...", t: "......x...x...x.", o: "..............x." },
+  fbRoll: { k: "x...x...x...x...", s: "........x.x.x.x.", t: "x.......x.x.xxxx" },
+  fbSnareRoll: { k: "x...x...x...x...", s: "x.x.x.x.xxxxXXXX" },
+  fbCrash: { k: "x.....x...x.x...", s: "....X.......X...", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
+  fbBeat: { k: "x.....x...x.x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx" },
+  fbBeat2: { k: "x.....x...x.....", s: "....X.......X..x", h: "x.xxx.xxx.xxx.xx", o: "..............x." },
+  fbFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xx........", t: "..........x.x..." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -266,6 +277,32 @@ export const THEMES = {
     bass: "octave8", harmony: "tremolo", drums: ["drive", "drive", "drive", "driveCrash"],
     melody: "Bb4:4 D5:4 G5:6 F#5:2 | F5:4 D5:4 A4:8 | Bb4:4 Eb5:4 G5:4 F5:4 | Eb5:8 .:4 D5:4 | Bb4:4 D5:4 G5:4 Bb5:4 | A5:6 F#5:2 D5:8 | Eb5:4 G5:4 C6:4 Bb5:2 A5:2 | A5:4 C6:4 ~D6:8",
     voices: { chip: { lead: "pulse25" } }
+,
+    /*
+      cyber (Jamie, 2026-12-04, on the noir take: "have this horn be the rising action that breaks and then a drum part
+      starts with the main melody, maybe on bells or cymbals"): built on the new teammate tune in D minor (its final
+      turn's), so it's the friend turned Kaiju. 128 bpm, 22 bars. The build (8): noir's brass swelling up a step a bar,
+      D to C#, then climbing in quarters over a kick, toms and a snare roll, the reversed roar swelling into the break.
+      The break: the electronic roar, a crash, and the fight (14): the breakbeat, the tune on the gamelan bells, a
+      rolling bass and a gated pulse (only from the break: 'partBars'), crashes on the phrases, roar clips. Then it
+      builds again.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: the horn builds and breaks; then the breakbeat and the teammate's tune on bells, in D minor",
+      bpm: 128, swing: 0,
+      chords: "Dm | Dm | Bb | Bb | Gm | Gm | A | A7 | Dm | A | Bb | A | F | Am | Bb | Asus4:8 A:8 | Gm | Bb | Dm | A | Bb | A",
+      melody: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | A4:4 F5:6 E5:2 D5:4 | C#5:10 .:2 A4:2 Bb4:2 | D5:4 Bb5:6 A5:2 F5:4 | E5:12 .:4 | A4:4 F5:6 E5:2 D5:4 | C5:6 E5:2 A5:8 | Bb5:4 A5:4 F5:4 D5:4 | E5:8 C#5:6 .:2 | Bb4:4 D5:4 G5:6 F5:2 | F5:8 D5:4 Bb4:4 | D5:4 F5:4 Bb5:6 A5:2 | A5:6 G5:2 F5:4 E5:4 | F5:12 E5:2 D5:2 | E5:12 .:4",
+      counter: "D4:16 | E4:16 | F4:16 | G4:16 | A4:16 | Bb4:16 | C#5:16 | D5:4 E5:4 F5:4 G5:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16",
+      isCounterAlways: true, leadOctave: 0,
+      bass: "roll16", harmony: "pad", harmony2: "tremolo", wavePad: false, pulseLead: false,
+      partBars: { bass: [9, 22], "harmony:tremolo": [9, 22] },
+      voices: { cyber: { lead: "cyBellLead", counter: "cyHornSwell", pad: "wavePad" } },
+      gain: 0.89, // (1 dB down: as loud as the Kaiju fight, offline renders)
+      drums: ["fbPulse", "fbPulse", "fbToms", "fbToms", "fbRise", "fbRise", "fbRoll", "fbSnareRoll", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat", "fbBeat2", "fbBeat", "fbFill", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat2", "fbFill"],
+      roarSteps: [128],
+      roarChops: [[112, "reverse"], [200, "radio"], [288, "doubled"], [344, "clip"]]
+    }
   },
   labEscape: {
     name: "Lab escape", group: "Battles",
