@@ -104,6 +104,12 @@ export const DRUMS = {
   mmBeat: { k: "x.........x.....", r: "....x.......x...", h: "x.x.x.x.x.x.x.x." },
   mmLift: { k: "x.....x...x.....", r: "....x.......x...", h: "x.xxx.x.x.xxx.x.", o: "..............x." },
   mmFill: { k: "x.........x.....", r: "....x.......x.xx", h: "x.x.x.x.x.x....." },
+  // (the Aquarium battle's cyber take, Jamie, 2026-12-04) the calm: swung, rim clicks; the flood: the breakbeat, crashes
+  aqCalm: { k: "x.....x...x.....", r: "....x.......x...", h: "x.x.x.x.x.x.x.x." },
+  aqCalmFill: { k: "x.....x...x.....", r: "....x.......x.xx", h: "x.x.x.x.x.x.....", o: "..........x....." },
+  aqFlood: { k: "x.....x...x.x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx" },
+  aqFloodCrash: { k: "x.....x...x.x...", s: "....X.......X...", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
+  aqFloodFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xx........", t: "..........x.x..." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -259,6 +265,28 @@ export const THEMES = {
     bass: "root8", harmony: "pad", drums: ["halftime"],
     intense: { harmony: "arp16", drums: ["drive", "drive", "drive", "driveCrash"] },
     melody: "G5:6 Eb5:2 C5:4 D5:4 | Eb5:8 D5:4 B4:4 | C5:4 Eb5:4 Ab5:6 G5:2 | F5:8 D5:8 | G5:6 Eb5:2 C6:4 Bb5:4 | G5:8 .:4 Eb5:4 | F5:4 Ab5:4 C6:4 Ab5:4 | G5:4 F5:4 D5:4 B4:4"
+,
+    /*
+      cyber (Jamie: "riff off the re-do [of the Mermaid] to create her battleground theme"; built 2026-12-04 once she
+      was approved): her saloon tune as a showdown, darkened (the B's flat, G minor and E half-diminished for G7 and
+      Em7), 128 bpm and swung. Calm: her honky-tonk piano on the tune and on 2 and 4, the walking upright bass, a swung
+      beat with rim clicks, Eno's pad. The flood ('Tense', the glass broken): the breakbeat with crashes, a gated pulse
+      for the piano's left hand, and the lap steel on long notes. Training and sparring: the light take, as before.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: the Mermaid's saloon tune as a showdown; the flood brings the breakbeat, a gated pulse and the lap steel",
+      bpm: 128, swing: 0.12,
+      chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
+      melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+      counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+      isCounterAlways: false, leadOctave: 0, pulseLead: false,
+      bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+      intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
+      voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
+      drums: ["aqCalm", "aqCalm", "aqCalm", "aqCalmFill"],
+      roarChops: [[248, "radio"]]
+    }
   },
   kaijuFight: {
     name: "Kaiju fight", group: "Battles",
