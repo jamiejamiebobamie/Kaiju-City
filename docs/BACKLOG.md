@@ -473,7 +473,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [x] 48.3 Unlock notifications at the top of the screen: the KAIJU code's smaller font size, all of them. BUILT.
 - [x] 48.4 Lab picker, first time: Stompy's "Hi, I'm Stompy" intro; every button on the screen off during it (not the main monitor's Quit); and off during the first "Pick three abilities" while the icons flash, if the first picker did that. BUILT: the Feed / Pet / Clean up buttons off through his hello; the pendants were already off until "Pick three", and Back to Lab is off with nothing picked. The first picker (Agent screen) never turned buttons off during its line, so nothing more there.
 - [x] 48.5 Kate's vat dunk scream: pitched up, more feminine. BUILT: five takes at /sounds ("Kate's scream in the vat"), Take 1 (x1.5) the default; only its volume edit applies in the vat.
-- [ ] 48.6 Power keys and HUD order: (1) primary attack, (2) defense, (3) utility, (4) the second of a type... AWAITING JAMIE'S CONFIRMATION.
+- [x] 48.6 Power keys and HUD order: one of each kind first (attack, defense, utility), each kind's shortest cooldown first; then the seconds by cooldown; no gaps (Jamie confirmed 2026-12-04: Fire + Lightning + Bubble is 1 Fire, 2 Bubble, 3 Lightning). BUILT.
 - [ ] 48.7 (Jamie's note to self) the screams of the Mermaid, Ghost Girl and the dunkers: quieter.
 - [x] 48.8 "Terminated": never behind the unlock cards while they show; at the bottom of the screen when they don't. BUILT: raised above the cards while they show.
 - [x] 48.9 Aquarium flood cutscene: the glass shattering and the water flooding sounds (not playing). BUILT: both now play as each glass panel breaks (they played before the camera got there, under the scream).

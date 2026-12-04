@@ -79,18 +79,27 @@ export class SettingsManager {
     }
 
     /*
-        The powers' order on 1, 2, 3 (Jamie, playtest 45): the attacks first, then the defenses, then the rest (escape, heal),
-        each kind in the order they were picked, so the buttons stay put from one loadout to the next
+        The powers' order on the keys (Jamie, playtest 48; playtest 45 had each kind in the order picked): one of each kind
+        first, attack, defense, then utility (escape, heal), the kind's primary, the one with the shortest cooldown; then
+        the second of a kind (the longer cooldown), and so on. No gaps: Fire and Lightning (attacks) with Bubble (a defense)
+        are 1 Fire, 2 Bubble, 3 Lightning, Fire's cooldown the shorter. Even cooldowns keep the order picked.
     */
     setSortedPlayerChosenAbilityElementsString(abilityElements) {
         if (!Object.keys(this.abilityAndTileStatusData || {}).length) this.initAbilityStatusData(); // (the picker's picks come before any game)
-        const getRank = element => {
-            const data = Object.values(this.abilityAndTileStatusData || {}).find(ability => ability.getElementUppercase && element == ability.getElementUppercase());
+        const getData = element => Object.values(this.abilityAndTileStatusData || {}).find(ability => ability.getElementUppercase && element == ability.getElementUppercase());
+        const powers = (abilityElements || []).map((element, order) => {
+            const data = getData(element);
             const types = (data && data.type) || [];
-            return types.includes("offensive") ? 0 : types.includes("defensive") ? 1 : 2;
-        };
-        this.playerChosenAbilityElements = (abilityElements || []).map((element, order) => ({ element, order, rank: getRank(element) }))
-            .sort((a, b) => a.rank - b.rank || a.order - b.order)
+            const kind = types.includes("offensive") ? 0 : types.includes("defensive") ? 1 : 2;
+            return { element, order, kind, cooldown: (data && data.cooldownTimePlayer) || 0 };
+        });
+        // primary, secondary, tertiary: its place among its own kind by cooldown
+        const byCooldown = (a, b) => a.cooldown - b.cooldown || a.order - b.order;
+        powers.forEach(power => {
+            power.tier = powers.filter(other => other.kind == power.kind).sort(byCooldown).indexOf(power);
+        });
+        this.playerChosenAbilityElements = powers
+            .sort((a, b) => a.tier - b.tier || a.kind - b.kind || byCooldown(a, b))
             .map(({ element }) => element);
     }
 

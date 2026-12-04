@@ -147,7 +147,7 @@ describe('abilities', () => {
 
   it('passives switch off after their duration of game time', () => {
     const game = makeGame({ abilities: ['Fire', 'Ice', 'Water'] });
-    useAbility(game, 1); // ice: -1 speed
+    useAbility(game, game.player.abilities.findIndex(ability => ability.gameBoardPieceAbilityData.element == 'ice')); // ice: -1 speed (its key by playtest 48's order)
     expect(game.player.moveSpeedModifier).toBe(-1);
     game.gm.timeoutHandler.update(4000);
     expect(game.player.moveSpeedModifier).toBe(-1);
