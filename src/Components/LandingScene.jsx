@@ -452,9 +452,10 @@ const fadeIn = keyframes`
 // ('ease': how slowly it starts, a power of the time gone; the arms run far past the screen before the dark between them
 // is gone, so a high one, for an even widening) ('reach': each arm's length by its direction: 'side' straight
 // left or right, 'up' and 'down' straight up and down)
+// (Jamie, 2026-12-03: stretched more, the whole shape taller than wide by 'squash', the arms by 'reach'; 'color': the page's own near-black, index.css's body, so the screen doesn't go darker as it starts)
 const IRIS = {
-  arms: 8, points: 144, squash: 0.85, armDepth: 0.6, jag: 0.12, blur: 14, wobble: 0.03, ease: 4,
-  reach: { side: 0.55, up: 1.15, down: 1.4 },
+  arms: 8, points: 144, squash: 1.4, color: "#0b0c0e", armDepth: 0.6, jag: 0.12, blur: 14, wobble: 0.03, ease: 4,
+  reach: { side: 0.4, up: 1.6, down: 2 },
   twinkle: { depth: 0.22, valley: 0.12, ms: 170 }
 };
 const IRIS_SPOT = { x: 0.495, y: 0.478 };
@@ -501,7 +502,7 @@ const useIris = (isHidden, ms, stageRef, canvasRef, frontRef) => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "black";
+    ctx.fillStyle = IRIS.color;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     setFrontClip("polygon(0 0, 0 0, 0 0)");
   }, [state]);
@@ -522,12 +523,12 @@ const useIris = (isHidden, ms, stageRef, canvasRef, frontRef) => {
       const height = (canvas.height = window.innerHeight);
       const at = getIrisCenter(stageRef.current);
       // (slow from a pinhole, then opening fast; big enough at the end that even its shortest reach is past every corner)
-      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * (1 - IRIS.twinkle.valley) * IRIS.squash * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
+      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * (1 - IRIS.twinkle.valley) * Math.min(1, IRIS.squash) * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
       const radius = Math.max(1, full * Math.pow(share, IRIS.ease));
       const points = getIrisPoints(at.x, at.y, radius, now);
       const ctx = canvas.getContext("2d");
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "black";
+      ctx.fillStyle = IRIS.color;
       ctx.fillRect(0, 0, width, height);
       // the hole, soft-edged: the shape's blurred shadow cut out (the shape itself drawn off the canvas, its shadow
       // thrown back onto it: a blur every browser draws)

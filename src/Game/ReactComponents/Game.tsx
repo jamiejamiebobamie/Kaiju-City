@@ -1273,7 +1273,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   /*
     The radio call's alarm with the radar's red light, until the call's done (Jamie, playtest 47: newlocknew's glassy
     alert, punched up, its beeps on the siren light's flashes; it starts with the light, so they keep time). The sonar
-    and the fire siren are gone from the call (they didn't work, Jamie); the fights keep their siren.
+    and the fire siren are gone from the call (they didn't work, Jamie), and the siren from the fights too.
   */
   useEffect(() => {
     if (!radioLines || !isRadioAlarm) return;
@@ -1371,7 +1371,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         electric: share("isElectrified"),
         ghost: share("isGhosted", "isPhaseGhost", "isSeaGhost"),
         city: level.kaijuEntry || level.isMapWalk || level.finalTurn || baseId == "peninsula" ? 0.7 : baseId == "rooftop" ? 0.35 : 0, // (the Rooftop: the city far below)
-        siren: level.kaijuEntry || level.finalTurn ? 0.7 : 0, // (Jamie, playtest 42: the fights only; not the map walk)
+        siren: 0, // (Jamie, 2026-12-03: no fire siren anywhere now; playtest 42 had it in the fights only)
         traffic: baseId == "street" ? 0.8 : 0,
         wind: baseId == "rooftop" ? 0.6 : 0,
         aquarium: baseId == "aquarium" || baseId == "floodedAquarium" ? 0.7 : 0,

@@ -48,7 +48,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 1. Landing
 - [ ] **No flash**: the Peninsula never shows whole before the iris opens: it's black from the first frame, and the iris is drawn in the same frame the scene shows. (47.1)
 - [ ] **The iris opens from the "I" in "Kaiju"**, not to its right. (47.2)
-- [ ] **The iris twinkles and has perspective**: each of its points pulls back and forth on its own beat as it opens; the arms are longest straight down, then straight up, and short at the sides, as if dragged out over the land and the sky. Tuning: `IRIS` in Components/LandingScene.jsx (`reach`, `twinkle`). (47.3)
+- [ ] **The iris twinkles and has perspective**: each of its points pulls back and forth on its own beat as it opens; the arms are longest straight down, then straight up, and short at the sides, as if dragged out over the land and the sky. **Stretched more** (2026-12-03): the whole hole opens taller than wide, the arms longer up and down and shorter at the sides. Tuning: `IRIS` in Components/LandingScene.jsx (`squash` for the whole shape, `reach` for the arms, `twinkle`). (47.3, 47 F)
+- [ ] **The iris's dark matches the page**: the screen no longer goes blacker just before the iris shows; the iris is the page's own near-black (#0b0c0e). Tuning: `IRIS.color`. (47 F)
 - [ ] **The title music, "Cyber"** (a new take beside Noir, and the game's default for the title now): 132 bpm in D major. Four bars of Akira-like metal bells, a kick and a Kaiju roar that starts raw and turns into a chopped, crushed electronic one; then the title's leap (D A D F#) as a bright lead over a rolling acid bass and a breakbeat, through a lift (Bb, C); the roar again, all electronic, at the lift. At /music, the title has "Cyber (with energy)" beside "Noir"; pick either under "Use". (47.4)
 - [ ] **After Quit**, the helicopters and the Kaiju in the water appear where they belong, with no slide in from off the screen. (The layer they're on replayed the zoom back each time one appeared; it stays now.) (47.7)
 - [ ] **Quit's zoom back** from the apartment: one steady pull, starting slow in the room and speeding up, no hold; the zoomed-in city goes by quickly at the end. 4.2 s in all (was about 7.7 s). Tuning: `ZOOM_BACK.ms` and `easePower` in Components/ZoomThrough.jsx. (47.8)
@@ -77,7 +78,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **The Agent's label**: "AGENT SMITH", bigger, as on the avatar select. (47.9)
 
 #### 6. Peninsula 1: the radio call
-- [ ] **No sonar and no fire siren** in radio calls. (The fights keep their siren.) (47.12)
+- [ ] **No sonar and no fire siren** in radio calls. (47.12)
 - [ ] **The new alert** with the red light: newlocknew's glassy alert, punched up: two beeps a loop, the second an octave higher with a glint over it, a fuller low under the first, a little drive; each beep's loudest on the siren light's flash (it starts with the light, 1.1 s a turn). At /sounds as "Radio alarm". Credited in the README and the credits. (47.13)
 - [ ] **Radar options swapped**: the question first (1 / Enter), "skip, straight to the mission" second (2). Recruit / Terminate stay as they are. (45.3)
 - [ ] **Radar calls**: with no alarm, a fast dance version of the map's tune. (The sonar's gone: 47.12.) (46.41)
@@ -91,8 +92,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 7. Peninsula fights (1–4; Peninsula 1 first)
 - [ ] **Kaiju fight** music (#9), **redone**: your first take's tune at Punk Guy's tempo (152) with his drums and bass, a stomp in the fills. Its verdict is cleared for you to listen again. (Mus 9, Snd)
-- [ ] **The siren is a fire engine's**, not a police car's: a mechanical wail, two tones a minor third apart, winding slowly up and down; its own loop, in the Kaiju fights only. Tuning: `siren` in Utils/ambience.js. (42 B2)
-- [ ] **Siren in play:** on in the Peninsula fights (whenever the border flashes red). (Mon)
+- [ ] **No fire siren in the fights** either (2026-12-03): it's gone from the whole game now. The monitor's siren light still flashes with the red border. (47 F; was 42 B2, Mon)
 - [ ] **HUDs, no electricity**: the blue anti-grav glow and its arcs are gone (the likely slowdown). Lift is steam now: soft puffs falling from two vents under each hull, fewer as it struggles, none while it sputters; the sideways steam bursts stay. Is the stutter gone? Tuning: `FLOCK.lift` in UI/Hud/HudFlock.jsx. (47.16)
 - [ ] **HUD drones**: jets in and out, a jostle when hit, the malfunction once low, the fall and fireball when one dies. (Snd)
 - [ ] The HUDs further right, near the frame's edge; the dialogue panel 1cqw right and a little lower. (Mon)
@@ -428,6 +428,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Playtest 47 (2026-12-03, desktop Chrome): all built, please check (Review checklist, tagged `47`)
 > Claude: two notes. (13) The alert's license is CC BY-NC 4.0: non-commercial use only, with credit; fine for a free portfolio game, but it would have to go if the game were ever sold. (12) "The fire siren doesn't work": I took it out of the radio calls only; the Peninsula fights still have it. Say if it should go from the fights too.
+> Jamie (2026-12-03): remove the siren from the fights too; the license is fine (the game is free, the sound won't be reused commercially). Claude: done; the siren sound isn't played anywhere now. Its recording and credit are still in the project: say if they should go.
 1. **Landing, no flash**: the full Peninsula shows for about half a second before the iris opens. No flicker of the scene before it.
 2. **Landing, the iris centered** over the "I" in "Kaiju" (it's a little right).
 3. **Landing, the iris animated, with perspective**: its inner points pull back and forth (twinkling); its points longer at the top and bottom, shorter at the sides, as if dragging back over the sky and the land (the "racing toward a far-off place" or magic-racing-over-the-land look).
