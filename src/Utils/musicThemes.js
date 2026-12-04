@@ -81,6 +81,13 @@ export const DRUMS = {
   fkBreak: { k: "x.........x.....", s: "....X.......X..." },
   fkFill: { k: "x.....x...x.....", s: "....X..x.xxXxXXX", h: "x.x.x.x........." },
   // (the radar's dance take: four on the floor, sixteenth hats, a clap on the backbeat)
+  // (the teammate's cyber take, Jamie, 2026-12-03) a slow trip-hop break: lazy kick, a heavy backbeat, loose hats
+  tpIntro: { h: "x.x.x.x.x.x.x.x.", g: "x..............." },
+  tpBeat: { k: "x......x..x.....", s: "....X.......X...", h: "x.x.x.x.x.xxx.x." },
+  tpBeat2: { k: "x.....x...x..x..", s: "....X.......X...", r: "..............x.", h: "x.x.x.x.x.x.x.x." },
+  tpBells: { k: "x......x..x.....", s: "....X.......X...", h: "x.x.x.x.x.x.x.x.", g: "x.......x......." },
+  tpFill: { k: "x......x..x.....", s: "....X.......X.xx", h: "x.x.x.x.x.x.....", o: "..........x....." },
+  tpBreath: { k: "x...............", h: "....x.......x...", g: "x..............." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -135,7 +142,27 @@ export const THEMES = {
     chords: "G | D | Em | C | G | D | C | D",
     bass: "rootFifth", harmony: "arp8", drums: ["rock", "rock", "rock", "rockFill"],
     melody: "B4:4 D5:4 G5:6 F#5:2 | E5:4 D5:4 A4:8 | B4:4 E5:4 G5:4 F#5:4 | E5:8 .:4 D5:4 | B4:4 D5:4 G5:4 B5:4 | A5:6 F#5:2 D5:8 | E5:4 G5:4 C6:4 B5:2 A5:2 | A5:4 B5:4 ~D6:8",
-    voices: { chip: { lead: "pulse50" } }
+    voices: { chip: { lead: "pulse50" } },
+    /*
+      cyber (Jamie, 2026-12-03: a complete redo, "given the references I have given and the music I have approved"):
+      a new tune in the approved world: trip-hop at 86 bpm, loosely swung ("One Minute Warning"); an electric piano
+      comping on major sevenths (Cowboy Bebop, Club Baroness's piano); Eno's pad under it; the title's treated lead an
+      octave down carrying the tune; the gamelan bells now and then; a warm sub bass. In D major, the world's home key
+      (the title's, the credits'), so the final turn can take it to D minor. A faint roar clip on the radio and a slowed
+      one in the last bars: what the teammate becomes. 16 bars: two of piano, the tune (8), its lift (4), a breath (2).
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: trip-hop, an electric piano, the title's treated lead on a new tune, Eno's pad, roar clips far off",
+      bpm: 86, swing: 0.1,
+      chords: "Dmaj7 | Gmaj7 | Dmaj7 | F#m7 | Gmaj7 | A | Bm7 | F#m7 | Gmaj7 | Asus4:8 A:8 | Em7 | Gmaj7 | Bm7 | A | Gmaj7 | Asus4",
+      melody: ".:16 | .:16 | A4:4 F#5:6 E5:2 D5:4 | C#5:10 .:2 A4:2 B4:2 | D5:4 B5:6 A5:2 F#5:4 | E5:12 .:4 | A4:4 F#5:6 E5:2 D5:4 | C#5:6 E5:2 A5:8 | B5:4 A5:4 F#5:4 D5:4 | E5:8 C#5:6 .:2 | B4:4 E5:4 G5:6 F#5:2 | F#5:8 D5:4 B4:4 | D5:4 F#5:4 B5:6 A5:2 | A5:6 G5:2 F#5:4 E5:4 | F#5:12 E5:2 D5:2 | E5:12 .:4",
+      leadOctave: -1,
+      bass: "lazy", bassOctave: -1, harmony: "comp", harmony2: "pad", wavePad: false, pulseLead: false,
+      voices: { cyber: { lead: "cyTapeUp", comp: "cyKeys", pad: "wavePad", bass: "cySub" } },
+      drums: ["tpIntro", "tpIntro", "tpBeat", "tpBeat", "tpBeat", "tpBeat2", "tpBeat", "tpBeat", "tpBeat", "tpFill", "tpBells", "tpBeat2", "tpBells", "tpFill", "tpBreath", "tpBreath"],
+      roarChops: [[152, "radio"], [228, "slowed"]]
+    }
   },
   teammateSad: {
     name: "The teammate (slow, the final turn)", group: "Characters",

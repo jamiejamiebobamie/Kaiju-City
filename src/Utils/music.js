@@ -111,6 +111,8 @@ const BASS_PATTERNS = {
   // (Jamie, playtest 42) funk's: syncopated, octave pops; the Lab's bounce: short root and octave hops
   funk: () => [[0, 1, 0], [3, 1, 0], [4, 1, 12], [6, 1, 0], [8, 1, 0], [10, 1, 12], [11, 1, 0], [14, 1, 7]],
   bounce: () => [[0, 1, 0], [2, 1, 12], [4, 1, 0], [6, 1, 12], [8, 1, 0], [10, 1, 12], [12, 1, 0], [14, 1, 7]],
+  // (the teammate's cyber take, Jamie, 2026-12-03) trip-hop's: the root held, a pickup, the fifth late in the bar
+  lazy: () => [[0, 6, 0], [6, 2, 0], [10, 6, 7]],
   walk: (chord, next) => {
     const third = chord.shape[1];
     const nextRoot = next ? next.rootClass : chord.rootClass;
@@ -130,7 +132,9 @@ const HARMONY_PATTERNS = {
   underPad: () => [[0, 16, "all", 0]], // (synthwave's pad under another harmony)
   // (Jamie, playtest 42) a string section holding the chord an octave up; a funk clav's syncopated stabs
   strings: () => [[0, 16, "all", 1]],
-  clav: () => [0, 3, 6, 8, 11, 14].map(step => [step, 1, "all", 1])
+  clav: () => [0, 3, 6, 8, 11, 14].map(step => [step, 1, "all", 1]),
+  // (the teammate's cyber take) an electric piano's comping: the chord held, pushed early into beat 3, a late touch
+  comp: () => [[0, 6, "all", 0], [7, 5, "all", 0], [14, 2, "all", 0]]
 };
 
 // synthwave's bass, from the theme's (when the theme has no synthwave bass of its own)
@@ -281,6 +285,15 @@ const INSTRUMENTS = {
   cyBass: { wave: "sawtooth", gain: 0.06, attack: 0.002, decay: 0.09, sustain: 0.45, release: 0.04, filter: 500, filterEnv: { from: 2600, to: 380, seconds: 0.09 }, layer: { wave: "sine", gain: 0.12, filter: 260 } },
   cyBell: { wave: "sine", gain: 0.07, attack: 0.001, decay: 0.45, sustain: 0.05, release: 0.3, partial: 2.76, send: ["echo", "reverb"] },
   cyStab: { wave: "sawtooth", gain: 0.03, attack: 0.004, decay: 0.16, sustain: 0.3, release: 0.1, filter: 1800, filterEnv: { from: 5200, to: 1400, seconds: 0.12 }, detunePair: 12, send: ["reverb", "chorus"] },
+  /*
+    (the teammate's cyber take, Jamie, 2026-12-03: a full redo from the references: "One Minute Warning", Cowboy
+    Bebop, Club Baroness's piano) cyKeys: an electric piano: a sine with its octave, a bell-like tine struck at the
+    start, a slow tremolo; cySub: a warm, round trip-hop bass
+  */
+  cyKeys: { wave: "sine", gain: 0.064, attack: 0.004, decay: 1.4, sustain: 0.35, release: 0.5, filter: 2400, partial: 2, tine: { ratio: 4, gain: 0.5, seconds: 0.18 }, tremolo: { rate: 4.5, depth: 0.25 }, layer: { wave: "triangle", gain: 0.03, filter: 1200 }, send: ["reverb", "chorus"] },
+  cySub: { wave: "sine", gain: 0.065, attack: 0.012, decay: 0.3, sustain: 0.8, release: 0.12, layer: { wave: "triangle", gain: 0.016, filter: 500 } },
+  // (the title's treated lead, a little louder: the teammate's tune, over the piano)
+  cyTapeUp: { wave: "sawtooth", gain: 0.065, attack: 0.07, decay: 0.5, sustain: 0.85, release: 0.45, filter: 1500, filterEnv: { from: 2200, to: 1300, seconds: 0.4 }, detunePair: 7, wow: { rate: 0.6, cents: 9 }, layer: { wave: "triangle", gain: 0.065, filter: 900 }, send: ["echo", "reverb"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
@@ -345,9 +358,23 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
     shape.connect(level);
     into = shape;
   }
-  level.connect(outs.dry);
-  [].concat(spec.send || []).forEach(send => outs[send] && level.connect(outs[send]));
   const stopAt = end + spec.release * 2 + 0.05;
+  // (a slow tremolo on the level: cyKeys, the electric piano)
+  let out = level;
+  if (spec.tremolo) {
+    out = ctx.createGain();
+    out.gain.value = 1 - spec.tremolo.depth;
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = spec.tremolo.rate;
+    depth.gain.value = spec.tremolo.depth;
+    lfo.connect(depth).connect(out.gain);
+    level.connect(out);
+    lfo.start(start);
+    lfo.stop(stopAt);
+  }
+  out.connect(outs.dry);
+  [].concat(spec.send || []).forEach(send => outs[send] && out.connect(outs[send]));
   // (a plucked string: its sound made once per note, then played; nothing else of the instrument)
   if (spec.pluck) {
     const source = ctx.createBufferSource();
@@ -399,6 +426,17 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   makeOsc(0);
   if (spec.detunePair) makeOsc(spec.detunePair, 1, spec.wave, into, 0.7);
   if (spec.partial) makeOsc(0, spec.partial, "sine", into, 0.25);
+  // (a tine: a high partial struck at the start and gone quickly, an electric piano's bell: cyKeys)
+  if (spec.tine) {
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(frequency * spec.tine.ratio, start);
+    const strike = ctx.createGain();
+    strike.gain.setValueAtTime(spec.tine.gain, start);
+    strike.gain.exponentialRampToValueAtTime(0.0001, start + spec.tine.seconds);
+    osc.connect(strike).connect(into);
+    osc.start(start);
+    osc.stop(start + spec.tine.seconds + 0.02);
+  }
   if (spec.layer) {
     const shape = ctx.createBiquadFilter();
     shape.type = "lowpass";
@@ -703,8 +741,10 @@ class ThemePlayer {
     this.step = 0;
     this.lastMidi = {};
     // (the two styles about as loud as each other; and the theme's volume in this scene, from the Sound (dev) panel)
-    // ('gain': a theme's own, measured against the others: the radar's dance take, playtest 46)
-    this.level = (STYLE_LEVELS[style] || 1) * (theme.gain || 1) * getSoundVolume(`music:${id}`);
+    // ('gain': a theme's own, measured against the others: the radar's dance take, playtest 46; or a style's take's own:
+    // the teammate's cyber take, 2026-12-03)
+    this.themeGain = getStyledTheme(theme, style).gain || 1;
+    this.level = (STYLE_LEVELS[style] || 1) * this.themeGain * getSoundVolume(`music:${id}`);
   }
 
   start(fadeSeconds = 1.2) {
@@ -1202,7 +1242,7 @@ onSoundVolumes(() => {
   if (!current || !current.player.out || !current.player.ctx) return;
   const player = current.player;
   noteHeard(`music:${player.id}`);
-  const level = (STYLE_LEVELS[player.style] || 1) * getSoundVolume(`music:${player.id}`);
+  const level = (STYLE_LEVELS[player.style] || 1) * (player.themeGain || 1) * getSoundVolume(`music:${player.id}`);
   if (Math.abs(level - player.level) < 0.001) return;
   player.level = level;
   player.out.gain.setTargetAtTime(Math.max(level, 0.0001), player.ctx.currentTime, 0.1);

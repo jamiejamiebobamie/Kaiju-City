@@ -27,11 +27,11 @@ const getStyleLabel = id => (STYLES.find(style => style.id == id) || STYLES[0]).
   which parts to keep (the title's cyber take first). Heard live; the summary line is what to tell Claude.
 */
 const LAYER_NAMES = {
-  lead: "Lead (the tune; the credits' trumpet)", counter: "Counter-melody (the credits' guitar)", bass: "Bass",
+  lead: "Lead (the tune)", counter: "Counter-melody", bass: "Bass",
   "harmony:arp16": "Bells, fast run (16ths)", "harmony:arp8": "Arpeggio (8ths)", "harmony:stabs": "Stabs (short chords; the credits' horns)",
   "harmony:pad": "Pad", "harmony:underPad": "Under-pad", "harmony:strings": "Strings", "harmony:chords": "Chords",
   "drums:kick": "Kick", "drums:snare": "Snare", "drums:hats": "Hi-hats", "drums:gamelan": "Gamelan hits (drum kit)",
-  "drums:crash": "Crash", "drums:toms": "Toms", roar: "Kaiju roar", roarChops: "Roar clips (tape and radio)", scratches: "DJ scratches (the roar)", "harmony:clav": "Clav (funk stabs)"
+  "drums:crash": "Crash", "drums:toms": "Toms", roar: "Kaiju roar", roarChops: "Roar clips (tape and radio)", scratches: "DJ scratches (the roar)", "harmony:clav": "Clav (funk stabs)", "harmony:comp": "Electric piano (the teammate)"
 };
 const getLayerName = layer => LAYER_NAMES[layer] || layer;
 const LAYER_ORDER = Object.keys(LAYER_NAMES);
