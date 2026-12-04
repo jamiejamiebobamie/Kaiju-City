@@ -107,6 +107,8 @@ const BASS_PATTERNS = {
   pulse16: () => Array.from({ length: 16 }, (_, step) => [step, 1, 0]),
   arp: () => [0, 2, 4, 6, 8, 10, 12, 14].map((step, k) => [step, 2, [0, 7, 12, 7][k % 4]]),
   stomp: () => [[0, 4, 0], [6, 2, 0], [8, 4, 0], [12, 2, 12], [14, 2, 0]],
+  // (Saloon showdown 2, 2026-12-04) a honky-tonk left hand's low notes: the root on one, the fifth on three
+  oompah: () => [[0, 3, 0], [8, 3, 7]],
   // synthwave's: the root pumping in eighths; rolling sixteenths with the octave on the offbeats
   pump8: () => [0, 2, 4, 6, 8, 10, 12, 14].map(step => [step, 2, 0]),
   roll16: () => Array.from({ length: 16 }, (_, step) => [step, 1, step % 4 == 2 ? 12 : 0]),
@@ -349,6 +351,10 @@ const INSTRUMENTS = {
   // (the Aquarium battle's march, 2026-12-04: a real piano's note, getPianoBuffer; the tune and the left hand)
   cyPiano: { piano: true, gain: 0.5, attack: 0.001, decay: 1, sustain: 1, release: 0.09, filter: 5200, send: ["reverb"] },
   cyPianoLow: { piano: true, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.09, filter: 3800, send: ["reverb"] },
+  // (Saloon showdown 2, Jamie, 2026-12-04: "more honky tonky… more loose and wilder", staccato) a honky-tonk upright:
+  // the real piano's note with a third string out of tune; its left hand softer and darker
+  cyHonky: { piano: true, honky: 13, gain: 0.67, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 5600, send: ["reverb"] },
+  cyHonkyLow: { piano: true, honky: 13, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 3600, send: ["reverb"] },
   // (the flood's piano stabs, under the duel)
   cyGrandStab: { wave: "triangle", gain: 0.035, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.025, filter: 1200 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
@@ -374,8 +380,9 @@ const VOICES = {
   note's own release.
 */
 const pianoBuffers = new Map();
-const getPianoBuffer = (ctx, midi) => {
-  const key = `${ctx.sampleRate}:${midi}`;
+// ('honky': a third string that many cents out, all through: a honky-tonk upright's jangle. Saloon showdown 2)
+const getPianoBuffer = (ctx, midi, honky = 0) => {
+  const key = `${ctx.sampleRate}:${midi}:${honky}`;
   if (pianoBuffers.has(key)) return pianoBuffers.get(key);
   const rate = ctx.sampleRate;
   const f0 = getFrequency(midi);
@@ -389,7 +396,7 @@ const getPianoBuffer = (ctx, midi) => {
     const amp = Math.pow(n, -1.15) * (n == 1 ? 1 : 0.9);
     const tau = tail / (1 + 0.45 * (n - 1));
     // (the low overtones on two strings, the second 0.9 cents sharp and softer: they beat slowly)
-    (n <= 3 ? [[0, 1], [0.9, 0.6]] : [[0, 1]]).forEach(([cents, weight]) => {
+    (n <= 3 ? [[0, 1], [0.9, 0.6]] : [[0, 1]]).concat(honky ? [[honky, 0.7]] : []).forEach(([cents, weight]) => {
       const w = (2 * Math.PI * fn * Math.pow(2, cents / 1200)) / rate;
       const slow = Math.exp(-1 / (tau * rate));
       const fast = Math.exp(-1 / (tau * 0.2 * rate));
@@ -490,7 +497,7 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   // (a plucked string or a piano: its sound made once per note, then played; nothing else of the instrument)
   if (spec.pluck || spec.piano) {
     const source = ctx.createBufferSource();
-    source.buffer = spec.piano ? getPianoBuffer(ctx, midi) : getPluckBuffer(ctx, midi);
+    source.buffer = spec.piano ? getPianoBuffer(ctx, midi, spec.honky) : getPluckBuffer(ctx, midi);
     source.connect(into);
     source.start(start);
     source.stop(stopAt);
@@ -1018,6 +1025,18 @@ class ThemePlayer {
       const bump = theme.wobble ? getWobble(theme.wobble, this.step) : 0;
       const at = this.nextTime + swing + (theme.wobble ? bump * theme.wobble.timing * stepSeconds : 0);
       const wobbleGain = theme.wobble ? Math.max(0.3, 1 + bump * theme.wobble.level) : 1;
+      /*
+        'loose' (Saloon showdown 2, Jamie, 2026-12-04: "more loose and wilder"): each note a little early or late and
+        louder or softer, its own amount (a chord's notes apart: rolled, sloppy), the same each time round
+      */
+      const getLoose = event => {
+        if (!theme.loose) return [0, 1];
+        const seed = Math.sin(this.step * 12.9898 + (event.midi || event.drum.charCodeAt(0)) * 78.233) * 43758.5453;
+        const r = seed - Math.floor(seed);
+        const seed2 = Math.sin(this.step * 39.346 + (event.midi || 7) * 11.135) * 24634.6345;
+        const r2 = seed2 - Math.floor(seed2);
+        return [(r - 0.4) * theme.loose.timing * stepSeconds, 1 + (r2 - 0.5) * 2 * theme.loose.level];
+      };
       // (a Kaiju's roar, in the music: 'roarSteps', noir's title. Jamie, playtest 46)
       // (the mixer's loop: back to its first bar once past its last, or straight there from outside it)
       const loop = MUSIC_MIXER.loop;
@@ -1029,9 +1048,10 @@ class ThemePlayer {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
         if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;
+        const [looseAt] = getLoose(event);
         if (event.part == "drums") {
-          if (event.isFlam) playDrum(ctx, this.outs, this.style, event.drum, at - 0.03, false);
-          return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent || (theme.wobble && bump > 0.6));
+          if (event.isFlam) playDrum(ctx, this.outs, this.style, event.drum, at + looseAt - 0.03, false);
+          return playDrum(ctx, this.outs, this.style, event.drum, at + looseAt, event.isAccent || (theme.wobble && bump > 0.6));
         }
         const harmonyStyle = event.pattern || (event.layer == "intense" ? theme.intense.harmony : theme.harmony);
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
@@ -1045,9 +1065,9 @@ class ThemePlayer {
         */
         const grace = theme.graceNotes;
         if (grace && ((event.part == "lead" && this.step % 4 == 0) || (event.part == "harmony" && (grace.harmonySteps || []).includes(this.step % 16)))) {
-          playNote(ctx, this.outs, instrument, event.midi - 1, at - 0.04, 0.05, { gainScale: 0.5 * wobbleGain });
+          playNote(ctx, this.outs, instrument, event.midi - 1, at + looseAt - 0.04, 0.05, { gainScale: 0.5 * wobbleGain });
         }
-        playNote(ctx, this.outs, instrument, event.midi, at, event.steps * stepSeconds * (event.part == "lead" ? 0.95 : 0.9) * cut, { glideFrom, gainScale: (event.isChord ? 0.8 : 1) * wobbleGain });
+        playNote(ctx, this.outs, instrument, event.midi, at + looseAt, event.steps * stepSeconds * (event.part == "lead" ? 0.95 : 0.9) * cut, { glideFrom, gainScale: (event.isChord ? 0.8 : 1) * wobbleGain * getLoose(event)[1] });
         this.lastMidi[event.part] = event.midi;
       });
       this.nextTime += stepSeconds;
