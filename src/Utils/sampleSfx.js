@@ -128,9 +128,16 @@ const makeRandom = seed => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -19, thump = 0, whoosh = 0, under = undefined, underRate = [1, 1], underGain = 0, before = undefined }) => {
+/*
+  (Jamie, 2026-12-04, on fires 3 and 5: "both have drips… the kaiju exploding outward from his own internal fire… short
+  and… not grating… the player will listen to it over and over again (30 times at most per match)") 'soft': the
+  crackles darkened and rounder, the snaps without their pitched tick (a fading tone is a drip), the top rolled off;
+  'swell': a rumble rising inside before it bursts (seconds); 'beforeSeconds': only that much of the recording first
+*/
+const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -19, thump = 0, whoosh = 0, under = undefined, underRate = [1, 1], underGain = 0, before = undefined, soft = false, swell = 0, beforeSeconds = 0 }) => {
   const rate = ctx.sampleRate;
-  const lead = before ? before.duration * 0.85 : 0;
+  const beforeLength = before ? (beforeSeconds || before.duration) : 0;
+  const lead = before ? beforeLength * 0.85 : 0;
   const length = Math.floor(rate * (seconds + lead));
   const buffer = ctx.createBuffer(1, length, rate);
   const data = buffer.getChannelData(0);
@@ -139,10 +146,21 @@ const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -1
   if (before) {
     const from = before.getChannelData(0);
     const step = before.sampleRate / rate;
-    for (let k = 0; k < Math.min(length, before.duration * rate); k++) data[k] += from[Math.floor(k * step)] || 0;
+    const span = Math.min(length, beforeLength * rate);
+    for (let k = 0; k < span; k++) data[k] += (from[Math.floor(k * step)] || 0) * Math.min(1, (span - k) / (0.12 * rate));
   }
-  const start = Math.floor(lead * rate);
+  const start = Math.floor((lead + swell) * rate);
   const life = t => Math.exp(-t / fade);
+  // a rumble rising inside it, before the burst
+  if (swell) {
+    let rumble = 0;
+    const from = Math.floor(lead * rate);
+    for (let k = 0; k < swell * rate; k++) {
+      const t = k / rate;
+      rumble += ((random() * 2 - 1) - rumble) * 0.015;
+      data[from + k] += (rumble * 1.6 + Math.sin(2 * Math.PI * (40 + 30 * t / swell) * t) * 0.3) * Math.pow(t / swell, 2);
+    }
+  }
   let low = 0, wind = 0;
   for (let k = 0; k < length - start; k++) {
     const t = k / rate;
@@ -164,13 +182,16 @@ const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -1
   const addBurst = (at, amp, tau, tick) => {
     const from = start + Math.floor(at * rate);
     let last = 0;
+    let dark = 0;
     const freq = 700 + random() * 1300;
     for (let k = 0; k < tau * 6 * rate && from + k < length; k++) {
       const n = random() * 2 - 1;
       const hp = n - last;
       last = n;
+      dark += (n - dark) * 0.35;
       const decay = Math.exp(-k / (tau * rate));
-      data[from + k] += (hp * 0.6 + (tick ? Math.sin(2 * Math.PI * freq * k / rate) * 0.8 : 0)) * amp * decay;
+      // (soft: a rounder, darker crackle and no tone in it: no drips)
+      data[from + k] += (soft ? dark * 0.9 : hp * 0.6 + (tick ? Math.sin(2 * Math.PI * freq * k / rate) * 0.8 : 0)) * amp * decay;
     }
   };
   for (let t = 0; t < seconds; ) {
@@ -195,11 +216,17 @@ const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -1
       data[start + k] += (from[i] + (from[i + 1] - from[i]) * (pos - i)) * underGain * Math.exp(-t / (seconds * 0.5));
     }
   }
+  // (soft: the top rolled off, nothing sharp to tire of)
+  if (soft) {
+    let smooth = 0;
+    for (let k = 0; k < length; k++) { smooth += (data[k] - smooth) * 0.45; data[k] = smooth; }
+  }
   // the end faded; its loudest half-second at 'level' dB, as loud as the recorded deaths (about -19: measured,
   // 2026-12-04); the crackles' sharpest peaks rounded off
   for (let k = 0; k < length; k++) {
     const left = (length - k) / rate;
-    if (left < 0.4) data[k] *= left / 0.4;
+    const tail = Math.min(0.4, seconds * 0.3);
+    if (left < tail) data[k] *= left / tail;
   }
   let loudest = 0;
   const window = Math.floor(rate * 0.5);
@@ -217,7 +244,13 @@ export const DEATH_FIRES = [
   { id: "kaiju-death-fire-2", name: "Fire 2: burst into flames (a thump, a whoosh, then crackling)" },
   { id: "kaiju-death-fire-3", name: "Fire 3: embers (sparse snaps and hiss, dying out)" },
   { id: "kaiju-death-fire-4", name: "Fire 4: burning out, its last roar (your roar 5, slowed, under the crackle)" },
-  { id: "kaiju-death-fire-5", name: "Fire 5: the gut rip, then fire (the old death 1, a crackling tail)" }
+  { id: "kaiju-death-fire-5", name: "Fire 5: the gut rip, then fire (the old death 1, a crackling tail)" },
+  // (no drips, short, soft: Jamie liked 3 and 5 but for their drips, 2026-12-04)
+  { id: "kaiju-death-fire-6", name: "Fire 6: inside-out (a rumble rising in him, the fire bursting out, a short crackle)" },
+  { id: "kaiju-death-fire-7", name: "Fire 7: whumpf (a muffled fireball, a few soft crackles)" },
+  { id: "kaiju-death-fire-8", name: "Fire 8: embers, short (fire 3, no drips)" },
+  { id: "kaiju-death-fire-9", name: "Fire 9: the gut rip into fire, short (fire 5, no drips)" },
+  { id: "kaiju-death-fire-10", name: "Fire 10: soft flare (the gentlest: a fwoosh and a few crackles)" }
 ];
 const MADE = {
   "kaiju-death-fire-1": ctx => makeFire(ctx, { seconds: 3, seed: 11, flame: 0.5, crackles: 70, snaps: 6, fade: 1.6 }),
@@ -225,6 +258,11 @@ const MADE = {
   "kaiju-death-fire-3": ctx => makeFire(ctx, { seconds: 3.5, seed: 37, flame: 0.18, crackles: 22, snaps: 4, fade: 1.4, level: -22 }),
   "kaiju-death-fire-4": ctx => loadSample("kaiju-roar-5").then(roar => makeFire(ctx, { seconds: 3.5, seed: 41, flame: 0.35, crackles: 45, snaps: 5, fade: 1.5, under: roar, underRate: [0.85, 0.45], underGain: 1.1 })),
   "kaiju-death-fire-5": ctx => loadSample("kaiju-death-1").then(rip => makeFire(ctx, { seconds: 2.6, seed: 53, flame: 0.3, crackles: 55, snaps: 6, fade: 1.1, before: rip })),
+  "kaiju-death-fire-6": ctx => makeFire(ctx, { seconds: 1, seed: 61, flame: 0.35, crackles: 40, snaps: 5, fade: 0.45, thump: 0.6, whoosh: 0.8, swell: 0.25, soft: true }),
+  "kaiju-death-fire-7": ctx => makeFire(ctx, { seconds: 1.1, seed: 67, flame: 0.3, crackles: 30, snaps: 4, fade: 0.4, thump: 0.8, whoosh: 0.9, soft: true }),
+  "kaiju-death-fire-8": ctx => makeFire(ctx, { seconds: 1.3, seed: 71, flame: 0.2, crackles: 28, snaps: 5, fade: 0.6, level: -21, soft: true }),
+  "kaiju-death-fire-9": ctx => loadSample("kaiju-death-1").then(rip => makeFire(ctx, { seconds: 0.8, seed: 73, flame: 0.25, crackles: 40, snaps: 5, fade: 0.4, before: rip, beforeSeconds: 0.5, soft: true })),
+  "kaiju-death-fire-10": ctx => makeFire(ctx, { seconds: 0.9, seed: 79, flame: 0.25, crackles: 18, snaps: 2, fade: 0.35, whoosh: 0.7, level: -21, soft: true }),
   "siren-ahwoogah-horn": ctx => makeAhWooGah(ctx, { base: 175, ah: 0.09, woo: 0.36, gah: 0.2, horn: 820, drive: 3.5, rattle: 0.22 }),
   "siren-ahwoogah-dive": ctx => makeAhWooGah(ctx, { base: 118, ah: 0.12, woo: 0.42, gah: 0.26, horn: 560, drive: 2.5, rattle: 0.12, room: true })
 };
