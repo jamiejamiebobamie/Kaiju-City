@@ -281,8 +281,9 @@ export const THEMES = {
     /*
       cyber (Jamie, 2026-12-04, on the noir take: "have this horn be the rising action that breaks and then a drum part
       starts with the main melody, maybe on bells or cymbals"): built on the new teammate tune in D minor (its final
-      turn's), so it's the friend turned Kaiju. 128 bpm, 22 bars. The build (8): noir's brass swelling up a step a bar,
-      D to C#, then climbing in quarters over a kick, toms and a snare roll, the reversed roar swelling into the break.
+      turn's), so it's the friend turned Kaiju. 150 bpm, 18 bars (the fight is quick and chaotic). The build (4): noir's
+      brass swelling up, D, F, A, then climbing in quarters over toms and a snare roll, the reversed roar swelling into
+      the break.
       The break: the electronic roar, a crash, and the fight (14): the breakbeat, the tune on the gamelan bells, a
       rolling bass and a gated pulse (only from the break: 'partBars'), crashes on the phrases, roar clips. Then it
       builds again.
@@ -290,18 +291,19 @@ export const THEMES = {
     defaultStyle: "cyber",
     cyber: {
       flavor: "Cyber: the horn builds and breaks; then the breakbeat and the teammate's tune on bells, in D minor",
-      bpm: 128, swing: 0,
-      chords: "Dm | Dm | Bb | Bb | Gm | Gm | A | A7 | Dm | A | Bb | A | F | Am | Bb | Asus4:8 A:8 | Gm | Bb | Dm | A | Bb | A",
-      melody: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | A4:4 F5:6 E5:2 D5:4 | C#5:10 .:2 A4:2 Bb4:2 | D5:4 Bb5:6 A5:2 F5:4 | E5:12 .:4 | A4:4 F5:6 E5:2 D5:4 | C5:6 E5:2 A5:8 | Bb5:4 A5:4 F5:4 D5:4 | E5:8 C#5:6 .:2 | Bb4:4 D5:4 G5:6 F5:2 | F5:8 D5:4 Bb4:4 | D5:4 F5:4 Bb5:6 A5:2 | A5:6 G5:2 F5:4 E5:4 | F5:12 E5:2 D5:2 | E5:12 .:4",
-      counter: "D4:16 | E4:16 | F4:16 | G4:16 | A4:16 | Bb4:16 | C#5:16 | D5:4 E5:4 F5:4 G5:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16",
+      // (Jamie, 2026-12-04: the fight ends quickly and is chaotic: faster all through, the slow build shortened, 8 bars to 4)
+      bpm: 150, swing: 0,
+      chords: "Dm | Bb | Gm | A7 | Dm | A | Bb | A | F | Am | Bb | Asus4:8 A:8 | Gm | Bb | Dm | A | Bb | A",
+      melody: ".:16 | .:16 | .:16 | .:16 | A4:4 F5:6 E5:2 D5:4 | C#5:10 .:2 A4:2 Bb4:2 | D5:4 Bb5:6 A5:2 F5:4 | E5:12 .:4 | A4:4 F5:6 E5:2 D5:4 | C5:6 E5:2 A5:8 | Bb5:4 A5:4 F5:4 D5:4 | E5:8 C#5:6 .:2 | Bb4:4 D5:4 G5:6 F5:2 | F5:8 D5:4 Bb4:4 | D5:4 F5:4 Bb5:6 A5:2 | A5:6 G5:2 F5:4 E5:4 | F5:12 E5:2 D5:2 | E5:12 .:4",
+      counter: "D4:16 | F4:16 | A4:16 | C#5:4 D5:4 E5:4 G5:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16",
       isCounterAlways: true, leadOctave: 0,
       bass: "roll16", harmony: "pad", harmony2: "tremolo", wavePad: false, pulseLead: false,
-      partBars: { bass: [9, 22], "harmony:tremolo": [9, 22] },
+      partBars: { bass: [5, 18], "harmony:tremolo": [5, 18] },
       voices: { cyber: { lead: "cyBellLead", counter: "cyHornSwell", pad: "wavePad" } },
-      gain: 0.89, // (1 dB down: as loud as the Kaiju fight, offline renders)
-      drums: ["fbPulse", "fbPulse", "fbToms", "fbToms", "fbRise", "fbRise", "fbRoll", "fbSnareRoll", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat", "fbBeat2", "fbBeat", "fbFill", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat2", "fbFill"],
-      roarSteps: [128],
-      roarChops: [[112, "reverse"], [200, "radio"], [288, "doubled"], [344, "clip"]]
+      gain: 0.79, // (2 dB down at 150 bpm: as loud as the Kaiju fight, offline renders)
+      drums: ["fbToms", "fbRise", "fbRoll", "fbSnareRoll", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat", "fbBeat2", "fbBeat", "fbFill", "fbCrash", "fbBeat", "fbBeat2", "fbBeat", "fbBeat2", "fbFill"],
+      roarSteps: [64],
+      roarChops: [[48, "reverse"], [136, "radio"], [224, "doubled"], [280, "clip"]]
     }
   },
   labEscape: {
