@@ -287,7 +287,7 @@ export const THEMES = {
       "Cyber" for the title only.
     */
     cyber: {
-      flavor: "Cyber: a driving breakbeat, gamelan bells and a bright lead (Akira, Ghost in the Shell's end credits)",
+      flavor: "Cyber: a driving breakbeat, gamelan bells, a treated lead an octave down, roar clips like tape samples (Akira, Ghost in the Shell's end credits)",
       bpm: 132,
       chords: "D | D | Bb | C | D | A | Bm | G | D | A | Bb | C | G | A | Bb:8 C:8 | D",
       melody: ".:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 F#5:4 E5:4 | D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2 | C#5:6 E5:2 A5:8 | Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4 | G5:6 E5:2 C5:4 E5:4 | B4:4 D5:4 G5:6 F#5:2 | E5:4 C#5:4 A5:8 | Bb5:6 A5:2 G5:4 E5:4 | D6:8 A5:4 F#5:4",
@@ -296,8 +296,11 @@ export const THEMES = {
       bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false,
       drums: ["cyIntro", "cyIntro", "cyIntro", "cyBuild", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyLift", "cyBreak2", "cyBreak", "cyCrashFill"],
       roarSteps: [0, 192],
-      // (Jamie, 2026-12-03: more roars, electronic, chopped up and playful: [step, kind], kinds in music.js playRoarChop)
-      roarChops: [[48, "yip"], [112, "stutter"], [160, "gate"], [176, "reverse"], [216, "yip"], [244, "tapeStop"]]
+      // (Jamie, 2026-12-03: roar clips dropped in as 90s records did tape clips, rough and loose, never sped up:
+      // [step, kind], kinds in music.js playRoarChop; a slowed one under the break, the reverse into the big roar)
+      roarChops: [[40, "radio"], [100, "clip"], [128, "slowed"], [166, "doubled"], [176, "reverse"], [222, "radio"], [244, "clip"]],
+      // (the tune an octave down on cyTape, the treated lead: the bright one was too "squee". Jamie, 2026-12-03)
+      leadOctave: -1
     }
   },
   menu: {

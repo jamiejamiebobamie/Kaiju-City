@@ -147,6 +147,8 @@ const compileTheme = (theme, mods = {}) => {
     'pulseLead' (Jamie, playtest 42: more staccato): a long note of the tune (a quarter or more) struck again on each
     eighth, each strike a sixteenth long, as the 80s sequenced leads were
   */
+  // ('leadOctave': the tune moved by octaves: the cyber title's, an octave down. Jamie, 2026-12-03)
+  if (theme.leadOctave) melody.notes.forEach(note => { if (note.midi !== undefined) note.midi += 12 * theme.leadOctave; });
   melody.notes.forEach(note => {
     if (!theme.pulseLead || note.steps < 4) return add(note.step, { part: "lead", ...note });
     for (let at = 0; at < note.steps; at += 2) add(note.step + at, { part: "lead", ...note, steps: 1, isGlide: at == 0 && note.isGlide });
@@ -261,6 +263,12 @@ const INSTRUMENTS = {
   noirStrings: { wave: "sawtooth", gain: 0.012, attack: 0.9, decay: 0.8, sustain: 0.85, release: 1.6, filter: 2000, detunePair: 9, vibrato: 9, send: ["reverb", "chorus"] },
   noirSub: { wave: "sine", gain: 0.2, attack: 0.04, decay: 0.4, sustain: 0.9, release: 0.8, layer: { wave: "sawtooth", gain: 0.06, filter: 220 } },
   // cyber's (playtest 47): a bright supersaw lead, an acid bass that snaps open, gamelan-like bells, punchy brass stabs
+  /*
+    cyTape (Jamie, 2026-12-03: the cyber lead too "squee", too modern; Ghost in the Shell's "One Minute Warning", Eno):
+    a treated, sustained guitar-like tone, an octave down: two saws close together, dark (the filter low, opening only a
+    little), a slow swell in, a long tail into the echo and hall, and a tape's slow wow in the pitch
+  */
+  cyTape: { wave: "sawtooth", gain: 0.035, attack: 0.07, decay: 0.5, sustain: 0.85, release: 0.45, filter: 1500, filterEnv: { from: 2200, to: 1300, seconds: 0.4 }, detunePair: 7, wow: { rate: 0.6, cents: 9 }, layer: { wave: "triangle", gain: 0.035, filter: 900 }, send: ["echo", "reverb"] },
   cyLead: { wave: "sawtooth", gain: 0.05, attack: 0.006, decay: 0.2, sustain: 0.7, release: 0.18, filter: 4200, filterEnv: { from: 7000, to: 3000, seconds: 0.18 }, detunePair: 15, vibrato: 10, send: ["echo", "reverb", "chorus"] },
   cyBass: { wave: "sawtooth", gain: 0.06, attack: 0.002, decay: 0.09, sustain: 0.45, release: 0.04, filter: 500, filterEnv: { from: 2600, to: 380, seconds: 0.09 }, layer: { wave: "sine", gain: 0.12, filter: 260 } },
   cyBell: { wave: "sine", gain: 0.07, attack: 0.001, decay: 0.45, sustain: 0.05, release: 0.3, partial: 2.76, send: ["echo", "reverb"] },
@@ -272,7 +280,7 @@ const VOICES = {
   synth: { lead: "saw", counter: "softLead", harmony: "pluck", pad: "pad", chug: "pluckLow", bass: "sub", musicbox: "bell" },
   synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell", strings: "waveStrings", clav: "waveClav" },
   noir: { lead: "noirBrass", counter: "noirHorn", harmony: "noirPad", stabs: "noirStab", pad: "noirPad", underPad: "noirPad", chug: "noirStab", tremolo: "noirPad", arp8: "waveBell", arp16: "waveBell", bass: "noirSub", musicbox: "waveBell", strings: "noirStrings", clav: "noirStab" },
-  cyber: { lead: "cyLead", counter: "waveSoftLead", harmony: "cyBell", stabs: "cyStab", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "cyBell", arp16: "cyBell", bass: "cyBass", musicbox: "cyBell", strings: "waveStrings", clav: "waveClav" }
+  cyber: { lead: "cyTape", counter: "waveSoftLead", harmony: "cyBell", stabs: "cyStab", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "cyBell", arp16: "cyBell", bass: "cyBass", musicbox: "cyBell", strings: "waveStrings", clav: "waveClav" }
 };
 
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {
@@ -312,6 +320,16 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
       osc.frequency.setValueAtTime(getFrequency(glideFrom) * ratio, start);
       osc.frequency.exponentialRampToValueAtTime(frequency * ratio, start + Math.min(0.07, seconds * 0.5));
     } else osc.frequency.setValueAtTime(frequency * ratio, start);
+    // (a tape's wow: the pitch drifting slowly, from the note's start: cyTape)
+    if (spec.wow) {
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      lfo.frequency.value = spec.wow.rate;
+      depth.gain.value = spec.wow.cents;
+      lfo.connect(depth).connect(osc.detune);
+      lfo.start(start);
+      lfo.stop(stopAt);
+    }
     if (spec.vibrato && seconds > 0.25) {
       const lfo = ctx.createOscillator();
       const depth = ctx.createGain();
@@ -541,7 +559,7 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
 
 // - - - a playing theme - - -
 
-// (the roar chops: a gentle crush; where a roar's sound gets going, found once per recording; a roar backwards)
+// (the roar clips: the radio's gentle crush; where a roar's sound gets going, found once per recording; a roar backwards)
 const ROAR_CRUSH = (() => {
   const curve = new Float32Array(1024);
   for (let k = 0; k < curve.length; k++) curve[k] = Math.round(((k / (curve.length - 1)) * 2 - 1) * 10) / 10;
@@ -557,6 +575,29 @@ const getRoarAttack = buffer => {
   for (let k = 0; k < data.length; k += 16) if (Math.abs(data[k]) > peak * 0.35) { at = k / buffer.sampleRate; break; }
   roarAttacks.set(buffer, at);
   return at;
+};
+// (a second of white noise, made once per context: the clips' tape hiss and clicks)
+const hissBuffers = new WeakMap();
+const getHissBuffer = ctx => {
+  if (hissBuffers.has(ctx)) return hissBuffers.get(ctx);
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let k = 0; k < data.length; k++) data[k] = Math.random() * 2 - 1;
+  hissBuffers.set(ctx, buffer);
+  return buffer;
+};
+// (how loud a roar's first second and a half from its attack is, its RMS: the clips evened out across the recordings)
+const roarLoudness = new WeakMap();
+const getRoarLoudness = buffer => {
+  if (roarLoudness.has(buffer)) return roarLoudness.get(buffer);
+  const data = buffer.getChannelData(0);
+  const from = Math.floor(getRoarAttack(buffer) * buffer.sampleRate);
+  const to = Math.min(data.length, from + Math.floor(1.5 * buffer.sampleRate));
+  let total = 0;
+  for (let k = from; k < to; k++) total += data[k] * data[k];
+  const rms = Math.sqrt(total / Math.max(1, to - from)) || 0.1;
+  roarLoudness.set(buffer, rms);
+  return rms;
 };
 const reversedRoars = new WeakMap();
 const getReversed = (ctx, buffer) => {
@@ -796,13 +837,16 @@ class ThemePlayer {
   }
 
   /*
-    'roarChops' (cyber's title, Jamie, 2026-12-03: more roars, electronic, chopped up and playful): bits of a roar cut
-    out and played on the beat, crushed a little, into the echo. Kinds:
-      stutter  "ro-ro-ro-ROAR": the roar's start struck on three sixteenths, each higher, then a beat of it
-      yip      two short high bites (sped up, a bright band), a sixteenth apart, then one an octave up
+    'roarChops' (cyber's title, Jamie, 2026-12-03): roar clips laid over the music the way 90s records dropped in tape
+    and film clips (Built to Spill's "Lie for a Lie", Beirut's "Nantes", Ghost in the Shell's "One Minute Warning"):
+    rough, not tidy. Each is a stretch of a real roar at its own pitch or lower (never sped up), through a small
+    speaker's band, a tape's wow in it, a little hiss, a touch late or early of the beat, and cut off as a splice is.
+    (The first take's sped-up yips, stutters and gates were too modern, "too squee": gone.) Kinds:
+      clip     a second or so of roar off a tape, cut off sharp
+      radio    a shorter one as if through a TV or radio: a narrow band, a little crushed, a click either side
+      doubled  two copies of one clip a hair apart, the second a little slower (two tapes not quite in sync)
+      slowed   a roar at half speed under the music, dark, swelling in and out into the hall (Eno)
       reverse  the roar backwards, swelling into the next downbeat (it ends a bar after it starts)
-      tapeStop a beat of the roar slowing to a stop, as a tape does
-      gate     a bar of the roar gated to sixteenths in a skipping pattern, its pitch stepping down
   */
   playRoarChop(at, kind, stepSeconds = 0.12) {
     preloadSamples();
@@ -810,66 +854,111 @@ class ThemePlayer {
     if (!ids.length || !this.ctx) return;
     const ctx = this.ctx;
     const buffer = getSampleBuffer(ids[Math.floor(Math.random() * ids.length)]);
-    const start = getRoarAttack(buffer);
-    const level = ctx.createGain();
-    // (each kind's level, measured against the music in offline renders, 2026-12-03: the yips' band loses the roar's
-    // low end, so they're lifted most)
-    const KIND_GAIN = { yip: 2.8, reverse: 2, stutter: 0.55, gate: 1.1, tapeStop: 0.9 };
-    level.gain.value = (0.8 * (KIND_GAIN[kind] || 1)) / (this.level || 1) * getSoundVolume(`music:${this.id}`);
-    const crush = ctx.createWaveShaper();
-    crush.curve = ROAR_CRUSH;
-    const tone = ctx.createBiquadFilter();
-    tone.type = kind == "yip" ? "bandpass" : "highpass";
-    tone.frequency.value = kind == "yip" ? 1800 : 90;
-    tone.Q.value = kind == "yip" ? 1.4 : 0.7;
-    crush.connect(tone).connect(level).connect(this.out);
-    if (this.outs.echo) level.connect(this.outs.echo);
-    if (this.outs.reverb) level.connect(this.outs.reverb);
-    // one bite: 'seconds' of the roar from 'offset' at 'rate', at 'when', with a quick fade in and out
-    const bite = (when, offset, seconds, rate = 1, { source: given, gain = 1 } = {}) => {
-      const source = given || ctx.createBufferSource();
-      if (!given) source.buffer = buffer;
-      if (typeof rate == "number") source.playbackRate.value = rate;
-      const shape = ctx.createGain();
-      shape.gain.setValueAtTime(0.0001, when);
-      shape.gain.linearRampToValueAtTime(gain, when + 0.008);
-      shape.gain.setValueAtTime(gain, when + Math.max(0.01, seconds - 0.02));
-      shape.gain.linearRampToValueAtTime(0.0001, when + seconds);
-      source.connect(shape).connect(crush);
-      source.start(when, Math.min(offset, buffer.duration - 0.05));
-      source.stop(when + seconds + 0.02);
-      return source;
-    };
+    const attack = getRoarAttack(buffer);
     const beat = stepSeconds * 4;
-    if (kind == "stutter") {
-      [0, 1, 2].forEach(k => bite(at + k * stepSeconds, start, stepSeconds * 0.8, 1 + k * 0.12, { gain: 0.8 }));
-      bite(at + 3 * stepSeconds, start, beat * 1.5, 1.3);
-    } else if (kind == "yip") {
-      bite(at, start + 0.05, stepSeconds * 0.7, 1.9);
-      bite(at + stepSeconds, start + 0.12, stepSeconds * 0.7, 2.1);
-      bite(at + 3 * stepSeconds, start + 0.05, stepSeconds * 1.6, 3.4);
-    } else if (kind == "reverse") {
+    // (loose: a clip lands a little off the grid, as a hand on a tape deck would)
+    const when = kind == "reverse" ? at : at + (Math.random() - 0.3) * 0.06;
+    // (each kind's level, measured against the music in offline renders)
+    const KIND_GAIN = { clip: 1.6, radio: 3, doubled: 1.1, slowed: 0.9, reverse: 6 };
+    const level = ctx.createGain();
+    level.gain.value = (0.8 * (KIND_GAIN[kind] || 1) * Math.min(4, 0.12 / getRoarLoudness(buffer))) / (this.level || 1) * getSoundVolume(`music:${this.id}`);
+    level.connect(this.out);
+    if (this.outs.echo && kind != "slowed") level.connect(this.outs.echo);
+    if (this.outs.reverb) level.connect(this.outs.reverb);
+    // the speaker: a band, and for the radio a little crush
+    const low = ctx.createBiquadFilter();
+    low.type = "highpass";
+    low.frequency.value = kind == "radio" ? 500 : kind == "slowed" ? 40 : 220;
+    const high = ctx.createBiquadFilter();
+    high.type = "lowpass";
+    high.frequency.value = kind == "radio" ? 2300 : kind == "slowed" ? 1100 : 3600;
+    const input = low;
+    if (kind == "radio") {
+      const crush = ctx.createWaveShaper();
+      crush.curve = ROAR_CRUSH;
+      low.connect(crush).connect(high);
+    } else low.connect(high);
+    high.connect(level);
+    // a stretch of the roar from 'offset', 'seconds' long, at 'rate', its pitch wobbling like a tape; 'fade' in/out
+    const play = (time, offset, seconds, rate, { fadeIn = 0.006, fadeOut = 0.008, gain = 1, buffer: from = buffer } = {}) => {
       const source = ctx.createBufferSource();
-      source.buffer = getReversed(ctx, buffer);
+      source.buffer = from;
+      source.playbackRate.value = rate;
+      const wow = ctx.createOscillator();
+      const wowDepth = ctx.createGain();
+      wow.frequency.value = 0.5 + Math.random() * 0.6;
+      wowDepth.gain.value = 14;
+      wow.connect(wowDepth).connect(source.detune);
+      const shape = ctx.createGain();
+      shape.gain.setValueAtTime(0.0001, time);
+      shape.gain.linearRampToValueAtTime(gain, time + fadeIn);
+      shape.gain.setValueAtTime(gain, time + Math.max(fadeIn, seconds - fadeOut));
+      shape.gain.linearRampToValueAtTime(0.0001, time + seconds);
+      source.connect(shape).connect(input);
+      source.start(time, Math.max(0, Math.min(offset, from.duration - 0.1)));
+      source.stop(time + seconds + 0.02);
+      wow.start(time);
+      wow.stop(time + seconds + 0.02);
+    };
+    // a tape's hiss under a clip, and the radio's clicks
+    const hiss = (time, seconds, gain) => {
+      const noise = ctx.createBufferSource();
+      noise.buffer = getHissBuffer(ctx);
+      const band = ctx.createBiquadFilter();
+      band.type = "highpass";
+      band.frequency.value = 4000;
+      const shape = ctx.createGain();
+      shape.gain.setValueAtTime(0.0001, time);
+      shape.gain.linearRampToValueAtTime(gain, time + 0.01);
+      shape.gain.setValueAtTime(gain, time + seconds - 0.01);
+      shape.gain.linearRampToValueAtTime(0.0001, time + seconds);
+      noise.connect(band).connect(shape).connect(level);
+      noise.start(time);
+      noise.stop(time + seconds + 0.02);
+    };
+    const click = time => {
+      const noise = ctx.createBufferSource();
+      noise.buffer = getHissBuffer(ctx);
+      const shape = ctx.createGain();
+      shape.gain.setValueAtTime(0.25, time);
+      shape.gain.exponentialRampToValueAtTime(0.0001, time + 0.012);
+      noise.connect(shape).connect(level);
+      noise.start(time);
+      noise.stop(time + 0.02);
+    };
+    const pick = (from, to) => from + Math.random() * (to - from);
+    if (kind == "clip") {
+      const seconds = pick(beat * 1.5, beat * 2.5);
+      play(when, attack + pick(0, 0.2), seconds, pick(0.9, 1));
+      hiss(when, seconds, 0.02);
+    } else if (kind == "radio") {
+      const seconds = pick(beat, beat * 1.5);
+      click(when);
+      play(when, attack + pick(0.1, 0.4), seconds, pick(0.92, 1));
+      hiss(when, seconds, 0.035);
+      click(when + seconds);
+    } else if (kind == "doubled") {
+      const seconds = beat * 2;
+      const offset = attack + pick(0, 0.15);
+      play(when, offset, seconds, 1, { gain: 0.8 });
+      play(when + 0.028, offset, seconds, 0.97, { gain: 0.7 });
+      hiss(when, seconds, 0.02);
+    } else if (kind == "slowed") {
+      const seconds = Math.min(beat * 8, (buffer.duration - attack) / 0.5);
+      play(when, Math.max(0, attack - 0.1), seconds, 0.5, { fadeIn: beat * 1.5, fadeOut: beat * 3 });
+    } else if (kind == "reverse") {
+      const reversed = getReversed(ctx, buffer);
       const seconds = Math.min(beat * 4, buffer.duration - 0.05);
-      // (the reversed roar's tail is its start: begin where a bar's worth before the attack's end lands on the downbeat)
-      const offset = Math.max(0, buffer.duration - start - seconds - 0.1);
+      // (the reversed roar's tail is its start: from a bar's worth before its attack, so it lands on the downbeat)
+      const source = ctx.createBufferSource();
+      source.buffer = reversed;
       const shape = ctx.createGain();
       shape.gain.setValueAtTime(0.0001, at);
-      shape.gain.exponentialRampToValueAtTime(1.3, at + seconds);
+      shape.gain.exponentialRampToValueAtTime(1, at + seconds);
       shape.gain.linearRampToValueAtTime(0.0001, at + seconds + 0.02);
-      source.connect(shape).connect(crush);
-      source.start(at, offset);
+      source.connect(shape).connect(input);
+      source.start(at, Math.max(0, buffer.duration - attack - seconds - 0.1));
       source.stop(at + seconds + 0.04);
-    } else if (kind == "tapeStop") {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.setValueAtTime(1.1, at);
-      source.playbackRate.exponentialRampToValueAtTime(0.15, at + beat * 1.5);
-      bite(at, start, beat * 1.5, undefined, { source });
-    } else if (kind == "gate") {
-      const pattern = "x.xx.x.xx.x.xxx.";
-      [...pattern].forEach((hit, k) => hit == "x" && bite(at + k * stepSeconds, start + k * 0.06, stepSeconds * 0.75, 1.5 - (k / pattern.length) * 0.7, { gain: 0.85 }));
     }
   }
 
