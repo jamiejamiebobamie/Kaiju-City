@@ -480,9 +480,21 @@ export const SOUNDS = [
     k.tone({ f: NOTE("G5"), type: "triangle", dur: 0.2, gain: 0.08 });
     k.tone({ f: NOTE("D6"), type: "triangle", start: 0.12, dur: 0.45, gain: 0.08 });
   } },
-  { id: "win", group: "Stings and story", name: "Win", context: "Winning a fight: a short 8-bit fanfare.", play: k => {
+  { id: "win", group: "Stings and story", name: "Win", context: "Winning a fight: a short 8-bit fanfare, then a trumpet's call (Jamie, 2026-12-04: \"buhh buhh buh-buhhh!\").", play: k => {
     ["C5", "E5", "G5", "C6"].forEach((note, n) => k.tone({ f: NOTE(note), type: "square", start: n * 0.11, dur: 0.12, gain: 0.05 }));
     ["C5", "E5", "G5", "C6"].forEach(note => k.tone({ f: NOTE(note), type: "square", start: 0.5, dur: 0.9, gain: 0.03, hold: 0.4 }));
+    // (carried on as an announcement: a brassy call, "buhh, buhh, buh-buhhh!", the last held over the chord. Jamie,
+    // 2026-12-04: "I like the current effect, but can you continue it… like an announcement/triumph trumpet")
+    const brass = (note, start, dur, isLast = false) => {
+      const look = { f: NOTE(note), start, dur, attack: 0.025, hold: isLast ? dur * 0.6 : dur * 0.5, filter: { f: 2400 }, vib: isLast ? { rate: 5.5, depth: 6 } : undefined };
+      k.tone({ ...look, type: "sawtooth", gain: 0.05 });
+      k.tone({ ...look, type: "square", gain: 0.025, detune: 7 });
+    };
+    brass("G5", 1.2, 0.22);
+    brass("G5", 1.48, 0.22);
+    brass("G5", 1.76, 0.11);
+    brass("C6", 1.9, 1.1, true);
+    ["C5", "E5", "G5"].forEach(note => k.tone({ f: NOTE(note), type: "square", start: 1.9, dur: 1.1, gain: 0.022, hold: 0.6 }));
   } },
   { id: "lose", group: "Stings and story", name: "Lose", context: "Losing a fight: a slow, falling minor line.", play: k => {
     ["G4", "F#4", "F4", "E4"].forEach((note, n) => k.tone({ f: NOTE(note), type: "sawtooth", start: n * 0.35, dur: n == 3 ? 1.4 : 0.34, gain: 0.1, filter: { f: 1200 }, vib: n == 3 ? { rate: 5, depth: 4 } : undefined }));

@@ -1,3 +1,4 @@
+import { CHARACTER_NAMES } from './characterNames';
 /*
   Objectives (Jamie, 2026-11-10): what the player is to do now, a short line. A new one shows as a green title on the
   screen, and runs as a ticker in the display in the casing. None: the display shows nothing.
@@ -18,7 +19,8 @@ export const MAP_OBJECTIVES: Record<string, string> = {
 
 export const OBJECTIVES = {
   street: { talk: 'Talk to Agent', leave: 'Go to the Transit Station' },
-  rivals: { punk: 'Defeat Punk Guy', black_female: 'Defeat Ghost Girl', mermaid: 'Defeat Aquarium Worker' } as Record<string, string>,
+  // (with the names on, "Defeat Aquarium Worker Summer": Jamie, 2026-12-04)
+  rivals: { punk: 'Defeat Punk Guy', black_female: 'Defeat Ghost Girl', get mermaid() { return CHARACTER_NAMES.isNamed ? 'Defeat Aquarium Worker Summer' : 'Defeat Aquarium Worker'; } } as Record<string, string>,
   ghosts: 'Survive the Ghosts',
   ghostForm: 'Defeat Ghostly Ghost Girl', // (Jamie: with "Punk Girl" now "Ghost Girl")
   flood: 'Survive the Flood',

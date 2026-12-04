@@ -1,4 +1,5 @@
 import { getIsTouchLayout } from "Utils/device";
+import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -692,7 +693,9 @@ const BUBBLES = Array.from({ length: CHOICE_FX.bubbles }, (_, k) => ({
 }));
 
 // 'from': where the pressed button was on the page, so the word starts there
-const ChoiceConfirm = ({ choice, from, board }) => {
+// ('isCardsUp': the unlock cards are showing, at the bottom right: TERMINATED keeps to the upper half, clear of them; the
+// whole screen again once they're gone. Jamie, 2026-12-04)
+const ChoiceConfirm = ({ choice, from, board, isCardsUp = false }) => {
   const boardBox = board.getBoundingClientRect();
   const fromX = from ? from.left + from.width / 2 - (boardBox.left + boardBox.width / 2) : 0;
   // (Recruited higher, clear of the spotlit body below it: Jamie, playtest 34. Terminated lurches round the screen)
@@ -709,10 +712,12 @@ const ChoiceConfirm = ({ choice, from, board }) => {
     const biggest = scale * Math.max(pop, 1);
     const margin = boardBox.width * CHOICE_FX.edgeMargin;
     const freeX = Math.max((boardBox.width - word.length * RECRUIT_LOOK.letterWidth * sizePx * biggest) / 2 - margin, 0);
-    const freeY = Math.max((boardBox.height - sizePx * 1.3 * biggest) / 2 - margin, 0);
+    const freeY = Math.max((boardBox.height - sizePx * 1.3 * biggest) / 2 - margin, 0) * (isCardsUp ? 0.5 : 1);
     return [[`--x${k + 1}`, `${x * freeX}px`], [`--y${k + 1}`, `${y * freeY}px`], [`--s${k + 1}`, scale], [`--p${k + 1}`, scale * pop]];
   }));
   const fromScale = from ? Math.min(from.height / (sizePx * 1.6), 1) : 0.3;
+  // (with the cards up: the middle of its run moved a quarter of the screen up)
+  const upShiftPx = Math.max((boardBox.height - sizePx * 1.3) / 4, 0);
   const letters = (CHOICE_WORDS[choice].toUpperCase() + RECRUIT_LOOK[choice].suffix).split("");
   const base = CHOICE_WORDS[choice].length;
   return (
@@ -730,7 +735,7 @@ const ChoiceConfirm = ({ choice, from, board }) => {
             const hop = <HopLetter key={k} style={{ "--delay": `${RECRUIT_LOOK.flyMs / 1000 + k * CHOICE_FX.hopStagger}s` }}>{letter}</HopLetter>;
             return k < base ? hop : <ChoiceSuffix key={k}>{hop}</ChoiceSuffix>;
           }) : (
-            <Lurch style={lurchSpots}>{CHOICE_WORDS[choice].toUpperCase()}<ChoiceSuffix>{RECRUIT_LOOK[choice].suffix}</ChoiceSuffix></Lurch>
+            <Lurch style={lurchSpots}><div style={{ transition: "transform 0.6s ease-in-out", transform: isCardsUp ? `translateY(-${upShiftPx}px)` : "none" }}>{CHOICE_WORDS[choice].toUpperCase()}<ChoiceSuffix>{RECRUIT_LOOK[choice].suffix}</ChoiceSuffix></div></Lurch>
           )}
         </ChoiceWord>
       </EffectLayer>
@@ -914,7 +919,7 @@ const getCoverZoom = ({ viewWidth, viewHeight }, world) => {
 
 // 'isPreview': the class battle's board (Jamie, playtest 29): no health bars, no status icons, no off-screen markers
 const WATER_REACH_PX = 4000;
-export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewHexes = undefined, kaijuFade = undefined, isCurtained = false, controlMarker = "outline", speakingLineLength = 0, isSwirling = false, speakingPieceIndex = undefined, choiceFromRef = undefined, isWindowOpen = true, isPaused, gameManager, level, activePhases, isWholeScene, playWindow, isShowingWindowSize, isEditingTiles, isMouseLook, isEnemyZoom, isSlowMotion, isTeamColors, speech, recruitScene, recruitChoice, onChooseRecruit, onHotspot }) => {
+export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewHexes = undefined, kaijuFade = undefined, isCurtained = false, controlMarker = "outline", speakingLineLength = 0, isSwirling = false, speakingPieceIndex = undefined, choiceFromRef = undefined, isWindowOpen = true, isPaused, gameManager, level, activePhases, isWholeScene, playWindow, isShowingWindowSize, isEditingTiles, isMouseLook, isEnemyZoom, isSlowMotion, isTeamColors, speech, recruitScene, recruitChoice, onChooseRecruit, onHotspot, isCardsUp = false }) => {
   // redraws the pieces when the game updates. the tiles draw themselves.
   useSyncExternalStore(gameManager.subscribeToBoard, gameManager.getBoardRevision);
   const pieces = gameManager.getPieces();
@@ -1201,7 +1206,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
           lookAt,
           isLooking ? mouseAim.current : { x: 0, y: 0 },
           closestEnemy ? getWorldLocation(closestEnemy.charLocation) : undefined,
-          !!closestEnemy && !!closestEnemy.isTense, // a sea creature after the player: in tighter and quicker
+          !!closestEnemy && !!closestEnemy.isTense && (closestEnemy.tenseZoom || true), // a sea creature after the player: in tighter and quicker (a ghost: a little: 'tenseZoom')
           gameManager.getPlayZoomShare ? gameManager.getPlayZoomShare() : 1,
           !!way && closestEnemy == way, // (a way across: as close as for a sea creature: Jamie, playtest 39)
           // the teammate and the recruits, kept in the shot as best it can (Jamie, playtest 43)
@@ -1616,8 +1621,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
       {splitCameras && <ViewPane style={{ left: "50%", width: "50%" }}>{renderWorld(false)}</ViewPane>}
       {splitCameras && <SplitBar />}
       </SceneShake>
-      {gameManager.ghostFlashCount > 0 && createPortal(<ScreamFlash key={gameManager.ghostFlashCount} style={{ background: (level && level.rival && level.rival.screamFlashColor) || SCREAM_FLASH.color }} />, document.querySelector("[data-play-screen]") || document.body)}
-      {recruitScene && recruitChoice && <ChoiceConfirm choice={recruitChoice} from={choiceFrom.current} board={boardRef.current} />}
+      {gameManager.ghostFlashCount > 0 && createPortal(<ScreamFlash key={gameManager.ghostFlashCount} style={{ background: (level && level.rival && level.rival.screamFlashColor) || SCREAM_FLASH.color }} />, getScreenPicture())}
+      {recruitScene && recruitChoice && <ChoiceConfirm choice={recruitChoice} from={choiceFrom.current} board={boardRef.current} isCardsUp={isCardsUp} />}
       {recruitScene && recruitChoice && (
         <SpotlitBody worldRef={worldRef} world={world} at={{ x: recruitScene.body.x, y: recruitScene.body.y - grid.rowStep * grid.scale * 0.3 }} rowPx={grid.rowStep * grid.scale}>
           {renderRecruitBody(true)}

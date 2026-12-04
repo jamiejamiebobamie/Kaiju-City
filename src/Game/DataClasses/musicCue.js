@@ -36,6 +36,7 @@ export const getMusicCue = gm => {
     if (gm.finalTurnState == "turning") return cue("teammateSad");
     if (gm.finalTurnState == "fighting" || level.finalTurn.isStartTurned) return cue("finalBattle");
     if (gm.finalTurnState == "saved" || gm.finalTurnState == "destroyed") return cue("teammateSad");
+    if (!level.kaijuEntry) return cue("teammateSad"); // (no Kaiju before the turn: Jamie, playtest 48)
     return cue("kaijuFight");
   }
   if (level.isMapWalk) return cue("peninsulaMap");

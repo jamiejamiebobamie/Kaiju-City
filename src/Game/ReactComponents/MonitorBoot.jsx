@@ -344,6 +344,55 @@ const ModeButton = styled.button`
   &:hover:not(:disabled) { background: #0f2a10; }
   &:disabled { color: #3e5a3a; border-color: #2a4a28; text-shadow: none; box-shadow: none; cursor: not-allowed; }
 `;
+/* Multiplayer unlocking on the start screen after the credits (Jamie, playtest 48: "show 'multiplayer' button unlocking
+   animation (NEW)"): shown locked a beat, then quick uneven flickers on (the title-sequence cuts), a green flare, and a
+   NEW tag that stays */
+const UNVEIL = { lockedMs: 1200, flickerMs: 900, flareMs: 1100 };
+const unveilFlicker = keyframes`
+  0%, 9% { opacity: 1; filter: brightness(0.6) saturate(0.3); }
+  10%, 17% { opacity: 1; filter: brightness(2.2); }
+  18%, 31% { opacity: 0.35; filter: brightness(0.6) saturate(0.3); }
+  32%, 36% { opacity: 1; filter: brightness(2.6); }
+  37%, 55% { opacity: 0.5; filter: brightness(0.8); }
+  56%, 61% { opacity: 1; filter: brightness(2.4); }
+  62%, 70% { opacity: 0.6; filter: brightness(0.9); }
+  71%, 100% { opacity: 1; filter: brightness(1); }
+`;
+const unveilFlare = keyframes`
+  0% { box-shadow: 0 0 1cqw rgba(58, 255, 58, 0.4); transform: scale(1); }
+  25% { box-shadow: 0 0 4cqw 1cqw rgba(58, 255, 58, 0.9); transform: scale(1.08); }
+  100% { box-shadow: 0 0 1cqw rgba(58, 255, 58, 0.4); transform: scale(1); }
+`;
+const newTagIn = keyframes`
+  0% { opacity: 0; transform: translate(40%, -40%) scale(2.2) rotate(12deg); }
+  60% { opacity: 1; transform: translate(40%, -40%) scale(0.9) rotate(12deg); }
+  100% { opacity: 1; transform: translate(40%, -40%) scale(1) rotate(12deg); }
+`;
+const newTagBlink = keyframes`
+  0%, 70% { opacity: 1; }
+  71%, 100% { opacity: 0.45; }
+`;
+const UnveilButton = styled(ModeButton)`
+  position: relative;
+  overflow: visible;
+  ${p => p.$stage == "flicker" && css`animation: ${unveilFlicker} ${UNVEIL.flickerMs}ms steps(1, end) both;`}
+  ${p => p.$stage == "flare" && css`animation: ${unveilFlare} ${UNVEIL.flareMs}ms ease-out both;`}
+`;
+const NewTag = styled.span`
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 0.2cqw 0.5cqw;
+  font-size: 0.8cqw;
+  letter-spacing: 0.1cqw;
+  color: #05030a;
+  background: #3aff3a;
+  border-radius: 0.3cqw;
+  box-shadow: 0 0 0.8cqw #3aff3a;
+  text-shadow: none;
+  pointer-events: none;
+  animation: ${newTagIn} 350ms ease-out both, ${newTagBlink} 1.2s steps(1, end) 350ms infinite;
+`;
 // (inside the button, under its name, in red: not dimmed with the closed button, but a muted red, soft against its
 // dark shading: Jamie)
 const DevUnlock = styled.button`
@@ -403,7 +452,7 @@ const BlackOut = styled.div`
 // 'onDone': on into the game; with Multiplayer, given the link to the other player (and any messages already come)
 // 'startAt': back from the avatar select (single player's Back): straight to the mode buttons, loaded already
 // 'isAutoPlay': PLAY presses itself after a beat (the touch intro: TOUCH_INTRO)
-export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false }) => {
+export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false, isMultiplayerUnveil = false }) => {
   const [phase, setPhase] = useState(startAt || "loading"); // loading, start, moving, pressed, mode
   // (the touch intro: PLAY pressed by itself, its click heard)
   useEffect(() => {
@@ -431,8 +480,18 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
     checkPeerService(isServiceUp === false).then(isUp => !isCancelled && setIsServiceUp(isUp));
     return () => { isCancelled = true; };
   }, [phase, isBeaten]);
-  const isMultiplayerOpen = isBeaten && isServiceUp === true;
-  const multiplayerNote = !isBeaten ? "Beat the game to unlock" : isServiceUp === undefined ? "Checking..." : !isServiceUp ? "Currently down" : "";
+  // the unlock's stages after the credits: locked, flicker, flare, then done (NEW stays)
+  const [unveilStage, setUnveilStage] = useState(isMultiplayerUnveil && isBeaten ? "locked" : undefined);
+  useEffect(() => {
+    if (!unveilStage || unveilStage == "done") return;
+    const next = { locked: ["flicker", UNVEIL.lockedMs], flicker: ["flare", UNVEIL.flickerMs], flare: ["done", UNVEIL.flareMs] }[unveilStage];
+    if (unveilStage == "flare") playSfx("unlock-ding"); // (the unlock cards' ding, as it lights)
+    const timer = setTimeout(() => setUnveilStage(next[0]), next[1]);
+    return () => clearTimeout(timer);
+  }, [unveilStage]);
+  const isUnveilLocked = unveilStage == "locked" || unveilStage == "flicker";
+  const isMultiplayerOpen = isBeaten && isServiceUp === true && !isUnveilLocked;
+  const multiplayerNote = !isBeaten || unveilStage == "locked" ? "Beat the game to unlock" : unveilStage == "flicker" ? "" : isServiceUp === undefined ? "Checking..." : !isServiceUp ? "Currently down" : "";
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     let isCancelled = false;
@@ -468,7 +527,7 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
       {/* (the logo and the buttons in the screen's design box: today's size on a wider screen, the rain round them. Layout
           phase 2) */}
       <DesignBox>
-      <Logo src="/Logo.gif" alt="" $isSmall={phase == "mode"} $hasContinue={!!getSavedCampaign()} /> {/* (the splash's, moved here) */}
+      <Logo src="/Logo.gif" alt="" $isSmall={phase == "mode" || phase == "lobby"} $hasContinue={phase == "mode" && !!getSavedCampaign()} /> {/* (the lobby too: it was full size there, over its buttons. Jamie, 2026-12-04) */} {/* (the splash's, moved here) */}
       {phase == "loading" ? (
         <>
           <Bar><div style={{ width: `${Math.round(progress * 100)}%` }} /></Bar>
@@ -485,10 +544,11 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
           {/* (Single Player is Continue, with a campaign saved, and New Game: Jamie, 2026-12-03) */}
           {!!getSavedCampaign() && <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isContinue: true }), BOOT.afterClickMs); }}>Continue</ModeButton>}
           <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isNewGame: true }), BOOT.afterClickMs); }}>New Game</ModeButton>
-          <ModeButton disabled={!isMultiplayerOpen} onClick={() => setPhase("lobby")}>
+          <UnveilButton disabled={!isMultiplayerOpen && unveilStage != "flicker"} $stage={unveilStage} onClick={() => isMultiplayerOpen && setPhase("lobby")}>
             Multiplayer
             {multiplayerNote && <ModeNote>{multiplayerNote}</ModeNote>}
-          </ModeButton>
+            {(unveilStage == "flare" || unveilStage == "done") && <NewTag>NEW</NewTag>}
+          </UnveilButton>
           <ModeButton disabled={!!settings} onClick={openSettings}>Settings</ModeButton>
         </ModeRow>
       ) : phase == "lobby" ? (

@@ -211,7 +211,7 @@ export type LevelConfig = {
   shakePhases: Array<string>; // phases that shake the whole scene
   rival?: Rival;
   transformScene?: string; // after the fight is won, the teammate transforms (dialogue.json)
-  finalTurn?: { scene: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean }; // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
+  finalTurn?: { scene: string; introScene?: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean }; // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
   linkWalls?: Array<{ tile: TileIndex; point: { x: number; y: number }; behind: { x: number; y: number }; outDir: { x: number; y: number }; outTile?: TileIndex }>; // where a tile link's walk-through goes out of sight (and, maybe, the tile the walk out ends on)
   giantKaiju?: { // the final battle (GiantKaiju.ts): the teammate as a giant Kaiju, marching up the Peninsula
     route: Array<{ x: number; y: number }>; // from the foot of the Peninsula to the city, in the big map's pixels
@@ -273,7 +273,7 @@ export type LevelConfig = {
   skillOnLeave?: string; // a power (its element) that opens once the player leaves the level
   coverPanLeftX?: number; // a walking scene: with the player left of this, the view goes all the way to the scene's left edge
   coverPanRightX?: number; // the same, right of this, to its right edge
-  unlock?: { id: string; label: string; image?: string; spot: { x: number; y: number }; afterMs?: number; isRecruit?: boolean; joinScene?: string }; // 'joinScene': their word before the card // a hidden tile, in scene pixels. 'afterMs': it only unlocks after this long
+  unlock?: { id: string; label: string; image?: string; spot: { x: number; y: number }; afterMs?: number; isRecruit?: boolean; joinScene?: string; namedLabel?: string }; // 'namedLabel': the card's with the character names on // 'joinScene': their word before the card // a hidden tile, in scene pixels. 'afterMs': it only unlocks after this long
   wideShots?: Record<string, number>; // phases the camera pulls out to show, and how long it holds there in ms
   tileTone: TileTone;
   phaseTileTones?: Record<string, TileTone>; // phases that change the floor enough to need another tone
@@ -929,7 +929,7 @@ const LEVEL_BUILDERS: Record<string, (file) => LevelConfig> = {
     ...buildLevel(file, 'Street', '#7a8a3a', [], true),
     ...STREET_SCENE,
     // on the tile of the hazmat worker sweeping by the van: there to be found from the start, before the Agent's words too (Jamie)
-    unlock: { id: 'hazmat', label: 'Hazmat Worker', image: '/levels/portraits/hazmat.png', spot: { x: 740, y: 600 }, isRecruit: true, joinScene: 'street.hazmatJoins' }, // "recruited!", as the other recruits' cards (Jamie, playtest 19)
+    unlock: { id: 'hazmat', label: 'Hazmat Worker', namedLabel: 'Hazmat Bob' /* (Jamie, 2026-12-04) */, image: '/levels/portraits/hazmat.png', spot: { x: 740, y: 600 }, isRecruit: true, joinScene: 'street.hazmatJoins' }, // "recruited!", as the other recruits' cards (Jamie, playtest 19)
     exit: { spot: { x: 112, y: 690 }, afterMs: STREET_TALK_MS, isShownWhenOpen: true, lookShare: 0.25 }, // after the Agent's words, and the camera shows it
     skillOnLeave: 'glass' // the scientists' new power, Teleport, from the Agent's words: it opens as the team leaves (picked up at the Lab)
   })
@@ -1249,14 +1249,16 @@ const buildFinalBattle = (): LevelConfig => {
 };
 export const GIANT_STOMP_PHASE = 'giantStomp';
 
-// the last fight (Jamie, 2026-11-06): the Peninsula's usual fight. once its Kaiju are beaten, the teammate turns, in the log,
-// into a Kaiju with every power, and that is the last of it.
+// the last fight (Jamie, 2026-11-06): the teammate turns, in the log, into a Kaiju with every power, and that is the last of it.
+// (Jamie, playtest 48: no Kaiju waves first, "too many Peninsula battles": straight from the Lab to the team on the
+// Peninsula, their words on the Agent gone and being its protectors now ('introScene'), then the turn)
 LEVELS.finalPeninsula = {
   ...PENINSULA,
   id: 'finalPeninsula',
   name: 'Final battle (Peninsula)',
+  kaijuEntry: undefined,
   // 'aloneScene': with no teammate left to turn, the player's own words before they turn (startPlayerTurn)
-  finalTurn: { scene: 'peninsula.finalTurn', aloneScene: 'peninsula.finalTurnAlone', kaijuLives: 10, coolDownMs: 6000, castEveryMs: 1200 } // each power waits coolDownMs; one of them every castEveryMs
+  finalTurn: { scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone', kaijuLives: 10, coolDownMs: 6000, castEveryMs: 1200 } // each power waits coolDownMs; one of them every castEveryMs
 };
 
 // the same last fight from the teammate's turn on (Jamie): what Retry plays after a loss to their Kaiju, and a dev jump.

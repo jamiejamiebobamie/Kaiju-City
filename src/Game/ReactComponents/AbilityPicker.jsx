@@ -5,7 +5,9 @@ import { GlobalSettingsContext } from 'Home';
 import { getSciFiClass, SCI_FI_CLASSES } from "../DataClasses/sciFiClasses";
 import { getIsSkillOpen, OUT_OF_PLAY_POWERS } from "../DataClasses/Avatars";
 import { PIECES_INFO } from "Utils/gameState";
-import { getHasTamagotchiIntroduced, holdTamagotchi, markTamagotchiIntroduced, Tamagotchi } from "./Tamagotchi";
+import { getHasTamagotchiIntroduced, getIsTamagotchiSayingHello, holdTamagotchi, markTamagotchiIntroduced, startTamagotchiHello, Tamagotchi } from "./Tamagotchi";
+// (the Lab picker's first opening this visit: Stompy says hello there)
+let isLabHelloDone = false;
 import { AgentSays, AvatarBio } from "./AvatarBio";
 import { ClassBattle } from "./ClassBattle";
 import { CrtScreen, ScaleToFit } from "Components/CrtPower";
@@ -1828,7 +1830,8 @@ export const AbilityPicker = ({
   // the first picker on a desktop (Jamie, playtest 46: less to take in at first): the side monitor shows the Agent saying
   // "Pick three abilities." (then "You're ready to go."), a power's details on hover, and no Stompy and no class preview;
   // those are the walking Lab's picker's
-  isAgentScreen = false
+  isAgentScreen = false,
+  isLabPicker = false
 }) => {
   const { settingsManager, selectedAvatar } = useContext(GlobalSettingsContext);
   const [hovered, setHovered] = useState(undefined); // the index of the hovered (or key-chosen) pendant
@@ -2026,9 +2029,23 @@ export const AbilityPicker = ({
   // once he's met them (a later visit), they're live at once
   // (or with a power picked already, as they open: they've met him. Jamie, playtest 35)
   const [wasIntroduced] = useState(() => {
+    // (the Lab's picker, the first time in: Stompy's "Hi, I'm Stompy!" there, and only then "Pick three abilities".
+    // Jamie, 2026-12-04)
+    if (isLabPicker && !isLabHelloDone && !isTouch) {
+      isLabHelloDone = true;
+      startTamagotchiHello();
+      return false;
+    }
     if (pickedAbilities.length > 0) markTamagotchiIntroduced();
     return getHasTamagotchiIntroduced();
   });
+  // every button on the screen off while he says hello (Jamie, 2026-12-04); the pendants come on with his "Pick three"
+  const [isSayingHello, setIsSayingHello] = useState(() => !wasIntroduced && !isTouch && !isAgentScreen && getIsTamagotchiSayingHello());
+  useEffect(() => {
+    if (!isSayingHello) return;
+    const timer = setInterval(() => { if (!getIsTamagotchiSayingHello()) setIsSayingHello(false); }, 150);
+    return () => clearInterval(timer);
+  }, [isSayingHello]);
   const isPendantsLive = isTouch || isAgentScreen || wasIntroduced || pendantFlash > 0;
   // (a touch screen's: the unpicked pendants blink round clockwise as the Agent's panel says "Pick 3 abilities.", as the
   // picker opens and whenever it's said again. Jamie, playtest 45)
@@ -2136,7 +2153,7 @@ export const AbilityPicker = ({
   );
   // the tamagotchi's: off while the class shows
   const sideBrow = ["Feed", "Pet", "Clean up"].map(label => (
-    <ButtonSlot key={label}><BrowButtonShape data-sfx="side-button" disabled={!isTamaShowing && !isClassReview} aria-label={label} title={label} onClick={() => isClassReview ? onReviewButton(label) : tamaRef.current && tamaRef.current(label)} /></ButtonSlot>
+    <ButtonSlot key={label}><BrowButtonShape data-sfx="side-button" disabled={(!isTamaShowing && !isClassReview) || isSayingHello} aria-label={label} title={label} onClick={() => isClassReview ? onReviewButton(label) : tamaRef.current && tamaRef.current(label)} /></ButtonSlot>
   ));
   const beside = (
     <>

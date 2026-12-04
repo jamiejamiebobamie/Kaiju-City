@@ -156,7 +156,8 @@ export class Camera {
   // 'zoomShare': the zoom as a share of the usual one (the Rooftop's ghost ring: a medium shot, Jamie, playtest 18)
   // 'isWay': 'enemy' is a way across (a portal's end, a stairway): looked at as a sea creature is (CAMERA.tense)
   // 'allies': the teammate's and the recruits' spots, kept in view as best it can (CAMERA.allies)
-  lookToward(player: Point, aim: Point, enemy?: Point, isTense = false, zoomShare = 1, isWay = false, allies: Array<Point> = []) {
+  // ('isTense' a number: its own zoom in, in place of CAMERA.tense.zoomIn: the Rooftop's ghosts, Jamie 2026-12-04)
+  lookToward(player: Point, aim: Point, enemy?: Point, isTense: boolean | number = false, zoomShare = 1, isWay = false, allies: Array<Point> = []) {
     if (this.isFixed) {
       if (this.zoom != this.baseZoom) this.setZoom(this.baseZoom);
       this.centerOn(player);
@@ -166,7 +167,7 @@ export class Camera {
     const easeOut = Math.max((reach - CAMERA.lookZoomStart) / (1 - CAMERA.lookZoomStart), 0);
     const baseZoom = this.baseZoom * zoomShare;
     const isClose = isTense || (isWay && !!enemy); // (a way across: the sea creature's close, quick look. Jamie, playtest 39)
-    const topZoom = baseZoom * (isClose ? CAMERA.tense.zoomIn : 1);
+    const topZoom = baseZoom * (isClose ? (typeof isTense == 'number' ? isTense : CAMERA.tense.zoomIn) : 1);
     const lookZoom = topZoom * (1 - CAMERA.lookZoomOut * easeOut);
     // (one coming for the player, a ghost or a sea creature: still in close, but never so close it's out of the shot, and
     // the view between the two. Jamie, playtest 46: the Rooftop's ghost was off screen in the extreme zoom)

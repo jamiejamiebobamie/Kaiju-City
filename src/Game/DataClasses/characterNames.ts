@@ -12,9 +12,9 @@ export const CHARACTER_NAMES = { isNamed: !!(NAMES_FILE as { isNamed?: boolean }
 
 // archetype to name, the longer first (so "Punk Guy" is Spike, not "Punk Brett")
 const SWAPS: Array<[RegExp, string]> = [
-  [/\bthe Aquarium Worker\b/g, 'Summer'],
-  [/\bThe Aquarium Worker\b/g, 'Summer'],
-  [/\bAquarium Worker\b/g, 'Summer'],
+  [/\bthe Aquarium Worker\b(?! Summer)/g, 'Summer'], // (not "Aquarium Worker Summer", her objective: 2026-12-04)
+  [/\bThe Aquarium Worker\b(?! Summer)/g, 'Summer'],
+  [/\bAquarium Worker\b(?! Summer)/g, 'Summer'],
   [/\bthe Hazmat Worker\b/g, 'Bob'],
   [/\bThe Hazmat Worker\b/g, 'Bob'],
   [/\bHazmat Worker\b/g, 'Bob'],
@@ -31,7 +31,7 @@ const SWAPS: Array<[RegExp, string]> = [
 ];
 // (in capitals: the phrases themselves, each a whole word or words)
 const UPPER_PHRASES: Array<[string, string]> = [
-  ['THE AQUARIUM WORKER', 'SUMMER'], ['AQUARIUM WORKER', 'SUMMER'], ['THE HAZMAT WORKER', 'BOB'], ['HAZMAT WORKER', 'BOB'],
+  ['THE AQUARIUM WORKER(?! SUMMER)', 'SUMMER'], ['AQUARIUM WORKER(?! SUMMER)', 'SUMMER'], ['THE HAZMAT WORKER', 'BOB'], ['HAZMAT WORKER', 'BOB'],
   ['PUNK GUY', 'SPIKE'], ['GHOST GIRL', 'ZORA'], ['GUY', 'BRETT'], ['GIRL', 'KATE']
 ];
 const UPPER_SWAPS: Array<[RegExp, string]> = UPPER_PHRASES.map(([phrase, name]) => [new RegExp(`(^|[^A-Z])${phrase}(?![A-Z])`, 'g'), `$1${name}`]);

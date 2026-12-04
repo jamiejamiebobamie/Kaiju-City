@@ -276,7 +276,7 @@
       ]
     },
     "radio.final": {
-      "label": "Final battle: radio call, the team alone (no Agent)",
+      "label": "Final battle: radio call, the team alone (no Agent). UNUSED since playtest 48: the Lab goes straight to the turn",
       "lines": [
         {
           "speaker": "player",
@@ -302,6 +302,35 @@
           "text": "Together. I'm not scared, you know. I just feel... strange.",
           "id": "radio.final.4",
           "note": "draft"
+        }
+      ]
+    },
+    "peninsula.finalTurnIntro": {
+      "label": "Final battle: on the Peninsula after the Lab, the team alone, before the teammate turns (in the panel)",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "The Agent and his clones are gone. It's over.",
+          "id": "peninsula.finalTurnIntro.0",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "No more Agents. No more Lab. No one left giving us orders.",
+          "id": "peninsula.finalTurnIntro.1",
+          "original": ""
+        },
+        {
+          "speaker": "player",
+          "text": "Then the Peninsula's ours to look after now. We're its protectors.",
+          "id": "peninsula.finalTurnIntro.2",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "Its protectors... I like that. Whatever comes out of that sea, we'll be here.",
+          "id": "peninsula.finalTurnIntro.3",
+          "original": ""
         }
       ]
     },
@@ -399,8 +428,9 @@
         },
         {
           "speaker": "player",
-          "text": "Forgive me, teammate.",
-          "id": "peninsula.finalTurnAfter.2"
+          "text": "Forgive me, {teammateName}.",
+          "id": "peninsula.finalTurnAfter.2",
+          "original": "Forgive me, teammate."
         }
       ]
     },
@@ -796,7 +826,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Stop by the Lab on your way if you want to swap your abilities.",
+          "text": "Oh, and stop by the Lab on your way if you want to swap your abilities.",
           "id": "street.talk.5",
           "note": "draft"
         },
@@ -1379,7 +1409,7 @@
         },
         {
           "speaker": "teammate",
-          "text": "Man, he is strong... Maybe we could recruit {him}...",
+          "text": "Man, he is strong. Maybe we could recruit {him}...",
           "when": {
             "past": "none"
           },

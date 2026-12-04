@@ -1,4 +1,6 @@
 import { fillPronouns, getDialogueLine, getDialogueScene, getDialogueTexts, getKeyedLines, getRecruitChoiceLines, getSpokenLines } from './Dialogue/dialogue';
+import { CHARACTER_NAMES } from './characterNames';
+const GHOST_TENSE_ZOOM = 1.15;
 import { GameMode, GAME_TICK, PIECES_INFO, TILE_DIR_NORM_VECS, TILE_DIRS, ZoomLvl } from 'Utils/gameState';
 import { TimeoutHandler } from './TimeoutHandler';
 import { GameManagerProxy } from './GameManagerProxy';
@@ -1019,6 +1021,8 @@ export class GameManager {
         return nearest && { key: nearest.key, charLocation: nearest.charLocation };
     };
 
+    // (the Rooftop's ghosts after the player: a slight zoom in from the usual, not the sea creatures' 1.6. Jamie, 2026-12-04:
+    // "a bit too extreme… maybe a slight zoom-in from normal player camera")
     getCameraThreats = player => {
         if (!player || player.isDead) return [];
         const board = this.gameBoardManager;
@@ -1040,16 +1044,16 @@ export class GameManager {
             // 2026-12-04: "remove extreme zoom on rooftop for ghosts that are not 'phase ghosts'")
             const isRooftop = String(this.level.id).replace(/^(visit|train|spar)-/, '') == 'rooftop';
             const isTense = ['isSeaGhost', 'isPhaseGhost'].includes(status.getAppliedStatus()) || (status.getAppliedStatus() == 'isGhosted' && !isRooftop);
-            if (!byCast.has(key) || distance < byCast.get(key).distance) byCast.set(key, { key, charLocation, distance, isTense });
+            if (!byCast.has(key) || distance < byCast.get(key).distance) byCast.set(key, { key, charLocation, distance, isTense, tenseZoom: isRooftop ? GHOST_TENSE_ZOOM : undefined });
         });
-        threats.push(...[...byCast.values()].map(({ key, charLocation, isTense }) => ({ key, charLocation, isChasing: true, isTense })));
+        threats.push(...[...byCast.values()].map(({ key, charLocation, isTense, tenseZoom }) => ({ key, charLocation, isChasing: true, isTense, tenseZoom })));
         // the ring's launched ghosts, heading for the player (the closest of the team to them)
         if (this.ghostRing) {
             const team = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex()).filter(piece => !piece.isDead && piece.isOnTiles);
             this.ghostRing.ghosts.filter(({ state }) => state == 'launched').forEach(ghost => {
                 const getDistance = piece => Math.hypot(piece.charLocation.x - ghost.x, piece.charLocation.y - ghost.y);
                 const chased = team.reduce((closest, piece) => !closest || getDistance(piece) < getDistance(closest) ? piece : closest, undefined);
-                if (chased == player) threats.push({ key: `phaseGhost ${ghost.id}`, charLocation: { x: ghost.x, y: ghost.y }, isChasing: true, isTense: true });
+                if (chased == player) threats.push({ key: `phaseGhost ${ghost.id}`, charLocation: { x: ghost.x, y: ghost.y }, isChasing: true, isTense: true, tenseZoom: GHOST_TENSE_ZOOM });
             });
         }
         // Kaiju not on the board yet, but near
@@ -1402,6 +1406,11 @@ export class GameManager {
         a flash, and in their place a Kaiju with every power, 10 health, in their color. It is the last fight.
         No ray, no rescue. Without a teammate, the fight is simply won.
     */
+    // the last fight with no Kaiju before the turn (Jamie, playtest 48): the team talks and the teammate turns at once
+    getIsStraightTurn() {
+        return !!this.level.finalTurn && !this.level.kaijuEntry && !this.level.finalTurn.isStartTurned;
+    }
+
     startFinalTurn() {
         const { player, teammate } = this.getGhostTeam();
         this.clearFieldForScene(); // (the fight's powers gone before the turn's words: Jamie, playtest 45)
@@ -1419,6 +1428,8 @@ export class GameManager {
         this.finalTurnState = 'turning';
         const rowPx = this.getGhostRowPx();
         const closeOn = piece => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * 1.4, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
+        // (Jamie, playtest 48) first the team on the Agent gone and the Peninsula theirs to protect, in the panel
+        const introLines = this.level.finalTurn.introScene ? this.getSceneSteps(this.level.finalTurn.introScene, over => closeOn(over || teammate)) : [];
         const lines = this.getSceneSteps(this.level.finalTurn.scene, over => closeOn(over || teammate));
         // (Jamie, 2026-11-24) the recruits still standing turn with the teammate: each says why as it starts, so the player
         // sees it coming
@@ -1438,6 +1449,7 @@ export class GameManager {
         };
         this.startCutscene([
             { shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs },
+            ...introLines,
             ...lines,
             ...recruitSteps,
             { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.ghostFlashCount += 1; } },
@@ -1828,7 +1840,7 @@ export class GameManager {
         this.isShatterPending = false;
         playSfx('stop-scream');
         playSfx('turn-tone', { gain: 0.8 }); // (a boss's phase changing: Jamie, 2026-11-26)
-        setTimeout(() => playSfx('glass-shatter'), 900);
+        // (the glass and the water: as each panel breaks, on camera, not under the scream: breakPanel. Jamie, 2026-12-04)
         const rival = this.rivalPiece;
         const rowPx = this.getGhostRowPx();
         const { panels, topSpot, screamScene, creaturesScene } = this.level.aquariumFlood;
@@ -1881,6 +1893,9 @@ export class GameManager {
         if (!flood) return;
         const source = this.getClosestFloodTile(panel.pour);
         if (!source) return;
+        // its glass shattering, and the water pouring out (the flood's rush with the first, a smaller one with each after)
+        playSfx('glass-shatter');
+        playSfx('flood', { gain: flood.sources.length ? 0.55 : 1 });
         flood.sources.push(source);
         // a gush out of it, running off the glass, its edges curling back in (Jamie)
         const from = panel.focus;
@@ -1910,7 +1925,6 @@ export class GameManager {
     }
 
     startAquariumFlood() {
-        playSfx('flood');
         const rival = this.rivalPiece;
         const board = this.gameBoardManager;
         rival.walkToTile = undefined;
@@ -2380,6 +2394,7 @@ export class GameManager {
 
     // '{recruit}' in a line: the first recruit along, by name
     fillRecruitName(text) {
+        if (text && text.includes('{teammateName}')) text = text.split('{teammateName}').join(this.getTeammateName()); // ("Forgive me, Brett.": Jamie, playtest 48)
         if (!text || !text.includes('{recruit}')) return text;
         const [recruit] = this.followers;
         const entry = recruit && ROSTER.find(({ id }) => id == recruit.avatar);
@@ -3229,7 +3244,7 @@ export class GameManager {
         if (this.recruitScene) return null;
         if (level.finalTurn) {
             if (this.finalTurnState == 'fighting' && this.teammateKaiju && !this.teammateKaiju.isDead) return { text: OBJECTIVES.stopTeammate(this.getTeammateName()) };
-            if (this.finalTurnState) return null;
+            if (this.finalTurnState || this.getIsStraightTurn()) return null;
             return KAIJU_OBJECTIVE;
         }
         if (level.kaijuEntry) return KAIJU_OBJECTIVE;
@@ -4036,7 +4051,8 @@ export class GameManager {
 
     // stepping on a level's hidden tile unlocks a character
     updateUnlock() {
-        const { id, label, image, spot, afterMs = 0, isRecruit = false } = this.level.unlock;
+        const { id, image, spot, afterMs = 0, isRecruit = false, namedLabel } = this.level.unlock;
+        const label = CHARACTER_NAMES.isNamed && namedLabel ? namedLabel : this.level.unlock.label;
         if (getUnlocks().includes(id) || !this.getIsTalkOver(afterMs)) return;
         const { i, j } = this.gameBoardManager.getClosestWalkableTileToLocation(spot);
         const tile = this.gameBoardPiecesManager.getPlayerPiece().getTileIndex();
@@ -4229,7 +4245,9 @@ export class GameManager {
 
     // 'isStraightDown': down from the catwalk where it stands over 'x', not walking in first
     addAgent({ x = 0, isFromLeft = false, standTile = undefined, kit = undefined, isStraightDown: isDroppedHere = false }) {
-        playMusicSting('agent'); // (an Agent shows: the Sleazy Agent's sting. Jamie, 2026-11-26)
+        // (an Agent shows: the Sleazy Agent's sting. Jamie, 2026-11-26. Not in a fight: each drop in the Lab battle broke into
+        // its music with his theme, over and over. Jamie, 2026-12-04)
+        if (!this.isMusicFightOn && !this.level.agentDrops) playMusicSting('agent');
         const { maxLives, moveSpeed, catwalkY, floorY } = this.level.agentDrops;
         const piece = this.gameBoardPiecesManager.addPiece({
             pieceClass: GameBoardPieceAgent,
@@ -4380,7 +4398,7 @@ export class GameManager {
         if (this.isGhostScreamPending) this.startGhostScream();
         if (this.isShatterPending) this.startShatter();
         if (this.getIsTransforming() && !this.transformState && !this.cutscene && this.score >= this.getKillsToWin()) this.startTransformation();
-        if (this.level.finalTurn && !this.finalTurnState && !this.cutscene && this.score >= this.getKillsToWin()) this.startFinalTurn();
+        if (this.level.finalTurn && !this.finalTurnState && !this.cutscene && (this.score >= this.getKillsToWin() || this.getIsStraightTurn())) this.startFinalTurn();
         if (this.cutscene) {
             this.updateCutscene();
             return;
@@ -4436,7 +4454,7 @@ export class GameManager {
                 if (this.playerKaiju && this.playerKaiju.isDead) return GameResult.PlayerLost; // the player's Kaiju down (Jamie, 2026-11-24)
                 return this.teammateKaiju.isDead ? GameResult.PlayerWon : null;
             }
-            if (this.score >= this.getKillsToWin()) return null;
+            if (this.score >= this.getKillsToWin() || this.getIsStraightTurn()) return null;
         }
         // the Lab fight is won only once the teammate has transformed
         if (this.getIsTransforming() && this.transformState != 'done' && this.score >= this.getKillsToWin() && !this.gameBoardPiecesManager.getIsPlayerTeamDead()) return null;

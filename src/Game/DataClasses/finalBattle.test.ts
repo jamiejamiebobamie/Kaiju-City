@@ -41,14 +41,37 @@ describe('the last fight: the teammate turns', () => {
     return gm;
   };
 
-  it('is the last section when the giant is off, after the team’s own radio call (no Agent)', () => {
+  it('is the last section when the giant is off: straight from the Lab, no radio call and no Kaiju (playtest 48)', () => {
     const last = CAMPAIGN_SECTIONS[CAMPAIGN_SECTIONS.length - 1];
     if (GIANT_KAIJU.isFinalBattle) return;
     expect(last.levelId).toBe('finalPeninsula');
-    expect(last.kills).toBe(30);
-    const speakers = last.radio({ powerName: 'Wildfire', choices: {} }).map(({ speaker }) => speaker);
-    expect(speakers).not.toContain('agent');
-    expect(speakers).toEqual(expect.arrayContaining(['player', 'teammate']));
+    expect(last.radio).toBeUndefined();
+    expect(last.kills).toBeUndefined();
+    expect(LEVELS.finalPeninsula.kaijuEntry).toBeUndefined();
+  });
+
+  it('the team talks in the panel about the Agent gone, the teammate turns, and the player says "Forgive me, <name>." (playtest 48)', () => {
+    const settingsManager = new SettingsManager();
+    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Ice', 'Metal']);
+    settingsManager.setIsTeammate(true);
+    const gm = new GameManager({ level: LEVELS.finalPeninsula, settingsManager } as any);
+    gm.initGame();
+    while (gm.cutscene) gm.stepPieces();
+    expect(gm.getCurrentObjective()).toBe(null); // (no "Defeat Kaiju" before the turn)
+    expect(gm.getGameResult()).toBe(null);
+    gm.stepPieces();
+    expect(gm.finalTurnState).toBe('turning');
+    const said = [];
+    for (let k = 0; k < 2000 && gm.cutscene; k++) {
+      if (gm.speech && gm.speech.text && said[said.length - 1] != gm.speech.text) said.push(gm.speech.text);
+      gm.cutscene.msLeft = 0;
+      gm.isCutsceneLineWaiting = false;
+      gm.stepPieces();
+    }
+    expect(said[0]).toMatch(/Agent and his clones are gone/);
+    expect(said.indexOf(said.find(text => /That's the last of them/.test(text)))).toBeGreaterThan(0);
+    expect(said).toContain(`Forgive me, ${gm.getTeammateName()}.`);
+    expect(gm.finalTurnState).toBe('fighting');
   });
 
   it('its Kaiju beaten, the teammate turns into a Kaiju with every power and 10 health; beating it wins', () => {

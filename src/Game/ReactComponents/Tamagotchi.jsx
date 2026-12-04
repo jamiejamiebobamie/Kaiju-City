@@ -139,6 +139,10 @@ export const holdTamagotchi = (held, reason = "controls") => {
 export const getHasTamagotchiIntroduced = () => PET.hasIntroduced;
 // met already (a power picked as the picker opens: Jamie, playtest 35): no hello
 export const markTamagotchiIntroduced = () => { PET = { ...PET, hasIntroduced: true, isGreeting: false }; };
+// its hello again, at once (the Lab's picker, the first time in: Jamie, 2026-12-04), then "Pick three abilities"
+export const startTamagotchiHello = () => { PET = { ...PET, hasIntroduced: false, isGreeting: true, greetingEndsAt: 0, nextSpeakAt: 0, speakingUntil: 0 }; };
+// still saying hello (not yet on to "Pick three abilities"): the picker's buttons wait
+export const getIsTamagotchiSayingHello = () => !PET.hasIntroduced || (PET.isGreeting && !PET.greetingEndsAt);
 
 // cared for: counts for the 30 s check, and a block of happiness back
 const care = pet => ({ ...pet, caredSinceCheck: true, lastCareAt: pet.clock, happiness: Math.min(TAMA.happinessMax, pet.happiness + 1) });

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
@@ -343,7 +344,7 @@ const KaijuPart = ({ element, activePhases, style, isSettled = false, isCopy = f
           }} />
         </PartFrame>
       )}
-      {isTouched && !isSettled && !isCopy && !!flashColor && createPortal(<ScreenFlash style={{ background: flashColor }} />, document.querySelector("[data-play-screen]") || document.body)}
+      {isTouched && !isSettled && !isCopy && !!flashColor && createPortal(<ScreenFlash style={{ background: flashColor }} />, getScreenPicture())}
     </>
   );
 };

@@ -80,8 +80,9 @@ export const CAMPAIGN_SECTIONS: Array<CampaignSection> = [
   { label: 'Sewer 2', levelId: 'sewer2' },
   { label: 'Lab fight', levelId: 'lab' },
   // the teammate as a giant Kaiju (GiantKaiju.ts), or the Peninsula's usual fight: GIANT_KAIJU.isFinalBattle
-  // otherwise (Jamie, 2026-11-06): the team's own radio call, the Peninsula's 30 Kaiju, and then the teammate turns (finalPeninsula)
-  GIANT_KAIJU.isFinalBattle ? { label: 'Final battle', levelId: 'finalBattle' } : { label: 'Final battle', levelId: 'finalPeninsula', kills: 30, radio: radioCall('radio.final') }
+  // otherwise (Jamie, playtest 48): straight to the team on the Peninsula, no radio call and no Kaiju: their words in the
+  // panel, and then the teammate turns (finalPeninsula). (the old radio call, 'radio.final', and 30 Kaiju before it: gone)
+  GIANT_KAIJU.isFinalBattle ? { label: 'Final battle', levelId: 'finalBattle' } : { label: 'Final battle', levelId: 'finalPeninsula' }
 ];
 
 export const getIsLastSection = (index: number) => index == CAMPAIGN_SECTIONS.length - 1;

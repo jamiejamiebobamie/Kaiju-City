@@ -13,7 +13,7 @@ import styled, { css, keyframes } from "styled-components";
 import { useSnapshot } from "valtio";
 import { GlobalSettingsContext } from "Home";
 import { GameBoard } from "./GameBoard/GameBoard";
-import { CRT } from "Components/CrtPower";
+import { getScreenPicture, CRT } from "Components/CrtPower";
 import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow } from "./GameBoard/PlayWindow";
 import { UI } from "./UI/UI";
 import { RadioCall } from "./RadioCall";
@@ -57,7 +57,7 @@ import { getActiveHotspots } from "./GameBoard/SceneElements";
 import { getIsDetourLevel } from "../DataClasses/Objectives";
 import { getIsFirstPlay, getIsSkillOpen, markPlaythroughStarted, SKILL_UNLOCKS } from "../DataClasses/Avatars";
 import { getIsFreshVisit, getSavedCampaign, restoreCampaignStorage, saveCampaign, setIsFreshVisit } from '../DataClasses/saveGame';
-import { getMilestonesBefore, getProgressCode, MILESTONES } from '../DataClasses/progressCodes';
+import { getMilestonesBefore, getProgressCode } from '../DataClasses/progressCodes';
 import { addUnlock, GAME_BEATEN_UNLOCK, clearRecruitChoices, getBattlegroundUnlockId, getRecruitChoices, getUnlocks, getWonBattlegrounds, resetUnlocks, saveRecruitChoice } from '../DataClasses/Unlocks';
 
 // the map walks show the battlegrounds already won on, from whatever was saved
@@ -501,19 +501,30 @@ const CardStack = styled.div`
   gap: 0.8cqw;
 `;
 
-// a progress code at the top of the screen: this long (Jamie, 2026-12-03; 7 s, 2026-12-04)
-const PROGRESS_CODE_MS = 7000;
+/*
+  A progress code (Jamie, 2026-12-04: it showed under the objective's notice): a blank screen of its own, after the fight
+  and before the Agent's call: 7 s, the code on it 5 s of them (half a second fading in, half fading out), in the unlock
+  code's look. Enter skips it.
+*/
+const PROGRESS_CODE = { ms: 7000, showAtMs: 1000, showMs: 5000, fadeMs: 500 };
+const at = (ms: number) => `${((ms / PROGRESS_CODE.ms) * 100).toFixed(2)}%`;
 const progressCodeInOut = keyframes`
-  0% { opacity: 0; }
-  6% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { opacity: 0; }
+  0%, ${at(PROGRESS_CODE.showAtMs)} { opacity: 0; }
+  ${at(PROGRESS_CODE.showAtMs + PROGRESS_CODE.fadeMs)}, ${at(PROGRESS_CODE.showAtMs + PROGRESS_CODE.showMs - PROGRESS_CODE.fadeMs)} { opacity: 1; }
+  ${at(PROGRESS_CODE.showAtMs + PROGRESS_CODE.showMs)}, 100% { opacity: 0; }
 `;
-// (a progress code: the unlock code's look, over the cards and the fades, fading in and out: Jamie, 2026-12-03)
+const ProgressCodeScreen = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2147483640;
+  background: black;
+  pointer-events: auto; /* (nothing under it to be clicked while it shows) */
+`;
 const ProgressCodeLine = styled(EndSubtitle)`
-  z-index: 2147483647;
+  top: 50%;
+  translate: 0 -50%;
   pointer-events: none;
-  animation: ${progressCodeInOut} ${PROGRESS_CODE_MS}ms linear both;
+  animation: ${progressCodeInOut} ${PROGRESS_CODE.ms}ms linear both;
 `;
 // an unlock's card: at the top right of the screen (Jamie)
 // a new objective's title: in the screen's upper part, a while, then gone
@@ -978,13 +989,13 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone }) => {
     const roll = setTimeout(() => setIsRolling(true), CREDITS_TIMING.titleMs + (subtitle && subtitle.length ? FINALE_SUBTITLE_MS : 0));
     return () => clearTimeout(roll);
   }, []);
-  return isRolling ? createPortal(<Credits onDone={onDone} />, document.querySelector("[data-play-screen]") || document.body) : <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
+  return isRolling ? createPortal(<Credits onDone={onDone} />, getScreenPicture()) : <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
 // 'handleShiftHome': back to the landing with the view's shift, not the clouds (the end of the game)
 // Quit in a game: the start screen the remounted game's monitor boots to (Game's quitToStart)
-export const QUIT_RESTART = { startAt: undefined };
+export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean } = { startAt: undefined, isMultiplayerUnveil: false };
 export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = undefined, handleZoomHome = undefined, handleQuitToStart = undefined }) => {
   const { selectedAvatar, setSelectedAvatar, selectedTeammate, setSelectedTeammate, selectedDifficulty, settingsManager } = useContext(GlobalSettingsContext);
   const { objectiveText, isObjectiveKaijuCount, objectiveCount } = useSnapshot(gameUiStore);
@@ -1051,6 +1062,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // the end's bookend: switched off, dead a beat, then the shift back to the landing
   // (Jamie, playtest 34: after the credits, the monitor off, a beat, then the zoom back out through the window to the
   // landing, as Quit does; it slid off sideways before)
+  /* after the credits: back to the start screen's buttons (New Game / Multiplayer / Settings), Multiplayer unlocking
+     there (Jamie, playtest 48: "after credits, kick players back to … screen and show 'multiplayer' button unlocking
+     animation (NEW)"); the landing as before when there's no remount */
+  const endAfterCredits = () => handleQuitToStart ? quitToStart("mode", true) : endWithMonitorOff();
   const endWithMonitorOff = () => {
     setIsMonitorOn(false);
     setTimeout(() => leaveByZoom(), CRT.offMs + MONITOR_SHIFT.endDeadMs);
@@ -1239,7 +1254,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     switches off, and comes back on to its start screen (PLAY), the game begun afresh (Home remounts it: nothing chosen
     kept, the unlocks stay). Quit on the start screen itself goes back to the landing (leaveByZoom).
   */
-  const quitToStart = () => {
+  const quitToStart = (startAt = "start", isMultiplayerUnveil = false) => {
     if (pullOrigin) return;
     setPullOrigin("50% 50%"); // (once)
     setIsSideLeaving(true);
@@ -1247,7 +1262,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setIsMonitorOn(false);
     setTimeout(() => {
       resetBoot();
-      QUIT_RESTART.startAt = "start";
+      QUIT_RESTART.startAt = startAt;
+      QUIT_RESTART.isMultiplayerUnveil = isMultiplayerUnveil;
       handleQuitToStart();
     }, CRT.offMs + MONITOR_SHIFT.endDeadMs);
   };
@@ -1680,24 +1696,35 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       sparred: now.sparredLevelIds, choices: getRecruitChoices(), colors, labVisits: labVisits.current
     });
   };
-  // the progress code (progressCodes.ts): shown in red at the top a while, as the final unlock code is
+  // the progress code (progressCodes.ts): on a blank screen of its own, then 'then' (the next section's call)
   const [progressCode, setProgressCode] = useState<string | undefined>(undefined);
   const lastCodeShown = useRef(0);
-  const showProgressCode = count => {
-    const code = getProgressCode(count, { isHazmatFound: getUnlocks().includes('hazmat'), choices: getRecruitChoices() });
-    if (!code) return;
-    setProgressCode(code);
-    setTimeout(() => setProgressCode(shown => shown == code ? undefined : shown), PROGRESS_CODE_MS);
+  const afterProgressCode = useRef<(() => void) | undefined>(undefined);
+  const progressCodeTimer = useRef<any>(undefined);
+  const endProgressCode = () => {
+    clearTimeout(progressCodeTimer.current);
+    setProgressCode(undefined);
+    const then = afterProgressCode.current;
+    afterProgressCode.current = undefined;
+    if (then) then();
   };
-  // the progress code for the way so far on each walk over the Peninsula, at the top as it begins (Jamie, 2026-12-04:
-  // "move all unlock codes [to the] walking peninsula sections. show unlock code on this section at top for 7s")
+  // (false if there's no code to show: go straight on)
+  const showProgressCode = (count, then) => {
+    const code = getProgressCode(count, { isHazmatFound: getUnlocks().includes('hazmat'), choices: getRecruitChoices() });
+    if (!code) return false;
+    afterProgressCode.current = then;
+    setProgressCode(code);
+    clearTimeout(progressCodeTimer.current);
+    progressCodeTimer.current = setTimeout(endProgressCode, PROGRESS_CODE.ms);
+    return true;
+  };
+  // Enter skips it
   useEffect(() => {
-    if (!isPlayingGame || radioLines || campaignIndex === null || !level.isMapWalk) return;
-    const milestones = getMilestonesBefore(campaignIndex);
-    if (milestones <= lastCodeShown.current) return;
-    lastCodeShown.current = milestones;
-    showProgressCode(milestones);
-  }, [isPlayingGame, !!radioLines, campaignIndex, level.id]);
+    if (!progressCode) return;
+    const onKey = event => { if (event.key == "Enter") { event.preventDefault(); event.stopPropagation(); endProgressCode(); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [progressCode]);
 
   /*
     Continue (Jamie, 2026-12-03): the saved campaign's section begun again, with the state it began with. With its team and
@@ -1788,16 +1815,22 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   const showSection = index => {
-    const { levelId: sectionLevelId, radio, kills } = CAMPAIGN_SECTIONS[index];
+    const { levelId: sectionLevelId, radio, kills, label } = CAMPAIGN_SECTIONS[index];
     // (each section's start: the campaign saved as it begins it, for Continue; Jamie, 2026-12-03)
     saveCampaignAt(index);
-    // (the progress codes: on the walking Peninsula, Jamie 2026-12-04: the effect below. The Lab fight's, with no walk
-    // after it, as the final battle begins)
+    // the code for the way so far, on a blank screen over the fight just won, before the next walk's call (the call after
+    // a Peninsula fight) or the final battle's (Jamie, 2026-12-04: "show blank screen after peninsula fight but before
+    // doing agent post-battle radio call and show unlock code there")
     const milestones = getMilestonesBefore(index);
-    if (milestones > lastCodeShown.current && (MILESTONES[milestones - 1] || {} as any).id == 'lab') {
-      showProgressCode(milestones);
+    const isCodeTime = milestones > lastCodeShown.current && (!!(LEVELS[sectionLevelId] || {} as any).isMapWalk || label == 'Final battle');
+    if (isCodeTime && !!gameManager.current) {
       lastCodeShown.current = milestones;
+      if (showProgressCode(milestones, () => beginSection(index))) return;
     }
+    beginSection(index);
+  };
+  const beginSection = index => {
+    const { levelId: sectionLevelId, radio, kills } = CAMPAIGN_SECTIONS[index];
     endMatch();
     resetGameUi();
     setCampaignIndex(index);
@@ -2917,6 +2950,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // single player's Back on the avatar select (Jamie, mp playtest 3): the side units off, the monitor's start menu
   // again (Single Player / Multiplayer), past its PLAY
   const [bootStartAt, setBootStartAt] = useState<string | undefined>(() => { const startAt = QUIT_RESTART.startAt; QUIT_RESTART.startAt = undefined; return startAt; });
+  const [isMultiplayerUnveil] = useState(() => { const isUnveil = !!QUIT_RESTART.isMultiplayerUnveil; QUIT_RESTART.isMultiplayerUnveil = false; return isUnveil; });
   const backToStartMenu = () => flyOffThen(() => {
     resetBoot();
     setBootStartAt("mode");
@@ -2994,7 +3028,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         })}>
           {/* multiplayer's match setup: the host's, the guest waiting on it (Jamie) */}
           {isMonitorOn && isBooted && multiplayer && !multiplayerSetup && <MatchSetup isWaiting={multiplayer.link.role == 'guest'} progress={multiplayerProgress} onProgress={progress => mp.current.link && mp.current.link.send({ t: 'setupProgress', progress })} onDone={chooseMultiplayerSetup} />}
-          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); if (linked && linked.isNewGame) startNewGame(); setIsBooted(true); }} />}
+          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isMultiplayerUnveil={isMultiplayerUnveil} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); if (linked && linked.isNewGame) startNewGame(); setIsBooted(true); }} />}
           {/* (the avatar select, the picker and the vat: in the screen's design box, today's size on a wider screen; the
               Lab picture runs on past it. Layout phase 2) */}
           <TouchSlide key={isTouch ? (isChoosingAvatar ? "select" : "picker") : "box"} $from={isTouch && isBooted && !isMultiplayerSetupOpen && !isMultiplayerVat ? (isChoosingAvatar ? (isBackFromPicker ? "left" : undefined) : "right") : undefined}>
@@ -3023,6 +3057,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               recommended={multiplayerSetup && multiplayerSetup.mode != 'coop' ? [] : getRecommendedPowers(isLabPicker ? campaignIndex : 0) /* (none in a match: only the campaign has its fights to recommend for. Jamie) */}
               isTouch={isTouch}
               isAgentScreen={!isTouch && !isLabPicker /* (the first picker: the Agent, not Stompy or the class. Jamie, playtest 46) */}
+              isLabPicker={isLabPicker}
             />
           )}
           {/* the chosen one's name and number on the picker: the avatar select's own, where the camera left them (Jamie) */}
@@ -3363,37 +3398,39 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 speech={speech}
                 recruitScene={recruitScene}
                 recruitChoice={recruitChoice}
+                isCardsUp={!!fadeCards && fadeCards.length > 0}
                 onChooseRecruit={chooseRecruitShared}
                 onHotspot={openLabScreen}
               />
               </SlideAway></SlideClip>
               {matchEnd && (
                 <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endWithMonitorOff} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title))}</EndTitle>}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title))}</EndTitle>}
                   {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
               )}
               {isWiping && <ScreenClip><BlackWipe /></ScreenClip>}
               {screenFade == 'in' && <ScreenBlack $isIn />}
               {/* inside the Kaiju-Vision screen itself (Jamie), not over the casing */}
-              {isBuffering && !matchEnd && createPortal(<NetNotice>Buffering...</NetNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {isBuffering && !matchEnd && createPortal(<NetNotice>Buffering...</NetNotice>, getScreenPicture())}
               {/* co-op's walking: waiting on the other, and, 10 s on, the other told where (Jamie) */}
               {!isBuffering && coopWait && !matchEnd && (() => {
                 const own = multiplayer ? multiplayer.link.role : 'host';
                 const place = MAP_LABELS[coopWait.place] || coopWait.place;
                 const text = coopWait.who == own ? `Waiting for ${own == 'host' ? 'guest' : 'host'}...` : coopWait.isPrompt ? `${own == 'host' ? 'Guest' : 'Host'} is waiting at ${place}` : undefined;
-                return text ? createPortal(<NetNotice>{text}</NetNotice>, document.querySelector("[data-play-screen]") || document.body) : null;
+                return text ? createPortal(<NetNotice>{text}</NetNotice>, getScreenPicture()) : null;
               })()}
               {/* (touch: the objective's the smoke words instead, TouchHud's: Jamie, playtest 44; a match's countdown still shows here) */}
-              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, document.querySelector("[data-play-screen]") || document.body)}
-              {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, document.querySelector("[data-play-screen]") || document.body)}
-              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</RewardNotice>, document.querySelector("[data-play-screen]") || document.body)}
+              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, getScreenPicture())}
+              {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getScreenPicture())}
+              {/* (the unlock code's size, 2.4, as the KAIJU code was: Jamie, 2026-12-04) */}
+              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</RewardNotice>, getScreenPicture())}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
-              {progressCode && <ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine>}
+              {progressCode && <ProgressCodeScreen><ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

@@ -236,6 +236,77 @@ const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -1
   for (let k = 0; k < length; k++) data[k] = Math.tanh(data[k] * scale);
   return buffer;
 };
+/*
+  Kate's dunk scream (Jamie, 2026-12-04: "can we try modulating the pitch so that the scream sounds more feminine?"): the
+  recording sped up (as it was, x1.25) raises the voice's whole character with its pitch, a chipmunk's. These raise the
+  pitch alone, keeping its length and the voice's body (pitch-synchronous overlap-add: each cycle of the voice cut out
+  and laid down closer together); 'rate' then brightens it a little, as a tape would.
+*/
+const shiftPitch = (ctx, from, { ratio, rate = 1 }) => {
+  const sr = from.sampleRate;
+  const x = from.getChannelData(0);
+  const n = x.length;
+  // each 5 ms, the voice's period by autocorrelation (80 Hz to 1 kHz), found on a copy at a quarter of the rate (quick
+  // enough to make as the vat opens); unvoiced: a 6 ms grain
+  const D = 4;
+  const small = new Float32Array(Math.floor(n / D));
+  for (let k = 0; k < small.length; k++) small[k] = (x[k * D] + x[k * D + 1] + x[k * D + 2] + x[k * D + 3]) / 4;
+  const hop = Math.floor(sr * 0.005), win = Math.floor((sr * 0.03) / D);
+  const minLag = Math.floor(sr / 1000 / D), maxLag = Math.floor(sr / 80 / D);
+  const periods = [];
+  for (let at = 0; at < n; at += hop) {
+    const a = Math.floor(at / D);
+    let best = 0, bestLag = 0, energy = 0;
+    for (let k = a; k < Math.min(small.length, a + win); k++) energy += small[k] * small[k];
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let sum = 0;
+      for (let k = a; k < Math.min(small.length - lag, a + win); k++) sum += small[k] * small[k + lag];
+      if (sum > best) { best = sum; bestLag = lag; }
+    }
+    periods.push({ lag: bestLag * D, isVoiced: energy > 0 && best / energy > 0.4 });
+  }
+  const getPeriod = t => periods[Math.min(periods.length - 1, Math.floor(t / hop))];
+  // the recording's cycle marks, one period apart
+  const getP = t => { const { lag, isVoiced } = getPeriod(t); return { P: isVoiced && lag ? lag : Math.floor(sr * 0.006), isVoiced }; };
+  const marks = [];
+  for (let m = 0; m < n; m += getP(m).P) marks.push(m);
+  // laid down again: at each new mark (closer together where it's voiced), the grain round the recording's nearest mark
+  const out = new Float32Array(n);
+  let near = 0;
+  for (let s = 0; s < n; ) {
+    while (near + 1 < marks.length && Math.abs(marks[near + 1] - s) <= Math.abs(marks[near] - s)) near++;
+    const m = marks[near];
+    const { P, isVoiced } = getP(m);
+    for (let k = -P; k < P; k++) {
+      const to = s + k, from = m + k;
+      if (to < 0 || to >= n || from < 0 || from >= n) continue;
+      out[to] += x[from] * (0.5 + 0.5 * Math.cos(Math.PI * k / P));
+    }
+    s += isVoiced ? Math.max(1, Math.round(P / ratio)) : P;
+  }
+  // (the grains at the closer spacing overlap more: back to the recording's own peak)
+  let peakIn = 0, peakOut = 0;
+  for (let k = 0; k < n; k++) { peakIn = Math.max(peakIn, Math.abs(x[k])); peakOut = Math.max(peakOut, Math.abs(out[k])); }
+  const length = Math.floor(n / rate);
+  const buffer = ctx.createBuffer(1, length, sr);
+  const data = buffer.getChannelData(0);
+  const gain = peakOut ? peakIn / peakOut : 1;
+  for (let k = 0; k < length; k++) {
+    const pos = k * rate, i = Math.floor(pos), frac = pos - i;
+    data[k] = ((out[i] || 0) + ((out[i + 1] || 0) - (out[i] || 0)) * frac) * gain;
+  }
+  return buffer;
+};
+// Kate's dunk scream, picked at /sounds ('vat-scream-girl'); the game's until Jamie picks: take 1
+export const GIRL_SCREAMS = [
+  { id: "vat-scream-girl-0", name: "As it was", source: "the recording sped up x1.25: higher and shorter, a chipmunk's" },
+  { id: "vat-scream-girl-1", name: "Take 1", source: "pitch up a fifth (x1.5), the length and the voice kept" },
+  { id: "vat-scream-girl-2", name: "Take 2", source: "pitch up a sixth (x1.6), a touch brighter (x1.06)" },
+  { id: "vat-scream-girl-3", name: "Take 3", source: "pitch up an octave (x1.9), a touch brighter (x1.1): shrill" },
+  { id: "vat-scream-girl-4", name: "Take 4", source: "pitch up a fourth (x1.33), brighter (x1.12): the gentlest" }
+];
+export const DEFAULT_GIRL_SCREAM = "vat-scream-girl-1";
+
 export const DEATH_FIRES = [
   { id: "kaiju-death-fire-1", name: "Fire 1: bonfire (a big, steady crackling blaze)" },
   { id: "kaiju-death-fire-2", name: "Fire 2: burst into flames (a thump, a whoosh, then crackling)" },
@@ -255,6 +326,11 @@ const MADE = {
   "kaiju-death-fire-3": ctx => makeFire(ctx, { seconds: 3.5, seed: 37, flame: 0.18, crackles: 22, snaps: 4, fade: 1.4, level: -22 }),
   "kaiju-death-fire-4": ctx => loadSample("kaiju-roar-5").then(roar => makeFire(ctx, { seconds: 3.5, seed: 41, flame: 0.35, crackles: 45, snaps: 5, fade: 1.5, under: roar, underRate: [0.85, 0.45], underGain: 1.1 })),
   "kaiju-death-fire-5": ctx => loadSample("kaiju-death-1").then(rip => makeFire(ctx, { seconds: 2.6, seed: 53, flame: 0.3, crackles: 55, snaps: 6, fade: 1.1, before: rip })),
+  "vat-scream-girl-0": ctx => loadSample("vat-scream").then(scream => scream && shiftPitch(ctx, scream, { ratio: 1, rate: 1.25 })),
+  "vat-scream-girl-1": ctx => loadSample("vat-scream").then(scream => scream && shiftPitch(ctx, scream, { ratio: 1.5 })),
+  "vat-scream-girl-2": ctx => loadSample("vat-scream").then(scream => scream && shiftPitch(ctx, scream, { ratio: 1.6, rate: 1.06 })),
+  "vat-scream-girl-3": ctx => loadSample("vat-scream").then(scream => scream && shiftPitch(ctx, scream, { ratio: 1.9, rate: 1.1 })),
+  "vat-scream-girl-4": ctx => loadSample("vat-scream").then(scream => scream && shiftPitch(ctx, scream, { ratio: 1.33, rate: 1.12 })),
   "kaiju-death-fire-6": ctx => makeFire(ctx, { seconds: 1, seed: 61, flame: 0.35, crackles: 40, snaps: 5, fade: 0.45, thump: 0.6, whoosh: 0.8, swell: 0.25, soft: true }),
   "kaiju-death-fire-7": ctx => makeFire(ctx, { seconds: 1.1, seed: 67, flame: 0.3, crackles: 30, snaps: 4, fade: 0.4, thump: 0.8, whoosh: 0.9, soft: true }),
   "kaiju-death-fire-8": ctx => makeFire(ctx, { seconds: 1.3, seed: 71, flame: 0.2, crackles: 28, snaps: 5, fade: 0.6, level: -21, soft: true }),
@@ -301,7 +377,8 @@ let isPreloading = false;
 export const preloadSamples = () => {
   if (isPreloading || !getAudio()) return;
   isPreloading = true;
-  loadSamples(Object.keys(SAMPLES).concat(Object.keys(MADE)));
+  // (not Kate's scream's takes: made when the vat or /sounds wants them)
+  loadSamples(Object.keys(SAMPLES).concat(Object.keys(MADE).filter(id => !id.startsWith("vat-scream-girl"))));
 };
 export const getSampleBuffer = id => decoded[id];
 

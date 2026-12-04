@@ -997,6 +997,7 @@ const tickerRun = keyframes`
 `;
 
 const TickerDisplay = styled(BezelDisplay)`
+  position: relative;
   box-sizing: border-box;
   width: var(--mt-width);
   height: var(--mt-height);
@@ -1009,7 +1010,12 @@ const TickerDisplay = styled(BezelDisplay)`
   text-shadow: 0 0 calc(var(--mt-font) * 0.45) rgba(113, 255, 113, 0.85);
 `;
 
+// (from the display's left edge, out past its own whole width, however long: Jamie, 2026-12-04, "Defeat Aquarium Worker
+// Summer" must run all the way through)
 const TickerText = styled.span`
+  position: absolute;
+  left: 0;
+  top: 0;
   display: inline-block;
   white-space: nowrap;
   animation: ${tickerRun} linear infinite;
@@ -1067,7 +1073,7 @@ export const ObjectiveTicker = ({ text: objective, isKaijuCount, count, toWin })
       <TickerDisplay>
         {isKaijuCount
           ? `KAIJU ${String(count).padStart(2, "0")}/${toWin}`
-          : text && <TickerText key={`${text} ${width} ${font}`} style={{ "--from": `${width}cqw`, "--to": `-${textCqw}cqw`, animationDuration: `${seconds}s` }}>{text.toUpperCase()}</TickerText>}
+          : text && <TickerText key={`${text} ${width} ${font}`} style={{ "--from": `${width}cqw`, "--to": "-100%", animationDuration: `${seconds}s` }}>{text.toUpperCase()}</TickerText>}
       </TickerDisplay>
       {glowKey !== undefined && <TickerGlow key={glowKey} />}
     </CounterHolder>

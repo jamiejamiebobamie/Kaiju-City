@@ -467,6 +467,25 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Roar clips**: hear them at /music (the title, Cyber): radio at bar 3, tape clip at bar 7, slowed under bars 9 to 10, doubled at bar 11, reverse into the big roar at 13, radio at 14, clip at 16. Keep, cut or change each. Tuning: `roarChops` in Utils/musicThemes.js, kinds in music.js `playRoarChop`.
 - [ ] **The new lead**: the tune an octave down on the treated tone. Better? Tuning: `cyTape` in Utils/music.js, `leadOctave` in the title's cyber take.
 
+### Playtest 48 (2026-12-04 evening, all high)
+- [x] 48.1 Kaiju terminated / match won sound: carried on into a fanfare, "buhh buhh buh-buhhh!" BUILT: the old arpeggio and chord, then a brass call G-G-G-C (the last held, with vibrato).
+- [x] 48.2 Bob's unlock card: "Hazmat Bob". BUILT (with names on; "Hazmat Worker" with them off).
+- [x] 48.3 Unlock notifications at the top of the screen: the KAIJU code's smaller font size, all of them. BUILT.
+- [x] 48.4 Lab picker, first time: Stompy's "Hi, I'm Stompy" intro; every button on the screen off during it (not the main monitor's Quit); and off during the first "Pick three abilities" while the icons flash, if the first picker did that. BUILT: the Feed / Pet / Clean up buttons off through his hello; the pendants were already off until "Pick three", and Back to Lab is off with nothing picked. The first picker (Agent screen) never turned buttons off during its line, so nothing more there.
+- [x] 48.5 Kate's vat dunk scream: pitched up, more feminine. BUILT: five takes at /sounds ("Kate's scream in the vat"), Take 1 (x1.5) the default; only its volume edit applies in the vat.
+- [ ] 48.6 Power keys and HUD order: (1) primary attack, (2) defense, (3) utility, (4) the second of a type... AWAITING JAMIE'S CONFIRMATION.
+- [ ] 48.7 (Jamie's note to self) the screams of the Mermaid, Ghost Girl and the dunkers: quieter.
+- [x] 48.8 "Terminated": never behind the unlock cards while they show; at the bottom of the screen when they don't. BUILT: raised above the cards while they show.
+- [x] 48.9 Aquarium flood cutscene: the glass shattering and the water flooding sounds (not playing). BUILT: both now play as each glass panel breaks (they played before the camera got there, under the scream).
+- [x] 48.10 Aquarium objective "Defeat Aquarium Worker Summer": the notification wraps if needed, the ticker shows all of it. BUILT.
+- [x] 48.11 Rooftop phase ghosts' zoom: pulled back, a slight zoom in from the usual camera. BUILT: x1.15 for the Rooftop's ghosts (it was x1.6).
+- [x] 48.12 Progress code: a blank screen after a Peninsula fight, before the Agent's call: 7 s, the code 5 s of it (0.5 s fades), Enter skips. BUILT: before each "Map to" call (after a Peninsula fight) and CLONE before the final battle; the map walks no longer show it.
+- [x] 48.13 Lab battle (and the final battle): the music flips between the battle theme and the non-battle one after the dialogue. BUILT: each Agent drop played the Agent sting over the battle music; no sting once the fight is on.
+- [x] 48.14 After the Lab battle, straight to the transformations on the Peninsula (no 30-Kaiju fight): panel dialogue on the Agent's defeat and the team as the Peninsula's protectors; the transformation speech balloons into the panel; the pans to each as now; retries of the teammate's Kaiju fight start after the dialogue; the player says "Forgive me, <teammate>." BUILT: no radio call and no Kaiju; new lines "peninsula.finalTurnIntro" (Claude's draft, check at /dialogue), then the turn as before. Its lines were already going to the panel in the code; if balloons still show, tell me where.
+- [x] 48.15 The main monitor's content never over its casing (the credits were over the button group). BUILT: the credits, notices and flashes now draw inside the screen's picture, under the casing.
+- [x] 48.16 After the credits: back to the start screen (New Game / Multiplayer / Settings), the Multiplayer button unlocking with an animation (NEW). BUILT: monitor off, back on at the mode buttons; Multiplayer shows locked a beat, flickers on, flares with the unlock ding, NEW tag stays.
+- [x] 48.17 Multiplayer's Host / Join screen: the logo showing whole and centered (it was too big, off-center, over the buttons). BUILT: the small logo, as on the mode screen.
+
 ### Playtest 47 (2026-12-03, desktop Chrome): all built, please check (Review checklist, tagged `47`)
 > Claude: two notes. (13) The alert's license is CC BY-NC 4.0: non-commercial use only, with credit; fine for a free portfolio game, but it would have to go if the game were ever sold. (12) "The fire siren doesn't work": I took it out of the radio calls only; the Peninsula fights still have it. Say if it should go from the fights too.
 > Jamie (2026-12-03): remove the siren from the fights too; the license is fine (the game is free, the sound won't be reused commercially). Claude: done; the siren sound isn't played anywhere now. Its recording and credit are still in the project: say if they should go.

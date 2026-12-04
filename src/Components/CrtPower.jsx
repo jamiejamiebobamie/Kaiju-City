@@ -123,6 +123,9 @@ export const useCrtPower = isOn => {
   return state;
 };
 
+// where what's on the monitor's screen goes: its picture (under its casing, ticker and buttons), else the screen, else the
+// page (Jamie, 2026-12-04: the credits were over the casing's buttons)
+export const getScreenPicture = () => document.querySelector("[data-play-screen] > [data-screen-picture]") || document.querySelector("[data-play-screen]") || document.body;
 // a screen's picture, behind dead glass until it is switched on
 // 'hasGlare': the glass's reflection stays over the picture once it's on
 // 'isUnderCasing': the picture a layer of its own, under the casing round it

@@ -8,8 +8,8 @@ import { SpeechBalloon } from "Game/ReactComponents/GameBoard/SceneElements";
 import { getDialogueLine } from "Game/DataClasses/Dialogue/dialogue";
 import { DIRECTIVE_COLOR, directivePulse } from "./AvatarChoice";
 import { ElectricArcs } from "./ElectricArcs";
-import { playSfx } from "Utils/sfx";
-import { getSampleMs, loadSamples, playSample } from "Utils/sampleSfx";
+import { playSfx, SOUND_REVIEW } from "Utils/sfx";
+import { DEFAULT_GIRL_SCREAM, getSampleMs, loadSamples, playSample } from "Utils/sampleSfx";
 import { setAmbience } from "Utils/ambience";
 
 // what the Lab Tech says as the color takes (Dialogue/dialogue.json)
@@ -34,9 +34,16 @@ const VAT_LOOK = {
   and the scream is over, the Lab Tech's "wow", a short or a long one at random.
 */
 const VAT_VOICES = { touchMs: 450, girlRate: 1.25, wows: ["lab-tech-wow-short", "lab-tech-wow-long"], screamGain: 0.9, wowGain: 1 };
-const getScreamRate = avatar => (avatar == "girl" ? VAT_VOICES.girlRate : 1);
+// (Girl's: the take picked at /sounds, pitched up with the voice kept: Jamie, 2026-12-04; its volume edit)
+const getGirlScream = () => (SOUND_REVIEW["vat-scream-girl"] || {}).clip || DEFAULT_GIRL_SCREAM;
+const getScream = avatar => {
+  if (avatar != "girl") return { id: "vat-scream", rate: 1, gain: VAT_VOICES.screamGain };
+  const id = getGirlScream();
+  const edits = ((SOUND_REVIEW["vat-scream-girl"] || {}).edits || {})[id] || {};
+  return { id, rate: 1, gain: VAT_VOICES.screamGain * Math.pow(10, (edits.volume || 0) / 20) };
+};
 // when the wow comes, from the dip's start (ms)
-const getWowAt = avatar => Math.max(VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs, VAT_VOICES.touchMs + getSampleMs("vat-scream", getScreamRate(avatar)));
+const getWowAt = avatar => Math.max(VAT_LOOK.dunkMs * 2 + VAT_LOOK.holdMs, VAT_VOICES.touchMs + getSampleMs(getScream(avatar).id, 1));
 
 const hsvToHex = (hue, saturation, value) => {
   const getChannel = shift => {
@@ -429,11 +436,12 @@ export const IrradiationVat = ({ avatar, startColor, onIrradiate, onClose, backL
     return () => { clearInterval(timer); setAmbience({}, "vat"); };
   }, []);
   // the recorded voices, ready before the first dunk
-  useEffect(() => { loadSamples(["vat-scream", ...VAT_VOICES.wows]); }, []);
+  useEffect(() => { loadSamples(["vat-scream", getGirlScream(), ...VAT_VOICES.wows]); }, []);
   const irradiate = () => {
     // the scream as they touch the fluid (the made one if the recording isn't ready), then the lab tech's wow
     setTimeout(() => {
-      if (!playSample("vat-scream", { rate: getScreamRate(avatar), gain: VAT_VOICES.screamGain })) playSfx("vat-dip-scream");
+      const scream = getScream(avatar);
+      if (!playSample(scream.id, { rate: scream.rate, gain: scream.gain }) && !playSample("vat-scream", { rate: avatar == "girl" ? VAT_VOICES.girlRate : 1, gain: VAT_VOICES.screamGain })) playSfx("vat-dip-scream");
     }, VAT_VOICES.touchMs);
     const wow = VAT_VOICES.wows[Math.floor(Math.random() * VAT_VOICES.wows.length)];
     setTimeout(() => playSample(wow, { gain: VAT_VOICES.wowGain }), getWowAt(avatar));

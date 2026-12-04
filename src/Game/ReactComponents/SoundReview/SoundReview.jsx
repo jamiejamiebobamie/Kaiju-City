@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { SOUNDS, SFX_VOLUME, SFX_STYLES, SOUND_REVIEW, getHasSfxTake, playSfx } from "Utils/sfx";
 import SAVED from "./soundReview.json";
-import { DEATH_FIRES, DEFAULT_SIREN, RECORDED, SIREN_CHOICES, getClipSeconds, loadSample, playClip, preloadSamples } from "Utils/sampleSfx";
+import { DEATH_FIRES, DEFAULT_SIREN, GIRL_SCREAMS, RECORDED, SIREN_CHOICES, getClipSeconds, loadSample, playClip, preloadSamples } from "Utils/sampleSfx";
 
 /*
   The sound review (Jamie, 2026-11-25; dev only, at /sounds): every proposed sound effect, with where it plays, to hear
@@ -168,13 +168,13 @@ const Slider = ({ label, value, min, max, step, unit, onChange }) => (
   </label>
 );
 // one sound's clips: ▶ each with its edits, "Use" one (or any at random), its edits
-const ClipPicker = ({ id, title, about, clips, entry, update, setEdit }) => (
+const ClipPicker = ({ id, title, about, clips, entry, update, setEdit, anyLabel = "Use any of the recordings, at random" }) => (
   <div>
     <Group>{title}</Group>
     <Context style={{ maxWidth: 900, marginBottom: 8 }}>{about}</Context>
     <ClipRow $isUsed={!entry.clip}>
       <span />
-      <label><input type="radio" checked={!entry.clip} onChange={() => update(id, { clip: undefined })} /> Use any of the recordings, at random</label>
+      <label><input type="radio" checked={!entry.clip} onChange={() => update(id, { clip: undefined })} /> {anyLabel}</label>
       <span />
     </ClipRow>
     {clips.map(({ id: clip, name, source }) => {
@@ -219,6 +219,10 @@ const Recordings = ({ review, update }) => {
       <ClipPicker id="kaiju-death" title="The Kaiju's death" entry={review["kaiju-death"] || {}} update={update} setEdit={setEdit}
         about="Your note: “can you make it like crackling fire. do several attempts and let me choose.” Five fires made in code, then the three recordings in the game now (the gut rip). “Any at random” plays the recordings, as before, until you pick one."
         clips={DEATH_FIRES.map(({ id, name }) => ({ id, name: name.split(":")[0], source: name.split(": ").slice(1).join(": ") })).concat(RECORDED["kaiju-death"].map((clip, k) => ({ id: clip, name: `Recording ${k + 1}`, source: "magnuswaker, \"Gut Rip L to R\" (in the game now)" })))} />
+      <ClipPicker id="vat-scream-girl" title="Kate's scream in the vat (Girl's dunk)" entry={review["vat-scream-girl"] || {}} update={update} setEdit={setEdit}
+        anyLabel="The game's default (Take 1)"
+        about="Your note: “can we try modulating the pitch so that the scream sounds more feminine?” As it was, the recording ran faster, which raised its pitch and the voice's whole character with it (a chipmunk's). The takes raise the pitch alone, its length and the voice's body kept; some a touch brighter as well. Guy's scream is the recording as it is."
+        clips={GIRL_SCREAMS} />
       <Group>The Kaiju siren (the radar call, with the red light)</Group>
       <Context style={{ maxWidth: 900, marginBottom: 8 }}>
         It loops while the radio call warns of Kaiju, two calls to a loop, one on each flash of the siren light (so no pitch
