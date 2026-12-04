@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
-import { startSampleLoop } from "Utils/sampleSfx";
+import { DEFAULT_SIREN, startSampleLoop } from "Utils/sampleSfx";
 import { CHARACTER_NAMES, setCharacterNames, showNames } from "Game/DataClasses/characterNames";
 import { GHOST_BOSS } from 'Game/DataClasses/GhostBoss';
 import { AQUARIUM_FLOOD } from 'Game/DataClasses/AquariumFlood';
@@ -36,7 +36,7 @@ import { getHasBooted, MonitorBoot, resetBoot } from "./MonitorBoot";
 import { playMusic, setMusicIntensity, stopMusic } from "Utils/music";
 import { setMusicDuck, setSfxRoom } from "Utils/audio";
 import { setAmbience, stopAmbience } from "Utils/ambience";
-import { playSfx } from "Utils/sfx";
+import { SOUND_REVIEW, playSfx } from "Utils/sfx";
 import { AudioDevPanel } from "./AudioDevPanel";
 import { MonitorLookPanel } from "./MonitorLookPanel";
 import { setSoundScene } from "Utils/soundVolumes";
@@ -1277,7 +1277,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   */
   useEffect(() => {
     if (!radioLines || !isRadioAlarm) return;
-    return startSampleLoop("radio-alert", { gain: 0.7 });
+    // (the siren picked at /sounds, Jamie, 2026-12-04: the ah-woo-gah horn unless another is; its volume edit)
+    const choice = (SOUND_REVIEW as any)["radio-alert"] || {};
+    const sirenId = choice.clip || DEFAULT_SIREN;
+    return startSampleLoop(sirenId, { gain: 0.7, volume: (choice.edits && choice.edits[sirenId] && choice.edits[sirenId].volume) || 0 });
   }, [isRadioAlarm, !!radioLines]);
   const [matchEnd, setMatchEnd] = useState(undefined); // the title over the board once a match is decided
   const [recruitChoice, setRecruitChoice] = useState(undefined);

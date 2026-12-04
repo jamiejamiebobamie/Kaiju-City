@@ -944,7 +944,7 @@ const makeWaveKit = (ctx, out) => makeWaveTones(makeKit(ctx, makeWaveSpace(ctx, 
 // a sound, played in a style, into a kit's output
 // (a recorded sound, if it has clips and they're loaded: sampleSfx.js's RECORDED, Jamie, playtest 46)
 const playStyled = (id, style, ctx, dest, clip = undefined) => {
-  if (playRecordedInto(id, ctx, dest, { take: clip })) return;
+  if (playRecordedInto(id, ctx, dest, { take: clip, choice: SOUND_REVIEW[id] })) return; // (the clip picked at /sounds, with its edits)
   const sound = BY_ID[id];
   const take = getTake(id, style);
   if (style == "synthwave") return (take || sound.play)(take ? makeKit(ctx, makeWaveSpace(ctx, dest)) : makeWaveKit(ctx, dest));
