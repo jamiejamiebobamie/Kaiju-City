@@ -296,30 +296,22 @@ export const THEMES = {
     */
     defaultStyle: "cyber",
     /*
-      (Jamie, 2026-12-04, the takes since: "much faster", "jaunted and stilted / staccato… like a bike with two
-      differently size tires"; then dueling jazz pianos, "a bit too 8-bit"; then "still… too computer-y, especially with
-      the rising piano notes that almost sound like rising bubbles", and a reference: "the opening of a song with a piano
-      and a drum… almost like a marching song, but for a spider that is drunk", keeping the tune of the take before the
-      duel.) Claude's read of the reference: one crooked step a bar (~1.65 s, so 146 bpm here): a low chord and the snare
-      with a flam, a chord a hair late, one with the snare a hair early, then nothing; notes crushed against the key a
-      half step off; dry, close, low-mid; piano and snare only. So: the tune on a real piano's sound (getPianoBuffer),
-      cut short and lurching; the left hand's crooked step ('march'); the dry snare with flams; grace notes on the
-      beats and a crushed cluster on three; no pad, bass or lap steel; a roar on the radio. The flood ('Tense'): the
-      left hand pressing on ('march2'), the bass drum, the snare dragging. The duel's runs (the bubbles) are gone.
+      (Jamie, 2026-12-04, after hearing every take side by side: "let's just go with the first one, both the regular and
+      the tense… saloon showdown 1") take 1 as built: her saloon tune as a showdown, darkened, 128 bpm swung; calm: the
+      honky-tonk piano, walking upright bass, swung rim-click beat, Eno's pad; the flood (Tense): the breakbeat with
+      crashes, a gated pulse, the lap steel. The other takes stay at /music ("Aquarium battle: the takes").
     */
     cyber: {
-      flavor: "Cyber: a drunk spider's march: the Mermaid's tune on a real piano, a crooked left hand, a dry snare with flams",
-      bpm: 146, swing: 0, staccato: 0.5,
-      wobble: { periods: [3, 5], timing: 0.15, level: 0.25 },
-      graceNotes: { harmonySteps: [8] },
+      flavor: "Cyber: the Mermaid's saloon tune as a showdown; the flood brings the breakbeat, a gated pulse and the lap steel",
+      bpm: 128, swing: 0.12,
       chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
       melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
-      leadOctave: 0, pulseLead: false,
-      bass: null, harmony: "march", harmony2: null, wavePad: false,
-      intense: { harmony: "march2", drums: ["spFlood", "spFlood", "spFlood", "spFloodFill"] },
-      voices: { cyber: { lead: "cyPiano", march: "cyPianoLow", march2: "cyPianoLow" } },
-      gain: 1.3, // (sparse, so up 2.3 dB: calm about -21, the flood about -19.6, near the other battles; offline renders)
-      drums: ["spCalm", "spCalm", "spCalm", "spCalm2"],
+      counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+      isCounterAlways: false, leadOctave: 0, pulseLead: false,
+      bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+      intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
+      voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
+      drums: ["aqCalm", "aqCalm", "aqCalm", "aqCalmFill"],
       roarChops: [[248, "radio"]]
     }
   },
