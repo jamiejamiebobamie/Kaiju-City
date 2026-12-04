@@ -110,6 +110,13 @@ export const DRUMS = {
   aqFlood: { k: "x.....x...x.x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx" },
   aqFloodCrash: { k: "x.....x...x.x...", s: "....X.......X...", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
   aqFloodFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xx........", t: "..........x.x..." },
+  // (the Aquarium battle's dueling pianos, 2026-12-04) a jazz kit: the ride's ding, ding-a ding ('o'), the hat's foot on
+  // 2 and 4, rim and snare comping; the flood louder, a crash, a fill
+  jzCalm: { k: "x...............", o: "x...x.x.x...x.x.", h: "....x.......x...", r: "......x.......x." },
+  jzCalm2: { k: "x.........x.....", o: "x...x.x.x...x.x.", h: "....x.......x...", r: "...x......x....." },
+  jzFlood: { k: "x.....x...x.....", o: "x...x.x.x...x.x.", h: "....x.......x...", s: "...x..x....x..x." },
+  jzFloodCrash: { k: "x.....x...x.....", o: "....x.x.x...x.x.", h: "....x.......x...", s: "...x..x....x..x.", c: "X..............." },
+  jzFill: { k: "x.........x.....", o: "x...x.x.........", s: "....x.x.xxXxXxXX", t: "..........x.x..." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -270,24 +277,30 @@ export const THEMES = {
       cyber (Jamie: "riff off the re-do [of the Mermaid] to create her battleground theme"; built 2026-12-04 once she
       was approved): her saloon tune as a showdown, darkened (the B's flat, G minor and E half-diminished for G7 and
       Em7), first 128 bpm and swung, now 172, staccato and lurching (below). Calm: her honky-tonk piano on the tune and on 2 and 4, the walking upright bass, a swung
-      beat with rim clicks, Eno's pad. The flood ('Tense', the glass broken): the breakbeat with crashes, a gated pulse
-      for the piano's left hand, and the lap steel on long notes. Training and sparring: the light take, as before.
+      beat with rim clicks, Eno's pad. The flood ('Tense', the glass broken): the drums up, a crash, piano stabs for the
+      left hand, and the lap steel on long notes. (Since: dueling jazz pianos, below.) Training and sparring: the light take, as before.
     */
     defaultStyle: "cyber",
     cyber: {
-      flavor: "Cyber: the Mermaid's saloon tune as a lurching showdown, staccato; the flood brings the breakbeat, a gated pulse and the lap steel",
+      flavor: "Cyber: dueling jazz pianos trading the Mermaid's tune, lurching and staccato; the flood brings piano stabs, the snare and the lap steel",
       // (Jamie, 2026-12-04: "much faster", "more jaunted and stilted / staccato… like a bike with two differently size
-      // tires": 172 bpm, the long notes struck in eighths, all cut short, and a wobble of two bumps, 3 and 5 sixteenths)
-      bpm: 172, swing: 0, staccato: 0.45,
+      // tires": 172 bpm, all cut short, and a wobble of two bumps, 3 and 5 sixteenths. Then "a bit too 8-bit… more
+      // jazzy? and like dueling pianos?": the eighth-note restrikes gone, two fuller pianos left and right trading the
+      // tune, jazz chords (ninths), piano stabs in the flood for the gated pulse, a jazz kit, a little swing)
+      bpm: 172, swing: 0.08, staccato: 0.5,
       wobble: { periods: [3, 5], timing: 0.28, level: 0.35 },
-      chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
-      melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+      chords: "Dm9 | Gm7 | Dm9 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm9 | Bbmaj7 | C9 | Am7 | Dm9 | Gm9 | C9 | Fmaj7 | A7",
+      // (the duel: the tune traded between them two bars at a time, each answering the other with runs; together, in
+      // octaves, for the last four)
+      melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | F4:1 A4:1 C5:1 E5:1 .:12 | .:8 D6:1 C6:1 A5:1 F5:1 D5:2 .:2 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | .:16 | .:4 A5:1 G5:1 F5:1 E5:1 D5:1 C#5:1 D5:1 E5:1 F5:2 A5:2 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | F#5:1 F5:1 .:14 | .:4 C6:1 A5:1 F5:1 D5:1 C6:1 A5:1 F5:1 D5:1 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+      counter2: ".:16 | .:8 F4:1 A4:1 C5:1 E5:1 D5:2 .:2 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | .:16 | .:16 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | .:8 Bb4:1 D5:1 F5:1 A5:1 .:4 | .:8 G4:1 Bb4:1 C5:1 E5:1 G5:1 Bb5:1 .:2 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb4:4 A4:2 G4:2 F4:4 D4:4 | E4:6 G4:2 Bb4:8 | A4:6 G4:2 F4:4 E4:4 | C#4:4 E4:4 A3:8",
       counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
-      isCounterAlways: false, leadOctave: 0, pulseLead: true,
+      isCounterAlways: false, leadOctave: 0, pulseLead: false,
       bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
-      intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
-      voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
-      drums: ["aqCalm", "aqCalm", "aqCalm", "aqCalmFill"],
+      intense: { harmony: "clav", drums: ["jzFloodCrash", "jzFlood", "jzFlood", "jzFill"] },
+      voices: { cyber: { lead: "cyGrandL", counter2: "cyGrandR", counter: "cyTapeUp", stride: "cyGrandComp", clav: "cyGrandStab", pad: "wavePad", bass: "cyUpright" } },
+      gain: 0.9, // (as loud as the other battles, calm and flooded: offline renders)
+      drums: ["jzCalm", "jzCalm2", "jzCalm", "jzFill"],
       roarChops: [[248, "radio"]]
     }
   },

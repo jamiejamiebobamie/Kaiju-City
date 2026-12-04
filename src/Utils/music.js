@@ -58,10 +58,12 @@ export const getMidi = name => {
 const getFrequency = midi => 440 * Math.pow(2, (midi - 69) / 12);
 const CHORD_SHAPES = {
   "": [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], dim: [0, 3, 6], m7b5: [0, 3, 6, 10],
-  sus4: [0, 5, 7], sus2: [0, 2, 7], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], add9: [0, 4, 7, 14], 5: [0, 7, 12]
+  sus4: [0, 5, 7], sus2: [0, 2, 7], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], add9: [0, 4, 7, 14], 5: [0, 7, 12],
+  // (jazz's ninths: the Aquarium battle's dueling pianos, 2026-12-04)
+  9: [0, 4, 7, 10, 14], m9: [0, 3, 7, 10, 14]
 };
 export const getChord = token => {
-  const match = /^([A-G][#b]?)(maj7|m7b5|m7|m6|m|7|dim|sus4|sus2|aug|6|add9|5)?$/.exec(token);
+  const match = /^([A-G][#b]?)(maj7|m7b5|m7|m6|m9|m|7|9|dim|sus4|sus2|aug|6|add9|5)?$/.exec(token);
   if (!match) throw new Error(`not a chord: ${token}`);
   const rootClass = (getMidi(`${match[1]}4`) - 60 + 12) % 12;
   return { rootClass, shape: CHORD_SHAPES[match[2] || ""] };
@@ -160,6 +162,8 @@ const compileTheme = (theme, mods = {}) => {
     for (let at = 0; at < note.steps; at += 2) add(note.step + at, { part: "lead", ...note, steps: 1, isGlide: at == 0 && note.isGlide });
   });
   if (!mods.isLight) counter.notes.forEach(note => add(note.step, { part: "counter", ...note, layer: theme.isCounterAlways ? undefined : "intense" }));
+  // ('counter2': a second line, always (light too): the Aquarium battle's second piano, trading the tune with the first)
+  parseLine(theme.counter2).notes.forEach(note => add(note.step, { part: "counter2", ...note }));
 
   const addChordParts = (part, styleName, layer) => {
     if (!styleName) return;
@@ -326,6 +330,17 @@ const INSTRUMENTS = {
   cySaloon: { wave: "triangle", gain: 0.18, attack: 0.002, decay: 1, sustain: 0.15, release: 0.3, filter: 2400, filterEnv: { from: 4200, to: 1600, seconds: 0.35 }, detunePair: 9, partial: 2, tine: { ratio: 3, gain: 0.4, seconds: 0.06 }, send: ["reverb"] },
   // (its left hand, under the tune)
   cySaloonLow: { wave: "triangle", gain: 0.1, attack: 0.002, decay: 1, sustain: 0.15, release: 0.3, filter: 2400, filterEnv: { from: 4200, to: 1600, seconds: 0.35 }, detunePair: 9, partial: 2, tine: { ratio: 3, gain: 0.4, seconds: 0.06 }, send: ["reverb"] },
+  /*
+    (the Aquarium battle's dueling pianos, Jamie, 2026-12-04: "a bit too 8-bit… more jazzy? and like dueling pianos?")
+    a fuller piano than the saloon's: a round body under the strike, its octave, the hammer, a damper's quick release so
+    a short note still sounds like a piano; one on the left, a brighter, more out-of-tune one on the right, and a
+    softer one in the middle comping
+  */
+  cyGrandL: { wave: "triangle", gain: 0.15, attack: 0.001, decay: 0.7, sustain: 0.2, release: 0.3, filter: 3000, filterEnv: { from: 6000, to: 1800, seconds: 0.3 }, detunePair: 5, partial: 2, tine: { ratio: 3, gain: 0.35, seconds: 0.05 }, layer: { wave: "sine", gain: 0.12, filter: 1400 }, pan: -0.6, send: ["reverb"] },
+  cyGrandR: { wave: "triangle", gain: 0.18, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.3, filter: 3600, filterEnv: { from: 7000, to: 2200, seconds: 0.25 }, detunePair: 11, partial: 2, tine: { ratio: 4, gain: 0.4, seconds: 0.04 }, layer: { wave: "sine", gain: 0.12, filter: 1400 }, pan: 0.6, send: ["reverb"] },
+  cyGrandComp: { wave: "triangle", gain: 0.07, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.05, filter: 1200 }, send: ["reverb"] },
+  // (the flood's piano stabs, under the duel)
+  cyGrandStab: { wave: "triangle", gain: 0.035, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.025, filter: 1200 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
@@ -405,6 +420,13 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
     level.connect(out);
     lfo.start(start);
     lfo.stop(stopAt);
+  }
+  // (left or right: the Aquarium battle's dueling pianos)
+  if (spec.pan) {
+    const panner = ctx.createStereoPanner();
+    panner.pan.value = spec.pan;
+    out.connect(panner);
+    out = panner;
   }
   out.connect(outs.dry);
   [].concat(spec.send || []).forEach(send => outs[send] && out.connect(outs[send]));
