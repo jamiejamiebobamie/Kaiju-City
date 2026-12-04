@@ -269,6 +269,14 @@ const INSTRUMENTS = {
     little), a slow swell in, a long tail into the echo and hall, and a tape's slow wow in the pitch
   */
   cyTape: { wave: "sawtooth", gain: 0.035, attack: 0.07, decay: 0.5, sustain: 0.85, release: 0.45, filter: 1500, filterEnv: { from: 2200, to: 1300, seconds: 0.4 }, detunePair: 7, wow: { rate: 0.6, cents: 9 }, layer: { wave: "triangle", gain: 0.035, filter: 900 }, send: ["echo", "reverb"] },
+  /*
+    (the credits' cyber take, Jamie, 2026-12-03: dancier, crazier, horns and trumpets, a Spanish guitar solo)
+    cyTrumpet: a trumpet's blat (the filter opening as it speaks), a little vibrato; cyHorns: a horn section's stabs;
+    cyGuitar: a nylon-string guitar, plucked (a plucked-string model: playNote's 'pluck')
+  */
+  cyTrumpet: { wave: "sawtooth", gain: 0.14, attack: 0.025, decay: 0.2, sustain: 0.75, release: 0.12, filter: 2600, filterEnv: { from: 700, to: 2800, seconds: 0.07 }, detunePair: 6, vibrato: 14, send: ["reverb", "echo"] },
+  cyHorns: { wave: "sawtooth", gain: 0.028, attack: 0.012, decay: 0.12, sustain: 0.4, release: 0.08, filter: 2200, filterEnv: { from: 700, to: 2600, seconds: 0.045 }, detunePair: 12, layer: { wave: "square", gain: 0.012, filter: 1600 }, send: ["reverb"] },
+  cyGuitar: { pluck: true, gain: 0.6, attack: 0.001, decay: 1, sustain: 1, release: 0.12, send: ["reverb", "echo"] },
   cyLead: { wave: "sawtooth", gain: 0.05, attack: 0.006, decay: 0.2, sustain: 0.7, release: 0.18, filter: 4200, filterEnv: { from: 7000, to: 3000, seconds: 0.18 }, detunePair: 15, vibrato: 10, send: ["echo", "reverb", "chorus"] },
   cyBass: { wave: "sawtooth", gain: 0.06, attack: 0.002, decay: 0.09, sustain: 0.45, release: 0.04, filter: 500, filterEnv: { from: 2600, to: 380, seconds: 0.09 }, layer: { wave: "sine", gain: 0.12, filter: 260 } },
   cyBell: { wave: "sine", gain: 0.07, attack: 0.001, decay: 0.45, sustain: 0.05, release: 0.3, partial: 2.76, send: ["echo", "reverb"] },
@@ -283,6 +291,35 @@ const VOICES = {
   cyber: { lead: "cyTape", counter: "waveSoftLead", harmony: "cyBell", stabs: "cyStab", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "cyBell", arp16: "cyBell", bass: "cyBass", musicbox: "cyBell", strings: "waveStrings", clav: "waveClav" }
 };
 
+/*
+  A plucked string (Karplus-Strong): a burst of soft noise one period long, fed back through a gentle average, so it
+  rings at the note's pitch and darkens as it fades: a nylon guitar's pluck (the credits' Spanish guitar). Made once
+  per note and sample rate.
+*/
+const pluckBuffers = new Map();
+const getPluckBuffer = (ctx, midi) => {
+  const key = `${ctx.sampleRate}:${midi}`;
+  if (pluckBuffers.has(key)) return pluckBuffers.get(key);
+  const rate = ctx.sampleRate;
+  const period = rate / getFrequency(midi);
+  const whole = Math.floor(period);
+  const part = period - whole;
+  const buffer = ctx.createBuffer(1, Math.floor(rate * 1.8), rate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let k = 0; k < whole + 1; k++) {
+    last = last * 0.55 + (Math.random() * 2 - 1) * 0.45; // (soft: a thumb, not a pick)
+    data[k] = last;
+  }
+  for (let k = whole + 1; k < data.length; k++) {
+    // (the period's fraction in the average keeps the pitch true)
+    const back = data[k - whole] * (1 - part) + data[k - whole - 1] * part;
+    const before = data[k - whole - 1] * (1 - part) + (k - whole - 2 >= 0 ? data[k - whole - 2] : 0) * part;
+    data[k] = 0.996 * 0.5 * (back + before);
+  }
+  pluckBuffers.set(key, buffer);
+  return buffer;
+};
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {
   const spec = INSTRUMENTS[instrument];
   if (!spec) return;
@@ -311,6 +348,15 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   level.connect(outs.dry);
   [].concat(spec.send || []).forEach(send => outs[send] && level.connect(outs[send]));
   const stopAt = end + spec.release * 2 + 0.05;
+  // (a plucked string: its sound made once per note, then played; nothing else of the instrument)
+  if (spec.pluck) {
+    const source = ctx.createBufferSource();
+    source.buffer = getPluckBuffer(ctx, midi);
+    source.connect(into);
+    source.start(start);
+    source.stop(stopAt);
+    return;
+  }
   const makeOsc = (detune, ratio = 1, wave = spec.wave, dest = into, gain = 1) => {
     const osc = ctx.createOscillator();
     if (typeof wave == "number") osc.setPeriodicWave(getPulseWave(ctx, wave));
@@ -632,7 +678,8 @@ export const getThemeLayers = (id, style) => {
   const theme = getStyledTheme(THEMES[id], style);
   const { events } = compileTheme(theme, { style });
   const layers = [...new Set(events.flat().map(getEventLayer))];
-  return [...layers, ...((theme.roarSteps || []).length ? ["roar"] : []), ...((theme.roarChops || []).length ? ["roarChops"] : [])];
+  const chops = theme.roarChops || [];
+  return [...layers, ...((theme.roarSteps || []).length ? ["roar"] : []), ...(chops.some(([, kind]) => kind != "scratch") ? ["roarChops"] : []), ...(chops.some(([, kind]) => kind == "scratch") ? ["scratches"] : [])];
 };
 const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
@@ -645,7 +692,8 @@ class ThemePlayer {
     this.isLooping = isLooping;
     this.intensity = intensity;
     // a medley: each theme in turn, at its own tempo (the credits)
-    this.sections = (theme.medley || [id]).map(sectionId => {
+    // (a style's own take can drop the medley: the credits' cyber take, one tune. Jamie, 2026-12-03)
+    this.sections = (getStyledTheme(theme, style).medley || [id]).map(sectionId => {
       const sectionTheme = getStyledTheme(THEMES[sectionId], style);
       const compiled = compileTheme(sectionTheme, { isLight, style });
       const length = bars ? Math.min(bars * 16, compiled.length) : compiled.length;
@@ -807,7 +855,7 @@ class ThemePlayer {
       if (loop && this.sections.length == 1 && (this.step < (loop[0] - 1) * 16 || this.step >= Math.min(loop[1] * 16, section.length))) this.step = Math.min((loop[0] - 1) * 16, section.length - 1);
       this.position = { bar: Math.floor(this.step / 16) + 1, bars: Math.ceil(section.length / 16), at };
       if ((theme.roarSteps || []).includes(this.step) && !MUSIC_MIXER.muted.has("roar")) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
-      (theme.roarChops || []).forEach(([step, kind]) => step == this.step && !MUSIC_MIXER.muted.has("roarChops") && this.playRoarChop(at, kind, stepSeconds));
+      (theme.roarChops || []).forEach(([step, kind, pattern]) => step == this.step && !MUSIC_MIXER.muted.has(kind == "scratch" ? "scratches" : "roarChops") && this.playRoarChop(at, kind, stepSeconds, pattern));
       section.events[this.step].forEach(event => {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
@@ -917,8 +965,11 @@ class ThemePlayer {
       doubled  two copies of one clip a hair apart, the second a little slower (two tapes not quite in sync)
       slowed   a roar at half speed under the music, dark, swelling in and out into the hall (Eno)
       reverse  the roar backwards, swelling into the next downbeat (it ends a bar after it starts)
+      scratch  a DJ scratching a bit of the roar on a record (the Kaiju fight's, Jamie, 2026-12-03: "add dj scratches"):
+               'pattern' in sixteenths, 'f' pushed forward, 'b' pulled back, 'c' a chirp (forward, the fader cut
+               half way), 'F' / 'B' an eighth long, '.' nothing
   */
-  playRoarChop(at, kind, stepSeconds = 0.12) {
+  playRoarChop(at, kind, stepSeconds = 0.12, pattern = "fbfb") {
     preloadSamples();
     const ids = ["kaiju-roar-3", "kaiju-roar-4", "kaiju-roar-6", "kaiju-roar-1"].filter(id => getSampleBuffer(id));
     if (!ids.length || !this.ctx) return;
@@ -927,9 +978,9 @@ class ThemePlayer {
     const attack = getRoarAttack(buffer);
     const beat = stepSeconds * 4;
     // (loose: a clip lands a little off the grid, as a hand on a tape deck would)
-    const when = kind == "reverse" ? at : at + (Math.random() - 0.3) * 0.06;
+    const when = kind == "reverse" || kind == "scratch" ? at : at + (Math.random() - 0.3) * 0.06;
     // (each kind's level, measured against the music in offline renders)
-    const KIND_GAIN = { clip: 1.6, radio: 3, doubled: 1.1, slowed: 0.9, reverse: 6 };
+    const KIND_GAIN = { clip: 1.6, radio: 3, doubled: 1.1, slowed: 0.9, reverse: 6, scratch: 1.3 };
     const level = ctx.createGain();
     level.gain.value = (0.8 * (KIND_GAIN[kind] || 1) * Math.min(4, 0.12 / getRoarLoudness(buffer))) / (this.level || 1) * getSoundVolume(`music:${this.id}`);
     level.connect(this.out);
@@ -997,7 +1048,34 @@ class ThemePlayer {
       noise.stop(time + 0.02);
     };
     const pick = (from, to) => from + Math.random() * (to - from);
-    if (kind == "clip") {
+    if (kind == "scratch") {
+      // one stroke: 'length' seconds of the record crossed in 'seconds', the hand's speed rising and falling (a sine),
+      // forward or (the roar reversed) back; a chirp's fader cut half way
+      const length = 0.2;
+      const reversed = getReversed(ctx, buffer);
+      const stroke = (time, seconds, isBack, isChirp) => {
+        const source = ctx.createBufferSource();
+        source.buffer = isBack ? reversed : buffer;
+        const peak = (length * Math.PI) / (2 * seconds);
+        const curve = new Float32Array(32).map((_, k) => Math.max(0.02, peak * Math.sin((Math.PI * (k + 0.5)) / 32)));
+        source.playbackRate.setValueCurveAtTime(curve, time, seconds);
+        const fader = ctx.createGain();
+        fader.gain.setValueAtTime(0.0001, time);
+        fader.gain.linearRampToValueAtTime(1, time + 0.004);
+        fader.gain.setValueAtTime(1, time + seconds * (isChirp ? 0.45 : 0.92));
+        fader.gain.linearRampToValueAtTime(0.0001, time + seconds * (isChirp ? 0.5 : 1));
+        source.connect(fader).connect(input);
+        source.start(time, isBack ? Math.max(0, buffer.duration - attack - length) : attack);
+        source.stop(time + seconds + 0.02);
+      };
+      [...pattern].forEach((mark, k) => {
+        const time = at + k * stepSeconds;
+        if (mark == "f" || mark == "c") stroke(time, stepSeconds, false, mark == "c");
+        if (mark == "b") stroke(time, stepSeconds, true, false);
+        if (mark == "F") stroke(time, stepSeconds * 2, false, false);
+        if (mark == "B") stroke(time, stepSeconds * 2, true, false);
+      });
+    } else if (kind == "clip") {
       const seconds = pick(beat * 1.5, beat * 2.5);
       play(when, attack + pick(0, 0.2), seconds, pick(0.9, 1));
       hiss(when, seconds, 0.02);

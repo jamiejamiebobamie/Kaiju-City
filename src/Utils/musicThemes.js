@@ -74,6 +74,12 @@ export const DRUMS = {
   cyBreakFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xxx......." },
   cyLift: { k: "x...x...x...x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", c: "X...............", g: "x.x.x.x.x.x.x.x." },
   cyCrashFill: { k: "x...x...x...x...", s: "....X...XXXXXXXX", t: "........x.x.x.x.", c: "X..............." },
+  // (the Kaiju fight's funk, Jamie, 2026-12-03: "funkier"; the snare's ghost notes, the hats' sixteenths, a break bar
+  // for the scratches)
+  fkGroove: { k: "x.....x...x..x..", s: "....X..x.x..X...", h: "x.xxx.x.x.xxx.x.", o: "..............x." },
+  fkGroove2: { k: "x..x..x...x.....", s: "....X.....x.X..x", h: "x.x.x.xxx.x.x.xx", g: "x..........x...." },
+  fkBreak: { k: "x.........x.....", s: "....X.......X..." },
+  fkFill: { k: "x.....x...x.....", s: "....X..x.xxXxXXX", h: "x.x.x.x........." },
   // (the radar's dance take: four on the floor, sixteenth hats, a clap on the backbeat)
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
@@ -182,24 +188,28 @@ export const THEMES = {
     melody: "E4:4 .:2 E4:2 G4:4 F#4:4 | E4:4 B3:4 .:8 | E4:4 .:2 E4:2 G4:2 A4:2 B4:4 | C5:6 B4:2 A4:4 F4:4 | E5:4 .:2 E5:2 G5:4 F#5:4 | E5:4 B4:4 .:8 | C5:4 E5:4 G5:4 E5:4 | D#5:4 F#5:4 B5:8",
     voices: { chip: { lead: "pulse50" } },
     /*
-      cyber (Jamie, 2026-12-03: "re-do this based on the new theme"): the title's cyber take turned to a fight. D minor,
-      140 bpm: the title's leap (D A D, here to F) on the treated lead an octave down, the gamelan bells' run, the
-      rolling acid bass and the breakbeat; the big electronic roar at the lift (bar 9) and roar clips dropped in loose,
-      as the title's. The game's take now; the punk one is still at /music.
+      cyber (Jamie, 2026-12-03: "re-do this based on the new theme", then "add dj scratches and make it funkier"): the
+      title's sound turned to a funk fight. D minor (Dorian, its B natural), 112 bpm with a light swing: the title's leap
+      (D A D F) in a syncopated line on the treated lead an octave down; the funk bass's octave pops, a clav's
+      syncopated stabs and the bells' run quietly over them; funk drums with ghost notes; a DJ scratching the roar in the
+      two open bars that start it, in the fills and in the last bar's break; the big electronic roar at bar 9 and the
+      roar clips loose, as the title's. The game's take; the punk one is still at /music.
     */
     defaultStyle: "cyber",
     cyber: {
-      flavor: "Cyber: the title's sound turned to a fight (D minor, breakbeat, bells, treated lead, roar clips)",
-      bpm: 140,
-      chords: "Dm | Dm | Dm | Bb | C | Dm | Bb | A | Dm | F | C | Gm | Bb | C | A | Dm",
-      melody: ".:16 | .:12 A4:2 C5:2 | D5:3 A4:1 D5:2 F5:4 E5:2 D5:2 A4:2 | Bb4:6 D5:2 F5:4 D5:4 | C5:3 E5:1 G5:4 E5:4 C5:4 | D5:3 A4:1 D5:2 F5:4 A5:2 F5:2 D5:2 | Bb4:4 D5:4 F5:4 G5:4 | A5:8 E5:4 C#5:4 | D5:3 A4:1 D5:2 F5:4 E5:2 D5:2 A4:2 | F5:6 E5:2 C5:4 A4:4 | C5:3 E5:1 G5:4 E5:2 C5:2 G4:4 | Bb4:4 D5:4 G5:8 | Bb5:6 A5:2 F5:4 D5:4 | C5:4 E5:4 G5:4 C6:4 | A5:8 E5:4 C#5:4 | D5:12 .:4",
+      flavor: "Cyber funk: the title's sound with a funk vamp, clav, ghost-note drums, DJ scratches of the roar",
+      bpm: 112,
+      swing: 0.14,
+      chords: "Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | Dm7 | G7 | A7 | Dm7 | Dm7 | F | Dm7 | G7 | Bb | A7 | Dm7",
+      melody: ".:16 | .:16 | D5:2 .:1 A4:1 D5:2 F5:3 .:1 E5:2 D5:2 C5:2 | D5:6 .:2 A4:2 C5:2 D5:4 | F5:2 .:1 F5:1 G5:2 F5:2 D5:4 .:4 | C5:2 D5:2 .:2 A4:2 C5:4 .:4 | B4:3 D5:1 G5:4 F5:2 D5:2 B4:4 | A4:8 .:4 C#5:4 | D5:2 .:1 A4:1 D5:2 F5:3 .:1 A5:2 G5:2 F5:2 | D5:6 .:2 F5:2 G5:2 A5:4 | C6:2 .:1 A5:1 G5:2 F5:2 D5:4 .:4 | F5:2 G5:2 .:2 F5:2 D5:4 .:4 | B4:3 D5:1 G5:4 B5:2 A5:2 G5:4 | F5:4 D5:4 Bb4:8 | A4:4 C#5:4 E5:4 G5:4 | .:16",
       counter: "",
       isCounterAlways: false,
       leadOctave: -1,
-      bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false,
-      drums: ["cyIntro", "cyBuild", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyBreak", "cyBreak2", "cyLift", "cyBreak2", "cyBreak", "cyBreakFill", "cyLift", "cyBreak2", "cyBreak", "cyCrashFill"],
+      bass: "funk", harmony: "clav", harmony2: "arp16", wavePad: false,
+      drums: ["fkBreak", "fkBreak", "fkGroove", "fkGroove2", "fkGroove", "fkGroove2", "fkGroove", "fkFill", "fkGroove", "fkGroove2", "fkGroove", "fkGroove2", "fkGroove", "fkGroove2", "fkGroove", "fkBreak"],
       roarSteps: [128],
-      roarChops: [[40, "radio"], [104, "clip"], [200, "doubled"], [236, "clip"]]
+      // (the scratches' patterns in sixteenths: music.js playRoarChop)
+      roarChops: [[0, "scratch", "f.b.f.b.fbfb.c.c"], [16, "scratch", "F.B.fbfbc.c.fbFB"], [72, "radio"], [120, "scratch", "....fbfb"], [184, "clip"], [216, "doubled"], [240, "scratch", "fbfbF.B.c.c.fbfb"]]
     }
   },
   finalBattle: {
@@ -338,6 +348,31 @@ export const THEMES = {
     synthwave: { flavor: "Each its own" },
     context: "A medley: the teammate, the Agent, Punk Guy, Ghost Girl, the Mermaid, and the title, each once through.",
     bpm: 108,
-    medley: ["teammate", "agent", "punk", "ghostGirl", "mermaid", "title"]
+    medley: ["teammate", "agent", "punk", "ghostGirl", "mermaid", "title"],
+    /*
+      cyber (Jamie, 2026-12-03: the credits are the upbeat climax to the journey: the new cyber title made dancier,
+      crazier, with horns and trumpets and a Spanish guitar solo): one tune, not the medley. 128 bpm, 32 bars: the
+      title's opening (bells, the roar); its tune on a trumpet over four on the floor, a horn section's stabs on the
+      offbeats and a disco octave bass; then a nylon-string guitar's solo over the flamenco run (Dm C Bb A) on the
+      breakbeat; then the tune again, the trumpet up high, the lift and the electronic roar; the title's Bb C turn to
+      close. Its own take for the credits only; the medley is still at /music.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber, the climax: the title's tune on trumpet, horn stabs, four on the floor, a Spanish guitar solo",
+      medley: null,
+      bpm: 128,
+      chords: "D | D | Bb | C | D | A | Bm | G | D | A | Bb | C | Dm | C | Bb | A | Dm | C | Bb | A | D | A | Bm | G | Bb | C | D | D | Bb | C | A | A",
+      melody: ".:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 F#5:4 E5:4 | D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2 | C#5:6 E5:2 A5:8 | Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4 | G5:6 E5:2 C5:4 E5:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 B5:4 G5:4 | Bb5:6 A5:2 G5:4 F5:4 | G5:4 E5:4 C6:8 | D6:16 | D6:8 A5:4 F#5:4 | Bb5:4 F5:4 D5:4 F5:4 | C6:4 G5:4 E5:4 G5:4 | A5:8 E5:4 C#5:4 | A5:12 .:4",
+      // (the guitar's solo, bars 13 to 20: runs over the flamenco cadence, its Bb and C# over the A)
+      counter: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | D4:1 E4:1 F4:1 G4:1 A4:2 F4:1 D4:1 A4:2 Bb4:1 A4:1 G4:1 F4:1 E4:1 D4:1 | E4:2 G4:2 C5:3 B4:1 C5:2 G4:2 E4:2 C4:2 | D4:1 F4:1 Bb4:1 D5:1 C5:1 Bb4:1 A4:1 G4:1 F4:2 D4:2 F4:2 Bb4:2 | A4:1 Bb4:1 A4:1 G4:1 F4:1 E4:1 F4:1 E4:1 D4:1 C#4:1 D4:1 E4:1 A4:4 | F4:1 A4:1 D5:1 F5:1 E5:1 D5:1 C5:1 A4:1 D5:4 A4:2 F4:2 | G4:1 C5:1 E5:1 G5:1 F5:1 E5:1 D5:1 C5:1 E5:3 D5:1 C5:2 G4:2 | F5:2 D5:1 Bb4:1 F4:2 D5:1 Bb4:1 A4:1 Bb4:1 C5:1 D5:1 F5:2 D5:2 | E5:1 F5:1 E5:1 D5:1 C#5:1 Bb4:1 A4:1 G4:1 F4:1 E4:1 D4:1 C#4:1 A3:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16",
+      isCounterAlways: true,
+      leadOctave: 0,
+      bass: "octave8", harmony: "arp16", harmony2: "stabs", wavePad: false,
+      voices: { cyber: { lead: "cyTrumpet", counter: "cyGuitar", stabs: "cyHorns" } },
+      drums: ["cyIntro", "cyIntro", "cyIntro", "cyBuild", "rave", "rave", "rave", "raveFill", "rave", "rave", "rave", "cyBreakFill", "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBreak", "cyBuild", "cyLift", "rave", "rave", "raveFill", "cyLift", "rave", "rave", "raveFill", "cyBreak", "cyBreak2", "cyBuild", "cyCrashFill"],
+      roarSteps: [0, 320],
+      roarChops: [[36, "radio"], [184, "scratch", "....fbfbc.c.FB.."], [300, "scratch", "fbfbc.c."], [376, "clip"], [440, "doubled"], [496, "scratch", "fbfbfbfbF.B.c.c."]]
+    }
   }
 };
