@@ -1,12 +1,12 @@
 {
  "boot-patter": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "crt-on": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "crt-off": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "ui-hover": {
   "verdict": "ok"
@@ -42,7 +42,7 @@
   "verdict": "ok"
  },
  "class-sting": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "play-confirm": {
   "verdict": "ok"
@@ -111,35 +111,35 @@
   "verdict": "ok"
  },
  "passive-ice": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-fire": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-water": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-wood": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-lightning": {
   "verdict": "cut",
   "note": "one issue I am having with the passives is that they trigger with the active's usage... so two sound effects are playing at the same time: active and passive. can we scrap the passives? (mute in all scenes). leave in code/sound, but maybe stop it from playing allow me to revert this change easily."
  },
  "passive-death": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-bubble": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-metal": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-glass": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "passive-love": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "hit": {
   "verdict": "ok"
@@ -224,10 +224,10 @@
   "verdict": "ok"
  },
  "train-brakes": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "train-doors": {
-  "verdict": "ok"
+  "verdict": "cut"
  },
  "subway-echo": {
   "verdict": "ok"
@@ -282,5 +282,47 @@
  },
  "door-glow": {
   "verdict": "ok"
+ },
+ "kaiju-roar": {
+  "edits": {
+   "kaiju-roar-5": {
+    "length": 1,
+    "volume": -4,
+    "pitch": 3
+   },
+   "kaiju-roar-3": {
+    "volume": 6,
+    "pitch": -7
+   },
+   "kaiju-roar-8": {
+    "volume": 6,
+    "pitch": 1
+   },
+   "kaiju-roar-7": {
+    "volume": 6
+   },
+   "kaiju-roar-6": {
+    "volume": 6
+   },
+   "kaiju-roar-4": {
+    "volume": 6
+   },
+   "kaiju-roar-2": {
+    "volume": -4
+   }
+  },
+  "clip": "kaiju-roar-5",
+  "verdict": "ok"
+ },
+ "radio-alert": {
+  "edits": {
+   "siren-ahwoogah-horn": {
+    "volume": -7
+   }
+  }
+ },
+ "kaiju-death": {
+  "verdict": "redo",
+  "note": "can you make it like crackling fire. do several attempts and let me choose."
  }
 }

@@ -116,7 +116,115 @@ const makeAhWooGah = (ctx, { base, ah, woo, gah, horn, drive, rattle, room }) =>
   for (let k = 0; k < length; k++) data[k] *= 0.95 / peak;
   return buffer;
 };
+/*
+  The Kaiju's death as crackling fire (Jamie, 2026-12-04, its /sounds note: "can you make it like crackling fire. do
+  several attempts and let me choose"), made in code: a flame's roar (noise, darkened, swaying), crackles (tiny bursts
+  of noise, a few milliseconds each, at random, thick then thinning) and snaps (bigger, with a wooden tick in them); some
+  with a thump and a whoosh, a recorded roar sinking under it, or the old gut rip before it. The same each time (seeded).
+*/
+const makeRandom = seed => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -19, thump = 0, whoosh = 0, under = undefined, underRate = [1, 1], underGain = 0, before = undefined }) => {
+  const rate = ctx.sampleRate;
+  const lead = before ? before.duration * 0.85 : 0;
+  const length = Math.floor(rate * (seconds + lead));
+  const buffer = ctx.createBuffer(1, length, rate);
+  const data = buffer.getChannelData(0);
+  const random = makeRandom(seed);
+  // (the old recording first: the gut rip, the fire catching as it ends)
+  if (before) {
+    const from = before.getChannelData(0);
+    const step = before.sampleRate / rate;
+    for (let k = 0; k < Math.min(length, before.duration * rate); k++) data[k] += from[Math.floor(k * step)] || 0;
+  }
+  const start = Math.floor(lead * rate);
+  const life = t => Math.exp(-t / fade);
+  let low = 0, wind = 0;
+  for (let k = 0; k < length - start; k++) {
+    const t = k / rate;
+    const n = random() * 2 - 1;
+    // the flame's roar: dark, swaying
+    low += (n - low) * 0.06;
+    const sway = 1 + 0.35 * Math.sin(2 * Math.PI * 0.8 * t + 1) + 0.25 * Math.sin(2 * Math.PI * 1.9 * t);
+    let v = low * flame * sway * life(t) * Math.min(1, t / 0.08);
+    // a whoosh: the flame catching, opening up
+    if (whoosh) {
+      wind += (n - wind) * (0.02 + 0.25 * Math.exp(-t / 0.35));
+      v += wind * whoosh * Math.min(1, t / 0.12) * Math.exp(-t / 0.6);
+    }
+    // a thump as it goes up
+    if (thump && t < 0.5) v += Math.sin(2 * Math.PI * (55 - 20 * t) * t) * thump * Math.exp(-t / 0.12);
+    data[start + k] += v;
+  }
+  // crackles and snaps, thick at first, thinning as it burns down
+  const addBurst = (at, amp, tau, tick) => {
+    const from = start + Math.floor(at * rate);
+    let last = 0;
+    const freq = 700 + random() * 1300;
+    for (let k = 0; k < tau * 6 * rate && from + k < length; k++) {
+      const n = random() * 2 - 1;
+      const hp = n - last;
+      last = n;
+      const decay = Math.exp(-k / (tau * rate));
+      data[from + k] += (hp * 0.6 + (tick ? Math.sin(2 * Math.PI * freq * k / rate) * 0.8 : 0)) * amp * decay;
+    }
+  };
+  for (let t = 0; t < seconds; ) {
+    const density = crackles * (0.3 + life(t));
+    t += -Math.log(1 - random()) / density;
+    if (t < seconds) addBurst(t, (0.15 + random() * 0.6) * (0.4 + life(t)), 0.0008 + random() * 0.0025, false);
+  }
+  for (let t = 0; t < seconds; ) {
+    t += -Math.log(1 - random()) / (snaps * (0.2 + life(t)));
+    if (t < seconds) addBurst(t, (0.5 + random() * 0.7) * (0.3 + life(t)), 0.004 + random() * 0.008, true);
+  }
+  // a roar sinking under it (slowed as it goes: the last breath)
+  if (under) {
+    const from = under.getChannelData(0);
+    let pos = 0;
+    for (let k = 0; k < length - start; k++) {
+      const t = k / rate;
+      const speed = (underRate[0] + (underRate[1] - underRate[0]) * Math.min(1, t / seconds)) * (under.sampleRate / rate);
+      pos += speed;
+      if (pos >= from.length - 1) break;
+      const i = Math.floor(pos);
+      data[start + k] += (from[i] + (from[i + 1] - from[i]) * (pos - i)) * underGain * Math.exp(-t / (seconds * 0.5));
+    }
+  }
+  // the end faded; its loudest half-second at 'level' dB, as loud as the recorded deaths (about -19: measured,
+  // 2026-12-04); the crackles' sharpest peaks rounded off
+  for (let k = 0; k < length; k++) {
+    const left = (length - k) / rate;
+    if (left < 0.4) data[k] *= left / 0.4;
+  }
+  let loudest = 0;
+  const window = Math.floor(rate * 0.5);
+  for (let from = 0; from + window <= length; from += Math.floor(window / 2)) {
+    let energy = 0;
+    for (let k = from; k < from + window; k++) energy += data[k] * data[k];
+    loudest = Math.max(loudest, energy / window);
+  }
+  const scale = Math.pow(10, level / 20) / Math.sqrt(loudest || 1);
+  for (let k = 0; k < length; k++) data[k] = Math.tanh(data[k] * scale);
+  return buffer;
+};
+export const DEATH_FIRES = [
+  { id: "kaiju-death-fire-1", name: "Fire 1: bonfire (a big, steady crackling blaze)" },
+  { id: "kaiju-death-fire-2", name: "Fire 2: burst into flames (a thump, a whoosh, then crackling)" },
+  { id: "kaiju-death-fire-3", name: "Fire 3: embers (sparse snaps and hiss, dying out)" },
+  { id: "kaiju-death-fire-4", name: "Fire 4: burning out, its last roar (your roar 5, slowed, under the crackle)" },
+  { id: "kaiju-death-fire-5", name: "Fire 5: the gut rip, then fire (the old death 1, a crackling tail)" }
+];
 const MADE = {
+  "kaiju-death-fire-1": ctx => makeFire(ctx, { seconds: 3, seed: 11, flame: 0.5, crackles: 70, snaps: 6, fade: 1.6 }),
+  "kaiju-death-fire-2": ctx => makeFire(ctx, { seconds: 3, seed: 23, flame: 0.4, crackles: 60, snaps: 7, fade: 1.2, thump: 0.9, whoosh: 0.7 }),
+  "kaiju-death-fire-3": ctx => makeFire(ctx, { seconds: 3.5, seed: 37, flame: 0.18, crackles: 22, snaps: 4, fade: 1.4, level: -22 }),
+  "kaiju-death-fire-4": ctx => loadSample("kaiju-roar-5").then(roar => makeFire(ctx, { seconds: 3.5, seed: 41, flame: 0.35, crackles: 45, snaps: 5, fade: 1.5, under: roar, underRate: [0.85, 0.45], underGain: 1.1 })),
+  "kaiju-death-fire-5": ctx => loadSample("kaiju-death-1").then(rip => makeFire(ctx, { seconds: 2.6, seed: 53, flame: 0.3, crackles: 55, snaps: 6, fade: 1.1, before: rip })),
   "siren-ahwoogah-horn": ctx => makeAhWooGah(ctx, { base: 175, ah: 0.09, woo: 0.36, gah: 0.2, horn: 820, drive: 3.5, rattle: 0.22 }),
   "siren-ahwoogah-dive": ctx => makeAhWooGah(ctx, { base: 118, ah: 0.12, woo: 0.42, gah: 0.26, horn: 560, drive: 2.5, rattle: 0.12, room: true })
 };
@@ -128,6 +236,9 @@ export const SIREN_CHOICES = [
 ];
 export const DEFAULT_SIREN = "siren-ahwoogah-horn";
 
+// (takes that can be picked at /sounds but aren't among the random ones: the death's fires)
+export const PICKABLE = { "kaiju-death": DEATH_FIRES.map(({ id }) => id) };
+
 const decoded = {};
 const decoding = {};
 // fetched and decoded once (as soon as sound is allowed); 'undefined' until then, or if it can't be
@@ -135,7 +246,11 @@ const decoding = {};
 export const loadSample = id => {
   if (decoded[id]) return Promise.resolve(decoded[id]);
   const ctx = getAudio();
-  if (ctx && MADE[id]) return Promise.resolve((decoded[id] = MADE[id](ctx)));
+  if (ctx && MADE[id]) {
+    // (some are made from recordings: they wait for those)
+    if (!decoding[id]) decoding[id] = Promise.resolve(MADE[id](ctx)).then(buffer => { if (buffer) decoded[id] = buffer; else delete decoding[id]; return buffer; });
+    return decoding[id];
+  }
   if (!ctx || !SAMPLES[id]) return Promise.resolve(undefined);
   if (!decoding[id]) {
     decoding[id] = fetch(SAMPLES[id])
@@ -203,7 +318,7 @@ export const playRecordedInto = (id, ctx, dest, { take = undefined, rate = 1, ch
   const ids = RECORDED[id];
   if (!ids) return false;
   preloadSamples();
-  const picked = take == undefined && choice && choice.clip && ids.includes(choice.clip) && decoded[choice.clip] ? [choice.clip] : undefined;
+  const picked = take == undefined && choice && choice.clip && (ids.includes(choice.clip) || (PICKABLE[id] || []).includes(choice.clip)) && decoded[choice.clip] ? [choice.clip] : undefined;
   const ready = picked || (take != undefined ? [ids[take % ids.length]].filter(key => decoded[key]) : ids.filter(key => decoded[key]));
   if (!ready.length) return false;
   const clip = ready[Math.floor(Math.random() * ready.length)];

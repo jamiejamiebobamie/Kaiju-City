@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { SOUNDS, SFX_VOLUME, SFX_STYLES, SOUND_REVIEW, getHasSfxTake, playSfx } from "Utils/sfx";
 import SAVED from "./soundReview.json";
-import { DEFAULT_SIREN, RECORDED, SIREN_CHOICES, getClipSeconds, playClip, preloadSamples } from "Utils/sampleSfx";
+import { DEATH_FIRES, DEFAULT_SIREN, RECORDED, SIREN_CHOICES, getClipSeconds, loadSample, playClip, preloadSamples } from "Utils/sampleSfx";
 
 /*
   The sound review (Jamie, 2026-11-25; dev only, at /sounds): every proposed sound effect, with where it plays, to hear
@@ -167,6 +167,38 @@ const Slider = ({ label, value, min, max, step, unit, onChange }) => (
     {label} <input type="range" min={min} max={max} step={step} value={value} onChange={event => onChange(Number(event.target.value))} /> {unit(value)}
   </label>
 );
+// one sound's clips: ▶ each with its edits, "Use" one (or any at random), its edits
+const ClipPicker = ({ id, title, about, clips, entry, update, setEdit }) => (
+  <div>
+    <Group>{title}</Group>
+    <Context style={{ maxWidth: 900, marginBottom: 8 }}>{about}</Context>
+    <ClipRow $isUsed={!entry.clip}>
+      <span />
+      <label><input type="radio" checked={!entry.clip} onChange={() => update(id, { clip: undefined })} /> Use any of the recordings, at random</label>
+      <span />
+    </ClipRow>
+    {clips.map(({ id: clip, name, source }) => {
+      const edits = (entry.edits || {})[clip] || {};
+      const seconds = getClipSeconds(clip) || 6;
+      return (
+        <ClipRow key={clip} $isUsed={entry.clip == clip}>
+          <SmallButton onClick={() => { if (!playClip(clip, edits)) loadSample(clip).then(() => playClip(clip, edits)); }}>▶ {name}</SmallButton>
+          <label title={source}>
+            <input type="radio" checked={entry.clip == clip} onChange={() => update(id, { clip })} /> Use this one
+            <div style={{ fontSize: 12, color: "#7d8a96" }}>{source}{getClipSeconds(clip) ? ` · ${getClipSeconds(clip).toFixed(1)} s` : ""}</div>
+          </label>
+          <Sliders>
+            <Slider label="Start" value={edits.start || 0} min={0} max={Math.max(0.1, seconds - 0.1)} step={0.05} unit={v => `${v.toFixed(2)} s`} onChange={v => setEdit(id, entry, clip, { start: v })} />
+            <Slider label="Length" value={edits.length || 0} min={0} max={seconds} step={0.05} unit={v => v ? `${v.toFixed(2)} s` : "to the end"} onChange={v => setEdit(id, entry, clip, { length: v })} />
+            <Slider label="Pitch" value={edits.pitch || 0} min={-12} max={6} step={1} unit={v => `${v > 0 ? "+" : ""}${v} st`} onChange={v => setEdit(id, entry, clip, { pitch: v })} />
+            <Slider label="Volume" value={edits.volume || 0} min={-12} max={6} step={1} unit={v => `${v > 0 ? "+" : ""}${v} dB`} onChange={v => setEdit(id, entry, clip, { volume: v })} />
+            <SmallButton onClick={() => update(id, { edits: { ...(entry.edits || {}), [clip]: undefined } })}>Reset</SmallButton>
+          </Sliders>
+        </ClipRow>
+      );
+    })}
+  </div>
+);
 const Recordings = ({ review, update }) => {
   const [, setTick] = useState(0);
   // (their lengths once loaded: sound starts on the first click)
@@ -181,37 +213,12 @@ const Recordings = ({ review, update }) => {
   const sirenId = siren.clip || DEFAULT_SIREN;
   return (
     <div>
-      <Group>The Kaiju roar (when a Kaiju first comes on screen)</Group>
-      <Context style={{ maxWidth: 900, marginBottom: 8 }}>
-        The eight recordings. ▶ plays one with its edits; "Use" makes it the only roar the game plays (or any of them at random,
-        as now). Edits: where it starts, how long it runs (0: to its end), pitch (as a tape: lower is also slower), volume.
-        The music's own roars (the Kaiju fight's clips and scratches) aren't changed by this.
-      </Context>
-      <ClipRow $isUsed={!roar.clip}>
-        <span />
-        <label><input type="radio" checked={!roar.clip} onChange={() => update("kaiju-roar", { clip: undefined })} /> Use any of them, at random</label>
-        <span />
-      </ClipRow>
-      {RECORDED["kaiju-roar"].map((clip, k) => {
-        const edits = (roar.edits || {})[clip] || {};
-        const seconds = getClipSeconds(clip) || 6;
-        return (
-          <ClipRow key={clip} $isUsed={roar.clip == clip}>
-            <SmallButton onClick={() => playClip(clip, edits)}>▶ Roar {k + 1}</SmallButton>
-            <label title={ROAR_SOURCES[k]}>
-              <input type="radio" checked={roar.clip == clip} onChange={() => update("kaiju-roar", { clip })} /> Use this one
-              <div style={{ fontSize: 12, color: "#7d8a96" }}>{ROAR_SOURCES[k]}{getClipSeconds(clip) ? ` · ${getClipSeconds(clip).toFixed(1)} s` : ""}</div>
-            </label>
-            <Sliders>
-              <Slider label="Start" value={edits.start || 0} min={0} max={Math.max(0.1, seconds - 0.1)} step={0.05} unit={v => `${v.toFixed(2)} s`} onChange={v => setEdit("kaiju-roar", roar, clip, { start: v })} />
-              <Slider label="Length" value={edits.length || 0} min={0} max={seconds} step={0.05} unit={v => v ? `${v.toFixed(2)} s` : "to the end"} onChange={v => setEdit("kaiju-roar", roar, clip, { length: v })} />
-              <Slider label="Pitch" value={edits.pitch || 0} min={-12} max={6} step={1} unit={v => `${v > 0 ? "+" : ""}${v} st`} onChange={v => setEdit("kaiju-roar", roar, clip, { pitch: v })} />
-              <Slider label="Volume" value={edits.volume || 0} min={-12} max={6} step={1} unit={v => `${v > 0 ? "+" : ""}${v} dB`} onChange={v => setEdit("kaiju-roar", roar, clip, { volume: v })} />
-              <SmallButton onClick={() => update("kaiju-roar", { edits: { ...(roar.edits || {}), [clip]: undefined } })}>Reset</SmallButton>
-            </Sliders>
-          </ClipRow>
-        );
-      })}
+      <ClipPicker id="kaiju-roar" title="The Kaiju roar (when a Kaiju first comes on screen)" entry={roar} update={update} setEdit={setEdit}
+        about="The eight recordings. ▶ plays one with its edits; “Use” makes it the only roar the game plays (or any of them at random, as before). Edits: where it starts, how long it runs (0: to its end), pitch (as a tape: lower is also slower), volume. The music's own roars (the Kaiju fight's clips and scratches) aren't changed by this."
+        clips={RECORDED["kaiju-roar"].map((clip, k) => ({ id: clip, name: `Roar ${k + 1}`, source: ROAR_SOURCES[k] }))} />
+      <ClipPicker id="kaiju-death" title="The Kaiju's death" entry={review["kaiju-death"] || {}} update={update} setEdit={setEdit}
+        about="Your note: “can you make it like crackling fire. do several attempts and let me choose.” Five fires made in code, then the three recordings in the game now (the gut rip). “Any at random” plays the recordings, as before, until you pick one."
+        clips={DEATH_FIRES.map(({ id, name }) => ({ id, name: name.split(":")[0], source: name.split(": ").slice(1).join(": ") })).concat(RECORDED["kaiju-death"].map((clip, k) => ({ id: clip, name: `Recording ${k + 1}`, source: "magnuswaker, \"Gut Rip L to R\" (in the game now)" })))} />
       <Group>The Kaiju siren (the radar call, with the red light)</Group>
       <Context style={{ maxWidth: 900, marginBottom: 8 }}>
         It loops while the radio call warns of Kaiju, two calls to a loop, one on each flash of the siren light (so no pitch
