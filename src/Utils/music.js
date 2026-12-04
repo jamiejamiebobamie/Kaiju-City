@@ -310,6 +310,9 @@ const INSTRUMENTS = {
   */
   cyHornSwell: { wave: "sawtooth", gain: 0.095, attack: 0.35, decay: 0.8, sustain: 0.9, release: 0.9, filter: 2400, filterEnv: { from: 400, to: 2400, seconds: 1.4 }, detunePair: 12, vibrato: 8, layer: { wave: "square", gain: 0.032, filter: 900 }, send: ["echo", "reverb", "chorus"] },
   cyBellLead: { wave: "sine", gain: 0.19, attack: 0.001, decay: 0.8, sustain: 0.25, release: 0.5, partial: 2.76, tine: { ratio: 5.4, gain: 0.4, seconds: 0.12 }, layer: { wave: "triangle", gain: 0.048, filter: 2000 }, send: ["echo", "reverb"] },
+  // (the Lab escape's cyber take, Jamie, 2026-12-04: "fuller and more serious", not 2D Mario) a dark, thick chase lead:
+  // two saws apart, a square under them, the filter snapping shut on each note
+  cyChase: { wave: "sawtooth", gain: 0.11, attack: 0.006, decay: 0.15, sustain: 0.75, release: 0.08, filter: 2200, filterEnv: { from: 3800, to: 1900, seconds: 0.1 }, detunePair: 14, layer: { wave: "square", gain: 0.055, filter: 1100 }, send: ["echo", "reverb"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {

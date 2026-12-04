@@ -314,6 +314,25 @@ export const THEMES = {
     chords: "Am | Am | Bb | Bb | Am | Am | F | E",
     bass: "pulse16", harmony: "stabs", drums: ["chase", "chase", "chase", "driveCrash"],
     melody: "A5:2 G#5:2 A5:2 E5:2 A5:2 G#5:2 A5:2 C6:2 | B5:4 A5:4 E5:8 | Bb5:2 A5:2 Bb5:2 F5:2 Bb5:2 A5:2 Bb5:2 D6:2 | C6:4 Bb5:4 F5:8 | A5:2 G#5:2 A5:2 E5:2 A5:2 G#5:2 A5:2 C6:2 | E6:4 D6:4 C6:4 B5:4 | A5:2 F5:2 C5:2 F5:2 A5:2 C6:2 F6:4 | E6:4 B5:4 G#5:4 E5:4"
+,
+    /*
+      cyber (Jamie, 2026-12-04: "I like the melody and tone, but can you make it with different instruments that feel
+      fuller and more serious? this feels like 2D mario"): the same tune, chords and tempo in the game's world: a dark,
+      thick lead an octave down, the gamelan bells doubling it up high, the credits' horn stabs, a string section held,
+      the rolling acid bass, the breakbeat kit with toms in the fills, a roar on the radio.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: the same chase, fuller: a dark lead an octave down, bells over it, horn stabs, strings, acid bass",
+      leadOctave: -1,
+      counter: "A5:2 G#5:2 A5:2 E5:2 A5:2 G#5:2 A5:2 C6:2 | B5:4 A5:4 E5:8 | Bb5:2 A5:2 Bb5:2 F5:2 Bb5:2 A5:2 Bb5:2 D6:2 | C6:4 Bb5:4 F5:8 | A5:2 G#5:2 A5:2 E5:2 A5:2 G#5:2 A5:2 C6:2 | E6:4 D6:4 C6:4 B5:4 | A5:2 F5:2 C5:2 F5:2 A5:2 C6:2 F6:4 | E6:4 B5:4 G#5:4 E5:4",
+      isCounterAlways: true,
+      bass: "roll16", harmony: "stabs", harmony2: "strings", wavePad: false,
+      voices: { cyber: { lead: "cyChase", counter: "cyBell", stabs: "cyHorns" } },
+      gain: 0.9, // (as loud as the other battles: offline renders)
+      drums: ["chase", "chase", "chase", "darkFill"],
+      roarChops: [[120, "radio"]]
+    }
   },
 
   // - - - places - - -
