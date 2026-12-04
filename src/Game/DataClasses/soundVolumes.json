@@ -17,7 +17,8 @@
   },
   "peninsula": {
    "music:radar": 0.95,
-   "sfx:siren-ahwoogah-horn": 0.4
+   "sfx:siren-ahwoogah-horn": 0.4,
+   "sfx:kaiju-death": 0.3
   }
  },
  "last": {
@@ -33,7 +34,8 @@
   "sfx:cast-ice": 1.5,
   "sfx:cast-fire": 1.6,
   "music:radar": 0.95,
-  "sfx:siren-ahwoogah-horn": 0.4
+  "sfx:siren-ahwoogah-horn": 0.4,
+  "sfx:kaiju-death": 0.3
  },
  "differences": []
 }

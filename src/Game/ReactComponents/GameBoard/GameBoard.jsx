@@ -1250,7 +1250,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
   const focusPiece = pieces.length ? gameManager.getFocusPiece() : undefined;
   // a battleground already won has no glow on the map, so its caret's icon has none either
   // (co-op's guest: the places not open to them are grey: Jamie)
-  const siteTargets = (level.sites || []).map(site => ({ key: `${site.spot.x} ${site.spot.y}`, color: site.color, charLocation: site.spot, icon: site.icon, isGlowing: !site.visitLevelId, isLocked: !!gameManager.isCoopGuest && getIsSiteLocked(site, gameManager.coopWaitShown) }));
+  // (no caret for a site greyed out on the map: won with nothing left there, or not open to co-op's guest. Jamie, 2026-12-04)
+  const siteTargets = (level.sites || []).filter(site => !site.isIdle && !(gameManager.isCoopGuest && getIsSiteLocked(site, gameManager.coopWaitShown))).map(site => ({ key: `${site.spot.x} ${site.spot.y}`, color: site.color, charLocation: site.spot, icon: site.icon, isGlowing: !site.visitLevelId, isLocked: !!gameManager.isCoopGuest && getIsSiteLocked(site, gameManager.coopWaitShown) }));
   // in a walking scene that fills the monitor, a caret points the way out once it is open (Sewer 1's "Deeper")
   const isCoverScene = getIsCoverScene();
   const caretCamera = isCoverScene ? coverCamera : closeCamera;

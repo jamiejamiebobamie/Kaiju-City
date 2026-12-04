@@ -1,7 +1,8 @@
 /*
   Which theme plays, as things stand in a level (Jamie, 2026-11-26; the themes: Utils/musicThemes.js):
   - a recruit's area: their own theme on its walking level, at their intro and at their recruit choice; the battle
-    theme once the fight is on (the Kaiju part touched); training and sparring a lighter take of the battle;
+    theme once the fight is on (the Kaiju part touched); training and sparring a lighter take of the battle, once the
+    fight's on; the Subway silent but for its fight, which has Punk Guy's theme (Jamie, 2026-12-04);
   - the Street the Sleazy Agent's; the Peninsula's fights the Kaiju fight; the map walk the Peninsula map's;
   - the Lab: its own theme walking; the Agents' showdown talk the Agent's; their fight, and the trap's chase, the Lab
     escape's; the Sewers' own, tense by the glowing door and at the climb to the whiteout;
@@ -39,16 +40,28 @@ export const getMusicCue = gm => {
   }
   if (level.isMapWalk) return cue("peninsulaMap");
   if (area) {
-    if (level.isWalkingLevel) return cue(area.character);
-    if (gm.recruitScene) return cue(area.character);
-    if (level.isTraining) return cue(area.battle, { isLight: true }); // (sparring too: Jamie, 2026-11-26)
+    /*
+      (Jamie, 2026-12-04) The Subway: silence but for the fight, "silence here would raise tension": none walking, at
+      Punk Guy's intro or at his recruit choice; the fight's music his own theme, not the battle's. Training and
+      sparring, every area's: silence through their talk, the music once the fight's on.
+    */
+    const isSubway = baseId == "rapidTransit";
+    const battle = isSubway ? area.character : area.battle;
+    const between = isSubway ? cue(undefined) : cue(area.character);
+    if (level.isWalkingLevel) return between;
+    if (gm.recruitScene) return between;
+    const isFighting = !gm.cutscene && !(gm.wideShotMs > 0);
+    if (level.isTraining) { // (sparring too: Jamie, 2026-11-26)
+      if (isFighting) gm.isMusicFightOn = true;
+      return gm.isMusicFightOn ? cue(battle, { isLight: true }) : cue(undefined);
+    }
     const touch = level.rival && level.rival.touchPhase;
     // (their intro: the Kaiju part not yet touched. Once touched, the fight's on for good, whatever the phases do after)
     // (not till the touch's whole transition is over, its wide shot and scenes: Jamie, playtest 46; it came in as it began)
-    if (touch && phases.has(touch) && !gm.cutscene && !(gm.wideShotMs > 0)) gm.isMusicFightOn = true;
-    if (touch && !gm.isMusicFightOn) return cue(area.character);
+    if (touch && phases.has(touch) && isFighting) gm.isMusicFightOn = true;
+    if (touch && !gm.isMusicFightOn) return between;
     const isTense = (baseId == "rooftop" && (!!gm.ghostRing || !!gm.isGhostPhase)) || (baseId == "aquarium" && (!!gm.aquariumFlood || !!gm.isShattered));
-    return cue(area.battle, { intensity: isTense ? 1 : 0 });
+    return cue(battle, { intensity: isTense ? 1 : 0 });
   }
   if (baseId == "street") return cue("agent");
   if (level.trap) return cue((gm.getPieces ? gm.getPieces() : []).some(piece => piece.isChaser) ? "labEscape" : "lab");

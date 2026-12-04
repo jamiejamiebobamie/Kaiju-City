@@ -501,8 +501,8 @@ const CardStack = styled.div`
   gap: 0.8cqw;
 `;
 
-// a progress code at the top of the screen: this long (Jamie, 2026-12-03)
-const PROGRESS_CODE_MS = 9000;
+// a progress code at the top of the screen: this long (Jamie, 2026-12-03; 7 s, 2026-12-04)
+const PROGRESS_CODE_MS = 7000;
 const progressCodeInOut = keyframes`
   0% { opacity: 0; }
   6% { opacity: 1; }
@@ -813,29 +813,24 @@ const SceneCover = styled.div`
 
 /*
   The fades between scenes are on the monitor's screen only (Jamie, playtest 25: the whole page went black, the room
-  with it). This holds them over the screen wherever it is (it moves), each frame; with no monitor about, the page.
+  with it). Inside the screen's picture, so under its casing, the ticker and the buttons as the picture is (Jamie,
+  2026-12-04: they were over the page, and covered them); with no monitor about, over the page.
 */
+const SCREEN_PICTURE = "[data-play-screen] > [data-screen-picture]";
 const OnMonitor = ({ zIndex = 2147483646, children }) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const [picture, setPicture] = useState<Element | null>(() => document.querySelector(SCREEN_PICTURE));
   useEffect(() => {
     let frameId;
-    const place = () => {
-      const element = ref.current;
-      const screen = document.querySelector("[data-play-screen]");
-      if (element) {
-        const box = screen ? screen.getBoundingClientRect() : undefined;
-        element.style.left = box ? `${box.left}px` : "0";
-        element.style.top = box ? `${box.top}px` : "0";
-        element.style.width = box ? `${box.width}px` : "100vw";
-        element.style.height = box ? `${box.height}px` : "100vh";
-        element.style.borderRadius = box ? getComputedStyle(screen).borderRadius : "0";
-      }
-      frameId = requestAnimationFrame(place);
+    const find = () => {
+      const found = document.querySelector(SCREEN_PICTURE);
+      setPicture(last => last === found ? last : found);
+      frameId = requestAnimationFrame(find);
     };
-    place();
+    find();
     return () => cancelAnimationFrame(frameId);
   }, []);
-  return <div ref={ref} style={{ position: "fixed", left: 0, top: 0, width: "100vw", height: "100vh", zIndex, pointerEvents: "none", overflow: "hidden" }}>{children}</div>;
+  if (picture) return createPortal(<div style={{ position: "absolute", inset: 0, zIndex, pointerEvents: "none", overflow: "hidden", borderRadius: "inherit" }}>{children}</div>, picture);
+  return <div style={{ position: "fixed", inset: 0, zIndex, pointerEvents: "none", overflow: "hidden" }}>{children}</div>;
 };
 
 const fadeOutOfBlack = keyframes`
@@ -1694,6 +1689,15 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setProgressCode(code);
     setTimeout(() => setProgressCode(shown => shown == code ? undefined : shown), PROGRESS_CODE_MS);
   };
+  // the progress code for the way so far on each walk over the Peninsula, at the top as it begins (Jamie, 2026-12-04:
+  // "move all unlock codes [to the] walking peninsula sections. show unlock code on this section at top for 7s")
+  useEffect(() => {
+    if (!isPlayingGame || radioLines || campaignIndex === null || !level.isMapWalk) return;
+    const milestones = getMilestonesBefore(campaignIndex);
+    if (milestones <= lastCodeShown.current) return;
+    lastCodeShown.current = milestones;
+    showProgressCode(milestones);
+  }, [isPlayingGame, !!radioLines, campaignIndex, level.id]);
 
   /*
     Continue (Jamie, 2026-12-03): the saved campaign's section begun again, with the state it began with. With its team and
@@ -1787,11 +1791,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     const { levelId: sectionLevelId, radio, kills } = CAMPAIGN_SECTIONS[index];
     // (each section's start: the campaign saved as it begins it, for Continue; Jamie, 2026-12-03)
     saveCampaignAt(index);
-    // a milestone just passed (the Street, the Lab fight): its progress code, a while, at the top
-    // (the recruits' show with their cards, at their choice)
+    // (the progress codes: on the walking Peninsula, Jamie 2026-12-04: the effect below. The Lab fight's, with no walk
+    // after it, as the final battle begins)
     const milestones = getMilestonesBefore(index);
-    if (milestones > lastCodeShown.current && ['street', 'lab'].includes((MILESTONES[milestones - 1] || {} as any).id)) showProgressCode(milestones);
-    lastCodeShown.current = Math.max(lastCodeShown.current, milestones);
+    if (milestones > lastCodeShown.current && (MILESTONES[milestones - 1] || {} as any).id == 'lab') {
+      showProgressCode(milestones);
+      lastCodeShown.current = milestones;
+    }
     endMatch();
     resetGameUi();
     setCampaignIndex(index);
@@ -2351,7 +2357,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       // then eases aside as its console comes, rather than appearing aside
       if (isMonitorCentered) setIsConsoleIn(false);
       setIsLabPicker(true);
-      setPickedAbilities([...settingsManager.getSortedPlayerChosenAbilityElementsString()]); // the powers they have now, picked already
+      // (none picked: all three chosen again, and the first time, the pendants held for Stompy's hello, as the first
+      // picker's were. Jamie, 2026-12-04. The powers they had kept, for Back and CANCEL)
+      labPicksAtOpen.current = [...settingsManager.getSortedPlayerChosenAbilityElementsString()];
+      setPickedAbilities([]);
       // the scene slides away to the right, as if the camera turned left to the tanks, as it slides left for the color vat
       setLeavingFor(screen);
       setTimeout(() => {
@@ -2442,9 +2451,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       skill ? { label: choiceLabel, power: skill.element } : { label: choiceLabel, image: portrait }
     ];
     setTimeout(() => { setFadeCards(cards); if (cards && cards.length) playSfx("unlock-ding"); }, RECRUIT_TIMING.confirmMs);
-    // and the progress code for the way so far, over the cards (Jamie, 2026-12-03)
-    const milestone = MILESTONES.findIndex(({ recruit }) => recruit == level.rival.avatar);
-    if (campaignIndex !== null && milestone >= 0) setTimeout(() => { showProgressCode(milestone + 1); lastCodeShown.current = Math.max(lastCodeShown.current, milestone + 1); }, RECRUIT_TIMING.confirmMs);
+    // (its progress code: on the walk after, not over the cards. Jamie, 2026-12-04)
     setTimeout(leaveLevel, RECRUIT_TIMING.confirmMs + RECRUIT_TIMING.cardMs);
   };
 
@@ -2952,7 +2959,6 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   */
   const isTouchPicker = isTouch && isBooted && !isChoosingAvatar && !isMultiplayerVat && !isMultiplayerSetupOpen;
   const labPicksAtOpen = useRef<string[]>([]);
-  useEffect(() => { if (isLabPicker) labPicksAtOpen.current = [...pickedAbilities]; }, [isLabPicker]);
   const isPickedThree = pickedAbilities.length == 3;
   const isLabPicksChanged = isLabPicker && (pickedAbilities.length != labPicksAtOpen.current.length || pickedAbilities.some(element => !labPicksAtOpen.current.includes(element)));
   const cancelLabPicker = () => {
@@ -3011,7 +3017,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               setPickedAbilities={setPickedAbilities}
               handleClickPlay={playFromConsole}
               playLabel={isLabPicker ? "Back to Lab" : undefined}
-              onBack={isLabPicker ? () => flyOffThen(returnToLab) : undefined}
+              onBack={isLabPicker ? () => flyOffThen(cancelLabPicker) : undefined /* (the powers they had put back: Jamie, 2026-12-04) */}
               isTeammate={isTeammate}
               setIsTeammate={setIsTeammate}
               recommended={multiplayerSetup && multiplayerSetup.mode != 'coop' ? [] : getRecommendedPowers(isLabPicker ? campaignIndex : 0) /* (none in a match: only the campaign has its fights to recommend for. Jamie) */}

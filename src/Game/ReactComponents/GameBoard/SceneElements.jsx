@@ -800,7 +800,8 @@ const WaterLife = ({ element, style, isPaused }) => {
   const play = isPaused ? "paused" : "running";
   return (
     <WaterBox style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, opacity: style.opacity }}>
-      <WaterLight style={{ backgroundImage: `${stripes(look.angle)}, ${stripes(look.angle + 160)}`, "--drift": `${look.driftPx}px`, "--seconds": `${look.seconds}s`, animationPlayState: play }} />
+      {/* (the sea: without the slanted layer drifting right to left, the wind over the water. Jamie, 2026-12-04) */}
+      <WaterLight style={{ backgroundImage: kind == "sea" ? stripes(look.angle) : `${stripes(look.angle)}, ${stripes(look.angle + 160)}`, "--drift": `${look.driftPx}px`, "--seconds": `${look.seconds}s`, animationPlayState: play }} />
       {/* (the far waves twinkling: out toward the horizon, smaller the farther: playtest 46) */}
       {kind == "sea" && [...Array(look.glints).keys()].map(k => {
         const far = seeded(k, 2);

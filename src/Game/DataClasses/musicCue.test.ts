@@ -8,9 +8,12 @@ const cueOf = (level: any, state: any = {}) => getMusicCue({ level, getActivePha
 
 describe('music cues', () => {
   it('each recruit area: their theme walking and at their intro, the battle once the part is touched, tense with the rings and the flood', () => {
-    expect(cueOf(LEVELS['visit-rapidTransit']).musicId).toBe('punk');
-    expect(cueOf(LEVELS.rapidTransit).musicId).toBe('punk');
-    expect(cueOf(LEVELS.rapidTransit, { phases: ['eyeTouched'] }).musicId).toBe('subwayBattle');
+    // (the Subway silent but for its fight, which has Punk Guy's theme: Jamie, 2026-12-04)
+    expect(cueOf(LEVELS['visit-rapidTransit']).musicId).toBe(undefined);
+    expect(cueOf(LEVELS.rapidTransit).musicId).toBe(undefined);
+    expect(cueOf(LEVELS.rapidTransit, { phases: ['eyeTouched'] }).musicId).toBe('punk');
+    expect(cueOf(LEVELS.rapidTransit, { isMusicFightOn: true, recruitScene: {} }).musicId).toBe(undefined);
+    expect(cueOf(LEVELS.rooftop).musicId).toBe('ghostGirl');
     expect(cueOf(LEVELS.rooftop, { isMusicFightOn: true, ghostRing: {} })).toEqual({ musicId: 'rooftopBattle', musicLight: false, musicIntensity: 1 });
     expect(cueOf(LEVELS.aquarium, { isMusicFightOn: true, isShattered: true }).musicIntensity).toBe(1);
     expect(cueOf(LEVELS.aquarium, { isMusicFightOn: true, recruitScene: {} }).musicId).toBe('mermaid');
@@ -19,6 +22,9 @@ describe('music cues', () => {
   it('training and sparring: the battle, lighter', () => {
     expect(cueOf(LEVELS['train-rooftop'])).toEqual({ musicId: 'rooftopBattle', musicLight: true, musicIntensity: 0 });
     expect(cueOf(LEVELS['spar-aquarium'])).toEqual({ musicId: 'aquariumBattle', musicLight: true, musicIntensity: 0 });
+    expect(cueOf(LEVELS['train-rapidTransit'])).toEqual({ musicId: 'punk', musicLight: true, musicIntensity: 0 });
+    // (silent through their talk: Jamie, 2026-12-04)
+    expect(cueOf(LEVELS['train-rooftop'], { cutscene: {} }).musicId).toBe(undefined);
   });
 
   it('the Street, the Lab, the Sewers, the Peninsula and the final fight', () => {
@@ -37,8 +43,9 @@ describe('music cues', () => {
   });
 
   it('every level calls for a theme that exists', () => {
-    Object.values(LEVELS).forEach((level: any) => {
-      const { musicId } = cueOf(level);
+    // (the Subway's walk is silent; its fight's music is checked, the intro past)
+    Object.values(LEVELS).filter((level: any) => level.id != 'visit-rapidTransit').forEach((level: any) => {
+      const { musicId } = cueOf(level, String(level.id).endsWith('rapidTransit') ? { isMusicFightOn: true } : {});
       expect({ level: level.id, musicId: musicId && !!(THEMES as any)[musicId] }).toEqual({ level: level.id, musicId: true });
     });
   });

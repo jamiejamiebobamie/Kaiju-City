@@ -750,7 +750,7 @@
         },
         {
           "speaker": "player",
-          "text": "Mr. Agent Man, we're coming for you.",
+          "text": "Agent Smith, we're coming for you.",
           "id": "sewer2.walkIn.xmwtlh8g9"
         }
       ]
@@ -1379,7 +1379,7 @@
         },
         {
           "speaker": "teammate",
-          "text": "Maybe we could recruit {him}...",
+          "text": "Man, he is strong... Maybe we could recruit {him}...",
           "when": {
             "past": "none"
           },

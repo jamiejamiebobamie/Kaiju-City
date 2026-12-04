@@ -131,7 +131,7 @@ export const CrtScreen = ({ isOn, isClipped = false, hasGlare = false, isUnderCa
   return (
     <>
       {state != "on" && <DeadGlass />}
-      <PoweredPicture $state={state} $isClipped={isClipped} $isUnderCasing={isUnderCasing}>{children}</PoweredPicture>
+      <PoweredPicture data-screen-picture $state={state} $isClipped={isClipped} $isUnderCasing={isUnderCasing}>{children}</PoweredPicture>
       {state == "turningOff" && <Sparkle />}
       {hasGlare && state != "dead" && <Glare />}
     </>

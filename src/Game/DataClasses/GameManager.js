@@ -559,7 +559,7 @@ export class GameManager {
         // (the sounds: Jamie, 2026-11-26)
         if (stage == 'warning') playSfx('train-crossing-bell', { gain: 0.8 });
         if (stage == 'train') playSfx('train-arrival');
-        if (stage == 'clearing') { playSfx('train-brakes', { gain: 0.7 }); playSfx('train-doors', { gain: 0.6 }); }
+        // (the brakes and doors as it cleared are gone: the trains never stop, Jamie 2026-12-04)
         this.setPhase('trainLights', stage != 'idle');
         this.setPhase('trainWarning', stage == 'warning'); // only before the train: the title says it is coming
         if (stage == 'warning') this.closeTracks();
@@ -1036,7 +1036,10 @@ export class GameManager {
             const distance = Math.hypot(charLocation.x - player.charLocation.x, charLocation.y - player.charLocation.y);
             // a sea creature after the player: the camera goes in tighter and quicker (Jamie). a ghost too (Haunt's, the
             // ring's): Jamie, 2026-11-25
-            const isTense = ['isSeaGhost', 'isGhosted', 'isPhaseGhost'].includes(status.getAppliedStatus());
+            // (on the Rooftop, only the ring's ghosts, the phase ghosts: a Haunt's there is followed at the usual zoom. Jamie,
+            // 2026-12-04: "remove extreme zoom on rooftop for ghosts that are not 'phase ghosts'")
+            const isRooftop = String(this.level.id).replace(/^(visit|train|spar)-/, '') == 'rooftop';
+            const isTense = ['isSeaGhost', 'isPhaseGhost'].includes(status.getAppliedStatus()) || (status.getAppliedStatus() == 'isGhosted' && !isRooftop);
             if (!byCast.has(key) || distance < byCast.get(key).distance) byCast.set(key, { key, charLocation, distance, isTense });
         });
         threats.push(...[...byCast.values()].map(({ key, charLocation, isTense }) => ({ key, charLocation, isChasing: true, isTense })));
