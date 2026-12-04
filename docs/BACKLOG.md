@@ -426,6 +426,12 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
+### Music: one world (2026-12-03, from Jamie's /music review)
+> Jamie: the score shouldn't feel hodgepodge, "like art of different styles"; pull the less-liked themes toward the liked ones. Anchor: "One Minute Warning" (Passengers, U2 + Brian Eno). The cyber title is approved. A shared motif only if it's sold: Claude suggested the title's leap only at story beats (title, Kaiju fight, final battle, credits), the shared sound doing most of the work.
+> The order agreed: 1 shared sound, 2 Kaiju fight, 3 credits (from the cyber title: dancier, crazier, horns, Spanish guitar, the upbeat climax; stays on the credits), 4 teammate (new tune and instruments from Jamie's references), then the sad/final take riffed from it once approved, 5 final battle (the horn builds and breaks, then drums and the tune on bells or cymbals), 6 Lab escape (fuller, more serious, not 2D Mario), 7 Mermaid ("Club Baroness", Phantom Dust: a piano in a saloon, dreamy and futuristic like Cowboy Bebop; Claude's read of Jamie's recording: ~96 bpm, likely swung, D minor / Dorian, warm low-mids, little top, a lift at ~20 s), then the Aquarium battle from her once approved.
+- [ ] **1. The shared tape sound** on every theme: played back off one worn tape (a slow wobble, gentle saturation, the top rolled off, a little low warmth, a faint hiss); about as loud as before. Compare with "Shared tape sound" in the /music mixer (on by default, in the game too). Hangs together better? Tuning: `TAPE` in Utils/music.js.
+- [ ] **2. Kaiju fight, from the new title**: a cyber take, now the game's: D minor, 140 bpm, the title's leap turned minor on the treated lead, the bells' run, acid bass, breakbeat; the big electronic roar at bar 9, roar clips loose (radio, clip, doubled, clip). The punk take is still at /music. (Peninsula fights, the radar's red light.)
+
 ### Title music: pick the parts (2026-12-03)
 > Jamie: likes parts of the cyber title take, not the Pokémon / Game Boy-sounding part (thinks it's the lead; the bells are cool). Claude: built a **mixer on /music**: play the title's "Cyber", then turn each layer off or on (lead, bells, stabs, bass, kick, snare, hats, gamelan hits, crash, toms, roar) and loop a range of bars; it's heard live. Copy the "To tell Claude" line under it and paste it here or in chat, plus what you like or don't in what's left, and the take gets reworked from that.
 - [ ] Listen with the mixer and send the "To tell Claude" line.

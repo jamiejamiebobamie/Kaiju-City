@@ -559,6 +559,15 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
 
 // - - - a playing theme - - -
 
+// (the shared tape: its settings, and its saturation, gentle: tanh, as loud as the plain sound for quiet parts, the
+// peaks rounded off)
+const TAPE = { wowDelay: 0.008, wowRate: 0.42, wowDepth: 0.0009, top: 9500, warmthDb: 1.5, hiss: 0.0035 };
+const TAPE_CURVE = (() => {
+  const curve = new Float32Array(2048);
+  const drive = 0.9;
+  for (let k = 0; k < curve.length; k++) curve[k] = Math.tanh(((k / (curve.length - 1)) * 2 - 1) * drive) / drive;
+  return curve;
+})();
 // (the roar clips: the radio's gentle crush; where a roar's sound gets going, found once per recording; a roar backwards)
 const ROAR_CRUSH = (() => {
   const curve = new Float32Array(1024);
@@ -615,7 +624,7 @@ const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
   layers turned off (getEventLayer's names), 'loop' a range of bars, [from, to] counted from 1, played over and over.
   Read as the music plays, so a change is heard within a beat. Empty in the game.
 */
-export const MUSIC_MIXER = { muted: new Set(), loop: undefined };
+export const MUSIC_MIXER = { muted: new Set(), loop: undefined, isTapeOff: false };
 const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms" };
 export const getEventLayer = event => event.part == "drums" ? `drums:${DRUM_LAYERS[event.drum] || event.drum}` : event.part == "harmony" ? `harmony:${event.pattern || "chords"}` : event.part;
 // the layers a theme has (in a style), in the order they're listed, and whether it has a roar
@@ -673,7 +682,7 @@ class ThemePlayer {
     this.out = ctx.createGain();
     this.out.gain.setValueAtTime(0.0001, ctx.currentTime);
     this.out.gain.exponentialRampToValueAtTime(this.level, ctx.currentTime + Math.max(fadeSeconds, 0.02));
-    this.out.connect(dest);
+    this.connectTape(ctx, dest);
     this.outs = { dry: this.out };
     if (this.style == "synth" || this.style == "synthwave" || this.style == "noir" || this.style == "cyber") {
       // (noir: synthwave's chain, its hall longer still and its echo slower, a dotted quarter; cyber: synthwave's)
@@ -720,7 +729,68 @@ class ThemePlayer {
     this.nextTime = ctx.currentTime + 0.08;
   }
 
+  /*
+    The shared tape (Jamie, 2026-12-03: one musical world, not art of different styles side by side; the anchor,
+    Passengers' "One Minute Warning"): every theme, in every style, played back off the same worn tape: a slow wow in
+    the pitch, a little warm saturation, the top rolled off, a touch more low warmth, and a faint hiss under it. Light,
+    so each theme stays itself; the /music mixer can switch it off to compare (MUSIC_MIXER.isTapeOff).
+  */
+  connectTape(ctx, dest) {
+    const wow = ctx.createDelay(0.05);
+    wow.delayTime.value = TAPE.wowDelay;
+    const wowLfo = ctx.createOscillator();
+    const wowDepth = ctx.createGain();
+    wowLfo.frequency.value = TAPE.wowRate;
+    wowDepth.gain.value = TAPE.wowDepth;
+    wowLfo.connect(wowDepth).connect(wow.delayTime);
+    wowLfo.start();
+    const drive = ctx.createWaveShaper();
+    drive.curve = TAPE_CURVE;
+    drive.oversample = "2x";
+    const top = ctx.createBiquadFilter();
+    top.type = "lowpass";
+    top.frequency.value = TAPE.top;
+    top.Q.value = 0.5;
+    const warmth = ctx.createBiquadFilter();
+    warmth.type = "lowshelf";
+    warmth.frequency.value = 160;
+    warmth.gain.value = TAPE.warmthDb;
+    const tape = ctx.createGain();
+    const plain = ctx.createGain();
+    this.isTapeOff = MUSIC_MIXER.isTapeOff;
+    tape.gain.value = this.isTapeOff ? 0 : 1;
+    plain.gain.value = this.isTapeOff ? 1 : 0;
+    this.out.connect(wow).connect(drive).connect(top).connect(warmth).connect(tape).connect(dest);
+    this.out.connect(plain).connect(dest);
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = getHissBuffer(ctx);
+    hiss.loop = true;
+    const hissBand = ctx.createBiquadFilter();
+    hissBand.type = "bandpass";
+    hissBand.frequency.value = 6000;
+    hissBand.Q.value = 0.4;
+    const hissLevel = ctx.createGain();
+    hissLevel.gain.value = TAPE.hiss;
+    // (the hiss into the theme's own fader, so it fades with it; off with the tape)
+    const hissSwitch = ctx.createGain();
+    hissSwitch.gain.value = this.isTapeOff ? 0 : 1;
+    hiss.connect(hissBand).connect(hissLevel).connect(hissSwitch).connect(this.out);
+    hiss.start();
+    this.tape = { tape, plain, hissSwitch, sources: [wowLfo, hiss] };
+  }
+
+  // (the mixer's tape switch, heard within a beat)
+  updateTape() {
+    if (!this.tape || this.isTapeOff == MUSIC_MIXER.isTapeOff) return;
+    this.isTapeOff = MUSIC_MIXER.isTapeOff;
+    const now = this.ctx.currentTime;
+    this.tape.tape.gain.setTargetAtTime(this.isTapeOff ? 0 : 1, now, 0.03);
+    this.tape.plain.gain.setTargetAtTime(this.isTapeOff ? 1 : 0, now, 0.03);
+    this.tape.hissSwitch.gain.setTargetAtTime(this.isTapeOff ? 0 : 1, now, 0.03);
+  }
+
   schedule() {
+    this.updateTape();
     this.scheduleUntil(this.ctx.currentTime + LOOK_AHEAD.aheadSeconds);
   }
 
@@ -973,7 +1043,8 @@ class ThemePlayer {
     out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), at);
     out.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(fadeSeconds, 0.02));
     const sway = this.chorusSway;
-    setTimeout(() => { out.disconnect(); if (sway) sway.stop(); }, (afterSeconds + fadeSeconds) * 1000 + 600);
+    const tapeSources = this.tape ? this.tape.sources : [];
+    setTimeout(() => { out.disconnect(); if (sway) sway.stop(); tapeSources.forEach(source => source.stop()); }, (afterSeconds + fadeSeconds) * 1000 + 600);
   }
 }
 

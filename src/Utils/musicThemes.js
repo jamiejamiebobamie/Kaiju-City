@@ -180,7 +180,27 @@ export const THEMES = {
     chords: "E5 | E5 | E5 | F5 | E5 | E5 | C5 | B5",
     bass: "octave8", harmony: "chug", drums: ["punk", "punk", "punk", "stompFill", "punk", "punk", "punk", "punkFill"],
     melody: "E4:4 .:2 E4:2 G4:4 F#4:4 | E4:4 B3:4 .:8 | E4:4 .:2 E4:2 G4:2 A4:2 B4:4 | C5:6 B4:2 A4:4 F4:4 | E5:4 .:2 E5:2 G5:4 F#5:4 | E5:4 B4:4 .:8 | C5:4 E5:4 G5:4 E5:4 | D#5:4 F#5:4 B5:8",
-    voices: { chip: { lead: "pulse50" } }
+    voices: { chip: { lead: "pulse50" } },
+    /*
+      cyber (Jamie, 2026-12-03: "re-do this based on the new theme"): the title's cyber take turned to a fight. D minor,
+      140 bpm: the title's leap (D A D, here to F) on the treated lead an octave down, the gamelan bells' run, the
+      rolling acid bass and the breakbeat; the big electronic roar at the lift (bar 9) and roar clips dropped in loose,
+      as the title's. The game's take now; the punk one is still at /music.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: the title's sound turned to a fight (D minor, breakbeat, bells, treated lead, roar clips)",
+      bpm: 140,
+      chords: "Dm | Dm | Dm | Bb | C | Dm | Bb | A | Dm | F | C | Gm | Bb | C | A | Dm",
+      melody: ".:16 | .:12 A4:2 C5:2 | D5:3 A4:1 D5:2 F5:4 E5:2 D5:2 A4:2 | Bb4:6 D5:2 F5:4 D5:4 | C5:3 E5:1 G5:4 E5:4 C5:4 | D5:3 A4:1 D5:2 F5:4 A5:2 F5:2 D5:2 | Bb4:4 D5:4 F5:4 G5:4 | A5:8 E5:4 C#5:4 | D5:3 A4:1 D5:2 F5:4 E5:2 D5:2 A4:2 | F5:6 E5:2 C5:4 A4:4 | C5:3 E5:1 G5:4 E5:2 C5:2 G4:4 | Bb4:4 D5:4 G5:8 | Bb5:6 A5:2 F5:4 D5:4 | C5:4 E5:4 G5:4 C6:4 | A5:8 E5:4 C#5:4 | D5:12 .:4",
+      counter: "",
+      isCounterAlways: false,
+      leadOctave: -1,
+      bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false,
+      drums: ["cyIntro", "cyBuild", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyBreak", "cyBreak2", "cyLift", "cyBreak2", "cyBreak", "cyBreakFill", "cyLift", "cyBreak2", "cyBreak", "cyCrashFill"],
+      roarSteps: [128],
+      roarChops: [[40, "radio"], [104, "clip"], [200, "doubled"], [236, "clip"]]
+    }
   },
   finalBattle: {
     name: "Final battle", group: "Battles",

@@ -150,6 +150,10 @@ export const MusicReview = () => {
   const saveTimer = useRef(undefined);
   const [muted, setMuted] = useState(() => new Set(MUSIC_MIXER.muted));
   const [loop, setLoop] = useState({ isOn: false, from: 1, to: 4 });
+  const [isTapeOn, setIsTapeOn] = useState(true);
+  useEffect(() => {
+    MUSIC_MIXER.isTapeOff = !isTapeOn;
+  }, [isTapeOn]);
   const [position, setPosition] = useState(undefined);
   useEffect(() => {
     MUSIC_MIXER.muted = muted;
@@ -163,6 +167,7 @@ export const MusicReview = () => {
       clearInterval(timer);
       MUSIC_MIXER.muted = new Set();
       MUSIC_MIXER.loop = undefined;
+      MUSIC_MIXER.isTapeOff = false;
     };
   }, []);
   const toggleLayer = layer => setMuted(old => {
@@ -233,13 +238,16 @@ export const MusicReview = () => {
               <Button onClick={() => setMuted(new Set(layers))}>All off</Button>
             </Buttons>
             <Buttons style={{ alignItems: "center" }}>
+              <label style={{ fontSize: 14, marginRight: 14 }} title="Every theme played back off the same worn tape: a slow wobble, warmth, the top rolled off, a faint hiss. Off to compare.">
+                <input type="checkbox" checked={isTapeOn} onChange={event => setIsTapeOn(event.target.checked)} /> Shared tape sound (every theme)
+              </label>
               <label style={{ fontSize: 14 }}><input type="checkbox" checked={loop.isOn} onChange={event => setLoop({ ...loop, isOn: event.target.checked })} /> Loop bars</label>
               <NumberInput type="number" min={1} max={position ? position.bars : 64} value={loop.from} onChange={event => setLoop({ ...loop, from: Number(event.target.value) || 1 })} />
               <Muted>to</Muted>
               <NumberInput type="number" min={1} max={position ? position.bars : 64} value={loop.to} onChange={event => setLoop({ ...loop, to: Number(event.target.value) || 1 })} />
             </Buttons>
             <Muted style={{ userSelect: "all" }}>
-              To tell Claude: {THEMES[playing.id].name}, {getStyleLabel(playing.style)}; off: {off.length ? off.map(getLayerName).join(", ") : "none"}{loop.isOn ? `; looping bars ${Math.min(loop.from, loop.to)}–${Math.max(loop.from, loop.to)}` : ""}
+              To tell Claude: {THEMES[playing.id].name}, {getStyleLabel(playing.style)}; off: {off.length ? off.map(getLayerName).join(", ") : "none"}{isTapeOn ? "" : "; shared tape off"}{loop.isOn ? `; looping bars ${Math.min(loop.from, loop.to)}–${Math.max(loop.from, loop.to)}` : ""}
             </Muted>
           </Mixer>
         );

@@ -1,16 +1,76 @@
 {
  "kaijuFight": {
-  "note": "i like the punk guy theme for this. can you redo this one. i like the first attempt of this, but can you have the tempo of the punk guy and maybe some of the rhythm? [Claude, 2026-11-26: redone at 152 bpm with the Punk drums and bass; please listen again]"
+  "note": "Can we re-do this based on the new theme?",
+  "verdict": "redo"
  },
  "punk": {
   "verdict": "ok",
   "note": ""
  },
  "title": {
-  "note": "Not a fan of this... not sure. it feels like it needs to be more dramatic given the logo image [Claude, 2026-11-27: redone, dramatic (slower, held chords, brass line, toms and crashes); please listen again]"
+  "note": "Not a fan of this... not sure. it feels like it needs to be more dramatic given the logo image [Claude, 2026-11-27: redone, dramatic (slower, held chords, brass line, toms and crashes); please listen again]",
+  "verdict": "ok"
  },
  "menu": {
   "verdict": "cut",
   "note": "Should the agent music start playing on show of agent in side monitor? can we try this?\n\nmaybe no music here to highlight the booting-up of the lights and tanks?  [Claude, 2026-11-27: done that way: silent through the lights, the Agent theme from his showing on through the picker and vat; this theme unused now]"
+ },
+ "agent": {
+  "style": "noir",
+  "verdict": "ok"
+ },
+ "ghostGirl": {
+  "verdict": "ok"
+ },
+ "mermaid": {
+  "note": "\"Club Baroness\" from the Phantom Dust soundtrack. Can you make it like this?",
+  "verdict": "redo"
+ },
+ "teammate": {
+  "verdict": "redo",
+  "note": "Can we just do a complete re-do of this? I see how this is music says \"teammate\" but can you try another rendition. Given the references I have given and the music I have approved?"
+ },
+ "teammateSad": {
+  "note": "I like how you've made this music, compared to the teammate track. when you re-do the teammate, can you create a similar one for that one, that uses the same techniques/effects?",
+  "verdict": "redo"
+ },
+ "subwayBattle": {
+  "verdict": "ok"
+ },
+ "rooftopBattle": {
+  "style": "noir",
+  "verdict": "ok"
+ },
+ "aquariumBattle": {
+  "note": "When you re-do the mermaid theme, please riff off the re-do to create her battleground theme? Maybe hold until I have approved the mermaid before beginning this? This stands for the teammate final music that is based off the teammate music. Hold for teammate track redo approval before creating teammate final music.",
+  "verdict": "redo"
+ },
+ "finalBattle": {
+  "style": "noir",
+  "note": "I like the Noir one, but it sounds like there is a horn or rising action that never breaks it just plays over the entire track. Can you have this horn be the rising action that breaks and then a drum part starts with the main melody, maybe on bells or cymbals?",
+  "verdict": "redo"
+ },
+ "labEscape": {
+  "style": "synth",
+  "note": "I like the melody and tone, but can you make it with different instruments that feel fuller and more serious? this feels like 2D mario. ",
+  "verdict": "redo"
+ },
+ "peninsulaMap": {
+  "style": "noir",
+  "verdict": "ok"
+ },
+ "radar": {
+  "verdict": "ok"
+ },
+ "lab": {
+  "style": "chip",
+  "verdict": "ok"
+ },
+ "sewers": {
+  "verdict": "ok"
+ },
+ "credits": {
+  "verdict": "ok",
+  "note": "Have this be the Start screen title music, but maybe make it dancier? Even crazier? Maybe with horns and/or trumpets? An acoustic guitar solo, with Spanish guitar?"
  }
 }
