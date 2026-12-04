@@ -51,8 +51,9 @@
   "verdict": "ok"
  },
  "labEscape": {
-  "style": "cyber",
-  "note": "I like the melody and tone, but can you make it with different instruments that feel fuller and more serious? this feels like 2D mario. "
+  "style": "synthwave",
+  "note": "",
+  "verdict": "ok"
  },
  "peninsulaMap": {
   "style": "noir",
@@ -71,5 +72,8 @@
  "credits": {
   "verdict": "ok",
   "note": "Have this be the Start screen title music, but maybe make it dancier? Even crazier? Maybe with horns and/or trumpets? An acoustic guitar solo, with Spanish guitar?"
+ },
+ "aquariumTake1": {
+  "verdict": "ok"
  }
 }
