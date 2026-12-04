@@ -352,24 +352,20 @@ export const THEMES = {
     /*
       cyber (Jamie, 2026-12-03: the credits are the upbeat climax to the journey: the new cyber title made dancier,
       crazier, with horns and trumpets and a Spanish guitar solo): one tune, not the medley. 128 bpm, 32 bars: the
-      title's opening (bells, the roar); its tune on a trumpet over four on the floor, a horn section's stabs on the
-      offbeats and a disco octave bass; then a nylon-string guitar's solo over the flamenco run (Dm C Bb A) on the
-      breakbeat; then the tune again, the trumpet up high, the lift and the electronic roar; the title's Bb C turn to
-      close. Its own take for the credits only; the medley is still at /music.
+      title's opening (bells, the roar); four on the floor, a horn section's stabs on the offbeats and a disco octave
+      bass; the flamenco run (Dm C Bb A) on the breakbeat; the lift and the electronic roar; the title's Bb C turn to
+      close. No lead: the trumpet's tune and the guitar's solo were taken out (Jamie, 2026-12-03). Its own take for
+      the credits only; the medley is still at /music.
     */
     defaultStyle: "cyber",
     cyber: {
-      flavor: "Cyber, the climax: the title's tune on trumpet, horn stabs, four on the floor, a Spanish guitar solo",
+      flavor: "Cyber, the climax: the title's bells, horn stabs, four on the floor, the breakbeat, the roars",
       medley: null,
       bpm: 128,
       chords: "D | D | Bb | C | D | A | Bm | G | D | A | Bb | C | Dm | C | Bb | A | Dm | C | Bb | A | D | A | Bm | G | Bb | C | D | D | Bb | C | A | A",
-      melody: ".:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 F#5:4 E5:4 | D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2 | C#5:6 E5:2 A5:8 | Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4 | G5:6 E5:2 C5:4 E5:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 B5:4 G5:4 | Bb5:6 A5:2 G5:4 F5:4 | G5:4 E5:4 C6:8 | D6:16 | D6:8 A5:4 F#5:4 | Bb5:4 F5:4 D5:4 F5:4 | C6:4 G5:4 E5:4 G5:4 | A5:8 E5:4 C#5:4 | A5:12 .:4",
-      // (the guitar's solo, bars 13 to 20: runs over the flamenco cadence, its Bb and C# over the A)
-      counter: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | D4:1 E4:1 F4:1 G4:1 A4:2 F4:1 D4:1 A4:2 Bb4:1 A4:1 G4:1 F4:1 E4:1 D4:1 | E4:2 G4:2 C5:3 B4:1 C5:2 G4:2 E4:2 C4:2 | D4:1 F4:1 Bb4:1 D5:1 C5:1 Bb4:1 A4:1 G4:1 F4:2 D4:2 F4:2 Bb4:2 | A4:1 Bb4:1 A4:1 G4:1 F4:1 E4:1 F4:1 E4:1 D4:1 C#4:1 D4:1 E4:1 A4:4 | F4:1 A4:1 D5:1 F5:1 E5:1 D5:1 C5:1 A4:1 D5:4 A4:2 F4:2 | G4:1 C5:1 E5:1 G5:1 F5:1 E5:1 D5:1 C5:1 E5:3 D5:1 C5:2 G4:2 | F5:2 D5:1 Bb4:1 F4:2 D5:1 Bb4:1 A4:1 Bb4:1 C5:1 D5:1 F5:2 D5:2 | E5:1 F5:1 E5:1 D5:1 C#5:1 Bb4:1 A4:1 G4:1 F4:1 E4:1 D4:1 C#4:1 A3:4 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16",
-      isCounterAlways: true,
-      leadOctave: 0,
+      // (Jamie, 2026-12-03: the trumpet and the guitar taken out; "the track sounds fine without them")
       bass: "octave8", harmony: "arp16", harmony2: "stabs", wavePad: false,
-      voices: { cyber: { lead: "cyTrumpet", counter: "cyGuitar", stabs: "cyHorns" } },
+      voices: { cyber: { stabs: "cyHorns" } },
       drums: ["cyIntro", "cyIntro", "cyIntro", "cyBuild", "rave", "rave", "rave", "raveFill", "rave", "rave", "rave", "cyBreakFill", "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBreak", "cyBuild", "cyLift", "rave", "rave", "raveFill", "cyLift", "rave", "rave", "raveFill", "cyBreak", "cyBreak2", "cyBuild", "cyCrashFill"],
       roarSteps: [0, 320],
       roarChops: [[36, "radio"], [184, "scratch", "....fbfbc.c.FB.."], [300, "scratch", "fbfbc.c."], [376, "clip"], [440, "doubled"], [496, "scratch", "fbfbfbfbF.B.c.c."]]
