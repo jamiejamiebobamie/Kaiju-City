@@ -269,18 +269,21 @@ export const THEMES = {
     /*
       cyber (Jamie: "riff off the re-do [of the Mermaid] to create her battleground theme"; built 2026-12-04 once she
       was approved): her saloon tune as a showdown, darkened (the B's flat, G minor and E half-diminished for G7 and
-      Em7), 128 bpm and swung. Calm: her honky-tonk piano on the tune and on 2 and 4, the walking upright bass, a swung
+      Em7), first 128 bpm and swung, now 172, staccato and lurching (below). Calm: her honky-tonk piano on the tune and on 2 and 4, the walking upright bass, a swung
       beat with rim clicks, Eno's pad. The flood ('Tense', the glass broken): the breakbeat with crashes, a gated pulse
       for the piano's left hand, and the lap steel on long notes. Training and sparring: the light take, as before.
     */
     defaultStyle: "cyber",
     cyber: {
-      flavor: "Cyber: the Mermaid's saloon tune as a showdown; the flood brings the breakbeat, a gated pulse and the lap steel",
-      bpm: 128, swing: 0.12,
+      flavor: "Cyber: the Mermaid's saloon tune as a lurching showdown, staccato; the flood brings the breakbeat, a gated pulse and the lap steel",
+      // (Jamie, 2026-12-04: "much faster", "more jaunted and stilted / staccato… like a bike with two differently size
+      // tires": 172 bpm, the long notes struck in eighths, all cut short, and a wobble of two bumps, 3 and 5 sixteenths)
+      bpm: 172, swing: 0, staccato: 0.45,
+      wobble: { periods: [3, 5], timing: 0.28, level: 0.35 },
       chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
       melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
       counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
-      isCounterAlways: false, leadOctave: 0, pulseLead: false,
+      isCounterAlways: false, leadOctave: 0, pulseLead: true,
       bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
       intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
       voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },

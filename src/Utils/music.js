@@ -221,6 +221,9 @@ const compileTheme = (theme, mods = {}) => {
   return { events, length };
 };
 
+// a 'wobble' at a step: two bumps, one a little bigger, -1 to 1 together (see the player's scheduling)
+const getWobble = ({ periods: [a, b] }, step) => 0.6 * Math.sin((2 * Math.PI * step) / a) + 0.4 * Math.sin((2 * Math.PI * step) / b + 1);
+
 // - - - the instruments - - -
 
 const waveCache = new WeakMap();
@@ -918,7 +921,15 @@ class ThemePlayer {
       const section = this.sections[this.sectionIndex];
       const { theme, stepSeconds, voices } = section;
       const swing = this.step % 4 == 2 ? (theme.swing || 0) * stepSeconds : 0;
-      const at = this.nextTime + swing;
+      /*
+        'wobble' (the Aquarium battle, Jamie, 2026-12-04: "like a bike with two differently size tires or mishapen tires
+        so the bike is all over the place"): two bumps going round at different sizes (in sixteenths, 'periods'), each
+        pushing the notes early or late ('timing', of a sixteenth) and louder or softer ('level'); they drift in and out
+        of line, so the beat lurches unevenly but the same way each time round
+      */
+      const bump = theme.wobble ? getWobble(theme.wobble, this.step) : 0;
+      const at = this.nextTime + swing + (theme.wobble ? bump * theme.wobble.timing * stepSeconds : 0);
+      const wobbleGain = theme.wobble ? Math.max(0.3, 1 + bump * theme.wobble.level) : 1;
       // (a Kaiju's roar, in the music: 'roarSteps', noir's title. Jamie, playtest 46)
       // (the mixer's loop: back to its first bar once past its last, or straight there from outside it)
       const loop = MUSIC_MIXER.loop;
@@ -930,11 +941,13 @@ class ThemePlayer {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
         if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;
-        if (event.part == "drums") return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent);
+        if (event.part == "drums") return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent || (theme.wobble && bump > 0.6));
         const harmonyStyle = event.pattern || (event.layer == "intense" ? theme.intense.harmony : theme.harmony);
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
         const glideFrom = event.isGlide ? this.lastMidi[event.part] : undefined;
-        playNote(ctx, this.outs, instrument, event.midi, at, event.steps * stepSeconds * (event.part == "lead" ? 0.95 : 0.9), { glideFrom, gainScale: event.isChord ? 0.8 : 1 });
+        // ('staccato': the notes cut short, all but the counter-melody's: the Aquarium battle, Jamie, 2026-12-04)
+        const cut = theme.staccato && event.part != "counter" ? theme.staccato : 1;
+        playNote(ctx, this.outs, instrument, event.midi, at, event.steps * stepSeconds * (event.part == "lead" ? 0.95 : 0.9) * cut, { glideFrom, gainScale: (event.isChord ? 0.8 : 1) * wobbleGain });
         this.lastMidi[event.part] = event.midi;
       });
       this.nextTime += stepSeconds;
