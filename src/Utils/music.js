@@ -26,7 +26,12 @@ import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
   brass that swells in, dark strings, a sub, big taiko-like booms, a very long hall; a theme's 'roarSteps' put a Kaiju's
   recorded roar in it. A theme's 'noir' take (musicThemes.js) over the rest, as 'synthwave' is.
 */
-export const MUSIC_STYLES = ["chip", "synth", "synthwave", "noir"];
+/*
+  'cyber' (Jamie, playtest 47: the title again, with energy): synthwave's chain with a breakbeat kit, gamelan-like metal
+  bells, a bright supersaw lead and an acid bass; the roar in it chopped and crushed into the electronic. Only for a
+  theme with a 'cyber' take (the title's).
+*/
+export const MUSIC_STYLES = ["chip", "synth", "synthwave", "noir", "cyber"];
 // Jamie's verdicts, notes and picked styles (the dev panel adds to them in the game: MusicReview's save)
 export const MUSIC_REVIEW = { ...REVIEW };
 // dev (Jamie, 2026-11-26): every theme in one style, to hear it in the game: 'chip', 'synth', or undefined (each its pick)
@@ -38,6 +43,7 @@ export const getThemeStyle = id => MUSIC_STYLE_OVERRIDE.value || (MUSIC_REVIEW[i
 export const getStyledTheme = (theme, style) => {
   if (style == "synthwave" && theme.synthwave) return { ...theme, ...theme.synthwave };
   if (style == "noir" && (theme.noir || theme.synthwave)) return { ...theme, ...(theme.noir || theme.synthwave) };
+  if (style == "cyber" && (theme.cyber || theme.synthwave)) return { ...theme, ...(theme.cyber || theme.synthwave) };
   return theme;
 };
 
@@ -254,13 +260,19 @@ const INSTRUMENTS = {
   noirPad: { wave: "sawtooth", gain: 0.016, attack: 1.4, decay: 1, sustain: 0.85, release: 2, filter: 900, detunePair: 18, vibrato: 4, send: ["reverb", "chorus"] },
   noirStrings: { wave: "sawtooth", gain: 0.012, attack: 0.9, decay: 0.8, sustain: 0.85, release: 1.6, filter: 2000, detunePair: 9, vibrato: 9, send: ["reverb", "chorus"] },
   noirSub: { wave: "sine", gain: 0.2, attack: 0.04, decay: 0.4, sustain: 0.9, release: 0.8, layer: { wave: "sawtooth", gain: 0.06, filter: 220 } },
+  // cyber's (playtest 47): a bright supersaw lead, an acid bass that snaps open, gamelan-like bells, punchy brass stabs
+  cyLead: { wave: "sawtooth", gain: 0.05, attack: 0.006, decay: 0.2, sustain: 0.7, release: 0.18, filter: 4200, filterEnv: { from: 7000, to: 3000, seconds: 0.18 }, detunePair: 15, vibrato: 10, send: ["echo", "reverb", "chorus"] },
+  cyBass: { wave: "sawtooth", gain: 0.06, attack: 0.002, decay: 0.09, sustain: 0.45, release: 0.04, filter: 500, filterEnv: { from: 2600, to: 380, seconds: 0.09 }, layer: { wave: "sine", gain: 0.12, filter: 260 } },
+  cyBell: { wave: "sine", gain: 0.07, attack: 0.001, decay: 0.45, sustain: 0.05, release: 0.3, partial: 2.76, send: ["echo", "reverb"] },
+  cyStab: { wave: "sawtooth", gain: 0.03, attack: 0.004, decay: 0.16, sustain: 0.3, release: 0.1, filter: 1800, filterEnv: { from: 5200, to: 1400, seconds: 0.12 }, detunePair: 12, send: ["reverb", "chorus"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
   chip: { lead: "pulse25", counter: "pulse12", harmony: "pulse12", bass: "triangle", musicbox: "chipBox" },
   synth: { lead: "saw", counter: "softLead", harmony: "pluck", pad: "pad", chug: "pluckLow", bass: "sub", musicbox: "bell" },
   synthwave: { lead: "waveLead", counter: "waveSoftLead", harmony: "waveArp", stabs: "waveBrass", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "waveArp", arp16: "waveArp", bass: "waveBass", musicbox: "waveBell", strings: "waveStrings", clav: "waveClav" },
-  noir: { lead: "noirBrass", counter: "noirHorn", harmony: "noirPad", stabs: "noirStab", pad: "noirPad", underPad: "noirPad", chug: "noirStab", tremolo: "noirPad", arp8: "waveBell", arp16: "waveBell", bass: "noirSub", musicbox: "waveBell", strings: "noirStrings", clav: "noirStab" }
+  noir: { lead: "noirBrass", counter: "noirHorn", harmony: "noirPad", stabs: "noirStab", pad: "noirPad", underPad: "noirPad", chug: "noirStab", tremolo: "noirPad", arp8: "waveBell", arp16: "waveBell", bass: "noirSub", musicbox: "waveBell", strings: "noirStrings", clav: "noirStab" },
+  cyber: { lead: "cyLead", counter: "waveSoftLead", harmony: "cyBell", stabs: "cyStab", pad: "wavePad", underPad: "waveUnderPad", chug: "waveGrowl", tremolo: "waveGate", arp8: "cyBell", arp16: "cyBell", bass: "cyBass", musicbox: "cyBell", strings: "waveStrings", clav: "waveClav" }
 };
 
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {
@@ -364,6 +376,7 @@ const playDrum = (ctx, outs, style, drum, start, isAccent) => {
   const isChip = style == "chip";
   if (style == "synthwave") return playWaveDrum(drum, { noise, thud, accent, ctx, outs, start });
   if (style == "noir") return playNoirDrum(drum, { noise, thud });
+  if (style == "cyber") return playCyberDrum(drum, { noise, thud, accent, ctx, outs, start });
   switch (drum) {
     case "k":
       if (isChip) thud({ from: 190, to: 45, seconds: 0.1, gain: 0.38, wave: "triangle" });
@@ -477,10 +490,59 @@ const playNoirDrum = (drum, { noise, thud }) => {
   }
 };
 
+/*
+  cyber's kit (playtest 47): a hard, short kick with a click; a tight snare with a gated tail into the hall; quick hats;
+  and 'g', a gamelan-like metal strike (inharmonic partials, on a note of D's pentatonic), Akira's bells
+*/
+const CYBER_BELL_NOTES = [74, 76, 78, 81, 83, 86]; // (D5 E5 F#5 A5 B5 D6)
+const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
+  switch (drum) {
+    case "k":
+      thud({ from: 170, to: 46, seconds: 0.22, gain: 0.7 });
+      noise({ gain: 0.08, type: "highpass", frequency: 3000, seconds: 0.008 });
+      break;
+    case "s":
+      noise({ gain: 0.22, type: "bandpass", frequency: 2100, q: 0.9, seconds: 0.11, send: true });
+      thud({ from: 240, to: 180, seconds: 0.07, gain: 0.15, wave: "triangle" });
+      break;
+    case "r":
+      [0, 0.01, 0.022].forEach(lag => noise({ gain: 0.08, type: "bandpass", frequency: 1500, q: 1.5, seconds: 0.03 + lag, send: true }));
+      break;
+    case "h":
+      noise({ gain: 0.032, type: "highpass", frequency: 9500, seconds: 0.022 });
+      break;
+    case "o":
+      noise({ gain: 0.03, type: "highpass", frequency: 7500, seconds: 0.18 });
+      break;
+    case "t":
+      thud({ from: 200, to: 75, seconds: 0.3, gain: 0.4 });
+      break;
+    case "c":
+      noise({ gain: 0.06, type: "highpass", frequency: 4500, seconds: 1.6, send: true });
+      break;
+    case "g": {
+      const base = getFrequency(CYBER_BELL_NOTES[Math.floor(Math.random() * CYBER_BELL_NOTES.length)]);
+      [[1, 0.07, 0.9], [2.76, 0.035, 0.5], [5.4, 0.02, 0.25], [8.93, 0.01, 0.15]].forEach(([ratio, gain, seconds]) => {
+        const osc = ctx.createOscillator();
+        osc.frequency.value = base * ratio;
+        const level = ctx.createGain();
+        level.gain.setValueAtTime(gain * accent, start);
+        level.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+        osc.connect(level).connect(outs.dry);
+        if (outs.echo) level.connect(outs.echo);
+        osc.start(start);
+        osc.stop(start + seconds + 0.02);
+      });
+      break;
+    }
+    default:
+  }
+};
+
 // - - - a playing theme - - -
 
 const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
-const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
+const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
 class ThemePlayer {
   constructor(id, { style = getThemeStyle(id), isLight = false, isLooping = true, bars, intensity = 0 } = {}) {
@@ -530,10 +592,10 @@ class ThemePlayer {
     this.out.gain.exponentialRampToValueAtTime(this.level, ctx.currentTime + Math.max(fadeSeconds, 0.02));
     this.out.connect(dest);
     this.outs = { dry: this.out };
-    if (this.style == "synth" || this.style == "synthwave" || this.style == "noir") {
-      // (noir: synthwave's chain, its hall longer still and its echo slower, a dotted quarter)
+    if (this.style == "synth" || this.style == "synthwave" || this.style == "noir" || this.style == "cyber") {
+      // (noir: synthwave's chain, its hall longer still and its echo slower, a dotted quarter; cyber: synthwave's)
       const isNoir = this.style == "noir";
-      const isWave = this.style == "synthwave" || isNoir;
+      const isWave = this.style == "synthwave" || isNoir || this.style == "cyber";
       const echo = ctx.createDelay(2);
       echo.delayTime.value = (60 / this.sections[0].theme.bpm) * (isNoir ? 1.5 : 0.75); // (a dotted eighth)
       const back = ctx.createGain();
@@ -587,7 +649,7 @@ class ThemePlayer {
       const swing = this.step % 4 == 2 ? (theme.swing || 0) * stepSeconds : 0;
       const at = this.nextTime + swing;
       // (a Kaiju's roar, in the music: 'roarSteps', noir's title. Jamie, playtest 46)
-      if ((theme.roarSteps || []).includes(this.step)) this.playRoar(at);
+      if ((theme.roarSteps || []).includes(this.step)) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
       section.events[this.step].forEach(event => {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
@@ -619,18 +681,70 @@ class ThemePlayer {
     this.intensity = intensity;
   }
 
-  // one of the recorded roars, the deep ones, into the theme's own output and hall (none till they've loaded)
-  playRoar(at) {
+  /*
+    one of the recorded roars, the deep ones, into the theme's own output and hall (none till they've loaded).
+    'isElectronic' (cyber's, Jamie, playtest 47: the roar clearly electronic in parts): it starts as itself, then
+    crossfades into a crushed copy (a bit-crusher, ring-modulated, a sweeping resonant filter) chopped on the beat's
+    sixteenths; at the lift (not the first step) it's the electronic one all through
+  */
+  playRoar(at, { isElectronic = false, stepSeconds = 0.12 } = {}) {
     preloadSamples();
     const ids = ["kaiju-roar-3", "kaiju-roar-4", "kaiju-roar-6", "kaiju-roar-1"].filter(id => getSampleBuffer(id));
     if (!ids.length || !this.ctx) return;
-    const source = this.ctx.createBufferSource();
-    source.buffer = getSampleBuffer(ids[Math.floor(Math.random() * ids.length)]);
-    const level = this.ctx.createGain();
-    level.gain.value = 0.85 / (this.level || 1) * getSoundVolume(`music:${this.id}`);
-    source.connect(level).connect(this.out);
+    const ctx = this.ctx;
+    const buffer = getSampleBuffer(ids[Math.floor(Math.random() * ids.length)]);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = 0.85 / (this.level || 1) * getSoundVolume(`music:${this.id}`);
+    const level = ctx.createGain();
+    level.gain.value = gain;
+    if (!isElectronic) {
+      source.connect(level).connect(this.out);
+      if (this.outs.reverb) level.connect(this.outs.reverb);
+      source.start(at);
+      return;
+    }
+    const seconds = buffer.duration;
+    const isAllElectronic = this.step > 0;
+    // the raw roar, fading out by half way (none at the lift)
+    const raw = ctx.createGain();
+    raw.gain.setValueAtTime(isAllElectronic ? 0.0001 : 1, at);
+    if (!isAllElectronic) {
+      raw.gain.setValueAtTime(1, at + seconds * 0.3);
+      raw.gain.linearRampToValueAtTime(0.0001, at + seconds * 0.55);
+    }
+    source.connect(raw).connect(level);
+    // the electronic: crushed, ring-modulated, filtered, chopped
+    const crush = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let k = 0; k < curve.length; k++) curve[k] = Math.round(((k / (curve.length - 1)) * 2 - 1) * 6) / 6;
+    crush.curve = curve;
+    const ring = ctx.createGain();
+    ring.gain.value = 0;
+    const carrier = ctx.createOscillator();
+    carrier.type = "square";
+    carrier.frequency.value = 55;
+    carrier.connect(ring.gain);
+    const sweep = ctx.createBiquadFilter();
+    sweep.type = "bandpass";
+    sweep.Q.value = 6;
+    sweep.frequency.setValueAtTime(400, at);
+    sweep.frequency.exponentialRampToValueAtTime(2600, at + seconds);
+    const chop = ctx.createGain();
+    const electric = ctx.createGain();
+    electric.gain.setValueAtTime(isAllElectronic ? 1.6 : 0.0001, at);
+    if (!isAllElectronic) {
+      electric.gain.setValueAtTime(0.0001, at + seconds * 0.25);
+      electric.gain.linearRampToValueAtTime(1.6, at + seconds * 0.5);
+    }
+    for (let t = 0, k = 0; t < seconds; t += stepSeconds, k++) chop.gain.setValueAtTime(k % 4 == 3 ? 0 : 1, at + t);
+    source.connect(crush).connect(ring).connect(sweep).connect(chop).connect(electric).connect(level);
+    level.connect(this.out);
+    if (this.outs.echo) electric.connect(this.outs.echo);
     if (this.outs.reverb) level.connect(this.outs.reverb);
     source.start(at);
+    carrier.start(at);
+    carrier.stop(at + seconds + 0.1);
   }
 
   stop(fadeSeconds = 1.2, afterSeconds = 0) {

@@ -29,7 +29,7 @@ export const CREDITS = [
     "Monster Roars, Snarls, Grunts & Breaths by JSilverSound (CC0)",
     "Gut Rip by magnuswaker (CC0)",
     "Scream, female x2 by peridactyloptrix (CC0)",
-    "Submarine Sonar by Breviceps (CC0)"
+    "UIAlert Glassy Tonal Alert Signal 1 by newlocknew (CC BY-NC 4.0)"
   ] },
   { heading: "Thanks to", lines: ["everyone who playtested"] }
 ];

@@ -49,6 +49,10 @@ Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by
 
 * [Warning Siren 1 Filtered](https://freesound.org/people/mugwood/sounds/273616/) by mugwood: the Kaiju siren
 
+Under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/):
+
+* [UIAlert_Glassy Tonal Alert Signal 1_EM](https://freesound.org/people/newlocknew/sounds/808524/) by newlocknew: the radio call's alarm (two beeps looped, the second pitched up, with a little drive)
+
 Released under [Creative Commons 0](http://creativecommons.org/publicdomain/zero/1.0/) (public domain), credited with thanks:
 
 * [cartoon scream 3](https://freesound.org/people/riippumattog/sounds/823503/) by riippumattog: the avatar's scream in the color vat
@@ -57,7 +61,6 @@ Released under [Creative Commons 0](http://creativecommons.org/publicdomain/zero
 * [Monster Roars, Snarls, Grunts & Breaths](https://freesound.org/people/JSilverSound/sounds/620563/) by JSilverSound: Kaiju roars
 * [Gut Rip (L to R)](https://freesound.org/people/magnuswaker/sounds/522169/) by magnuswaker: a Kaiju dying
 * [Scream, female x2](https://freesound.org/people/peridactyloptrix/sounds/208893/) by peridactyloptrix: Ghost Girl's screams
-* [Submarine Sonar](https://freesound.org/people/Breviceps/sounds/493162/) by Breviceps: the radar's sonar
 
 Sea creature icons from [Game Icons](https://game-icons.net), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 

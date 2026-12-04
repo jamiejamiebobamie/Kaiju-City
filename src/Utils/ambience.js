@@ -35,11 +35,6 @@ const LOOPS = {
       tone(ctx, out, { f: 1150, gain: 0.006, sweep: { rate: 0.13, depth: 160 }, filter: { type: "bandpass", f: 1200, q: 4 } })
     ]
   },
-  // the radar call: a submarine's sonar, a ping every few seconds (Jamie, playtest 46: Breviceps's recording)
-  sonar: {
-    build: () => [],
-    events: { id: "sonar-ping", everyMs: [3400, 3400] }
-  },
   // the city's low hum (the far siren in it was the map walk's "siren going off", Jamie, playtest 42: now its own loop)
   city: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 300, gain: 0.15 })]

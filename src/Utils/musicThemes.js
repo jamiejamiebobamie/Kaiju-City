@@ -62,6 +62,18 @@ export const DRUMS = {
   bumRoar: { k: "X...............", c: "X..............." },
   noirPulse: { k: "x.......x.......", h: "....x.......x..." },
   noirBuild: { k: "x.......x.......", t: "........x.x.xxxx", o: "..............x." },
+  /*
+    (Jamie, playtest 47) cyber's title: Akira's bike chase and Ghost in the Shell's end credits ("One Minute Warning"):
+    four on the floor under metal bells to start ('g': a gamelan-like strike), then a driving breakbeat, a lift into
+    crashes. 'g' plays only in the cyber kit.
+  */
+  cyIntro: { k: "x...x...x...x...", h: "..x...x...x...x.", g: "x..x..x...x..x.." },
+  cyBuild: { k: "x...x...x...x...", s: "........x.x.xxxx", h: "xxxxxxxxxxxxxxxx", g: "x..x..x...x..x.." },
+  cyBreak: { k: "x.....x...x.....", s: "....X.......X...", h: "x.xxx.xxx.xxx.xx", g: "x.....x.....x..." },
+  cyBreak2: { k: "x.x.......x..x..", s: "....X..x....X...", h: "x.xxx.xxx.xxx.xx", o: "..............x.", g: "...x.....x......" },
+  cyBreakFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xxx......." },
+  cyLift: { k: "x...x...x...x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", c: "X...............", g: "x.x.x.x.x.x.x.x." },
+  cyCrashFill: { k: "x...x...x...x...", s: "....X...XXXXXXXX", t: "........x.x.x.x.", c: "X..............." },
   // (the radar's dance take: four on the floor, sixteenth hats, a clap on the backbeat)
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
@@ -253,7 +265,8 @@ export const THEMES = {
       the hall; then a lament over dark strings and a slow heartbeat; the motif again, falling, and the roar again.
       Its own genre: the title plays in it unless another style is picked at /music.
     */
-    defaultStyle: "noir",
+    // (cyber, playtest 47: the new take with energy, to hear in the game; noir's still there at /music, to pick under "Use")
+    defaultStyle: "cyber",
     noir: {
       flavor: "Noir: a dark film score",
       bpm: 60,
@@ -264,6 +277,25 @@ export const THEMES = {
       bass: "long", harmony: "pad", harmony2: "strings",
       drums: ["bum", "noirRest", "bum", "bumRoar", "noirPulse", "noirPulse", "noirPulse", "noirBuild", "noirPulse", "noirPulse", "noirPulse", "noirBuild", "bum", "noirRest", "bum", "bumRoar"],
       roarSteps: [48, 240]
+    },
+    /*
+      cyber (Jamie, playtest 47: the noir one is loved, but brooding and sad; one with energy, happier, after Akira's
+      motorcycle scene and Ghost in the Shell (1995)'s end credits, "One Minute Warning"; the Kaiju's roar in it,
+      clearly electronic in parts): 132 bpm in D major with a lift through Bb and C. Four bars of metal bells, a kick and
+      the roar (raw, then chopped up and crushed into the electronic); then the title's leap (D A D, now F#) as a bright
+      lead over a rolling acid bass and a breakbeat; the roar again, all electronic, at the lift. Shown at /music as
+      "Cyber" for the title only.
+    */
+    cyber: {
+      flavor: "Cyber: a driving breakbeat, gamelan bells and a bright lead (Akira, Ghost in the Shell's end credits)",
+      bpm: 132,
+      chords: "D | D | Bb | C | D | A | Bm | G | D | A | Bb | C | G | A | Bb:8 C:8 | D",
+      melody: ".:16 | .:16 | .:16 | .:12 A4:2 C#5:2 | D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2 | E5:6 C#5:2 A4:4 E5:4 | F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4 | G5:8 F#5:4 E5:4 | D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2 | C#5:6 E5:2 A5:8 | Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4 | G5:6 E5:2 C5:4 E5:4 | B4:4 D5:4 G5:6 F#5:2 | E5:4 C#5:4 A5:8 | Bb5:6 A5:2 G5:4 E5:4 | D6:8 A5:4 F#5:4",
+      counter: "",
+      isCounterAlways: false,
+      bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false,
+      drums: ["cyIntro", "cyIntro", "cyIntro", "cyBuild", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyLift", "cyBreak2", "cyBreak", "cyCrashFill"],
+      roarSteps: [0, 192]
     }
   },
   menu: {

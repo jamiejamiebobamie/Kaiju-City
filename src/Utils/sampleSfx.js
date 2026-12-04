@@ -38,11 +38,16 @@ export const SAMPLES = {
   "ghost-scream-2": "/sounds/ghost-scream-2.wav",
   // AlbertTrepat, "Female Scared Scream": https://freesound.org/people/AlbertTrepat/sounds/222531/
   "aquarium-scream": "/sounds/aquarium-scream.wav",
-  // Breviceps, "Submarine Sonar": https://freesound.org/people/Breviceps/sounds/493162/ (one ping and its ring)
-  "sonar-ping": "/sounds/sonar-ping.wav",
   // mugwood, "Warning Siren 1 Filtered": https://freesound.org/people/mugwood/sounds/273616/ (12 s, the birdsong
   // low-passed away, its end crossfaded into its start to loop)
-  "kaiju-siren": "/sounds/kaiju-siren.wav"
+  "kaiju-siren": "/sounds/kaiju-siren.wav",
+  /*
+    newlocknew, "UIAlert_Glassy Tonal Alert Signal 1": https://freesound.org/people/newlocknew/sounds/808524/ (Jamie,
+    playtest 47: the radio call's alarm). Punched up by Claude (scratchpad alert.py): two of its beeps in a 2.2 s loop, the
+    second an octave up with a glint over it, a fuller low under the first, a little drive; each beep's loudest on the
+    siren light's flash (its turn is 1.1 s: PlayWindow's SIREN_SECONDS).
+  */
+  "radio-alert": "/sounds/radio-alert.wav"
 };
 
 /*
@@ -54,7 +59,7 @@ export const RECORDED = {
   "kaiju-death": ["kaiju-death-1", "kaiju-death-2", "kaiju-death-3"],
   "rooftop-scream": ["ghost-scream-1", "ghost-scream-2"],
   "stop-scream": ["aquarium-scream"],
-  "sonar-ping": ["sonar-ping"]
+  "radio-alert": ["radio-alert"]
 };
 
 const decoded = {};
@@ -99,6 +104,32 @@ export const playRecordedInto = (id, ctx, dest, { take = undefined, rate = 1 } =
   } catch {
     return false;
   }
+};
+/*
+  A recording looped through the sound effects' bus, from now until the returned stop() (the radio call's alert, started
+  with the siren light so they keep time). Nothing if it isn't loaded yet.
+*/
+export const startSampleLoop = (id, { gain = 1 } = {}) => {
+  const ctx = getAudio();
+  const nodes = getAudioNodes();
+  const buffer = decoded[id];
+  if (!ctx || !nodes || !buffer) {
+    loadSample(id);
+    return () => {};
+  }
+  const key = `sfx:${id}`;
+  noteHeard(key);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  const level = ctx.createGain();
+  level.gain.value = gain * getSoundVolume(key);
+  source.connect(level).connect(nodes.sfx);
+  source.start();
+  return () => {
+    level.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+    setTimeout(() => { try { source.stop(); } catch { /* (stopped) */ } level.disconnect(); }, 400);
+  };
 };
 // how long it plays at this rate, in ms (0 if not loaded yet)
 export const getSampleMs = (id, rate = 1) => (decoded[id] ? (decoded[id].duration * 1000) / rate : 0);

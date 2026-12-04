@@ -507,8 +507,9 @@ export const SOUNDS = [
   } },
 
   // - - - the levels - - -
-  { id: "sonar-ping", group: "Peninsula", name: "Sonar ping", context: "The radar call: a submarine's sonar pinging every few seconds (Jamie, playtest 46: Breviceps's recording on freesound; this made one only until it loads).", play: k => {
-    k.bell({ f: 1180, dur: 2.4, gain: 0.08, partials: [1, 2.01] });
+  { id: "radio-alert", group: "Peninsula", name: "Radio alarm", context: "The radio call with Kaiju coming: newlocknew's glassy alert (Jamie, playtest 47), punched up, its beeps on the siren light's flashes. This made one only until it loads.", play: k => {
+    k.tone({ f: 1660, dur: 0.35, gain: 0.08, start: 0.1 });
+    k.tone({ f: 3320, dur: 0.2, gain: 0.06, start: 1.2 });
   } },
   { id: "peninsula-city", group: "Peninsula", name: "City", context: "The Peninsula map: the city's low traffic hum with a far siren rising and falling.", play: k => {
     k.noise({ dur: 4, gain: 0.15, color: "brown", type: "lowpass", f: 300, attack: 0.5, hold: 2.8 });

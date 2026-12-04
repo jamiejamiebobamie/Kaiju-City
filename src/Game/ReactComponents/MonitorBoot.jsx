@@ -32,7 +32,8 @@ const Screen = styled.div`
   overflow: hidden;
   /* the normal arrow over it (the game's own screen may hide the pointer) */
   cursor: default;
-  & *:not(button) { cursor: default; }
+  /* (but not over Settings' Lab computer, which has its own: the eye over its desk. Jamie, playtest 47) */
+  & *:not(button):not([data-lab-terminal]):not([data-lab-terminal] *) { cursor: default; }
   pointer-events: auto;
 `;
 /*
@@ -140,7 +141,7 @@ const MatrixRain = () => {
       }
     };
     const launchBand = (drops, from, to, top) => {
-      playSfx("boot-tick", { gain: 0.45, minGapMs: 40 }); // (the boot patter: a data tick as each cascade starts. Jamie, 2026-11-26)
+      // (no tick as each cascade starts any more: Jamie, playtest 47)
       const speed = RAIN.speed[0] + Math.random() * (RAIN.speed[1] - RAIN.speed[0]);
       for (let k = from; k < to; k++) {
         drops[k] = { y: top - Math.random() * cell * 4, speed: speed * (1 + (Math.random() - 0.5) * RAIN.jitter * 2), band: from, bandEnd: to, frame: getRandomFrame(), flashAt: 0 };
@@ -242,6 +243,12 @@ const Logo = styled.img`
   ${props => props.$isSmall && css`
     width: 72%; /* (a bit bigger and lower, filling the space over the buttons: Jamie, playtest 38; was 60%, 30%) */
     top: 32%;
+  `}
+  /* with Continue too (four buttons: the column's taller), smaller and higher, to fit the space over them with a gap
+     (Jamie, playtest 47: they cut off the logo's bottom) */
+  ${props => props.$isSmall && props.$hasContinue && css`
+    width: 50%;
+    top: 23.5%;
   `}
 `;
 const Bar = styled.div`
@@ -461,7 +468,7 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false })
       {/* (the logo and the buttons in the screen's design box: today's size on a wider screen, the rain round them. Layout
           phase 2) */}
       <DesignBox>
-      <Logo src="/Logo.gif" alt="" $isSmall={phase == "mode"} /> {/* (the splash's, moved here) */}
+      <Logo src="/Logo.gif" alt="" $isSmall={phase == "mode"} $hasContinue={!!getSavedCampaign()} /> {/* (the splash's, moved here) */}
       {phase == "loading" ? (
         <>
           <Bar><div style={{ width: `${Math.round(progress * 100)}%` }} /></Bar>

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { showNames, showShortName } from "Game/DataClasses/characterNames";
+import { showNames } from "Game/DataClasses/characterNames";
 import styled, { css, keyframes } from "styled-components";
 import DIALOGUE from "Game/DataClasses/Dialogue/dialogueFile";
 import { playSfx } from "Utils/sfx";
@@ -280,15 +280,17 @@ const AgentGlitches = ({ isOn }) => {
 */
 const AGENT_NAME = "Agent";
 // (toward the right of its top edge, as in Jamie's picture: playtest 46; it was a little left of the middle)
+// (Jamie, playtest 47: his full name, "Agent Smith", and bigger, as the mock-up: a little under the words' size, to fit)
 const NameLabel = styled.div`
   position: absolute;
-  right: 10%;
+  right: 7%;
   top: 0;
   translate: 0 -55%;
   z-index: 1;
-  padding: 0.22cqw 0.5cqw;
-  font-size: 0.62cqw;
-  letter-spacing: 0.1cqw;
+  padding: 0.38cqw 0.75cqw 0.32cqw;
+  font-size: 0.9cqw;
+  letter-spacing: 0.08cqw;
+  white-space: nowrap;
   line-height: 1.2;
   text-transform: uppercase;
   color: ${GREEN};
@@ -343,7 +345,7 @@ const AgentBalloon = styled.div`
   right: 9%;
   bottom: 9%;
   min-height: 2.6cqw;
-  padding: 1.55cqw 1.2cqw 1cqw; /* (more room above the words, for his name's label: Jamie, 2026-12-01; was 1cqw) */
+  padding: 1.9cqw 1.2cqw 1cqw; /* (more room above the words, for his name's label: Jamie, 2026-12-01 and playtest 47) */
   font-family: gameboy;
   /* (a little smaller: each of the two lines on one line: Jamie, playtest 29). Smaller still where the screen is narrower
      (a phone's avatar select, behind the tanks: the words ran out of it. Jamie, 2026-12-01): --fit, from AgentCall */
@@ -452,7 +454,7 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showShortName(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...words.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showNames(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...words.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>

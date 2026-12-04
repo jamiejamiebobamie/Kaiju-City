@@ -52,7 +52,12 @@ export const FLOCK = {
     brighter as it works, guttering as it struggles. The jets are only for going sideways: bursts of steam, soft and
     spreading, from the end it's moving away from.
   */
-  aura: { height: 20, glow: [90, 175, 255], core: [215, 242, 255], arcs: [3, 6], arcLength: [14, 36], arcEveryMs: 70, flicker: 0.25 },
+  /*
+    (Jamie, playtest 47: the anti-grav glow and its arcs taken out: the likely cause of a big slowdown.) Lift is steam
+    now too: soft puffs from two vents under the hull, falling and spreading, fewer as it struggles, none while it
+    sputters. 'perSecond' for each HUD.
+  */
+  lift: { perSecond: 16, speed: [70, 130], lifeMs: [300, 480], size: [6, 10], vents: [0.18, 0.62] },
   steam: { from: 35, perSecond: 90, speed: [140, 260], lifeMs: [320, 560], size: [8, 14], growth: 2.6, color: [226, 232, 238], edge: [150, 160, 172] },
   jets: {
     idlePerSecond: 26,
@@ -214,15 +219,12 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
     let frameId;
     let last = performance.now();
     const back = []; // jets, steam
-    let auras = []; // this frame's anti-grav fields, one a HUD (playtest 46)
-    const arcs = new Map(); // each HUD's arcs as they are, redrawn every 'aura.arcEveryMs
     const front = []; // smoke, sparks
     const run = () => {
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const list = entriesRef.current;
-      auras = [];
 
       // the slots: the player's at the top (or room kept for it), the rest down the column, right-aligned; a crowd's
       // compact ones two to a row, staggered
@@ -533,11 +535,22 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
         }
         if (entry.isDying) return; // (no jets: its power's gone)
 
-        // its lift: the anti-grav field under its hull (drawn below), out while it sputters, weaker as it struggles
+        // its lift: steam from the vents under its hull (playtest 47), none while it sputters, fewer as it struggles
         const struggle = Math.max(0, ((body.damage || 0) - FLOCK.struggle.from) / (1 - FLOCK.struggle.from));
-        const isSputtering = now < body.sputterUntil;
-        auras.push({ key: entry.key, x0: body.x + slot.width * 0.06, x1: body.x + slot.width * 0.74, y: body.y + slot.height * 0.94, power: isSputtering ? 0.12 : (0.75 + 0.35 * Math.min(1, body.energy)) * (1 - 0.45 * struggle) });
-        if (isSputtering) return;
+        if (now < body.sputterUntil) return;
+        const { lift } = FLOCK;
+        let puffs = lift.perSecond * (0.75 + 0.35 * Math.min(1, body.energy)) * (1 - 0.5 * struggle) * dt;
+        while (puffs > 0) {
+          if (puffs < 1 && Math.random() > puffs) break;
+          puffs -= 1;
+          const aim = Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+          const puffSpeed = between(lift.speed);
+          back.push({
+            kind: "steam", x: body.x + slot.width * lift.vents[Math.floor(Math.random() * lift.vents.length)] + (Math.random() - 0.5) * 6, y: body.y + slot.height * 0.92,
+            vx: Math.cos(aim) * puffSpeed + body.vx * 0.3, vy: Math.sin(aim) * puffSpeed,
+            life: between(lift.lifeMs), age: 0, size: between(lift.size)
+          });
+        }
         // and the steam, for going sideways: from the end it's moving away from, out behind it
         const { steam } = FLOCK;
         if (Math.abs(body.vx) < steam.from) return;
@@ -575,66 +588,6 @@ export const HudFlock = ({ order, isShowing, scale = 1, isPaused, deadKeys = [],
         }
         drawWires(ctx, list, slots, sockets, now, dt, cqw);
         ctx.restore();
-        // the anti-grav fields: a blue glow under each hull, its edge lit, arcs crackling down from it (playtest 46)
-        const { aura } = FLOCK;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        auras.forEach(({ key, x0, x1, y, power }) => {
-          const flicker = power * (1 - aura.flicker * Math.random());
-          const mid = (x0 + x1) / 2 + MARGIN;
-          const half = (x1 - x0) / 2;
-          const top = y + MARGIN;
-          // the glow: a flattened oval, brightest at the hull
-          ctx.save();
-          ctx.translate(mid, top + aura.height * 0.45);
-          ctx.scale(1, (aura.height * 1.4) / half);
-          const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, half);
-          glow.addColorStop(0, `rgba(${aura.core.join(", ")}, ${0.75 * flicker})`);
-          glow.addColorStop(0.4, `rgba(${aura.glow.join(", ")}, ${0.5 * flicker})`);
-          glow.addColorStop(1, `rgba(${aura.glow.join(", ")}, 0)`);
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(0, 0, half, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          // the hull's rim, lit along its underside
-          const rim = ctx.createLinearGradient(x0 + MARGIN, 0, x1 + MARGIN, 0);
-          rim.addColorStop(0, `rgba(${aura.core.join(", ")}, 0)`);
-          rim.addColorStop(0.5, `rgba(${aura.core.join(", ")}, ${0.8 * flicker})`);
-          rim.addColorStop(1, `rgba(${aura.core.join(", ")}, 0)`);
-          ctx.fillStyle = rim;
-          ctx.fillRect(x0 + MARGIN, top - 1, x1 - x0, 2.5);
-          // the arcs: jagged, short-lived, new every 'arcEveryMs', fewer as it weakens
-          let held = arcs.get(key);
-          if (!held || now - held.at > aura.arcEveryMs) {
-            const count = Math.round(between(aura.arcs) * Math.min(1, power + 0.2));
-            const paths = [...Array(count).keys()].map(() => {
-              const length = between(aura.arcLength) * power;
-              let x = between([0.08, 0.92]) * (x1 - x0);
-              const points = [[x, 0]];
-              for (let k = 1; k <= 5; k++) {
-                x += (Math.random() - 0.5) * 9;
-                points.push([x, (length * k) / 5]);
-              }
-              return points;
-            });
-            held = { at: now, paths };
-            arcs.set(key, held);
-          }
-          ctx.lineWidth = 1.8;
-          ctx.lineJoin = "bevel";
-          ctx.shadowBlur = 7;
-          ctx.shadowColor = `rgb(${aura.glow.join(", ")})`;
-          ctx.strokeStyle = `rgba(${aura.core.join(", ")}, ${0.9 * flicker})`;
-          held.paths.forEach(points => {
-            ctx.beginPath();
-            points.forEach(([px, py], k) => (k ? ctx.lineTo : ctx.moveTo).call(ctx, x0 + MARGIN + px, top + py));
-            ctx.stroke();
-          });
-          ctx.shadowBlur = 0;
-        });
-        ctx.restore();
-        [...arcs.keys()].forEach(key => { if (!auras.some(field => field.key == key)) arcs.delete(key); });
         for (let k = back.length - 1; k >= 0; k--) {
           const p = back[k];
           p.age += dt * 1000;

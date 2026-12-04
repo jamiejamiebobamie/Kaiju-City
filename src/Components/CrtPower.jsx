@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
-import { playSfx } from "Utils/sfx";
 
 /*
   A monitor's power (Jamie, 2026-11-14: "sell" the Kaiju-Vision monitor). Before it is first switched on the screen
@@ -111,8 +110,7 @@ export const useCrtPower = isOn => {
   useLayoutEffect(() => {
     if (last.current === isOn) return;
     last.current = isOn;
-    // (Jamie, 2026-11-26; the power-on's sound taken out everywhere: Jamie, playtest 46. Switching off keeps its sound.)
-    if (!isOn) playSfx("crt-off", { minGapMs: 300 });
+    // (no sound either way: the power-on's taken out in playtest 46, the switch-off's in playtest 47, everywhere. Jamie)
     if (isOn) {
       setState("turningOn");
       const timeout = setTimeout(() => setState("on"), CRT.onMs);

@@ -17,7 +17,9 @@ const VERDICTS = [
   { id: "cut", label: "Cut", color: "#d24a4a" }
 ];
 // (80s synthwave first, the default now: Jamie, 2026-11-28)
-const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label: "8-bit" }, { id: "synth", label: "Not 8-bit" }, { id: "noir", label: "Noir (film score)" }];
+const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label: "8-bit" }, { id: "synth", label: "Not 8-bit" }, { id: "noir", label: "Noir (film score)" }, { id: "cyber", label: "Cyber (with energy)" }];
+// (cyber only for a theme with its own take: the title's. Jamie, playtest 47)
+const getThemeStyles = theme => STYLES.filter(({ id }) => id != "cyber" || theme.cyber);
 const getStyleLabel = id => (STYLES.find(style => style.id == id) || STYLES[0]).label.toLowerCase();
 
 const Page = styled.div`
@@ -179,7 +181,7 @@ export const MusicReview = () => {
                 <div>
                   <Name>{theme.name}</Name>
                   <Buttons>
-                    {STYLES.map(({ id: styleId, label }) => (
+                    {getThemeStyles(theme).map(({ id: styleId, label }) => (
                       <Button key={styleId} $isOn={isPlaying(id, styleId) && !playing.isLight && !playing.isTense} onClick={() => play(id, styleId)}>▶ {label}</Button>
                     ))}
                   </Buttons>
@@ -199,7 +201,7 @@ export const MusicReview = () => {
                 <Judge>
                   <Buttons>
                     <Muted style={{ alignSelf: "center" }}>Use:</Muted>
-                    {STYLES.map(({ id: styleId, label }) => (
+                    {getThemeStyles(theme).map(({ id: styleId, label }) => (
                       <Button key={styleId} $isOn={style == styleId} onClick={() => update(id, { style: styleId })}>{label}</Button>
                     ))}
                   </Buttons>

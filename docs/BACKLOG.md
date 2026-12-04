@@ -41,83 +41,49 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Everything built and waiting on your look. An item on both desktop and mobile is under **Desktop**; **Mobile** has what's touch-only, or what looks different on touch. Within each, the screens run in the order a playthrough reaches them. An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `46.21` is playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2 (MEDIUM 1), `Saves` the saves (LOW 1), `Mus 1` the proposed music themes (LOW 2), `Snd` the sound system's checks (LOW 2).
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2 (MEDIUM 1), `Saves` the saves (LOW 1), `Mus 1` the proposed music themes (LOW 2), `Snd` the sound system's checks (LOW 2).
 
 ### Desktop
 
 #### 1. Landing
-- [ ] The Peninsula opens as an **iris** from the logo: a squashed, ragged asterisk with a soft edge, no fade. (46.21)
-- [ ] The **title theme in a new genre, Noir** (dark film score): "bum bum bummm", pause, "bum bum bummm", a recorded Kaiju roar, then a lament. The other styles are untouched; at /music it shows as the title's style, and can be switched back. (46.15)
-- [ ] **Title theme** on the landing, after your first click or key (Start screen theme, #17). (Mus 17)
-  > Jamie (2026-11-26): the landing plays the title too.
-- [ ] Back on the landing (after Quit), the walking Kaiju no longer shows at full size over the zoomed-in city. It waits till the skyline has zoomed back out, then starts its walk, fading in at the left. (41)
-- [ ] **Landing zoom**: ends about 1.5 s sooner in the apartment. (45.4)
-- [ ] **Landing zoom, the far-left strip**: no duplicate pictures of the apartment, out of line, down the left side of the room's slow zoom in. The room's push showed the pictures before it (the window's) down the left edge, where the room doesn't reach on a wide window; now they're hidden once the room has taken over, and its edges fade to dark, as the game page's room does. (MEDIUM 4, Misc2)
-- [ ] **Landing zoom, the slowdown** from the cityscape to the apartment's outside shot. Not dropped frames (measured headless: steady): the zoom's own pace dipped. The city's push sped up, then slowed into the window shot, whose pace was slower. The window shot is now quicker (1.2 s to 0.7 s), so the city only ever speeds up into it, and the room's push starts at the window's pace. If it still seems to slow on your machine, tell me and I'll measure it there. (MEDIUM 4, Misc2)
-- [ ] **Landing zoom, anything else**: look the whole zoom over for any other issues (you asked to be reminded). (MEDIUM 4, Misc2)
-- [ ] **The coffee's steam** in the landing's zoom fades out over the top third of its box as it rises, rather than being cut off at the box's edge. (Misc7)
+- [ ] **No flash**: the Peninsula never shows whole before the iris opens: it's black from the first frame, and the iris is drawn in the same frame the scene shows. (47.1)
+- [ ] **The iris opens from the "I" in "Kaiju"**, not to its right. (47.2)
+- [ ] **The iris twinkles and has perspective**: each of its points pulls back and forth on its own beat as it opens; the arms are longest straight down, then straight up, and short at the sides, as if dragged out over the land and the sky. Tuning: `IRIS` in Components/LandingScene.jsx (`reach`, `twinkle`). (47.3)
+- [ ] **The title music, "Cyber"** (a new take beside Noir, and the game's default for the title now): 132 bpm in D major. Four bars of Akira-like metal bells, a kick and a Kaiju roar that starts raw and turns into a chopped, crushed electronic one; then the title's leap (D A D F#) as a bright lead over a rolling acid bass and a breakbeat, through a lift (Bb, C); the roar again, all electronic, at the lift. At /music, the title has "Cyber (with energy)" beside "Noir"; pick either under "Use". (47.4)
+- [ ] **After Quit**, the helicopters and the Kaiju in the water appear where they belong, with no slide in from off the screen. (The layer they're on replayed the zoom back each time one appeared; it stays now.) (47.7)
+- [ ] **Quit's zoom back** from the apartment: one steady pull, starting slow in the room and speeding up, no hold; the zoomed-in city goes by quickly at the end. 4.2 s in all (was about 7.7 s). Tuning: `ZOOM_BACK.ms` and `easePower` in Components/ZoomThrough.jsx. (47.8)
 
 #### 2. The room and the monitor (seen from the start screen on)
-- [ ] The **coffee steam** is back behind the side units. (46.23)
-- [ ] **The coffee's steam** fades out over the top third of its box as it rises, rather than being cut off at the box's edge. Tuning: `STEAM.topFade` in Components/RoomScene.jsx. (Misc7)
-- [ ] (Earlier) **The coffee's steam** rose in front of the side monitor and console, the mug where it is; 46.23 above has since put it back behind the side units. (Misc4)
-- [ ] **The room's look-about pulls back too.** With the mouse in an edge band (where it pans), the view also zooms out, slowly, building speed as the pan does (about 3 s all the way), as far as the apartment picture still covers the window; it eases back in as the mouse leaves the band. The further into the band, the further out. All the way out, the whole picture shows. Over the side content (Misc1) it doesn't zoom. The room's edges darken to black (about the outer 9% across, 8% down) before they fade out, and past them is pure black (was #0b0c0e); the things in front of the monitor fade out over the same edges. Tuning: `CAMERA_TUNING.zoomOut` in Utils/camera.js, `ROOM_EDGE_DARK` in Components/RoomScene.jsx. (Misc6)
-- [ ] **The room's camera pan over the side content.** Mousing over (or near) the side monitor and the console no longer pans the room on the avatar select, the power picker and the color vat. It goes back to its usual place there; the bands past them, at the window's edge, still pan. The dev panel is the same. (Misc1)
 - [ ] **The hologram beam** with the look-about: no shifting (measured in the scene's own pixels now). (42 B6)
-- [ ] **Casing:** warmer brown, with the lamp's green along its top and left edges and a dim purple on the right. Its lower sides step in under the grilles. The buttons' and ticker's tabs, the siren's ring and the lens's housing look like one piece with the border (no seams or separate shadows). (Mon)
-- [ ] No **green line** at the left speaker's step. (46.4)
-- [ ] The **purple along the bottom edge** is softer. (46.29)
-- [ ] **Siren:** a red glass cylinder (flat top, a sliver of its side at the upper left), not a ball. Monitor (dev) panel > "Show it on": the mirror inside turns, the beam sweeps inside and across the casing, and the glass flashes. (Mon)
-- [ ] The **siren** tapers: the top is narrower than the base. (46.5)
-- [ ] **Lens:** dark at rest; when the dialogue hologram is on, its green grid lights and glitches like the panel. (You said you have another effect in mind: this is the panel's glitch, to compare against.) (Mon)
 - [ ] **Screen content stays under the casing**: unlock cards under the siren, fades to black no longer cover the tabs, ticker or buttons, and the Lab computer no longer covers the inner edge. (46.6, 7, 9)
 
 #### 3. Start screen (PLAY, Continue / New Game, Settings)
-- [ ] **No power-on sound** anywhere (the power-off sound stays). (46.14)
-- [ ] **Monitor sounds**: CRT on/off, boot ticks as the matrix cascades. (Snd)
-- [ ] **The cascade: Kaiju, not 1s and 0s.** Flat neon Kaiju silhouettes (Stompy's sprite sheet, each frame trimmed to its figure), only the Kaiju walking toward you (down the screen): at each column's head its walk steps on in order; the one showing as the head moves on burns into that spot, purple, and fades there as a phantom. Larger (22 columns, was 33), two falling in each column at once and back sooner, a third slower, and the trails fade all the way to black. (Misc5)
-- [ ] **Title theme** on the monitor's start screen (#17; redone to be dramatic: slower (92), huge held chords, a heroic tune with wide leaps over a low brass line, timpani-like toms rolling into crashes). (Mus 17, Misc3)
-- [ ] **Sounds**: every button ticks on hover and clicks. (Snd)
-- [ ] **Volume**: the monitor's -/+ set the music, the sounds and the loops together, on the start screen, the avatar select, the picker and in every level (checked: 3 steps down took it from 10 to 7 of 16). (Snd)
-- [ ] **One volume** for everything (music, effects, the loops), kept on the device. (44 V2)
-- [ ] After PLAY: **Continue** (only with a campaign saved) and **New Game**, with Multiplayer and Settings. (Saves; in the dev build, untick **Fresh visit** in the dev panel first)
+- [ ] **No ticking** as the Kaiju cascades start. (47.5)
+- [ ] **No screen-off sound** on Quit, or anywhere else (the monitor's switch-off is silent now, as its switch-on is). (47.6)
+- [ ] **With Continue**: the logo smaller and higher, clear of the four buttons; with no saved campaign (three buttons), as it was. (47.14)
+- [ ] **Controls** is greyed out on the start screen, the avatar select and the picker; it comes on with the first fight (where the controls card will first show) and goes off again back at the start screen. (47.10)
+- [ ] **Continue** goes straight to the scene you're continuing (the power picker no longer flashes on the way). (47.15)
+- [ ] **Eye cursor on Settings' Lab computer**: the eye over its desk and the Lab monitor's casing, the normal pointer over its screen. (The start screen's "plain arrow everywhere" rule was overriding it.) (47.11)
 - [ ] **Continue:** back to the start of the section you were on, with your team, powers, recruits, terminations, fallen and temporary health. Checked: a New Game saved, a reload, Continue went straight back to Peninsula 1's radio call. (Saves)
-- [ ] **Quit on the start screen** goes back to the landing: the monitor switches off where it stands, with no more pull-back of the live monitor; the room's picture (its own monitor in it) takes over; its whole ~5 s push runs backwards, then the window and the city. (41)
-- [ ] Back in after that: the monitor boots to its start screen (it went straight to the avatar select). (41)
-- [ ] **Settings → Lab computer** looks like the walking Lab's: the window, sill, wall and mug, no clock or post-it. Settings keeps its short menu. (41)
-- [ ] **Night** behind the Lab computer from Settings, always. (41)
-- [ ] **Eye cursor** on the Lab computer: over the desk and the Lab monitor's casing; the normal pointer over its screen. (41)
-- [ ] The Lab computer no longer covers the monitor's inner edge. (46.9)
+- [ ] (Earlier) **Eye cursor** on the Lab computer: over the desk and the Lab monitor's casing; the normal pointer over its screen; 47.11 above fixes it from Settings. (41)
 - [ ] **Code cards** (after a code like KAIJU): as big as the game's own unlock card, never squeezed; as many per batch as fit the screen, batch after batch; a smaller indent on the right. (41)
 - [ ] **Entering a progress code:** Settings > UNLOCK.EXE (dashes allowed): "PROGRESS RESTORED. CHOOSE CONTINUE.", with cards for what it opened. Continue then goes through the avatar select and the picker (a code has no team or powers in it), then into its section. (Saves)
 - [ ] **Reset:** Settings > RESET.EXE asks first (Y or N), then erases it all. (Saves)
 
 #### 4. Avatar select
-- [ ] No music while the lights and the tanks come up; the Sleazy Agent's theme starts as he shows on the side monitor, and plays on through the picker and the vat. (The calm "menu" theme, #18, isn't used now.) Should the picker and the vat have their own music, or keep his? (Misc3, Mus 18)
-- [ ] **Sounds**: the room's tubes clunking on, LCD beeps as the side monitor's words change, the bios' typewriter. (Snd)
-- [ ] The side monitor further right (flush with the frame's edge) and a little lower; the console bigger, its right edge lined up; the wires still plug in. The Agent's balloon has an "AGENT" label in its green. (Mon)
-- [ ] The Agent's **name label** sits at the balloon's top right. (46.22)
-- [ ] **Bios (hover Guy, Girl):** portrait, name, Subject 0X; Status: Active; bio; Cyborg. Even gaps, no hole under a short bio. (Mon)
-- [ ] Mousing over the side monitor and console doesn't pan the room here. (Misc1)
-- [ ] **Focus:** switching to the picker (or back) lets go of the focus: nothing blinks on arrival, unless Play is ready. Back to the avatars and forward again with 3 picked: Play focused and blinking. (41)
-- [ ] **Avatar select to the picker**: the labels' flash 0.9 s (was 1.5), the slide 0.6 s (was 1.1), so the picker comes up by 1.5 s. (Mob 2)
+- [ ] **The Agent's label**: "AGENT SMITH" (his full name), bigger, at the balloon's top right as your mock-up, a little smaller than his words so both words fit. (47.9)
 
 #### 5. Power picker (the first, after the avatar select)
-- [ ] The side monitor shows the Agent saying "Pick three abilities." (written out, as on the other screens), then "You're ready to go." only at 3/3 (back to "Pick three abilities." if you drop one); each change erases the line letter by letter and types the new one in; hovering a power shows its details there. No Stompy and no class preview: those are the walking Lab's picker's. His "SMITH" label shows on his balloon. (46 F)
-- [ ] Play/Back bigger, matching the console. (Mon)
-- [ ] The **0/3 counter** is where your picture put it. (46.24)
-- [ ] "3/3" closer to the left edge. (41)
-- [ ] **Power order**: 1 the main attack, 2 the next (attack, defense or utility), 3 the rest; attack, then defense, then utility, in the order picked, so the buttons stay put between loadouts (all platforms; the fight's HUDs too). (45.16)
-- [ ] **Sounds**: the lock-in clunk on each power; the third adds the combo ding and the class sting; Play! and the side units' whoosh as they fly off. (Snd)
-- [ ] Mousing over the side monitor and console doesn't pan the room here. (Misc1)
-- [ ] **Focus:** arriving lets go of the focus (nothing blinks unless Play is ready). Picking the third power focuses Play (Back let go). Arrowing to Back: only Back blinks; Play stays lit, still. The words' blink and the rings' pulse run on one clock, in sync. (41)
+- [ ] **The Agent's label**: "AGENT SMITH", bigger, as on the avatar select. (47.9)
 
 #### 6. Peninsula 1: the radio call
+- [ ] **No sonar and no fire siren** in radio calls. (The fights keep their siren.) (47.12)
+- [ ] **The new alert** with the red light: newlocknew's glassy alert, punched up: two beeps a loop, the second an octave higher with a glint over it, a fuller low under the first, a little drive; each beep's loudest on the siren light's flash (it starts with the light, 1.1 s a turn). At /sounds as "Radio alarm". Credited in the README and the credits. (47.13)
 - [ ] **Radar options swapped**: the question first (1 / Enter), "skip, straight to the mission" second (2). Recruit / Terminate stay as they are. (45.3)
-- [ ] **Radar calls**: the sonar pinging throughout; with no alarm, a fast dance version of the map's tune. (46.41)
-- [ ] **The radar's red light:** the siren wails with it, and the Kaiju fight's music fades in (3 s) and carries on into the fight. Before the red light, no music. (42 B3)
+- [ ] **Radar calls**: with no alarm, a fast dance version of the map's tune. (The sonar's gone: 47.12.) (46.41)
+- [ ] **The radar's red light:** the alert sounds with it (47.13; was the siren), and the Kaiju fight's music fades in (3 s) and carries on into the fight. Before the red light, no music. (42 B3)
 - [ ] **Siren in play:** on during the Agent's radio call with Kaiju coming (whenever the border flashes red). (Mon)
-- [ ] **Siren** sound: mugwood's, looped, birdsong filtered out. (46.33)
+- [ ] **Siren** sound: mugwood's, looped, birdsong filtered out: the fights only now (47.12). (46.33)
 - [ ] **Radio static** under radio calls. (Snd)
 - [ ] **The East Bay's hex coastline** follows your yellow pen: down the right edge from the right bridge, bowing out, curving back in at the bottom. The land to its right goes on off the screen. Fine-tune it in the level editor (Edit tiles, radar) if needed. (41)
 - [ ] **The dialogue panel's opening**: it waits for the monitor to slide aside, then the beam and the panel sputter on together, flickering a few times until both are fully on (0.9 s, about 1.6 s with the slide), then the words. Tuning: `PROJECTOR_OPEN` and the `sputter` steps in DialogueLogPanel.jsx. (42 M6)
@@ -127,7 +93,7 @@ The tag at the end of each item says where it came from: `46.21` is playtest 46'
 - [ ] **Kaiju fight** music (#9), **redone**: your first take's tune at Punk Guy's tempo (152) with his drums and bass, a stomp in the fills. Its verdict is cleared for you to listen again. (Mus 9, Snd)
 - [ ] **The siren is a fire engine's**, not a police car's: a mechanical wail, two tones a minor third apart, winding slowly up and down; its own loop, in the Kaiju fights only. Tuning: `siren` in Utils/ambience.js. (42 B2)
 - [ ] **Siren in play:** on in the Peninsula fights (whenever the border flashes red). (Mon)
-- [ ] **HUDs** lift on a blue **anti-grav glow with electric arcs** under their hulls; **steam** bursts only when they move sideways. (46.36)
+- [ ] **HUDs, no electricity**: the blue anti-grav glow and its arcs are gone (the likely slowdown). Lift is steam now: soft puffs falling from two vents under each hull, fewer as it struggles, none while it sputters; the sideways steam bursts stay. Is the stutter gone? Tuning: `FLOCK.lift` in UI/Hud/HudFlock.jsx. (47.16)
 - [ ] **HUD drones**: jets in and out, a jostle when hit, the malfunction once low, the fall and fireball when one dies. (Snd)
 - [ ] The HUDs further right, near the frame's edge; the dialogue panel 1cqw right and a little lower. (Mon)
 - [ ] **HUD lighting:** a thin green edge (upper left) and purple (lower right). Keep it or drop it? Add `?hudLight=0` to the address to see it without. (Mon)
@@ -459,6 +425,25 @@ The tag at the end of each item says where it came from: `46.21` is playtest 46'
 ---
 
 ## Backlog
+
+### Playtest 47 (2026-12-03, desktop Chrome): all built, please check (Review checklist, tagged `47`)
+> Claude: two notes. (13) The alert's license is CC BY-NC 4.0: non-commercial use only, with credit; fine for a free portfolio game, but it would have to go if the game were ever sold. (12) "The fire siren doesn't work": I took it out of the radio calls only; the Peninsula fights still have it. Say if it should go from the fights too.
+1. **Landing, no flash**: the full Peninsula shows for about half a second before the iris opens. No flicker of the scene before it.
+2. **Landing, the iris centered** over the "I" in "Kaiju" (it's a little right).
+3. **Landing, the iris animated, with perspective**: its inner points pull back and forth (twinkling); its points longer at the top and bottom, shorter at the sides, as if dragging back over the sky and the land (the "racing toward a far-off place" or magic-racing-over-the-land look).
+4. **Title music, a new version with energy**: the Noir one is loved, but brooding and sad; try a more energetic, upbeat take (references: Akira's motorcycle scene; Ghost in the Shell (1995)'s end credits, "One Minute Warning" by Passengers). Kaiju roar elements, the roar clearly electronic in parts.
+5. **Start screen**: remove the "ticking" drips sound.
+6. **The screen-off sound**: removed on Quit from the start screen, and everywhere else.
+7. **Landing after Quit, bug**: the helicopter and roaring Kaiju sprites start far off camera, then slide and resize into place. They should just be there.
+8. **The reverse zoom (Quit to the landing)**: no long hold in the apartment; one steady move with an ease-in, so the apartment shows a little longer and the zoomed-in city goes by quickly.
+9. **The Agent's name label** (avatar select and picker): the full "Agent Smith", bigger (your mock-up's size and place; smaller font to fit both words).
+10. **Controls button**: disabled on the start screen; enabled once it's first shown in the first Peninsula fight (the controls modal, a future feature); disabled again back at the start screen.
+11. **Eye cursor** on the Lab computer from Settings: not happening.
+12. **Radio calls**: remove the sonar; the fire siren doesn't work either.
+13. **Radio calls, a new alert**: `newlocknew`'s "UIAlert_Glassy Tonal Alert Signal 1" ([freesound 808524](https://freesound.org/people/newlocknew/sounds/808524/), credited), punched up (high pitch in parts), in sync with the siren light's turning on the monitor.
+14. **Start screen with Continue / New Game**: the logo sized and spaced to fit above the buttons (it's cut off by them).
+15. **Continue**: the power picker flashes for a moment on the way; show only the scene you're continuing to.
+16. **HUDs**: remove the electricity (the likely cause of a big slowdown); keep the steam, and add steam at the bottom to make up for it.
 
 ### HIGH
 1. Check the playtest 41 items and the ones still open from 39 + 40 (in the Review checklist, tagged `41` and `39/40`).

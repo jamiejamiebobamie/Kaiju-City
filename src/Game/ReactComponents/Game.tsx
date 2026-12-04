@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
+import { startSampleLoop } from "Utils/sampleSfx";
 import { CHARACTER_NAMES, setCharacterNames, showNames } from "Game/DataClasses/characterNames";
 import { GHOST_BOSS } from 'Game/DataClasses/GhostBoss';
 import { AQUARIUM_FLOOD } from 'Game/DataClasses/AquariumFlood';
@@ -1269,14 +1270,14 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   }, [isChoosingAvatar, isPlayingGame]);
   useEffect(() => { if (isPlayingGame) setIsSkippingPicker(false); }, [isPlayingGame]);
   const [radioLines, setRadioLines] = useState(undefined);
-  // (Jamie, playtest 42) the siren's wail with the radar's red light, until the call's done; and all through the call, the
-  // sonar's ping (Jamie, playtest 46). (Asked again and again: a loop's events, the pings, come as it's asked.)
+  /*
+    The radio call's alarm with the radar's red light, until the call's done (Jamie, playtest 47: newlocknew's glassy
+    alert, punched up, its beeps on the siren light's flashes; it starts with the light, so they keep time). The sonar
+    and the fire siren are gone from the call (they didn't work, Jamie); the fights keep their siren.
+  */
   useEffect(() => {
-    if (!radioLines) return;
-    const ask = () => setAmbience({ sonar: 0.8, siren: isRadioAlarm ? 0.6 : 0 }, "radar");
-    ask();
-    const timer = setInterval(ask, 150);
-    return () => { clearInterval(timer); setAmbience({}, "radar"); };
+    if (!radioLines || !isRadioAlarm) return;
+    return startSampleLoop("radio-alert", { gain: 0.7 });
   }, [isRadioAlarm, !!radioLines]);
   const [matchEnd, setMatchEnd] = useState(undefined); // the title over the board once a match is decided
   const [recruitChoice, setRecruitChoice] = useState(undefined);
@@ -1716,6 +1717,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       chooseTeam(saved.avatar, saved.teammate);
       settingsManager.setSortedPlayerChosenAbilityElementsString(saved.powers);
       setPickedAbilities(saved.powers);
+      // (straight on to its scene: the picker isn't shown on the way, as on a first play. Jamie, playtest 47)
+      setIsSkippingPicker(true);
       setIsChoosingAvatar(false);
       isContinuing.current = true;
     } else resumeCampaign.current = saved;
@@ -2443,6 +2446,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setTimeout(leaveLevel, RECRUIT_TIMING.confirmMs + RECRUIT_TIMING.cardMs);
   };
 
+  /*
+    Controls (Jamie, playtest 47): off on the start screen and on until the first fight, where the controls will first be
+    shown (the controls card, coming); on from then, till the start screen again.
+  */
+  const [isControlsReady, setIsControlsReady] = useState(false);
+  useEffect(() => { if (isPlayingGame) setIsControlsReady(true); }, [isPlayingGame]);
+  useEffect(() => { if (!isBooted) setIsControlsReady(false); }, [isBooted]);
   // the game holds still while the controls are up
   const openControls = () => {
     if (isShowingControls) return;
@@ -2558,7 +2568,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     <>
       <ButtonTab>
         <BezelButton title="Pause" onClick={handleClickPause} disabled={isPauseOff}>Pause</BezelButton>
-        <BezelButton title="How to play" onClick={openControls}>Controls</BezelButton>
+        <BezelButton title="How to play" onClick={openControls} disabled={!isControlsReady}>Controls</BezelButton>
         <BezelButton title="Goodbye!" onClick={quitGame}>Quit</BezelButton>
       </ButtonTab>
       {ticker && <TickerTab>{ticker}</TickerTab>}

@@ -439,61 +439,125 @@ const fadeIn = keyframes`
 /*
   The landing's intro (Jamie, playtest 46): the scene doesn't fade in whole; it opens as an iris does at the start or end
   of an old film, from the Kaiju City logo outward: inside, the Peninsula; outside, black; a soft edge between. Not a
-  clean circle: a vertically squashed, ill-defined, jagged asterisk (its arms uneven, its edge ragged), widening until the
-  whole scene is in. An SVG mask, redrawn as it grows; gone once it's open.
+  clean circle: an ill-defined, jagged asterisk (its arms uneven, its edge ragged), widening until the whole scene is in.
+  Playtest 47 (Jamie):
+  - no flash of the whole scene first: it's a black canvas over the scene with the asterisk cut out of it, there (black)
+    from the start and drawn in the same frame the scene shows, not a mask picture the browser decodes a moment later;
+  - opened from the "I" of "Kaiju" ('IRIS_SPOT', shares of the logo's picture), not the zoom's spot (to its right);
+  - perspective: as if racing toward somewhere far off, the arms dragged out over the sky and the land, longest straight
+    up and (more) straight down, short at the sides ('reach');
+  - twinkling: its points pull back and forth as it opens, each arm on its own beat ('twinkle').
+  The front stage (the helicopters, the Kaiju in the water) is cut to the same shape, hard-edged.
 */
 // ('ease': how slowly it starts, a power of the time gone; the arms run far past the screen before the dark between them
-// is gone, so a high one, for an even widening)
-const IRIS = { arms: 8, points: 120, squash: 0.55, armDepth: 0.55, jag: 0.16, blur: 14, wobble: 0.04, ease: 4 };
+// is gone, so a high one, for an even widening) ('reach': each arm's length by its direction: 'side' straight
+// left or right, 'up' and 'down' straight up and down)
+const IRIS = {
+  arms: 8, points: 144, squash: 0.85, armDepth: 0.6, jag: 0.12, blur: 14, wobble: 0.03, ease: 4,
+  reach: { side: 0.55, up: 1.15, down: 1.4 },
+  twinkle: { depth: 0.22, valley: 0.12, ms: 170 }
+};
+const IRIS_SPOT = { x: 0.495, y: 0.478 };
 const irisSeed = k => {
   const x = Math.sin(k * 91.17 + 7.3) * 43758.5453;
   return x - Math.floor(x);
 };
-const getIrisMask = (width, height, cx, cy, radius, nowMs) => {
-  const points = [...Array(IRIS.points).keys()].map(k => {
-    const angle = (k / IRIS.points) * Math.PI * 2;
-    // the arms: peaks round the shape, each its own length; the edge between them ragged
-    const arm = Math.pow(Math.abs(Math.cos((angle * IRIS.arms) / 2)), 3) * (0.7 + 0.6 * irisSeed(Math.round((angle * IRIS.arms) / (2 * Math.PI))));
-    const jag = (irisSeed(k) - 0.5) * 2 * IRIS.jag + Math.sin(nowMs / 140 + k) * IRIS.wobble;
-    const r = radius * (1 - IRIS.armDepth + IRIS.armDepth * arm) * (1 + jag);
-    return `${(cx + Math.cos(angle) * r).toFixed(1)},${(cy + Math.sin(angle) * r * IRIS.squash).toFixed(1)}`;
-  }).join(" ");
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${IRIS.blur}'/></filter><polygon points='${points}' fill='white' filter='url(#b)'/></svg>`;
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+// the asterisk's outline, [x, y] points
+const getIrisPoints = (cx, cy, radius, nowMs) => [...Array(IRIS.points).keys()].map(k => {
+  const angle = (k / IRIS.points) * Math.PI * 2;
+  const armIndex = Math.round((angle * IRIS.arms) / (2 * Math.PI));
+  // the arms: peaks round the shape, each its own length, pulsing on its own beat (the twinkle); the edge between them
+  // ragged, its valleys breathing too
+  const pulse = 1 + IRIS.twinkle.depth * Math.sin(nowMs / IRIS.twinkle.ms + irisSeed(armIndex + 31) * 6.28);
+  const arm = Math.pow(Math.abs(Math.cos((angle * IRIS.arms) / 2)), 3) * (0.7 + 0.6 * irisSeed(armIndex)) * pulse;
+  const valley = (1 - IRIS.armDepth) * (1 + IRIS.twinkle.valley * Math.sin(nowMs / (IRIS.twinkle.ms * 0.8) + k * 0.7));
+  // the perspective: up and down long (down longest), the sides short
+  const vertical = Math.sin(angle);
+  const reach = IRIS.reach.side + (vertical < 0 ? IRIS.reach.up - IRIS.reach.side : IRIS.reach.down - IRIS.reach.side) * Math.pow(Math.abs(vertical), 1.5);
+  const jag = (irisSeed(k) - 0.5) * 2 * IRIS.jag + Math.sin(nowMs / 140 + k) * IRIS.wobble;
+  const r = radius * (valley + IRIS.armDepth * arm * reach) * (1 + jag);
+  return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r * IRIS.squash];
+});
+// where it opens from: the "I" of "Kaiju" on the logo, in the stage's px
+const getIrisCenter = stage => {
+  const logo = document.querySelector("[data-landing-logo]");
+  if (!logo || !stage) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const box = logo.getBoundingClientRect();
+  const own = stage.getBoundingClientRect();
+  return { x: box.left - own.left + IRIS_SPOT.x * box.width, y: box.top - own.top + IRIS_SPOT.y * box.height };
 };
-// the iris's mask, while it opens over 'ms' from when 'isHidden' goes off; 'center': where it opens from, in the stage's px
-const useIris = (isHidden, ms, center) => {
-  const [mask, setMask] = useState(undefined);
-  const centerRef = useRef(center);
-  centerRef.current = center;
-  useEffect(() => {
-    if (isHidden || !ms) return;
+/*
+  The iris, while it opens over 'ms' from when 'isHidden' goes off (only if it began hidden): 'canvasRef', the black
+  canvas over the scene (drawn black from the start); returns whether it's still to show, and the front stage's cut.
+*/
+const useIris = (isHidden, ms, stageRef, canvasRef, frontRef) => {
+  const [state, setState] = useState(isHidden && ms ? "closed" : "open");
+  // (the front stage's cut, set on it straight: no re-render of the scene each frame)
+  const setFrontClip = clip => { if (frontRef.current) frontRef.current.style.clipPath = clip || ""; };
+  // black from the first frame
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (state != "closed" || !canvas) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setFrontClip("polygon(0 0, 0 0, 0 0)");
+  }, [state]);
+  useLayoutEffect(() => {
+    if (isHidden || state != "closed") return;
     const start = performance.now();
     let frameId;
-    const grow = () => {
+    const draw = () => {
+      const canvas = canvasRef.current;
       const now = performance.now();
       const share = Math.min(1, (now - start) / ms);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const at = centerRef.current || { x: width / 2, y: height / 2 };
-      // (slow from a pinhole, then opening fast; big enough at the end that even its shortest reach, squashed, is
-      // past every corner)
-      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * IRIS.squash * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
-      const radius = full * Math.pow(share, IRIS.ease);
-      if (share >= 1) {
-        setMask(undefined);
+      if (share >= 1 || !canvas) {
+        setState("open");
+        setFrontClip(undefined);
         return;
       }
-      setMask(getIrisMask(width, height, at.x, at.y, Math.max(radius, 1), now));
-      frameId = requestAnimationFrame(grow);
+      const width = (canvas.width = window.innerWidth);
+      const height = (canvas.height = window.innerHeight);
+      const at = getIrisCenter(stageRef.current);
+      // (slow from a pinhole, then opening fast; big enough at the end that even its shortest reach is past every corner)
+      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * (1 - IRIS.twinkle.valley) * IRIS.squash * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
+      const radius = Math.max(1, full * Math.pow(share, IRIS.ease));
+      const points = getIrisPoints(at.x, at.y, radius, now);
+      const ctx = canvas.getContext("2d");
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, width, height);
+      // the hole, soft-edged: the shape's blurred shadow cut out (the shape itself drawn off the canvas, its shadow
+      // thrown back onto it: a blur every browser draws)
+      ctx.globalCompositeOperation = "destination-out";
+      const off = width + 2 * radius + 100;
+      ctx.shadowColor = "black";
+      ctx.shadowBlur = IRIS.blur * 2;
+      ctx.shadowOffsetX = off;
+      ctx.beginPath();
+      points.forEach(([x, y], k) => (k ? ctx.lineTo(x - off, y) : ctx.moveTo(x - off, y)));
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.globalCompositeOperation = "source-over";
+      setFrontClip(`polygon(${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`);
+      frameId = requestAnimationFrame(draw);
     };
-    setMask(getIrisMask(window.innerWidth, window.innerHeight, 0, 0, 0, 0));
-    frameId = requestAnimationFrame(grow);
+    draw();
     return () => cancelAnimationFrame(frameId);
-  }, [isHidden, ms]);
-  if (!mask) return undefined;
-  return { WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" };
+  }, [isHidden, ms, state == "closed"]);
+  return state != "open";
 };
+const IrisCanvas = styled.canvas`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483000;
+  pointer-events: none;
+`;
 
 const Stage = styled.div`
   position: fixed;
@@ -540,10 +604,11 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
   // water fading out before the event ends; 'onKaijuDone': each has finished breathing fire)
   const stageRef = useRef(null);
   const [vanish, setVanish] = useState(undefined);
-  // (it opens as an iris, from the logo: no fade. Jamie, playtest 46)
-  // (the mask is in the stage's own box, as the vanishing point is: the stage fills the window)
-  const iris = useIris(isHidden, fadeMs, vanish ? { x: vanish.x, y: vanish.y } : undefined);
-  const hiddenStyle = { opacity: isHidden ? 0 : 1, ...(iris || {}) };
+  // (it opens as an iris, from the logo: no fade. Jamie, playtests 46 and 47)
+  const irisRef = useRef(null);
+  const frontRef = useRef(null);
+  const isIrisShown = useIris(isHidden, fadeMs, stageRef, irisRef, frontRef);
+  const hiddenStyle = { opacity: isHidden ? 0 : 1 };
   useLayoutEffect(() => {
     // placed from the logo's box (its wrapper's, scaled, and its offsets in it: they leave out the zoom's transforms)
     // and the stage's own (so a shift of the whole landing moves both alike)
@@ -601,9 +666,12 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
             {isBack ? content : <Fade>{content}</Fade>}
           </Anchor>
         )}
+        {isIrisShown && <IrisCanvas ref={irisRef} />}
       </Stage>
-      <Stage aria-hidden="true" style={{ zIndex: 12, ...hiddenStyle }}>
-        {vanish && front && <Anchor $zoom={zoom} style={{ left: vanish.x, top: vanish.y }}>{front}</Anchor>}
+      <Stage ref={frontRef} aria-hidden="true" style={{ zIndex: 12, ...hiddenStyle }}>
+        {/* (always there, empty between events: mounted with each event, it ran the zoom back from Quit again from its
+            start, so the helicopters and the Kaiju slid in from off the screen. Jamie, playtest 47) */}
+        {vanish && <Anchor $zoom={zoom} style={{ left: vanish.x, top: vanish.y }}>{front || null}</Anchor>}
       </Stage>
     </>
   );
