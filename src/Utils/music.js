@@ -541,6 +541,32 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
 
 // - - - a playing theme - - -
 
+// (the roar chops: a gentle crush; where a roar's sound gets going, found once per recording; a roar backwards)
+const ROAR_CRUSH = (() => {
+  const curve = new Float32Array(1024);
+  for (let k = 0; k < curve.length; k++) curve[k] = Math.round(((k / (curve.length - 1)) * 2 - 1) * 10) / 10;
+  return curve;
+})();
+const roarAttacks = new WeakMap();
+const getRoarAttack = buffer => {
+  if (roarAttacks.has(buffer)) return roarAttacks.get(buffer);
+  const data = buffer.getChannelData(0);
+  let peak = 0;
+  for (let k = 0; k < data.length; k += 16) peak = Math.max(peak, Math.abs(data[k]));
+  let at = 0;
+  for (let k = 0; k < data.length; k += 16) if (Math.abs(data[k]) > peak * 0.35) { at = k / buffer.sampleRate; break; }
+  roarAttacks.set(buffer, at);
+  return at;
+};
+const reversedRoars = new WeakMap();
+const getReversed = (ctx, buffer) => {
+  if (reversedRoars.has(buffer)) return reversedRoars.get(buffer);
+  const copy = ctx.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) copy.getChannelData(channel).set(Array.from(buffer.getChannelData(channel)).reverse());
+  reversedRoars.set(buffer, copy);
+  return copy;
+};
+
 const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
 
 /*
@@ -556,7 +582,7 @@ export const getThemeLayers = (id, style) => {
   const theme = getStyledTheme(THEMES[id], style);
   const { events } = compileTheme(theme, { style });
   const layers = [...new Set(events.flat().map(getEventLayer))];
-  return (theme.roarSteps || []).length ? [...layers, "roar"] : layers;
+  return [...layers, ...((theme.roarSteps || []).length ? ["roar"] : []), ...((theme.roarChops || []).length ? ["roarChops"] : [])];
 };
 const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
@@ -670,6 +696,7 @@ class ThemePlayer {
       if (loop && this.sections.length == 1 && (this.step < (loop[0] - 1) * 16 || this.step >= Math.min(loop[1] * 16, section.length))) this.step = Math.min((loop[0] - 1) * 16, section.length - 1);
       this.position = { bar: Math.floor(this.step / 16) + 1, bars: Math.ceil(section.length / 16), at };
       if ((theme.roarSteps || []).includes(this.step) && !MUSIC_MIXER.muted.has("roar")) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
+      (theme.roarChops || []).forEach(([step, kind]) => step == this.step && !MUSIC_MIXER.muted.has("roarChops") && this.playRoarChop(at, kind, stepSeconds));
       section.events[this.step].forEach(event => {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
@@ -766,6 +793,84 @@ class ThemePlayer {
     source.start(at);
     carrier.start(at);
     carrier.stop(at + seconds + 0.1);
+  }
+
+  /*
+    'roarChops' (cyber's title, Jamie, 2026-12-03: more roars, electronic, chopped up and playful): bits of a roar cut
+    out and played on the beat, crushed a little, into the echo. Kinds:
+      stutter  "ro-ro-ro-ROAR": the roar's start struck on three sixteenths, each higher, then a beat of it
+      yip      two short high bites (sped up, a bright band), a sixteenth apart, then one an octave up
+      reverse  the roar backwards, swelling into the next downbeat (it ends a bar after it starts)
+      tapeStop a beat of the roar slowing to a stop, as a tape does
+      gate     a bar of the roar gated to sixteenths in a skipping pattern, its pitch stepping down
+  */
+  playRoarChop(at, kind, stepSeconds = 0.12) {
+    preloadSamples();
+    const ids = ["kaiju-roar-3", "kaiju-roar-4", "kaiju-roar-6", "kaiju-roar-1"].filter(id => getSampleBuffer(id));
+    if (!ids.length || !this.ctx) return;
+    const ctx = this.ctx;
+    const buffer = getSampleBuffer(ids[Math.floor(Math.random() * ids.length)]);
+    const start = getRoarAttack(buffer);
+    const level = ctx.createGain();
+    // (each kind's level, measured against the music in offline renders, 2026-12-03: the yips' band loses the roar's
+    // low end, so they're lifted most)
+    const KIND_GAIN = { yip: 2.8, reverse: 2, stutter: 0.55, gate: 1.1, tapeStop: 0.9 };
+    level.gain.value = (0.8 * (KIND_GAIN[kind] || 1)) / (this.level || 1) * getSoundVolume(`music:${this.id}`);
+    const crush = ctx.createWaveShaper();
+    crush.curve = ROAR_CRUSH;
+    const tone = ctx.createBiquadFilter();
+    tone.type = kind == "yip" ? "bandpass" : "highpass";
+    tone.frequency.value = kind == "yip" ? 1800 : 90;
+    tone.Q.value = kind == "yip" ? 1.4 : 0.7;
+    crush.connect(tone).connect(level).connect(this.out);
+    if (this.outs.echo) level.connect(this.outs.echo);
+    if (this.outs.reverb) level.connect(this.outs.reverb);
+    // one bite: 'seconds' of the roar from 'offset' at 'rate', at 'when', with a quick fade in and out
+    const bite = (when, offset, seconds, rate = 1, { source: given, gain = 1 } = {}) => {
+      const source = given || ctx.createBufferSource();
+      if (!given) source.buffer = buffer;
+      if (typeof rate == "number") source.playbackRate.value = rate;
+      const shape = ctx.createGain();
+      shape.gain.setValueAtTime(0.0001, when);
+      shape.gain.linearRampToValueAtTime(gain, when + 0.008);
+      shape.gain.setValueAtTime(gain, when + Math.max(0.01, seconds - 0.02));
+      shape.gain.linearRampToValueAtTime(0.0001, when + seconds);
+      source.connect(shape).connect(crush);
+      source.start(when, Math.min(offset, buffer.duration - 0.05));
+      source.stop(when + seconds + 0.02);
+      return source;
+    };
+    const beat = stepSeconds * 4;
+    if (kind == "stutter") {
+      [0, 1, 2].forEach(k => bite(at + k * stepSeconds, start, stepSeconds * 0.8, 1 + k * 0.12, { gain: 0.8 }));
+      bite(at + 3 * stepSeconds, start, beat * 1.5, 1.3);
+    } else if (kind == "yip") {
+      bite(at, start + 0.05, stepSeconds * 0.7, 1.9);
+      bite(at + stepSeconds, start + 0.12, stepSeconds * 0.7, 2.1);
+      bite(at + 3 * stepSeconds, start + 0.05, stepSeconds * 1.6, 3.4);
+    } else if (kind == "reverse") {
+      const source = ctx.createBufferSource();
+      source.buffer = getReversed(ctx, buffer);
+      const seconds = Math.min(beat * 4, buffer.duration - 0.05);
+      // (the reversed roar's tail is its start: begin where a bar's worth before the attack's end lands on the downbeat)
+      const offset = Math.max(0, buffer.duration - start - seconds - 0.1);
+      const shape = ctx.createGain();
+      shape.gain.setValueAtTime(0.0001, at);
+      shape.gain.exponentialRampToValueAtTime(1.3, at + seconds);
+      shape.gain.linearRampToValueAtTime(0.0001, at + seconds + 0.02);
+      source.connect(shape).connect(crush);
+      source.start(at, offset);
+      source.stop(at + seconds + 0.04);
+    } else if (kind == "tapeStop") {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.setValueAtTime(1.1, at);
+      source.playbackRate.exponentialRampToValueAtTime(0.15, at + beat * 1.5);
+      bite(at, start, beat * 1.5, undefined, { source });
+    } else if (kind == "gate") {
+      const pattern = "x.xx.x.xx.x.xxx.";
+      [...pattern].forEach((hit, k) => hit == "x" && bite(at + k * stepSeconds, start + k * 0.06, stepSeconds * 0.75, 1.5 - (k / pattern.length) * 0.7, { gain: 0.85 }));
+    }
   }
 
   stop(fadeSeconds = 1.2, afterSeconds = 0) {

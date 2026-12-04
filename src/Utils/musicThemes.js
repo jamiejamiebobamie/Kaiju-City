@@ -295,7 +295,9 @@ export const THEMES = {
       isCounterAlways: false,
       bass: "roll16", harmony: "arp16", harmony2: "stabs", wavePad: false,
       drums: ["cyIntro", "cyIntro", "cyIntro", "cyBuild", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyBreak", "cyBreak2", "cyBreak", "cyBreakFill", "cyLift", "cyBreak2", "cyBreak", "cyCrashFill"],
-      roarSteps: [0, 192]
+      roarSteps: [0, 192],
+      // (Jamie, 2026-12-03: more roars, electronic, chopped up and playful: [step, kind], kinds in music.js playRoarChop)
+      roarChops: [[48, "yip"], [112, "stutter"], [160, "gate"], [176, "reverse"], [216, "yip"], [244, "tapeStop"]]
     }
   },
   menu: {

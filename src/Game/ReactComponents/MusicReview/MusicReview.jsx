@@ -31,7 +31,7 @@ const LAYER_NAMES = {
   "harmony:arp16": "Bells, fast run (16ths)", "harmony:arp8": "Arpeggio (8ths)", "harmony:stabs": "Stabs (short chords)",
   "harmony:pad": "Pad", "harmony:underPad": "Under-pad", "harmony:strings": "Strings", "harmony:chords": "Chords",
   "drums:kick": "Kick", "drums:snare": "Snare", "drums:hats": "Hi-hats", "drums:gamelan": "Gamelan hits (drum kit)",
-  "drums:crash": "Crash", "drums:toms": "Toms", roar: "Kaiju roar"
+  "drums:crash": "Crash", "drums:toms": "Toms", roar: "Kaiju roar", roarChops: "Roar chops (playful)"
 };
 const getLayerName = layer => LAYER_NAMES[layer] || layer;
 const LAYER_ORDER = Object.keys(LAYER_NAMES);
