@@ -172,7 +172,25 @@ export const THEMES = {
     chords: "Gm | Dm | Eb | Cm | Gm | D | Cm | D",
     bass: "long", harmony: "pad", drums: [],
     melody: "Bb4:4 D5:4 G5:6 F#5:2 | F5:4 D5:4 A4:8 | Bb4:4 Eb5:4 G5:4 F5:4 | Eb5:8 .:4 D5:4 | Bb4:4 D5:4 G5:4 Bb5:4 | A5:6 F#5:2 D5:8 | Eb5:4 G5:4 C6:4 Bb5:2 A5:2 | A5:4 C6:4 ~D6:8",
-    voices: { chip: { lead: "triangleLead", harmony: "pulse12" }, synth: { lead: "softLead" } }
+    voices: { chip: { lead: "triangleLead", harmony: "pulse12" }, synth: { lead: "softLead" } },
+    /*
+      cyber (Jamie, 2026-12-03: riffed from the new teammate take, "the same techniques/effects" as this slow one): the
+      teammate's new tune slowed to 64 and taken to D minor (the Kaiju fight's key), no drums; the electric piano and
+      the title's treated lead, Eno's pad, the sub bass held; the chords darkened (Bbmaj7 for Gmaj7, A7 for F#m7, Am7,
+      Gm7) and a Lydian E over Bb to close; the roar coming closer through it (the radio, doubled, slowed, then a
+      reversed swell into the loop): the teammate turning. No gamelan (its bells are D major's).
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: the new teammate tune slowed, in D minor, no drums; electric piano, treated lead, the roar closing in",
+      bpm: 64, swing: 0,
+      chords: "Dm7 | Bbmaj7 | Dm7 | A7 | Bbmaj7 | A7 | Fmaj7 | Am7 | Bbmaj7 | Asus4:8 A7:8 | Gm7 | Bbmaj7 | Dm7 | A7 | Bbmaj7 | Asus4",
+      melody: ".:16 | .:16 | A4:4 F5:6 E5:2 D5:4 | C#5:10 .:2 A4:2 Bb4:2 | D5:4 Bb5:6 A5:2 F5:4 | E5:12 .:4 | A4:4 F5:6 E5:2 D5:4 | C5:6 E5:2 A5:8 | Bb5:4 A5:4 F5:4 D5:4 | E5:8 C#5:6 .:2 | Bb4:4 D5:4 G5:6 F5:2 | F5:8 D5:4 Bb4:4 | D5:4 F5:4 Bb5:6 A5:2 | A5:6 G5:2 F5:4 E5:4 | F5:12 E5:2 D5:2 | E5:12 .:4",
+      leadOctave: -1,
+      bass: "long", bassOctave: -1, harmony: "comp", harmony2: "pad", wavePad: false, drums: [],
+      voices: { cyber: { lead: "cyTapeUp", comp: "cyKeys", pad: "wavePad", bass: "cySub" } },
+      roarChops: [[88, "radio"], [184, "doubled"], [228, "slowed"], [248, "reverse"]]
+    }
   },
 
   // - - - the battles (tense; training and sparring play them lighter) - - -
