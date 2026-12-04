@@ -127,11 +127,11 @@ export const DRUMS = {
   spFlood: { n: "f.......X...x.xx", b: "x.......x......." },
   spFloodFill: { n: "f.......X.x.xxfX", b: "x.......x...x..." },
   // (Saloon showdown 2, 2026-12-04) the dry snare with flams on the backbeat, a soft kick; the flood rowdier
-  hkCalm: { k: "x.......x.......", n: "....f.......X...", h: "x.x.x.x.x.x.x.x." },
-  hkCalm2: { k: "x.......x..x....", n: "....f.......X.x.", h: "x.x.x.x.x.x.x.x." },
-  hkFill: { k: "x.......x.......", n: "....f...x.xxfxXX", h: "x.x.x.x........." },
-  hkFlood: { k: "x.....x.x.....x.", n: "....f..x....X.xx", h: "xxxxxxxxxxxxxxxx" },
-  hkFloodCrash: { k: "x.....x.x.....x.", n: "....f..x....X.xx", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
+  hkCalm: { k: "x.......x.......", d: "....f.......X...", h: "x.x.x.x.x.x.x.x." },
+  hkCalm2: { k: "x.......x..x....", d: "....f.......X.x.", h: "x.x.x.x.x.x.x.x." },
+  hkFill: { k: "x.......x.......", d: "....f...x.xxfxXX", h: "x.x.x.x........." },
+  hkFlood: { k: "x.....x.x.....x.", d: "....f..x....X.xx", h: "xxxxxxxxxxxxxxxx" },
+  hkFloodCrash: { k: "x.....x.x.....x.", d: "....f..x....X.xx", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -648,7 +648,9 @@ Object.assign(THEMES, {
     128 bpm, not faster: a honky-tonk upright (the real piano's note, a third string out of tune), the left hand's
     oom-pah (the bass on one and three, the chord on two and four), the right hand in octaves from the lift, notes cut
     short, every note a little early or late and louder or softer ('loose': chords rolled, sloppy), grace notes on the
-    beats, the dry snare with flams; no pad; the flood: piano stabs, the rowdier kit, the lap steel.
+    beats, the dry snare with flams; no pad; the flood: piano stabs, the rowdier kit, the lap steel. Then (Jamie: the takes
+    "have a higher pitch… than the original"; measured: 6 dB more above 2 kHz than take 1) darkened: the octaves below
+    the tune, the piano's top rolled off, a darker snare ('d').
   */
   aquariumTake5: aquariumTake("5. Saloon showdown 2 (honky-tonk, loose, staccato)", "Take 1 made honky-tonk, looser and wilder, with the reference's staccato: a jangly out-of-tune upright, oom-pah left hand, octaves from the lift, rolled sloppy chords, grace notes, a dry snare with flams. 128 bpm, as take 1.", {
     flavor: "Cyber: the saloon showdown, honky-tonk: a jangly upright, oom-pah, octaves, loose and wild, staccato, a dry snare",
@@ -657,8 +659,8 @@ Object.assign(THEMES, {
     graceNotes: { harmonySteps: [] },
     chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
     melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
-    // (the right hand in octaves from the lift, bar 9: wilder)
-    counter2: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | F6:4 A6:4 D7:6 C7:2 | Bb6:4 G6:4 E6:8 | .:2 E6:2 G6:2 A6:2 C7:4 A6:4 | F6:12 .:4 | Bb6:4 A6:2 G6:2 F6:4 D6:4 | E6:6 G6:2 Bb6:8 | A6:6 G6:2 F6:4 E6:4 | C#6:4 E6:4 A5:8",
+    // (octaves from the lift, bar 9: wilder; below the tune, not above: the high ones sounded computer-made. Jamie)
+    counter2: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | F4:4 A4:4 D5:6 C5:2 | Bb4:4 G4:4 E4:8 | .:2 E4:2 G4:2 A4:2 C5:4 A4:4 | F4:12 .:4 | Bb4:4 A4:2 G4:2 F4:4 D4:4 | E4:6 G4:2 Bb4:8 | A4:6 G4:2 F4:4 E4:4 | C#4:4 E4:4 A3:8",
     counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
     isCounterAlways: false, leadOctave: 0, pulseLead: false,
     bass: "oompah", bassOctave: -1, harmony: "stride", harmony2: null, wavePad: false,

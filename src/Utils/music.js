@@ -210,7 +210,7 @@ const compileTheme = (theme, mods = {}) => {
     for (let bar = 0; bar < length / 16; bar++) {
       const pattern = DRUMS[list[bar % list.length]] || {};
       Object.entries(pattern).forEach(([drum, hits]) => {
-        if (mods.isLight && !["k", "h", "r", "n", "b"].includes(drum)) return;
+        if (mods.isLight && !["k", "h", "r", "n", "b", "d"].includes(drum)) return;
         [...hits].forEach((hit, step) => {
           if (hit == ".") return;
           if (mods.isLight && drum == "h" && step % 4 != 0) return;
@@ -353,8 +353,9 @@ const INSTRUMENTS = {
   cyPianoLow: { piano: true, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.09, filter: 3800, send: ["reverb"] },
   // (Saloon showdown 2, Jamie, 2026-12-04: "more honky tonky… more loose and wilder", staccato) a honky-tonk upright:
   // the real piano's note with a third string out of tune; its left hand softer and darker
-  cyHonky: { piano: true, honky: 13, gain: 0.67, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 5600, send: ["reverb"] },
-  cyHonkyLow: { piano: true, honky: 13, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 3600, send: ["reverb"] },
+  // (darkened: the takes after the first "have a higher pitch", Jamie, 2026-12-04; measured against take 1's piano)
+  cyHonky: { piano: true, honky: 13, gain: 0.67, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 2000, send: ["reverb"] },
+  cyHonkyLow: { piano: true, honky: 13, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 1800, send: ["reverb"] },
   // (the flood's piano stabs, under the duel)
   cyGrandStab: { wave: "triangle", gain: 0.035, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.025, filter: 1200 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
@@ -747,6 +748,13 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
     case "b":
       thud({ from: 110, to: 55, seconds: 0.25, gain: 0.45 });
       break;
+    // (Saloon showdown 2, Jamie, 2026-12-04: the takes "have a higher pitch" than the first) the dry snare, darker:
+    // lower, its wires quieter, more of the drum's body
+    case "d":
+      noise({ gain: 0.2, type: "bandpass", frequency: 1900, q: 0.8, seconds: 0.09 });
+      noise({ gain: 0.01, type: "highpass", frequency: 4000, seconds: 0.1 });
+      thud({ from: 200, to: 165, seconds: 0.06, gain: 0.24, wave: "triangle" });
+      break;
     case "c":
       noise({ gain: 0.06, type: "highpass", frequency: 4500, seconds: 1.6, send: true });
       break;
@@ -837,7 +845,7 @@ const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
   Read as the music plays, so a change is heard within a beat. Empty in the game.
 */
 export const MUSIC_MIXER = { muted: new Set(), loop: undefined, isTapeOff: false };
-const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms", n: "snare", b: "kick" };
+const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms", n: "snare", b: "kick", d: "snare" };
 export const getEventLayer = event => event.part == "drums" ? `drums:${DRUM_LAYERS[event.drum] || event.drum}` : event.part == "harmony" ? `harmony:${event.pattern || "chords"}` : event.part;
 // the layers a theme has (in a style), in the order they're listed, and whether it has a roar
 export const getThemeLayers = (id, style) => {
