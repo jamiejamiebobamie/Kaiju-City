@@ -59,7 +59,7 @@ const getFrequency = midi => 440 * Math.pow(2, (midi - 69) / 12);
 const CHORD_SHAPES = {
   "": [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], dim: [0, 3, 6], m7b5: [0, 3, 6, 10],
   sus4: [0, 5, 7], sus2: [0, 2, 7], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], add9: [0, 4, 7, 14], 5: [0, 7, 12],
-  // (jazz's ninths: the Aquarium battle's dueling pianos, 2026-12-04)
+  // (jazz's ninths: the Aquarium battle's dueling pianos, 2026-12-04; since gone from it)
   9: [0, 4, 7, 10, 14], m9: [0, 3, 7, 10, 14]
 };
 export const getChord = token => {
@@ -138,7 +138,14 @@ const HARMONY_PATTERNS = {
   // (the teammate's cyber take) an electric piano's comping: the chord held, pushed early into beat 3, a late touch
   comp: () => [[0, 6, "all", 0], [7, 5, "all", 0], [14, 2, "all", 0]],
   // (the Mermaid's cyber take, Jamie, 2026-12-04) a saloon piano's left hand: the chord on beats 2 and 4
-  stride: () => [[4, 3, "all", 0], [12, 3, "all", 0]]
+  stride: () => [[4, 3, "all", 0], [12, 3, "all", 0]],
+  /*
+    (the Aquarium battle, Jamie, 2026-12-04: a march "for a spider that is drunk", from Jamie's reference recording) the
+    left hand's crooked step, one bar: a low chord on the one, a chord a sixteenth late on two, one on three, then
+    nothing; 'march2' (the flood) presses on into the empty half
+  */
+  march: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0]],
+  march2: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0], [11, 1, [1, 2], 0], [13, 2, "all", -1]]
 };
 
 // synthwave's bass, from the theme's (when the theme has no synthwave bass of its own)
@@ -201,11 +208,11 @@ const compileTheme = (theme, mods = {}) => {
     for (let bar = 0; bar < length / 16; bar++) {
       const pattern = DRUMS[list[bar % list.length]] || {};
       Object.entries(pattern).forEach(([drum, hits]) => {
-        if (mods.isLight && !["k", "h", "r"].includes(drum)) return;
+        if (mods.isLight && !["k", "h", "r", "n", "b"].includes(drum)) return;
         [...hits].forEach((hit, step) => {
           if (hit == ".") return;
           if (mods.isLight && drum == "h" && step % 4 != 0) return;
-          add(bar * 16 + step, { part: "drums", drum, isAccent: hit == "X", layer });
+          add(bar * 16 + step, { part: "drums", drum, isAccent: hit == "X" || hit == "f", isFlam: hit == "f", layer }); // ('f': a flam, a soft grace hit just before)
         });
       });
     }
@@ -339,6 +346,9 @@ const INSTRUMENTS = {
   cyGrandL: { wave: "triangle", gain: 0.15, attack: 0.001, decay: 0.7, sustain: 0.2, release: 0.3, filter: 3000, filterEnv: { from: 6000, to: 1800, seconds: 0.3 }, detunePair: 5, partial: 2, tine: { ratio: 3, gain: 0.35, seconds: 0.05 }, layer: { wave: "sine", gain: 0.12, filter: 1400 }, pan: -0.6, send: ["reverb"] },
   cyGrandR: { wave: "triangle", gain: 0.18, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.3, filter: 3600, filterEnv: { from: 7000, to: 2200, seconds: 0.25 }, detunePair: 11, partial: 2, tine: { ratio: 4, gain: 0.4, seconds: 0.04 }, layer: { wave: "sine", gain: 0.12, filter: 1400 }, pan: 0.6, send: ["reverb"] },
   cyGrandComp: { wave: "triangle", gain: 0.07, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.05, filter: 1200 }, send: ["reverb"] },
+  // (the Aquarium battle's march, 2026-12-04: a real piano's note, getPianoBuffer; the tune and the left hand)
+  cyPiano: { piano: true, gain: 0.5, attack: 0.001, decay: 1, sustain: 1, release: 0.09, filter: 5200, send: ["reverb"] },
+  cyPianoLow: { piano: true, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.09, filter: 3800, send: ["reverb"] },
   // (the flood's piano stabs, under the duel)
   cyGrandStab: { wave: "triangle", gain: 0.035, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.025, filter: 1200 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
@@ -357,6 +367,53 @@ const VOICES = {
   rings at the note's pitch and darkens as it fades: a nylon guitar's pluck (the credits' Spanish guitar). Made once
   per note and sample rate.
 */
+/*
+  A piano's note (the Aquarium battle, Jamie, 2026-12-04: "still… too computer-y"): its overtones a little sharp of
+  whole multiples as a real string's are, the high ones dying first, a quick fall then a long tail (the double decay),
+  two strings a hair apart beating, and the hammer's knock. Made once per note and sample rate; the damper is the
+  note's own release.
+*/
+const pianoBuffers = new Map();
+const getPianoBuffer = (ctx, midi) => {
+  const key = `${ctx.sampleRate}:${midi}`;
+  if (pianoBuffers.has(key)) return pianoBuffers.get(key);
+  const rate = ctx.sampleRate;
+  const f0 = getFrequency(midi);
+  const seconds = 2.6;
+  const length = Math.floor(rate * seconds);
+  const buffer = ctx.createBuffer(1, length, rate);
+  const data = buffer.getChannelData(0);
+  const tail = 1.8 * Math.pow(220 / f0, 0.35); // (low notes ring longer)
+  for (let n = 1; n <= 14 && n * f0 < 8000; n++) {
+    const fn = n * f0 * Math.sqrt(1 + 0.0004 * n * n);
+    const amp = Math.pow(n, -1.15) * (n == 1 ? 1 : 0.9);
+    const tau = tail / (1 + 0.45 * (n - 1));
+    // (the low overtones on two strings, the second 0.9 cents sharp and softer: they beat slowly)
+    (n <= 3 ? [[0, 1], [0.9, 0.6]] : [[0, 1]]).forEach(([cents, weight]) => {
+      const w = (2 * Math.PI * fn * Math.pow(2, cents / 1200)) / rate;
+      const slow = Math.exp(-1 / (tau * rate));
+      const fast = Math.exp(-1 / (tau * 0.2 * rate));
+      let a = 0.35, b = 0.65;
+      for (let k = 0; k < length; k++) {
+        data[k] += amp * weight * (a + b) * Math.sin(w * k);
+        a *= slow;
+        b *= fast;
+      }
+    });
+  }
+  // the hammer's knock: a few milliseconds of darkened noise
+  let last = 0;
+  for (let k = 0; k < rate * 0.012; k++) {
+    last = last * 0.7 + (Math.random() * 2 - 1) * 0.3;
+    data[k] += last * 0.25 * (1 - k / (rate * 0.012));
+  }
+  let peak = 0;
+  for (let k = 0; k < length; k++) peak = Math.max(peak, Math.abs(data[k]));
+  for (let k = 0; k < length; k++) data[k] *= 0.5 / peak;
+  pianoBuffers.set(key, buffer);
+  return buffer;
+};
+
 const pluckBuffers = new Map();
 const getPluckBuffer = (ctx, midi) => {
   const key = `${ctx.sampleRate}:${midi}`;
@@ -430,10 +487,10 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   }
   out.connect(outs.dry);
   [].concat(spec.send || []).forEach(send => outs[send] && out.connect(outs[send]));
-  // (a plucked string: its sound made once per note, then played; nothing else of the instrument)
-  if (spec.pluck) {
+  // (a plucked string or a piano: its sound made once per note, then played; nothing else of the instrument)
+  if (spec.pluck || spec.piano) {
     const source = ctx.createBufferSource();
-    source.buffer = getPluckBuffer(ctx, midi);
+    source.buffer = spec.piano ? getPianoBuffer(ctx, midi) : getPluckBuffer(ctx, midi);
     source.connect(into);
     source.start(start);
     source.stop(stopAt);
@@ -674,6 +731,15 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
     case "t":
       thud({ from: 200, to: 75, seconds: 0.3, gain: 0.4 });
       break;
+    // (the Aquarium battle's march, 2026-12-04) a dry snare, its wires rattling; a soft, round bass drum
+    case "n":
+      noise({ gain: 0.2, type: "bandpass", frequency: 3200, q: 0.7, seconds: 0.09 });
+      noise({ gain: 0.05, type: "highpass", frequency: 5000, seconds: 0.14 });
+      thud({ from: 210, to: 175, seconds: 0.05, gain: 0.18, wave: "triangle" });
+      break;
+    case "b":
+      thud({ from: 110, to: 55, seconds: 0.25, gain: 0.45 });
+      break;
     case "c":
       noise({ gain: 0.06, type: "highpass", frequency: 4500, seconds: 1.6, send: true });
       break;
@@ -764,7 +830,7 @@ const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
   Read as the music plays, so a change is heard within a beat. Empty in the game.
 */
 export const MUSIC_MIXER = { muted: new Set(), loop: undefined, isTapeOff: false };
-const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms" };
+const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms", n: "snare", b: "kick" };
 export const getEventLayer = event => event.part == "drums" ? `drums:${DRUM_LAYERS[event.drum] || event.drum}` : event.part == "harmony" ? `harmony:${event.pattern || "chords"}` : event.part;
 // the layers a theme has (in a style), in the order they're listed, and whether it has a roar
 export const getThemeLayers = (id, style) => {
@@ -963,12 +1029,24 @@ class ThemePlayer {
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
         if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;
-        if (event.part == "drums") return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent || (theme.wobble && bump > 0.6));
+        if (event.part == "drums") {
+          if (event.isFlam) playDrum(ctx, this.outs, this.style, event.drum, at - 0.03, false);
+          return playDrum(ctx, this.outs, this.style, event.drum, at, event.isAccent || (theme.wobble && bump > 0.6));
+        }
         const harmonyStyle = event.pattern || (event.layer == "intense" ? theme.intense.harmony : theme.harmony);
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
         const glideFrom = event.isGlide ? this.lastMidi[event.part] : undefined;
         // ('staccato': the notes cut short, all but the counter-melody's: the Aquarium battle, Jamie, 2026-12-04)
         const cut = theme.staccato && event.part != "counter" ? theme.staccato : 1;
+        /*
+          'graceNotes' (the Aquarium battle's drunk march, from Jamie's reference): a finger slipping onto the key a half
+          step below, just before: the tune's notes on the beat; the left hand's chords on the steps given (a crushed
+          cluster)
+        */
+        const grace = theme.graceNotes;
+        if (grace && ((event.part == "lead" && this.step % 4 == 0) || (event.part == "harmony" && (grace.harmonySteps || []).includes(this.step % 16)))) {
+          playNote(ctx, this.outs, instrument, event.midi - 1, at - 0.04, 0.05, { gainScale: 0.5 * wobbleGain });
+        }
         playNote(ctx, this.outs, instrument, event.midi, at, event.steps * stepSeconds * (event.part == "lead" ? 0.95 : 0.9) * cut, { glideFrom, gainScale: (event.isChord ? 0.8 : 1) * wobbleGain });
         this.lastMidi[event.part] = event.midi;
       });
