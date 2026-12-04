@@ -99,6 +99,11 @@ export const DRUMS = {
   fbBeat: { k: "x.....x...x.x...", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx" },
   fbBeat2: { k: "x.....x...x.....", s: "....X.......X..x", h: "x.xxx.xxx.xxx.xx", o: "..............x." },
   fbFill: { k: "x.....x...x.....", s: "....X...x.xXxXXX", h: "x.xxx.xx........", t: "..........x.x..." },
+  // (the Mermaid's cyber take, Jamie, 2026-12-04) laid back and swung: a soft kick, rim clicks on 2 and 4, hats
+  mmSoft: { k: "x.........x.....", h: "x.x.x.x.x.x.x.x." },
+  mmBeat: { k: "x.........x.....", r: "....x.......x...", h: "x.x.x.x.x.x.x.x." },
+  mmLift: { k: "x.....x...x.....", r: "....x.......x...", h: "x.xxx.x.x.xxx.x.", o: "..............x." },
+  mmFill: { k: "x.........x.....", r: "....x.......x.xx", h: "x.x.x.x.x.x....." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
   raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
 };
@@ -144,6 +149,27 @@ export const THEMES = {
     bass: "rootFifth", harmony: "arp16", drums: [],
     melody: "G5:6 Bb5:2 G5:4 F5:4 | Eb5:8 G5:4 C6:4 | Bb5:6 Ab5:2 G5:4 Eb5:4 | F5:12 .:4 | G5:6 Bb5:2 Eb6:4 D6:4 | Bb5:8 .:4 G5:4 | Ab5:4 C6:4 Eb6:4 C6:4 | Bb5:12 .:4",
     voices: { chip: { lead: "pulse50" }, synth: { lead: "softLead" } }
+,
+    /*
+      cyber (Jamie, 2026-12-04: "Club Baroness" from Phantom Dust, "a piano inside a saloon": an old western saloon, but
+      dreamy and futuristic like Cowboy Bebop. Claude's read of Jamie's recording: about 96 bpm, swung, D minor or
+      Dorian, warm, little top, a lift at about 20 s): an original tune in its spirit, not its notes. A honky-tonk
+      upright piano on the tune and on 2 and 4, a walking upright bass, laid-back swung drums, Eno's pad; in the lift
+      (bar 9, 20 s in) the title's treated lead joins on long notes like a lap steel, the drums open up. D Dorian, the
+      world's D.
+    */
+    defaultStyle: "cyber",
+    cyber: {
+      flavor: "Cyber: a saloon's honky-tonk piano, a walking upright bass, swung, Eno's pad, a lap-steel lead in the lift",
+      bpm: 96, swing: 0.14,
+      chords: "Dm7 | G7 | Dm7 | G7 | Fmaj7 | Em7 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
+      melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 B4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 B4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 B4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+      counter: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | .:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+      isCounterAlways: true, leadOctave: 0, pulseLead: false,
+      bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+      voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
+      drums: ["mmSoft", "mmBeat", "mmBeat", "mmBeat", "mmBeat", "mmBeat", "mmBeat", "mmFill", "mmLift", "mmLift", "mmLift", "mmLift", "mmLift", "mmLift", "mmLift", "mmFill"]
+    }
   },
   teammate: {
     name: "The teammate", group: "Characters",

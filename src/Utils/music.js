@@ -134,7 +134,9 @@ const HARMONY_PATTERNS = {
   strings: () => [[0, 16, "all", 1]],
   clav: () => [0, 3, 6, 8, 11, 14].map(step => [step, 1, "all", 1]),
   // (the teammate's cyber take) an electric piano's comping: the chord held, pushed early into beat 3, a late touch
-  comp: () => [[0, 6, "all", 0], [7, 5, "all", 0], [14, 2, "all", 0]]
+  comp: () => [[0, 6, "all", 0], [7, 5, "all", 0], [14, 2, "all", 0]],
+  // (the Mermaid's cyber take, Jamie, 2026-12-04) a saloon piano's left hand: the chord on beats 2 and 4
+  stride: () => [[4, 3, "all", 0], [12, 3, "all", 0]]
 };
 
 // synthwave's bass, from the theme's (when the theme has no synthwave bass of its own)
@@ -313,6 +315,15 @@ const INSTRUMENTS = {
   // (the Lab escape's cyber take, Jamie, 2026-12-04: "fuller and more serious", not 2D Mario) a dark, thick chase lead:
   // two saws apart, a square under them, the filter snapping shut on each note
   cyChase: { wave: "sawtooth", gain: 0.11, attack: 0.006, decay: 0.15, sustain: 0.75, release: 0.08, filter: 2200, filterEnv: { from: 3800, to: 1900, seconds: 0.1 }, detunePair: 14, layer: { wave: "square", gain: 0.055, filter: 1100 }, send: ["echo", "reverb"] },
+  /*
+    (the Mermaid's cyber take, Jamie, 2026-12-04: "Club Baroness", Phantom Dust: "a piano inside a saloon", dreamy and
+    futuristic like Cowboy Bebop) cySaloon: an old upright piano, its two strings a little apart (honky-tonk), the
+    hammer's knock, warm (the top rolled off); cyUpright: a plucked upright bass (the plucked-string model, low)
+  */
+  cySaloon: { wave: "triangle", gain: 0.18, attack: 0.002, decay: 1, sustain: 0.15, release: 0.3, filter: 2400, filterEnv: { from: 4200, to: 1600, seconds: 0.35 }, detunePair: 9, partial: 2, tine: { ratio: 3, gain: 0.4, seconds: 0.06 }, send: ["reverb"] },
+  // (its left hand, under the tune)
+  cySaloonLow: { wave: "triangle", gain: 0.1, attack: 0.002, decay: 1, sustain: 0.15, release: 0.3, filter: 2400, filterEnv: { from: 4200, to: 1600, seconds: 0.35 }, detunePair: 9, partial: 2, tine: { ratio: 3, gain: 0.4, seconds: 0.06 }, send: ["reverb"] },
+  cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
