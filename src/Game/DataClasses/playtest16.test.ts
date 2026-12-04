@@ -42,6 +42,10 @@ describe('playtest 16', () => {
     gm.stepPieces();
     const team = gm.gameBoardPiecesManager.getTeamPieces(gm.gameBoardPiecesManager.getPlayerTeamIndex());
     team.filter(piece => !piece.isRecruit).forEach(piece => piece.setIsDead(true));
+    // (if the camera was on the player already, it holds on their death a while first: past that hold. Without it the
+    // test failed about one run in fifty, when something in the opening had asked for the camera's focus, 2026-12-04)
+    gm.getFocusPiece();
+    if (gm.focusHeldSinceMs !== undefined) gm.focusHeldSinceMs -= 60000;
     expect(gm.getFocusPiece().avatar).toBe('punk');
   });
 

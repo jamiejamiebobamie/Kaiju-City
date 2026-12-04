@@ -14,6 +14,10 @@
    "sfx:cast-lightning": 1.6,
    "sfx:cast-ice": 1.5,
    "sfx:cast-fire": 1.6
+  },
+  "peninsula": {
+   "music:radar": 0.95,
+   "sfx:siren-ahwoogah-horn": 0.4
   }
  },
  "last": {
@@ -27,7 +31,9 @@
   "sfx:tama-poop": 1.1,
   "sfx:cast-lightning": 1.6,
   "sfx:cast-ice": 1.5,
-  "sfx:cast-fire": 1.6
+  "sfx:cast-fire": 1.6,
+  "music:radar": 0.95,
+  "sfx:siren-ahwoogah-horn": 0.4
  },
  "differences": []
 }

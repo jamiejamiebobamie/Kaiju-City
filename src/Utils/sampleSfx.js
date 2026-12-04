@@ -38,9 +38,6 @@ export const SAMPLES = {
   "ghost-scream-2": "/sounds/ghost-scream-2.wav",
   // AlbertTrepat, "Female Scared Scream": https://freesound.org/people/AlbertTrepat/sounds/222531/
   "aquarium-scream": "/sounds/aquarium-scream.wav",
-  // mugwood, "Warning Siren 1 Filtered": https://freesound.org/people/mugwood/sounds/273616/ (12 s, the birdsong
-  // low-passed away, its end crossfaded into its start to loop)
-  "kaiju-siren": "/sounds/kaiju-siren.wav",
   /*
     newlocknew, "UIAlert_Glassy Tonal Alert Signal 1": https://freesound.org/people/newlocknew/sounds/808524/ (Jamie,
     playtest 47: the radio call's alarm). Punched up by Claude (scratchpad alert.py): two of its beeps in a 2.2 s loop, the

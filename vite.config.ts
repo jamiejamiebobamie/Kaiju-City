@@ -21,5 +21,7 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/testSetup.ts'],
+    // the long matches (thousands of game steps) passed 5 s now and then with every file running at once (2026-12-04)
+    testTimeout: 30000,
   },
 });

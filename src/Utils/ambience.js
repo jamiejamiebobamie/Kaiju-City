@@ -6,7 +6,7 @@
 import { getAudio, getAudioNodes } from "./audio";
 import { getNoiseBuffer, playSfxInto } from "./sfx";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
-import { getSampleBuffer, preloadSamples } from "./sampleSfx";
+import { preloadSamples } from "./sampleSfx";
 
 const random = (min, max) => min + Math.random() * (max - min);
 
@@ -39,15 +39,7 @@ const LOOPS = {
   city: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 300, gain: 0.15 })]
   },
-  /*
-    The Kaiju alarm (Jamie, playtest 42): a fire engine's mechanical wail, not a police car's: two rotor tones a minor
-    third apart, winding slowly up to a scream and back down, over and over. For the Peninsula's fights and the radar's
-    alarm.
-  */
-  // (Jamie, playtest 46: mugwood's recorded siren, looped, once it's loaded: sampleSfx.js; the made one till then)
-  siren: {
-    build: (ctx, out) => getSampleBuffer("kaiju-siren") ? [sample(ctx, out, { id: "kaiju-siren", gain: 0.55 })] : [1, 1.19].map(ratio => tone(ctx, out, { f: 620 * ratio, type: "sawtooth", gain: 0.022, sweep: { rate: 0.16, depth: 330 * ratio }, filter: { type: "lowpass", f: 1900 } }))
-  },
+  // (the Kaiju's fire siren, recorded or made, is gone: Jamie, 2026-12-03 none anywhere, 2026-12-04 removed)
   // (Jamie, playtest 43: the cars passing were the periodic "whoosh", heard as waves: a steady hum only now)
   traffic: {
     build: (ctx, out) => [noise(ctx, out, { color: "brown", type: "lowpass", f: 280, gain: 0.1 })]
@@ -106,17 +98,6 @@ function noise(ctx, out, { color = "white", type, f, q = 1, sweep, ...rest }) {
   const sources = finish(ctx, source, source.connect(shape), out, rest);
   if (sweep) sources.push(wobble(ctx, shape.frequency, sweep.rate, sweep.depth));
   return sources;
-}
-// a recording, looped
-function sample(ctx, out, { id, gain = 1 }) {
-  const source = ctx.createBufferSource();
-  source.buffer = getSampleBuffer(id);
-  source.loop = true;
-  const level = ctx.createGain();
-  level.gain.value = gain;
-  source.connect(level).connect(out);
-  source.start();
-  return [source];
 }
 function tone(ctx, out, { f, type = "sine", filter, sweep, ...rest }) {
   const osc = ctx.createOscillator();

@@ -322,7 +322,13 @@
   }
  },
  "kaiju-death": {
-  "verdict": "redo",
-  "note": "can you make it like crackling fire. do several attempts and let me choose."
+  "verdict": "ok",
+  "note": "fire 9 for now; 7 and 8 liked too (Sound (dev) panel switches them in a game)",
+  "clip": "kaiju-death-fire-9",
+  "edits": {
+   "kaiju-death-fire-8": {
+    "volume": -3
+   }
+  }
  }
 }

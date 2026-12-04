@@ -1904,12 +1904,9 @@ export const AbilityPicker = ({
     if (!isPicked && pickedAbilities.length >= PICK_COUNT) return;
     const picked = (isPicked ? pickedAbilities.filter(other => other != element) : [...pickedAbilities, element]).sort((a, b) => a.localeCompare(b));
     if (!isPicked) setLockIns(counts => ({ ...counts, [element]: (counts[element] || 0) + 1 }));
-    // (the sounds, Jamie 2026-11-26: the lock-in clunk; the third, the combo's ding, then its class's sting)
+    // (the sounds, Jamie 2026-11-26: the lock-in clunk; the third, the combo's ding; its class's sting cut, 2026-12-04)
     playSfx(isPicked ? "ui-click" : "lock-in");
-    if (!isPicked && picked.length == PICK_COUNT) {
-      setTimeout(() => playSfx("combo-ding"), 150);
-      setTimeout(() => playSfx("class-sting"), 650);
-    }
+    if (!isPicked && picked.length == PICK_COUNT) setTimeout(() => playSfx("combo-ding"), 150);
     setPickedAbilities(picked);
     settingsManager.setSortedPlayerChosenAbilityElementsString(picked);
   };

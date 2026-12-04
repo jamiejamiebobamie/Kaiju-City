@@ -45,10 +45,6 @@ Under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by
 * [Monster 2](https://freesound.org/people/Sea%20Fury/sounds/48673/) by Sea Fury: a Kaiju's roar
 * [Female Scared Scream](https://freesound.org/people/AlbertTrepat/sounds/222531/) by AlbertTrepat: the Aquarium Worker's scream
 
-Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/):
-
-* [Warning Siren 1 Filtered](https://freesound.org/people/mugwood/sounds/273616/) by mugwood: the Kaiju siren
-
 Under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/):
 
 * [UIAlert_Glassy Tonal Alert Signal 1_EM](https://freesound.org/people/newlocknew/sounds/808524/) by newlocknew: the radio call's alarm (two beeps looped, the second pitched up, with a little drive)

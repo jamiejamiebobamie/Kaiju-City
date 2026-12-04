@@ -23,7 +23,6 @@ export const CREDITS = [
     "from freesound.org, trimmed for the game",
     "Monster 2 by Sea Fury (CC BY 3.0)",
     "Female Scared Scream by AlbertTrepat (CC BY 3.0)",
-    "Warning Siren 1 Filtered by mugwood (CC BY 4.0)",
     "Cartoon scream, short wow, longer wow by riippumattog (CC0)",
     "High pitch Godzilla Roaring by Mastersoundboy2005 (CC0)",
     "Monster Roars, Snarls, Grunts & Breaths by JSilverSound (CC0)",

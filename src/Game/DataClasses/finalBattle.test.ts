@@ -126,12 +126,24 @@ describe('the last fight: the teammate turns', () => {
     const mine = gm.playerKaiju as any;
     expect(mine.constructor.name).toBe('GameBoardPieceBase');
     mine.isUnhurtable = true;
+    // (out in the open, far from the teammate's Kaiju: it sometimes stood on the same tile, or charmed it and walked it
+    // back, and the test failed about one run in fifteen, 2026-12-04)
+    const other = (gm as any).teammateKaiju.getTileIndex();
+    const walkable = gm.gameBoardManager.walkableTiles as any[];
+    const isWalkable = (i, j) => walkable.some(t => t.i == i && t.j == j);
+    const open = walkable.find(t => Math.abs(t.i - other.i) + Math.abs(t.j - other.j) > 12 && [-2, -1, 1, 2].every(d => isWalkable(t.i + d, t.j) && isWalkable(t.i, t.j + d)));
+    placePiece(gm, mine, open);
     const from = { ...mine.getTileIndex() };
     const input = gm.getPlayerInputHandler() as any;
     input.addKey('ArrowLeft');
-    for (let k = 0; k < 60; k += 1) gm.stepPieces();
+    let hasWalked = false;
+    for (let k = 0; k < 60; k += 1) {
+      gm.stepPieces();
+      const at = mine.getTileIndex();
+      if (at.i != from.i || at.j != from.j) hasWalked = true;
+    }
     input.removeKey('ArrowLeft');
-    expect(mine.getTileIndex()).not.toEqual(from);
+    expect(hasWalked).toBe(true);
   });
 
   it('the teammate’s Kaiju goes for the player’s Kaiju, not the player’s hidden body (playtest 42: it stood still)', () => {

@@ -1374,7 +1374,6 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         electric: share("isElectrified"),
         ghost: share("isGhosted", "isPhaseGhost", "isSeaGhost"),
         city: level.kaijuEntry || level.isMapWalk || level.finalTurn || baseId == "peninsula" ? 0.7 : baseId == "rooftop" ? 0.35 : 0, // (the Rooftop: the city far below)
-        siren: 0, // (Jamie, 2026-12-03: no fire siren anywhere now; playtest 42 had it in the fights only)
         traffic: baseId == "street" ? 0.8 : 0,
         wind: baseId == "rooftop" ? 0.6 : 0,
         aquarium: baseId == "aquarium" || baseId == "floodedAquarium" ? 0.7 : 0,

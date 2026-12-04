@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { AUDIO_LEVEL, setMusicOff, setSfxOff } from "Utils/audio";
 import { getCurrentMusicInfo, MUSIC_REVIEW, MUSIC_STYLE_OVERRIDE, refreshMusicStyle } from "Utils/music";
 import { THEMES } from "Utils/musicThemes";
-import { getRecentSfx, getSoundName, onRecentSfx, playSfx, SFX_STYLE_OVERRIDE } from "Utils/sfx";
+import { getRecentSfx, getSoundName, onRecentSfx, playSfx, SFX_STYLE_OVERRIDE, SOUND_REVIEW } from "Utils/sfx";
 import { getDifference, getHeardHere, getIsSetHere, getSoundScene, getSoundVolume, onSoundVolumes, setSoundVolume } from "Utils/soundVolumes";
 
 /*
@@ -164,6 +164,10 @@ const VolumeRows = () => {
   );
 };
 
+// the Kaiju's death, picked in the game (Jamie, 2026-12-04: "i like 7,8,9… let's go with 9 for now… a toggle in dev
+// tools… during a game"): the game plays it at once; saved as /sounds' pick
+const DEATH_CHOICES = [7, 8, 9].map(n => ({ id: `kaiju-death-fire-${n}`, label: `Fire ${n}` }));
+
 export const AudioDevPanel = () => {
   const [, setTick] = useState(0);
   const refresh = () => setTick(tick => tick + 1);
@@ -206,6 +210,19 @@ export const AudioDevPanel = () => {
         <select value={SFX_STYLE_OVERRIDE.value || ""} onChange={event => { SFX_STYLE_OVERRIDE.value = event.target.value || undefined; refresh(); event.target.blur(); }}>
           {SFX_STYLE_CHOICES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
+      </Row>
+      <Row>
+        Kaiju death:
+        {DEATH_CHOICES.map(({ id, label }) => (
+          <label key={id}><input type="radio" name="kaiju-death" checked={(SOUND_REVIEW["kaiju-death"] || {}).clip == id} onChange={async () => {
+            SOUND_REVIEW["kaiju-death"] = { ...(SOUND_REVIEW["kaiju-death"] || {}), clip: id };
+            playSfx("kaiju-death");
+            refresh();
+            const next = await saveEntry("sound-review", "kaiju-death", { clip: id });
+            setStatus(next ? "Saved" : "Not saved: is the dev server running?");
+            if (next) setSoundEntries(next);
+          }} /> {label}</label>
+        ))}
       </Row>
       <Title>Music: {theme ? `${theme.name} (${STYLE_NAMES[music.style] || music.style}${music.isLight ? ", light" : ""}${music.intensity ? ", tense" : ""})` : "none"}</Title>
       {theme && (
