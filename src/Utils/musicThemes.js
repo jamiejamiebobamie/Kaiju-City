@@ -558,3 +558,81 @@ export const THEMES = {
     }
   }
 };
+
+/*
+  The Aquarium battle's takes, side by side (Jamie, 2026-12-04: "share all of these attempts under aquarium option in
+  music so i can listen to all of them? I think we're getting farther away from the target"): each as it was when built,
+  its cyber take only, for /music; the game plays aquariumBattle's.
+*/
+const aquariumTake = (name, context, take) => ({
+  name, context, group: "Aquarium battle: the takes", synthwave: { flavor: "none, cyber only" }, onlyStyles: ["cyber"], defaultStyle: "cyber",
+  ...take, cyber: take
+});
+Object.assign(THEMES, {
+  aquariumTake1: aquariumTake('1. The saloon showdown (128 bpm, swung)', "The first take from the Mermaid: her honky-tonk piano, walking upright bass, swung rim-click beat, Eno's pad; the flood: breakbeat, gated pulse, lap steel.", {
+    flavor: "Cyber: the Mermaid's saloon tune as a showdown; the flood brings the breakbeat, a gated pulse and the lap steel",
+    bpm: 128, swing: 0.12,
+    chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
+    melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+    counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+    isCounterAlways: false, leadOctave: 0, pulseLead: false,
+    bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+    intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
+    voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
+    drums: ["aqCalm", "aqCalm", "aqCalm", "aqCalmFill"],
+    roarChops: [[248, "radio"]]
+    }),
+  aquariumTake2: aquariumTake('2. Faster and lurching (172 bpm, staccato)', '"Much faster", "jaunted and stilted… a bike with two differently size tires": the piano\'s notes struck in eighths, all cut short, the two-tire wobble.', {
+    flavor: "Cyber: the Mermaid's saloon tune as a lurching showdown, staccato; the flood brings the breakbeat, a gated pulse and the lap steel",
+    // (Jamie, 2026-12-04: "much faster", "more jaunted and stilted / staccato… like a bike with two differently size
+    // tires": 172 bpm, the long notes struck in eighths, all cut short, and a wobble of two bumps, 3 and 5 sixteenths)
+    bpm: 172, swing: 0, staccato: 0.45,
+    wobble: { periods: [3, 5], timing: 0.28, level: 0.35 },
+    chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
+    melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+    counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+    isCounterAlways: false, leadOctave: 0, pulseLead: true,
+    bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+    intense: { harmony: "tremolo", drums: ["aqFloodCrash", "aqFlood", "aqFlood", "aqFloodFill"] },
+    voices: { cyber: { lead: "cySaloon", counter: "cyTapeUp", stride: "cySaloonLow", pad: "wavePad", bass: "cyUpright" } },
+    drums: ["aqCalm", "aqCalm", "aqCalm", "aqCalmFill"],
+    roarChops: [[248, "radio"]]
+    }),
+  aquariumTake3: aquariumTake('3. Dueling jazz pianos', '"Too 8-bit… more jazzy? dueling pianos?": two pianos left and right trading the tune with runs, jazz chords and kit, piano stabs in the flood.', {
+    flavor: "Cyber: dueling jazz pianos trading the Mermaid's tune, lurching and staccato; the flood brings piano stabs, the snare and the lap steel",
+    // (Jamie, 2026-12-04: "much faster", "more jaunted and stilted / staccato… like a bike with two differently size
+    // tires": 172 bpm, all cut short, and a wobble of two bumps, 3 and 5 sixteenths. Then "a bit too 8-bit… more
+    // jazzy? and like dueling pianos?": the eighth-note restrikes gone, two fuller pianos left and right trading the
+    // tune, jazz chords (ninths), piano stabs in the flood for the gated pulse, a jazz kit, a little swing)
+    bpm: 172, swing: 0.08, staccato: 0.5,
+    wobble: { periods: [3, 5], timing: 0.28, level: 0.35 },
+    chords: "Dm9 | Gm7 | Dm9 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm9 | Bbmaj7 | C9 | Am7 | Dm9 | Gm9 | C9 | Fmaj7 | A7",
+    // (the duel: the tune traded between them two bars at a time, each answering the other with runs; together, in
+    // octaves, for the last four)
+    melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | F4:1 A4:1 C5:1 E5:1 .:12 | .:8 D6:1 C6:1 A5:1 F5:1 D5:2 .:2 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | .:16 | .:4 A5:1 G5:1 F5:1 E5:1 D5:1 C#5:1 D5:1 E5:1 F5:2 A5:2 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | F#5:1 F5:1 .:14 | .:4 C6:1 A5:1 F5:1 D5:1 C6:1 A5:1 F5:1 D5:1 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+    counter2: ".:16 | .:8 F4:1 A4:1 C5:1 E5:1 D5:2 .:2 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | .:16 | .:16 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | .:8 Bb4:1 D5:1 F5:1 A5:1 .:4 | .:8 G4:1 Bb4:1 C5:1 E5:1 G5:1 Bb5:1 .:2 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb4:4 A4:2 G4:2 F4:4 D4:4 | E4:6 G4:2 Bb4:8 | A4:6 G4:2 F4:4 E4:4 | C#4:4 E4:4 A3:8",
+    counter: "F4:16 | D4:16 | F4:16 | D4:16 | A4:16 | G4:16 | E4:16 | F4:16 | D4:16 | E4:16 | C4:16 | A3:16 | D4:16 | E4:8 G4:8 | A4:16 | G4:8 E4:8",
+    isCounterAlways: false, leadOctave: 0, pulseLead: false,
+    bass: "walk", bassOctave: -1, harmony: "stride", harmony2: "pad", wavePad: false,
+    intense: { harmony: "clav", drums: ["jzFloodCrash", "jzFlood", "jzFlood", "jzFill"] },
+    voices: { cyber: { lead: "cyGrandL", counter2: "cyGrandR", counter: "cyTapeUp", stride: "cyGrandComp", clav: "cyGrandStab", pad: "wavePad", bass: "cyUpright" } },
+    gain: 0.9, // (as loud as the other battles, calm and flooded: offline renders)
+    drums: ["jzCalm", "jzCalm2", "jzCalm", "jzFill"],
+    roarChops: [[248, "radio"]]
+    }),
+  aquariumTake4: aquariumTake("4. The drunk spider's march (now in the game)", "From Jamie's reference: a real piano's sound, the crooked left hand, a dry snare with flams, grace notes; piano and snare only.", {
+    flavor: "Cyber: a drunk spider's march: the Mermaid's tune on a real piano, a crooked left hand, a dry snare with flams",
+    bpm: 146, swing: 0, staccato: 0.5,
+    wobble: { periods: [3, 5], timing: 0.15, level: 0.25 },
+    graceNotes: { harmonySteps: [8] },
+    chords: "Dm7 | Gm7 | Dm7 | Gm7 | Fmaj7 | Em7b5 | A7 | Dm7 | Bbmaj7 | C7 | Am7 | Dm7 | Gm7 | C7 | Fmaj7 | A7",
+    melody: "D5:4 A4:2 C5:2 D5:4 F5:4 | E5:2 D5:2 Bb4:4 D5:8 | .:4 A4:2 C5:2 D5:4 A5:4 | G5:2 F5:2 E5:2 D5:2 Bb4:8 | A5:4 G5:2 F5:2 E5:4 C5:4 | G5:6 F5:2 E5:4 Bb4:4 | C#5:4 E5:4 G5:4 Bb5:2 A5:2 | D5:12 .:4 | F5:4 A5:4 D6:6 C6:2 | Bb5:4 G5:4 E5:8 | .:2 E5:2 G5:2 A5:2 C6:4 A5:4 | F5:12 .:4 | Bb5:4 A5:2 G5:2 F5:4 D5:4 | E5:6 G5:2 Bb5:8 | A5:6 G5:2 F5:4 E5:4 | C#5:4 E5:4 A4:8",
+    leadOctave: 0, pulseLead: false,
+    bass: null, harmony: "march", harmony2: null, wavePad: false,
+    intense: { harmony: "march2", drums: ["spFlood", "spFlood", "spFlood", "spFloodFill"] },
+    voices: { cyber: { lead: "cyPiano", march: "cyPianoLow", march2: "cyPianoLow" } },
+    gain: 1.3, // (sparse, so up 2.3 dB: calm about -21, the flood about -19.6, near the other battles; offline renders)
+    drums: ["spCalm", "spCalm", "spCalm", "spCalm2"],
+    roarChops: [[248, "radio"]]
+    }),
+});

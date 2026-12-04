@@ -19,7 +19,7 @@ const VERDICTS = [
 // (80s synthwave first, the default now: Jamie, 2026-11-28)
 const STYLES = [{ id: "synthwave", label: "80s synthwave" }, { id: "chip", label: "8-bit" }, { id: "synth", label: "Not 8-bit" }, { id: "noir", label: "Noir (film score)" }, { id: "cyber", label: "Cyber (with energy)" }];
 // (cyber only for a theme with its own take: the title's. Jamie, playtest 47)
-const getThemeStyles = theme => STYLES.filter(({ id }) => id != "cyber" || theme.cyber);
+const getThemeStyles = theme => STYLES.filter(({ id }) => (id != "cyber" || theme.cyber) && (!theme.onlyStyles || theme.onlyStyles.includes(id))); // (onlyStyles: the Aquarium takes, cyber only)
 const getStyleLabel = id => (STYLES.find(style => style.id == id) || STYLES[0]).label.toLowerCase();
 
 /*
