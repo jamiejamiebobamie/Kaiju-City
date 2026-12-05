@@ -208,6 +208,16 @@ const citySheen = keyframes`
 const MobileFrame = styled.div`
   ${props => props.$isOn ? css`position: fixed; inset: 0; transform-origin: 50% 50%;` : css`display: contents;`}
 `;
+// the logo block's, the title's and the walking Kaiju's (x, y: shares of the screen; in the logo's own px inside it)
+const getMobileLogoVars = (tune, logoScale) => {
+  const { width, height } = getSafeArea();
+  const inLogo = logoScale * tune.mobileLogo.scale;
+  return {
+    "--logo-x": `${width * tune.mobileLogo.x}px`, "--logo-y": `${height * tune.mobileLogo.y}px`,
+    "--title-scale": tune.mobileTitle.scale, "--title-x": `${(width * tune.mobileTitle.x) / inLogo}px`, "--title-y": `${(height * tune.mobileTitle.y) / inLogo}px`,
+    "--walk-scale": tune.mobileWalker.scale, "--walk-x": `${(width * tune.mobileWalker.x) / inLogo}px`, "--walk-y": `${(height * tune.mobileWalker.y) / inLogo}px`
+  };
+};
 const getFrameStyle = ({ zoom, x, y }) => ({ transform: `translate(calc(var(--safe-w) * ${x}), calc(var(--safe-h) * ${y})) scale(${zoom})` });
 
 const SceneSlide = styled.div`
@@ -224,6 +234,12 @@ const SceneSlide = styled.div`
   & > div > :first-child { ${props => layerSlide(SLIDE.title, props.$isLeaving)} }
   /* (a phone's title: its own size and place, the tuner's mobileTitle; with the title's own scale(1.5), Title. M35) */
   ${props => props.$isMobile && css`& > div > :first-child { transform: translate(var(--title-x), var(--title-y)) scale(calc(1.5 * var(--title-scale))); }`}
+  /* (a phone's logo block moved (its size: --logo-scale), and its walking Kaiju sized and moved on its own, by margins
+     and 'scale': its walk and its leaving slide use transform and translate. M35) */
+  ${props => props.$isMobile && css`
+    & > div { translate: var(--logo-x) var(--logo-y); }
+    & [data-walk] { scale: var(--walk-scale); margin-left: var(--walk-x); margin-top: var(--walk-y); }
+  `}
   & img, & [data-spotlights], & [data-base-joiner] { ${props => props.$isLeaving && css`
     transform-origin: ${CITY_ZOOM.spot.x * 100}% ${CITY_ZOOM.spot.y * 100}%;
     animation: ${zoomIntoCity} ${CITY_ZOOM.ms}ms cubic-bezier(0.6, 0, 0.9, 0.35) forwards;
@@ -474,7 +490,7 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
     <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} />
     </MobileFrame>
     <EmberSlide $isLeaving={isLeaving} style={isLeaving ? undefined : { opacity: event === undefined || isEventFading || !isEmbersOn ? 0 : 1, transition: `opacity ${LANDING_CYCLE.embersMs}ms ease-in-out` }}><Embers /></EmberSlide>
-    <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale, "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? { "--title-scale": tune.mobileTitle.scale, "--title-x": `${(getSafeArea().width * tune.mobileTitle.x) / logoScale}px`, "--title-y": `${(getSafeArea().height * tune.mobileTitle.y) / logoScale}px` } : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
+    <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale * (isMobileTuned ? tune.mobileLogo.scale : 1), "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? getMobileLogoVars(tune, logoScale) : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
     <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />
     {isZoomingBack && <ZoomThrough isOn isReverse startMs={0} onDone={() => setIsZoomingBack(false)} />}
     <PressAnyKey $isLeaving={isLeaving} style={{ top: `calc(var(--safe-y) + var(--safe-h) * ${isMobileTuned ? tune.mobilePrompt.top : tune.pressKey.top})`, scale: isMobileTuned ? `${tune.mobilePrompt.scale}` : undefined, opacity: isZoomingBack || introStage < 3 ? 0 : undefined, transition: introStage < 4 ? `opacity ${INTRO.pressMs}ms ease-in-out` : "opacity 600ms ease-out" }}>

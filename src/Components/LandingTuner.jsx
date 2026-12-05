@@ -23,11 +23,15 @@ import { getIsTouchLayout } from "Utils/device";
       of fire, to set them
     buoy: its foot on the water (the picture's px) and its size; "Flash now" sets an event off without waiting
   For mobile (Jamie, mobile playtest 3, M35: the logo too small beside "[Tap to start]"; his mock-up
-  KaijuCity/mobile-landing-mockup): on a phone (or ?device=phone) the panel shows these instead, used only there:
+  KaijuCity/mobile-landing-mockup): a phone (or ?device=phone) has its own copy of every setting, kept and defaulted
+  apart from the desktop's (MOBILE_LANDING_TUNE_DEFAULTS), so a change there never touches the desktop (Jamie). Its panel
+  shows them all (but pressKey: mobilePrompt instead), and these of its own (x, y: shares of the screen):
     mobileFrame: the whole shot (the Peninsula, the skyline, the title, the Kaiju) zoomed about the screen's middle and
-      moved (x, y: shares of the screen): the crop
-    mobileScene: the Peninsula picture alone, on top of that (zoom about its middle, x, y as above)
-    mobileTitle: "Kaiju City" alone: its scale, and x, y (shares of the screen)
+      moved: the crop
+    mobileScene: the Peninsula picture alone, on top of that (zoom about its middle)
+    mobileLogo: the logo's block: the skyline with its spotlights and joiner, the title and the walking Kaiju together
+    mobileTitle: "Kaiju City" alone, on top of that
+    mobileWalker: the walking Kaiju (and its smoke) alone, on top of that
     mobilePrompt: "[Tap to start]": its height (as pressKey's top) and its scale
   On a phone the panel folds away ("Hide"), and "Copy values" shows them to copy where the clipboard can't be used.
 */
@@ -46,10 +50,17 @@ export const LANDING_TUNE_DEFAULTS = {
   // (a first go from Jamie's mock-up, to tune on the phone)
   mobileFrame: { zoom: 1, x: 0, y: 0 },
   mobileScene: { zoom: 1, x: 0, y: 0 },
+  mobileLogo: { scale: 1, x: 0, y: 0 },
   mobileTitle: { scale: 1.3, x: 0, y: -0.02 },
+  mobileWalker: { scale: 1, x: 0, y: 0 },
   mobilePrompt: { top: 0.8, scale: 0.8 }
 };
-export const MOBILE_TUNE_GROUPS = ["mobileFrame", "mobileScene", "mobileTitle", "mobilePrompt"];
+export const MOBILE_TUNE_GROUPS = ["mobileFrame", "mobileScene", "mobileLogo", "mobileTitle", "mobileWalker", "mobilePrompt"];
+// (the desktop's settings, but the phone's own: Jamie's values from the phone go here, desktop untouched)
+const MOBILE_CHANGES = {};
+export const MOBILE_LANDING_TUNE_DEFAULTS = Object.fromEntries(Object.entries(LANDING_TUNE_DEFAULTS).map(([group, values]) => [group, { ...values, ...(MOBILE_CHANGES[group] || {}) }]));
+// a phone's panel: everything but the desktop's prompt height (mobilePrompt has its own)
+const getIsShown = (group, isMobile) => (isMobile ? group != "pressKey" : !MOBILE_TUNE_GROUPS.includes(group));
 const RANGES = {
   joiner: { both: [-20, 20, 0.5], band: [-20, 20, 0.5], glow: [-20, 20, 0.5] },
   moon: { x: [600, 1700, 1], y: [120, 400, 1], radius: [8, 90, 1], darkSide: [0, 1.2, 0.01], glow: [0, 1.5, 0.01] },
@@ -63,16 +74,20 @@ const RANGES = {
   buoy: { x: [300, 1500, 1], y: [404, 760, 1], size: [0.5, 3, 0.05] },
   mobileFrame: { zoom: [0.5, 2.5, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
   mobileScene: { zoom: [0.5, 2.5, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
-  mobileTitle: { scale: [0.5, 3, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobileLogo: { scale: [0.3, 3, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobileTitle: { scale: [0.3, 3, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobileWalker: { scale: [0.3, 3, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
   mobilePrompt: { top: [0.3, 0.97, 0.005], scale: [0.3, 2, 0.01] }
 };
 const STORE_KEY = "kaiju-landing-tune";
+const MOBILE_STORE_KEY = "kaiju-landing-tune-mobile"; // (a phone's own: its changes never reach the desktop's)
+const getStoreKey = () => (getIsTouchLayout() ? MOBILE_STORE_KEY : STORE_KEY);
 
 // (read as the app loads: the landing's redirect to /home drops the query, and the panel unmounted on the next render)
 const IS_TUNING = typeof window != "undefined" && new URLSearchParams(window.location.search).has("tune");
 export const getIsTunePanel = () => IS_TUNING || new URLSearchParams(window.location.search).has("tune");
 
-const copyDefaults = () => JSON.parse(JSON.stringify(LANDING_TUNE_DEFAULTS));
+const copyDefaults = () => JSON.parse(JSON.stringify(getIsTouchLayout() ? MOBILE_LANDING_TUNE_DEFAULTS : LANDING_TUNE_DEFAULTS));
 
 // (the defaults, or with ?tune, what was last set here; anything unreadable falls back to the defaults)
 export const loadLandingTune = () => {
@@ -80,7 +95,7 @@ export const loadLandingTune = () => {
   if (!getIsTunePanel()) return tune;
   tune.kaiju.show = 1; // (the Kaiju shown held, to set them, unless turned off)
   try {
-    const saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}");
+    const saved = JSON.parse(window.localStorage.getItem(getStoreKey()) || "{}");
     Object.keys(tune).forEach(group => Object.keys(tune[group]).forEach(key => {
       const value = saved[group] && saved[group][key];
       if (typeof value == "number" && isFinite(value)) tune[group][key] = value;
@@ -90,7 +105,7 @@ export const loadLandingTune = () => {
 };
 
 const saveLandingTune = tune => {
-  try { window.localStorage.setItem(STORE_KEY, JSON.stringify(tune)); } catch (error) { /* (not kept) */ }
+  try { window.localStorage.setItem(getStoreKey(), JSON.stringify(tune)); } catch (error) { /* (not kept) */ }
 };
 
 const Panel = styled.div`
@@ -109,13 +124,44 @@ const Panel = styled.div`
   cursor: default;
   fieldset { margin: 4px 0; padding: 4px 6px; border: 1px solid #2d5a3c; }
   legend { color: white; }
-  label { display: grid; grid-template-columns: 52px 1fr 44px; gap: 6px; align-items: center; }
+  label { display: grid; grid-template-columns: 52px 1fr 58px; gap: 6px; align-items: center; }
   input[type="range"] { width: 100%; }
-  output { text-align: right; }
+  /* (an exact value typed in: Jamie) */
+  input[type="text"] { width: 100%; box-sizing: border-box; font: 11px monospace; color: #bfe9c8; background: #0d1a12; border: 1px solid #2d5a3c; text-align: right; }
   button { margin: 4px 4px 0 0; font: 11px monospace; cursor: pointer; }
 `;
 
 const stop = event => event.stopPropagation();
+
+// an exact value typed in (Jamie): its own text while typed ("-", "0." on the way to a number), set once it reads as one
+// (past the slider's ends too); Enter or leaving it shows the value in use again
+const NumberBox = ({ value, step, onValue }) => {
+  const [draft, setDraft] = useState(undefined);
+  const commit = () => setDraft(undefined);
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={draft ?? String(value)}
+      onFocus={event => event.target.select()}
+      onChange={event => {
+        const text = event.target.value;
+        setDraft(text);
+        const number = Number(text);
+        if (text.trim() !== "" && isFinite(number)) onValue(number);
+      }}
+      onBlur={commit}
+      onKeyDown={event => {
+        if (event.key == "Enter") commit();
+        if (event.key == "ArrowUp" || event.key == "ArrowDown") {
+          event.preventDefault();
+          setDraft(undefined);
+          onValue(+(value + (event.key == "ArrowUp" ? step : -step)).toFixed(4));
+        }
+      }}
+    />
+  );
+};
 const SIDE_KEY = "kaiju-landing-tune-side";
 const getIsLeftSaved = () => {
   try { return window.localStorage.getItem(SIDE_KEY) == "left"; } catch (error) { return false; }
@@ -149,15 +195,15 @@ export const LandingTuner = ({ tune, setTune, onFlash = undefined }) => {
   if (isFolded) return <Panel $isLeft={isLeft} style={{ width: "auto" }} onClick={stop} onPointerDown={stop} aria-label="Landing tuner"><button onClick={() => setIsFolded(false)}>Tune</button></Panel>;
   return (
     <Panel $isLeft={isLeft} onClick={stop} onPointerDown={stop} onKeyDown={stop} onKeyUp={stop} aria-label="Landing tuner">
-      <div>{isMobile ? "For mobile (this screen's a phone)" : "Desktop (?device=phone for the mobile settings)"}</div>
-      {Object.entries(RANGES).filter(([group]) => MOBILE_TUNE_GROUPS.includes(group) == isMobile).map(([group, keys]) => (
+      <div>{isMobile ? "Mobile: the phone's own settings (the desktop's untouched)" : "Desktop (?device=phone for the mobile settings)"}</div>
+      {Object.entries(RANGES).filter(([group]) => getIsShown(group, isMobile)).map(([group, keys]) => (
         <fieldset key={group}>
           <legend>{group}</legend>
           {Object.entries(keys).map(([key, [low, high, step]]) => (
             <label key={key}>
               {key}
               {low == 0 && high == 1 && step == 1 ? <input type="checkbox" checked={tune[group][key] > 0} onChange={event => set(group, key, event.target.checked ? 1 : 0)} /> : <input type="range" min={low} max={high} step={step} value={tune[group][key]} onChange={event => set(group, key, Number(event.target.value))} />}
-              <output>{tune[group][key]}</output>
+              <NumberBox value={tune[group][key]} step={step} onValue={value => set(group, key, value)} />
             </label>
           ))}
         </fieldset>
@@ -165,7 +211,7 @@ export const LandingTuner = ({ tune, setTune, onFlash = undefined }) => {
       <button onClick={copyValues}>Copy values</button>
       {isMobile && <button onClick={() => setIsFolded(true)}>Hide</button>}
       <button onClick={moveSide}>{isLeft ? "Move right →" : "← Move left"}</button>
-      <button onClick={reset}>Reset</button>
+      <button onClick={() => window.confirm(isMobile ? "Reset all the phone's values?" : "Reset all the values?") && reset()}>Reset all</button>
       {onFlash && <button onClick={onFlash}>Flash now</button>}
     </Panel>
   );
