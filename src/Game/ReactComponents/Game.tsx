@@ -792,6 +792,9 @@ const slideFromLeft = keyframes`
   from { transform: translateX(-100%); }
   to { transform: none; }
 `;
+// the phone's avatar select, in closer on the two tanks (Jamie, mobile playtest 2, M31: the shot as cropped in IMG_9489,
+// the screen's middle 55% across and 74% down, about its middle)
+const TOUCH_SELECT_SHOT = { zoom: 1.32, origin: "50.5% 51.5%" };
 const TouchSlide = styled.div<{ $from?: string }>`
   position: absolute;
   inset: 0;
@@ -3050,8 +3053,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isMultiplayerUnveil={isMultiplayerUnveil} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); if (linked && linked.isNewGame) startNewGame(); setIsBooted(true); }} />}
           {/* (the avatar select, the picker and the vat: in the screen's design box, today's size on a wider screen; the
               Lab picture runs on past it. Layout phase 2) */}
-          <TouchSlide key={isTouch ? (isChoosingAvatar ? "select" : "picker") : "box"} $from={isTouch && isBooted && !isMultiplayerSetupOpen && !isMultiplayerVat ? (isChoosingAvatar ? (isBackFromPicker ? "left" : undefined) : "right") : undefined}>
-          <DesignBox>
+          {/* (touch: not drawn under the start screen: its tanks' water filter, the Lab's lights and the screens' static
+              ran on unseen there, and the PLAY screen stuttered. Jamie, mobile playtest 2, M27) */}
+          <TouchSlide style={isTouch && isMonitorOn && !isBooted ? { display: "none" } : undefined} key={isTouch ? (isChoosingAvatar ? "select" : "picker") : "box"} $from={isTouch && isBooted && !isMultiplayerSetupOpen && !isMultiplayerVat ? (isChoosingAvatar ? (isBackFromPicker ? "left" : undefined) : "right") : undefined}>
+          <DesignBox style={isTouch && isChoosingAvatar ? { transform: `scale(${TOUCH_SELECT_SHOT.zoom})`, transformOrigin: TOUCH_SELECT_SHOT.origin } : undefined}>
           {/* the Lab behind them, darkened, lit round the avatars (Jamie) */}
           <MonitorLabBackdrop mode={isChoosingAvatar ? "choice" : "picker"} hovered={hoveredAvatar} focus={isChoosingAvatar ? (isTouch ? undefined : handOverAvatar) : selectedAvatar} isInstant={isTouch} />
           {/* (touch: the side monitor's Agent on a screen behind, between the two characters: Jamie) */}
@@ -3521,7 +3526,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 // (only while the player is in control: none over dialogue, cutscenes, the choice, the Lab's screens or the
                 // end. Jamie, mobile playtest 1. Held, not blanked, so it shows once per objective, not again each time control
                 // comes back: Jamie, playtest 44; and one notice at a time, in order: the outcome, the unlock cards, then it)
-                isObjectiveHeld={!isTouchInControl || isCutscene || !!matchEnd || !!fadeCards || !!unlockMessage || !!rewardNotice || !!takeOverNotice}
+                isObjectiveHeld={!isTouchInControl || isCutscene || !!matchEnd || !!fadeCards || !!unlockMessage || !!rewardNotice || !!takeOverNotice || !!objectiveNotice || (!level.isWalkingLevel && winner !== null) /* (and none over a notice or the fight's end title: Jamie, mobile playtest 2, M30) */}
                 // (again every 20 s only on the map walks and in the walking Lab)
                 isObjectiveRepeating={!!level.isMapWalk || ["labIntro", "labBeforeTrap"].includes(String(level.id))}
                 sceneKey={matchCount}

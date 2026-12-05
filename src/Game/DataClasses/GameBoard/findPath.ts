@@ -39,24 +39,56 @@ export const findPath = ({
   const tileWidth = getDistanceToFrom(getLocation(firstNeighbor), startLocation) || 1;
   const getHeuristic = (tile: TileIndex) => getDistanceToFrom(getLocation(tile), goalLocation) / tileWidth;
 
-  const openTiles = new Map<string, TileIndex>([[startKey, start]]);
+  /*
+    The open tiles in a heap (Jamie, mobile playtest 2, M27: the old pass over every open tile each step made the
+    fights' paths slow on a phone). The same pick as that pass: the lowest estimate, and of equal ones the tile that
+    went into the open set first (a Map's order: 'seq', given when a tile goes in, kept when its estimate improves).
+  */
+  const openSeq = new Map<string, number>([[startKey, 0]]);
+  let nextSeq = 1;
   const costSoFar = new Map<string, number>([[startKey, 0]]);
   const estimatedCost = new Map<string, number>([[startKey, getHeuristic(start)]]);
   const cameFrom = new Map<string, TileIndex>();
-
-  while (openTiles.size) {
-    let currKey = '';
-    let currTile: TileIndex | undefined;
-    let lowestCost = Number.MAX_SAFE_INTEGER;
-    openTiles.forEach((tile, key) => {
-      const cost = estimatedCost.get(key) as number;
-      if (cost < lowestCost) {
-        lowestCost = cost;
-        currKey = key;
-        currTile = tile;
+  type Entry = { cost: number; seq: number; key: string; tile: TileIndex };
+  const heap: Array<Entry> = [];
+  const isBefore = (a: Entry, b: Entry) => a.cost < b.cost || (a.cost === b.cost && a.seq < b.seq);
+  const push = (entry: Entry) => {
+    heap.push(entry);
+    let at = heap.length - 1;
+    while (at > 0) {
+      const up = (at - 1) >> 1;
+      if (!isBefore(heap[at], heap[up])) break;
+      [heap[at], heap[up]] = [heap[up], heap[at]];
+      at = up;
+    }
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop() as Entry;
+    if (heap.length) {
+      heap[0] = last;
+      let at = 0;
+      for (;;) {
+        const left = at * 2 + 1;
+        const right = left + 1;
+        let best = at;
+        if (left < heap.length && isBefore(heap[left], heap[best])) best = left;
+        if (right < heap.length && isBefore(heap[right], heap[best])) best = right;
+        if (best === at) break;
+        [heap[at], heap[best]] = [heap[best], heap[at]];
+        at = best;
       }
-    });
-    if (!currTile) break;
+    }
+    return top;
+  };
+  push({ cost: estimatedCost.get(startKey) as number, seq: 0, key: startKey, tile: start });
+
+  while (heap.length) {
+    const entry = pop();
+    // (an old entry: the tile left the open set, or its estimate has improved since)
+    if (openSeq.get(entry.key) !== entry.seq || estimatedCost.get(entry.key) !== entry.cost) continue;
+    const currKey = entry.key;
+    const currTile = entry.tile;
 
     if (currKey === goalKey) {
       const path: Array<TileIndex> = [];
@@ -68,7 +100,7 @@ export const findPath = ({
       return path.reverse();
     }
 
-    openTiles.delete(currKey);
+    openSeq.delete(currKey);
     const currCost = costSoFar.get(currKey) as number;
 
     getAdjacentTiles(currTile).forEach(tile => {
@@ -76,10 +108,16 @@ export const findPath = ({
       if (key !== goalKey && getIsBlocked(tile)) return;
       const cost = currCost + 1 + getExtraCost(tile);
       if (cost < (costSoFar.get(key) ?? Number.MAX_SAFE_INTEGER)) {
-        cameFrom.set(key, currTile as TileIndex);
+        cameFrom.set(key, currTile);
         costSoFar.set(key, cost);
-        estimatedCost.set(key, cost + getHeuristic(tile));
-        openTiles.set(key, tile);
+        const estimate = cost + getHeuristic(tile);
+        estimatedCost.set(key, estimate);
+        let seq = openSeq.get(key);
+        if (seq === undefined) {
+          seq = nextSeq++;
+          openSeq.set(key, seq);
+        }
+        push({ cost: estimate, seq, key, tile });
       }
     });
   }

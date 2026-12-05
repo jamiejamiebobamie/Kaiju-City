@@ -17,7 +17,7 @@ import { SceneElements, getActiveHotspots } from 'Game/ReactComponents/GameBoard
 import { CHARACTER_FEET, CHARACTER_HEIGHT_PX, EXIT_OPEN_PHASE, getSortZIndex, getTileTone, MAP_LABEL, MAP_LABELS, PENINSULA } from 'Game/DataClasses/Levels/levels';
 import { getIsSiteLocked } from 'Game/Multiplayer/multiplayerMatch';
 import { WakeCanvas } from 'Game/ReactComponents/GameBoard/WakeCanvas';
-import { Camera, CAMERA, getCloseZoom, getFitZoom, TOUCH_BATTLE_CAMERA, WIDE_SHOT } from 'Game/DataClasses/Camera';
+import { Camera, CAMERA, getCloseZoom, getFitZoom, TOUCH_BATTLE_CAMERA, TOUCH_FOLLOW, WIDE_SHOT } from 'Game/DataClasses/Camera';
 import { CUTSCENE } from 'Game/DataClasses/GameManager';
 import { SpeechBubbleScale } from 'Game/ReactComponents/GameBoard/recruitLook';
 import { getHexRadius } from 'Game/DataClasses/GameBoard/hexGrid';
@@ -960,7 +960,13 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
     // (a touch screen's fights: one fixed zoom, the player in the middle: TOUCH_BATTLE_CAMERA. Jamie, playtest 44)
     const isFixed = getIsTouchScreen() && !viewHexes && !isWholeScene && !level.isWalkingLevel;
     if (isFixed && windowHeight > 0) {
-      const zoom = windowHeight / (2 * TOUCH_BATTLE_CAMERA.tilesToEdge * grid.rowStep * grid.scale);
+      // (the Peninsula's fights: the map walks' zoom, on the same ground: people as big as there. Jamie, mobile playtest 2,
+      // M34: IMG_9499 "a good zoom for them on mobile"; the fights were further out, about 24 tile rows down the screen
+      // to the walk's 18)
+      const isPeninsulaFight = level.world.width == PENINSULA.world.width && level.world.height == PENINSULA.world.height;
+      const zoom = isPeninsulaFight
+        ? getCloseZoom({ ...worldSizes, viewWidth: frame.width, viewHeight: frame.height, hexWidthPx: getHexRadius(grid) * 2, cameraZoom: level.cameraZoom, isTouch: true, minTouchTilePx })
+        : windowHeight / (2 * TOUCH_BATTLE_CAMERA.tilesToEdge * grid.rowStep * grid.scale);
       const cover = Math.max(windowWidth / world.width, windowHeight / world.height); // (no further out than the level fills the view)
       return new Camera({ ...sizes, isTouch: true, isFixed: true, zoom: Math.max(zoom, cover) });
     }
@@ -1093,6 +1099,52 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
     let rightPanShare = 0; // the same to its right edge (level.coverPanRightX)
     let talkShare = 0; // the walking scene's look along a talk (getTalkLookSpot), eased in and out
     let lastTalkSpot;
+    /*
+      The phone's smooth follow (Jamie, mobile playtest 2, M26: the camera lurched, stopping and starting). The game moves
+      the camera only on its ticks (about 9 a second), and each restarted the World's 200 ms glide, so the pan's speed
+      jumped. On touch, the camera's spot is a target instead, and the view eases toward it every frame
+      (TOUCH_FOLLOW.tauMs). Cutscene shots and the wide shot keep their own glides.
+    */
+    const isSmoothed = getIsTouchScreen() && !viewHexes;
+    const smooth = { shown: undefined, target: undefined, frame: undefined, lastMs: undefined };
+    const writeShown = () => {
+      const { x, y, zoom } = smooth.shown;
+      worldRef.current.style.transform = `scale(${zoom}) translate(${-x}px, ${-y}px)`;
+    };
+    const stepSmooth = (nowMs) => {
+      smooth.frame = undefined;
+      if (!smooth.target || !smooth.shown || !worldRef.current) return;
+      const ms = Math.min(smooth.lastMs === undefined ? 16 : nowMs - smooth.lastMs, 50);
+      smooth.lastMs = nowMs;
+      const share = 1 - Math.exp(-ms / TOUCH_FOLLOW.tauMs);
+      const { shown, target } = smooth;
+      shown.x += (target.x - shown.x) * share;
+      shown.y += (target.y - shown.y) * share;
+      shown.zoom += (target.zoom - shown.zoom) * share;
+      const isThere = Math.abs(target.x - shown.x) < 0.05 && Math.abs(target.y - shown.y) < 0.05 && Math.abs(target.zoom - shown.zoom) < 0.0005;
+      if (isThere) Object.assign(shown, target);
+      writeShown();
+      if (!isThere) smooth.frame = requestAnimationFrame(stepSmooth);
+      else smooth.lastMs = undefined;
+    };
+    // (the camera's spot, eased toward; 'isSnap': straight there, as after a cut)
+    const followSmoothly = (camera, isSnap = false) => {
+      smooth.target = { x: camera.x, y: camera.y, zoom: camera.zoom };
+      worldRef.current.style.transition = "none";
+      if (!smooth.shown || isSnap) {
+        smooth.shown = { ...smooth.target };
+        writeShown();
+        return;
+      }
+      if (smooth.frame === undefined) smooth.frame = requestAnimationFrame(stepSmooth);
+    };
+    // (a shot or the wide view took over: the next follow starts from where that left the view)
+    const leaveSmooth = (camera) => {
+      if (smooth.frame !== undefined) cancelAnimationFrame(smooth.frame);
+      smooth.frame = undefined;
+      smooth.lastMs = undefined;
+      smooth.shown = camera ? { x: camera.x, y: camera.y, zoom: camera.zoom } : undefined;
+    };
     const moveCamera = () => {
       const player = gameManager.getFocusPiece();
       if (!player || !worldRef.current) return;
@@ -1112,13 +1164,16 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
       worldRef.current.style.transition = isCutting ? "none" : isFollowingMouse ? `transform ${CAMERA.panTransitionMs}ms linear` : nowMs < pullEndMs ? `transform ${pullMs}ms ${pullEase}` : "";
       isCutting = false;
       if (shot && shot.pair) {
+        leaveSmooth();
         const { single, left, right } = getPairCameras(shot);
         worldRef.current.style.transform = (single || left).getTransform();
         if (right && rightWorldRef.current) rightWorldRef.current.style.transform = right.getTransform();
         return;
       }
       if (shot && !shot.isWide) {
-        worldRef.current.style.transform = getShotCamera(shot).getTransform();
+        const shotCamera = getShotCamera(shot);
+        leaveSmooth(shotCamera);
+        worldRef.current.style.transform = shotCamera.getTransform();
         return;
       }
       if (getIsCoverScene()) {
@@ -1176,7 +1231,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
         }
         const keepIn = (value, size, view) => view >= size ? size / 2 : Math.min(Math.max(value, view / 2), size - view / 2);
         coverCamera.centerOn({ x: keepIn(center.x, world.width, viewWidth), y: keepIn(center.y, world.height, viewHeight) });
-        worldRef.current.style.transform = coverCamera.getTransform();
+        if (isSmoothed) followSmoothly(coverCamera);
+        else worldRef.current.style.transform = coverCamera.getTransform();
         return;
       }
       if (!isWide) {
@@ -1225,12 +1281,20 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
           if (x > camera.x + inset && x < camera.x + camera.viewWidth - inset && y > camera.y + inset && y < camera.y + camera.viewHeight - inset) gameManager.onKaijuSeen(piece);
         });
       }
-      worldRef.current.style.transform = (isWide ? wideCamera : closeCamera).getTransform();
+      if (isSmoothed && !isWide) followSmoothly(closeCamera);
+      else {
+        if (isWide) leaveSmooth(wideCamera);
+        worldRef.current.style.transform = (isWide ? wideCamera : closeCamera).getTransform();
+      }
     };
     closeCamera.centerOn(getWorldLocation(gameManager.getFocusPiece().charLocation));
     coverCamera.centerOn(getWorldLocation(gameManager.getFocusPiece().charLocation));
     moveCamera();
-    return gameManager.subscribeToBoard(moveCamera);
+    const unsubscribe = gameManager.subscribeToBoard(moveCamera);
+    return () => {
+      unsubscribe();
+      if (smooth.frame !== undefined) cancelAnimationFrame(smooth.frame);
+    };
   }, [gameManager, closeCamera, wideCamera, coverCamera, isMouseLook, isEnemyZoom]);
 
   // everything animated plays in slow motion once the match is won
@@ -1494,12 +1558,20 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
   const overlayScale = SpeechBubbleScale / shotZoom;
 
   // a balloon is kept inside the scene: near an edge, it slides in (the tail still starts from the same spot on it)
-  const getSpeechX = currentSpeech => {
+  const getSpeechSlide = currentSpeech => {
     const box = getSpeechScreenBox(currentSpeech, overlayScale);
     const margin = world.width * 0.02;
     const pastLeft = Math.max(margin - (currentSpeech.x + box.left), 0);
     const pastRight = Math.max(currentSpeech.x + box.right - (world.width - margin), 0);
-    return currentSpeech.x + pastLeft - pastRight;
+    return pastLeft - pastRight;
+  };
+  const getSpeechX = currentSpeech => currentSpeech.x + getSpeechSlide(currentSpeech);
+  // (a phone's balloons are big for the scene: one sliding in took its tail well off the speaker, as Kate's "Heads-up,
+  // teammate" did. There it opens whichever way it slides least. Jamie, mobile playtest 2, M28)
+  const getTouchFacedSpeech = currentSpeech => {
+    if (!currentSpeech || !getIsTouchScreen()) return currentSpeech;
+    const other = { ...currentSpeech, isFlipped: !currentSpeech.isFlipped };
+    return Math.abs(getSpeechSlide(other)) < Math.abs(getSpeechSlide(currentSpeech)) ? other : currentSpeech;
   };
 
   /*
@@ -1592,9 +1664,9 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
             </RayBeams>
           );
         })()}
-        {isMain && speech && !isPaused && !speech.isLogged && (speech.lines
+        {isMain && speech && !isPaused && !speech.isLogged && (speech => speech.lines
           ? <PagedSpeechBalloon name={showNames(speech.name)} lines={speech.lines} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />
-          : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)}
+          : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)(getTouchFacedSpeech(speech))}
         <WorldContent style={{ left: `${contentOffset.x}px`, top: `${contentOffset.y}px` }}>
           {/* canvases are sized from the zoom, which means nothing until the frame has been measured */}
           {isFrameMeasured && <TileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}

@@ -47,7 +47,7 @@ const Screen = styled.div`
 // (denser: more columns, longer trails, bands back sooner: Jamie, playtest 31; was 42 columns, fade 0.045)
 // (the digits 2.5 times as big: Jamie, playtest 31: a digit fills its column, so 64 / 2.5 columns across)
 // (Jamie, 2026-11-27: the Kaiju larger, 22 columns, was 33; and more cascades: 'lanes' falling in each column at once)
-const RAIN = { columns: 22, lanes: 2, /* (0.8 of the last size: 26 / 0.8) */ speed: [4, 8] /* (a third slower: Jamie, 2026-11-27; was 6 to 12 cells a second) */, fade: 0.03, head: "#f1dcff", body: [178, 92, 255], glyphs: "01", band: [2, 5], jitter: 0.12, flashMs: 70, background: "#05030a", clearEveryMs: 500, clearBelow: 80 /* (r + g + b: the background is 18; a fade stalls about 16 above it in each channel, ~66) */ };
+const RAIN = { columns: 22, lanes: 2, /* (0.8 of the last size: 26 / 0.8) */ speed: [4, 8] /* (a third slower: Jamie, 2026-11-27; was 6 to 12 cells a second) */, fade: 0.03, head: "#f1dcff", body: [178, 92, 255], glyphs: "01", band: [2, 5], jitter: 0.12, flashMs: 70, background: "#05030a", clearEveryMs: 500, touchClearFade: 0.25, clearBelow: 80 /* (r + g + b: the background is 18; a fade stalls about 16 above it in each channel, ~66) */ };
 // the Kaiju's frames (Stompy's sheet: Tamagotchi's SHEET), each a silhouette in one color
 const RAIN_SHEET = { src: "/spritesheet/kaiju_sprite2.png", frames: 10, rows: 6, frameWidth: 180, frameHeight: 1382 / 6 };
 const RAIN_FRAME_COUNT = RAIN_SHEET.frames * RAIN_SHEET.rows;
@@ -170,6 +170,7 @@ const MatrixRain = () => {
     let frameId;
     let last = performance.now();
     let lastClearAt = last;
+    const isTouchRain = getIsTouchLayout();
     const run = () => {
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -179,7 +180,14 @@ const MatrixRain = () => {
       ctx.fillRect(0, 0, width, height);
       // (and fade away for good: a little fade each frame stalls just above black, in the canvas's rounding, leaving
       // faint ghosts for ever. Every so often the faintest go black: Jamie, 2026-11-27)
-      if (now - lastClearAt > RAIN.clearEveryMs && width > 1) {
+      // (on a phone, no reading the canvas back: Safari stalls on it, a hitch every half second. Jamie, mobile playtest 2,
+      // M27. A stronger fade of the whole canvas now and then clears the faint ghosts instead; the bright trails, fading
+      // 3% a frame anyway, don't show it)
+      if (isTouchRain && now - lastClearAt > RAIN.clearEveryMs) {
+        lastClearAt = now;
+        ctx.fillStyle = `rgba(5, 3, 10, ${RAIN.touchClearFade})`;
+        ctx.fillRect(0, 0, width, height);
+      } else if (now - lastClearAt > RAIN.clearEveryMs && width > 1) {
         lastClearAt = now;
         const image = ctx.getImageData(0, 0, width, height);
         const { data } = image;

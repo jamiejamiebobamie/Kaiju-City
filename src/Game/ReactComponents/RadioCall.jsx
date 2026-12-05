@@ -36,8 +36,8 @@ const getHoldMs = text => {
 };
 
 /*
-  A touch screen's call (Jamie, playtest 44: its answers' big words filled the panel): the answers, and Go!, are a column
-  of buttons across the foot of the radar, not in the panel
+  A touch screen's call (Jamie, playtest 44: its answers' big words filled the panel): the answers are a column of
+  buttons across the foot of the radar, not in the panel (a lone Go! stays in the panel: mobile playtest 2, M33)
 */
 const TouchAnswers = styled.div`
   position: absolute;
@@ -129,13 +129,16 @@ export const RadioCall = ({ lines, playerAvatar, teammateAvatar, isResuming, onG
   // the call is on the log beside the monitor, like every conversation. the monitor shows the darkened map.
   const [frame, setFrame] = useState(null);
   const isTouch = getIsTouchLayout();
+  // (only a group of answers goes onto the radar; a lone button, Go!, stays at the foot of the panel, as it was. Jamie,
+  // mobile playtest 2, M33)
+  const isOnRadar = isTouch && actions.length > 1;
   useLayoutEffect(() => setFrame(document.querySelector("[data-game-frame]")), []);
   return (
     <>
       <Page>
         <RadarMap dotCount={kaijuCount} alarmAtMs={alarmAtMs} isLandCentered={getIsTouchLayout()} />
         {isPaused && <PauseModal />}
-        {isTouch && !isPaused && actions.length > 0 && (
+        {isOnRadar && !isPaused && (
           <TouchAnswers>
             {actions.map(({ text, onClick }) => (
               <TouchAnswer key={text} onClick={onClick}>
@@ -145,7 +148,7 @@ export const RadioCall = ({ lines, playerAvatar, teammateAvatar, isResuming, onG
           </TouchAnswers>
         )}
       </Page>
-      {frame && createPortal(<DialogueLogPanel entries={entries} isWaiting={!isPaused && !isChoice && !isLastLine} isVisible onContinue={() => nextLineRef.current()} actions={isPaused || isTouch ? [] : actions} />, frame)}
+      {frame && createPortal(<DialogueLogPanel entries={entries} isWaiting={!isPaused && !isChoice && !isLastLine} isVisible onContinue={() => nextLineRef.current()} actions={isPaused || isOnRadar ? [] : actions} />, frame)}
     </>
   );
 };

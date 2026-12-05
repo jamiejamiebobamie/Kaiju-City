@@ -68,6 +68,10 @@ export const EDGE_CARET = {
 */
 export const TOUCH_BATTLE_CAMERA = { tilesToEdge: 10 };
 
+// the phone's smooth follow (Jamie, mobile playtest 2, M26): the view eases toward the camera's spot every frame, this
+// time constant its pace (most of the way there in about three times it)
+export const TOUCH_FOLLOW = { tauMs: 140 };
+
 /*
   The steady camera (Jamie, playtest 45: still jerky): how fast the camera's wanted zoom and lean are changing is kept as
   a running average ('agitation': shares of the view, and of the zoom, a second, smoothed over about 'windowMs'). Past

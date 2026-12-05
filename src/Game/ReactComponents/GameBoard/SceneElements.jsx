@@ -161,10 +161,14 @@ const CanvasElement = styled.canvas`
   pointer-events: none;
 `;
 
+// (on a phone, a layer of its own, as the people are (IS_OWN_LAYER): Safari sorted the two kinds of layer unevenly, and
+// Zora flickered behind the Rooftop's Kaiju head in her scene, in front of it by her place. Jamie, mobile playtest 2, M32)
+const IS_PART_OWN_LAYER = getIsTouchLayout();
 const PartFrame = styled.div`
   position: absolute;
   pointer-events: none;
   transition: filter 4s ease-in;
+  ${IS_PART_OWN_LAYER ? "transform: translateZ(0);" : ""}
 `;
 
 const PartLayer = styled.div`

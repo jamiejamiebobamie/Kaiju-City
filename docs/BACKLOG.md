@@ -124,6 +124,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 2. Start screen
 - [ ] **On a phone, no mode screen** (straight on to single player); an iPad keeps it. (Mob 2)
 - [ ] **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
+- [ ] **The PLAY screen runs smoothly**: the avatar select's scene (its tanks' water, the Lab's lights, the screens' static) no longer runs unseen under it, and the Kaiju rain no longer reads the canvas back twice a second. In a slowed phone test its frames went from 36 ms to 6 ms. (MP2 M27)
 
 #### 3. Avatar select
 - [ ] **It fades in from black** (no tube lights, lit avatars or arcs). (44 S3)
@@ -135,6 +136,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **To the picker: a plain slide.** The picker slides in from the right; Back slides the select in from the left. No zoom onto the chosen tank. (44 S4)
 - [ ] **To the picker**: the screen's box changes size at once rather than sliding (the picker's avatar and the tank behind it had come apart mid-slide). (43 P10, P11)
 - [ ] Known: thin dark bands at the sides (the scene is drawn for 16:9). Say if it bothers you. (Mob 4)
+- [ ] **In closer on the two tanks**, as your crop of IMG_9489: about 1.3x, the names and "Choose your character" still in. Tuning: `TOUCH_SELECT_SHOT` in Game.tsx. (MP2 M31)
 
 #### 4. Power picker
 - [ ] **The picker on the left, the Agent's panel on the right**: "Pick 3 abilities." while fewer are picked. The button: BACK (red) until three, then PLAY (green); it fades between the colors and types the new word in. The pendants 1.7x bigger, no key numbers. **Your call:** with three picked the Agent says "Ready when you are." (my stand-in: change it or say none). (Mob 2)
@@ -147,11 +149,19 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 5. Peninsula 1: the radio call
 - [ ] **The radar** in its own window on the left beside the panel, as the Street's talk, centered on the Peninsula. (MP1 M3)
 - [ ] **The answers and Go!**: a column of buttons across the foot of the radar, not in the panel (they had been under the radar since playtest 44). (44 L4, Mon)
+- [ ] **A lone Go!** is back at the foot of the panel; only two or more answers go across the radar. (MP2 M33)
 
 #### 6. Fights (Peninsula, recruits, the Lab)
 - [ ] **A fixed camera.** One zoom, 10 tile rows from you to the top and bottom of the screen, and you in the middle. At a level's edge it stops and you walk on toward the side. No easing out for enemies, no looks at portals, stairs or sea creatures. Cutscenes keep their own shots. Tuning: `TOUCH_BATTLE_CAMERA.tilesToEdge` in DataClasses/Camera.ts. The allies' leash follows it (10 tiles). (44 S1)
 - [ ] (Earlier touch camera, since replaced by 44 S1 in fights: wider (min tile 30 px, was 50), the player a little above the middle, less lean toward the Kaiju, the zoom changing at less than half the speed. Tuning: `CAMERA.touch`.) (MP1 M9, M10, M15, M19)
 - [ ] **The team in the shot**: on touch the camera stays on the player. (43 P1)
+- [ ] **The camera glides** after you: no stop-start as it follows (it eases every frame now, not 9 times a second). Walking scenes too. Tuning: `TOUCH_FOLLOW.tauMs` in Camera.ts (smaller is snappier). (MP2 M26)
+- [ ] **Peninsula fights at the map walks' zoom** (IMG_9499): people as big as on the walks. Other fights keep the 10-rows camera. (MP2 M34)
+- [ ] **Fights stutter less**: the people's paths (fleeing, keeping away from Kaiju) are found much quicker, with the same paths as before. If a fight still drags, tell me which and when (start, or with many Kaiju). (MP2 M27)
+- [ ] **No power buttons without the stick** (the talk before a fight); the menu button stays. (MP2 M29)
+- [ ] **The Kaiju count** doesn't run over "Kaiju Terminated" or an objective notice: it waits, and one already showing goes. (MP2 M30)
+- [ ] **Kate's "Heads-up, teammate"** balloon: its tail on her. On a phone a balloon now opens whichever way keeps it from sliding off its speaker. My best guess at the cause; tell me if it's still off. (MP2 M28)
+- [ ] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
 - [ ] **HUD layouts**: menu > HUD: 1, 2, 3 (your mock-ups) and 4 (Claude's thumb arc). Which feels right? (Mob 1)
 - [ ] **The dots** on the power buttons are gone. (MP1 M20)
 - [ ] **Tile statuses and the frame rate** (your biggest concern). The statuses weren't duplicating: each power icon leaves a fading "ghost", and at a low frame rate those pile up. Each icon is now drawn once and copied, the tiles redraw at most once a frame, the HUD explosions' canvas no longer clears every frame when idle, and the small touch pieces no longer blur the game behind them. If it still drags, tell me where (which scene, how many statuses). (MP1 M6, M18, M21)
@@ -227,6 +237,18 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
+### Mobile playtest 2 (2026-12-05, iPhone; all high; mobile only): built, please check (Review checklist, Mobile, tagged `MP2`)
+Jamie's screenshots: `Downloads/kaiju-mobile-playtest-12-04-26` (the file names are the notes).
+- M26. The camera lurches: it reaches the player but stops and starts on the way. Smooth its follow (maybe the follow logic is too strict, or the Kaiju still pull the zoom or pan).
+- M27. Stutter in fights, and on screens with almost nothing on them (the landing's PLAY screen too).
+- M28. Kate's balloon ("Heads-up, teammate. Here they come!") isn't lined up with her.
+- M29. With no joystick (the Peninsula talk before a fight), hide the power and help buttons; the menu button stays.
+- M30. Hide the ticker ("KAIJU 10/20") while an objective notice ("KAIJU TERMINATED") shows.
+- M31. Avatar select: a tighter shot, on the two tanks.
+- M32. Zora flickers under the Kaiju's head in her cutscene before her fight (Safari layering).
+- M33. The radar call: a lone button (GO!) goes back in the panel at the bottom; only groups of 2+ long buttons stay on the radar map, as now.
+- M34. Peninsula fights: keep the zoom in IMG_9499 (a good zoom for them on mobile).
+
 ### Playtest 49 (2026-12-04 night, desktop Edge; taken as all high, as 46–48 were)
 The checks are in the Review checklist, tagged `49.n`, under their screens.
 1. Quit's zoom back: the zoomed-in city (with the title showing) lingers; it reads as part of the logo.
@@ -250,52 +272,10 @@ The checks are in the Review checklist, tagged `49.n`, under their screens.
 - [ ] 48.7 (Jamie's note to self) the screams of the Mermaid, Ghost Girl and the dunkers: quieter.
 
 ### HIGH
-1. Check the playtest 41 items and the ones still open from 39 + 40 (in the Review checklist, tagged `41` and `39/40`).
-2. HUD drawing area too small: the HUDs get cut off on the right (and maybe the bottom) when they bob around and when they crash and burn. The right side is worth fixing; the bottom maybe not.
-   > Claude (2026-11-25): fixed, please check. It wasn't the HUDs' own canvas (it has 700 px of room all round) but the game frame: it clipped everything at its edges, a line from before the apartment, now in the middle of the room. The frame no longer clips, so the HUDs can bob and crash past it (right and bottom both), as can the console flying off and anything else crossing it. Checked: the start screen, avatar select, the picker, the console flying off, the HUDs flying in, a fight.
-3. Apartment room: built, waiting on Jamie's playtest.
-4. Playtest 42's bugs: built, please check (Review checklist, tagged `42`).
-5. Playtest 43: built, please check (tagged `43`).
-6. Playtest 44: built, please check (tagged `44`).
-7. Playtest 45: built, please check (tagged `45`; item 21 needs your repro).
-8. Playtest 46: built, please check (tagged `46`).
+1. Check the playtest checklist items: every `[ ]` in the Review checklist above (Desktop and Mobile, by screen), whatever its tag.
 
 ### MEDIUM
-1. Main monitor and side tech mock-ups: Jamie makes the mock-ups (monitor casing, side monitor and console scales), then Claude matches the code to them. The casing mock-up of 2026-11-25 (thicker border, grilles, volume buttons) builds toward this.
-   > Claude (2026-12-01): mock-ups in (UI_main_monitor/EXPORTS); now HIGH, on `feature/monitor-mockups`. **Phase 1 built: the Monitor (dev) panel** on the game page (top right; "◀ to the left" moves it). Tune the inner border, the buttons, the ticker and the siren stand-in, then Save. Phase 2 (lighting, casing shape, holo grid, turning siren, side column, bios, Agent's label) waits for your go.
-   > Jamie: layout saved; go for phase 2.
-   > Claude (2026-12-01): **Phase 2 built (97e3b1a), please check** (Review checklist, tagged `Mon`), then (6d4df42) the vat voices, the credits for them, and two phone fixes (also tagged `Mon`).
-2. Mobile and responsive layout, one feature:
-   - breakpoints and a placement tool (layout phase 4);
-   - cqw sizing on all the UI;
-   - iPad and iPhone sizing;
-   - controls: a virtual joystick on the left and three ability buttons on the right, all clear "Liquid Glass";
-   - framing: the apartment only during the landing zoom, then a tighter game frame without the monitor and side elements, and no drink mechanic.
-   > Claude (2026-11-28): agreed with Jamie and started on `feature/mobile`. Four steps, all built (see "The mobile steps" under Notes below). Everything to check on a phone is in the Review checklist's **Mobile** part. Jamie playtests once all steps are done.
-   - (Step 1's checks, all ticked: moved to DONE.md, 2026-12-03.)
-3. Tab icon (favicon):
-   - The roaring right-hand landing Kaiju (facing left, silhouette) with the purple lo-fi fire mid-spew.
-   - A tool for it: a static mid-spew Kaiju and fire; rescale and place both; a framing circle Jamie sizes and places; an inner circle where a fade starts, fully clear by the outer circle; export.
-   - Then Claude makes the icon set as for SpellCraft (../QuickCast): favicon.ico (16/32/48), favicon-32, apple-touch 180, icon-192, icon-512, a webmanifest, loaded with the first loader.
-   > Claude (2026-11-25): the tool is built: open `localhost:5180/icon` (dev server). Pick Kaiju, Fire or Circle; drag to move, mouse wheel to scale; sliders for everything. Previews at 16, 32, 48 (on a dark tab, a light tab and clear) and 180. **Save** keeps your settings (iconTool.json); **Export 1024 px** downloads the image and writes it to `public/icon-source/kaiju-icon.png`. When you're happy with it, tell me and I'll run `scripts/makeIcons.py` (ready) to make the icon set and add the tags to index.html.
-   > Claude (2026-11-25): made from your final export: favicon.ico (16, 32, 48), favicon-32.png, apple-touch-icon.png (180), icon-192.png, icon-512.png and site.webmanifest in `public/`, and the tags in index.html. Tick this item when you've seen it in the tab and I'll move it to DONE.md.
-4. The zoom in from the landing, its issues (Jamie, 2026-11-26). Fixed 2026-11-27 (Misc2): the three checks are in the Review checklist, Desktop > Landing.
-5. 80s synthwave music (Jamie, 2026-11-28; its own branch). Re-theme the current music as 80s synthwave: keep the tracks Jamie likes (most of them) and change their sound, and rewrite any that don't carry over.
-   > Claude: doable in the same code-made music system: a third style beside "8-bit" and "synth", with gated-reverb drums, detuned saw pads and leads, arpeggiated bass, chorus and a big hall. Each theme keeps its tune and chords; the ones that don't suit it (likely the punk and Kaiju fight, at 152 bpm) get new parts. You'd review them on /music as now.
-   > Claude (2026-11-28): **built on `feature/synthwave`, please listen at /music** (run `npm run dev`, open `localhost:5173/music`). "80s synthwave" is now the first button on every theme, and the game's own style for every theme you haven't picked another for (it was 8-bit). The tunes and chords are all yours; the sound is new: detuned saw leads with a long echo, brass stabs, wide chorused pads under the chords, a rolling or pumping bass, plucky arpeggios, a punchy kick, the gated-reverb snare and big falling toms, in a large hall. Each theme has a flavor (shown after its description):
-   - **Outrun** (warm, driving, a night drive): the teammate (four on the floor, a pumping bass), the Peninsula map (a little faster, 104), the title (epic: its low line now synth brass), the Agent (noir: a gated backbeat in place of the rim clicks, less swing), the avatar select/picker theme (unused).
-   - **Darksynth** (heavy, menacing): Punk Guy and the Kaiju fight (same tempo and drums you liked, a rolling sixteenth bass, a growling saw on the power chords, a tom roll into a crash in the Kaiju fight's fill), the Subway, Rooftop, Aquarium and final battles, the Lab escape.
-   - **Dreamwave** (soft, hazy): Ghost Girl (a glassy bell for the music box), the Mermaid (a soft half-time beat added), the teammate's slow take, the Lab, the Sewers.
-   - Measured: as loud as the other styles, no clipping. In the game the Sound (dev) panel's Style has "all 80s synthwave" too.
-   - The listen is in the Review checklist, Desktop > Dev tools.
-6. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
-7. **Backlog clean-up** (Jamie, 2026-12-01; MEDIUM):
-   - remove the items that are done (into DONE.md, as usual);
-   - move a tool tied only to done items to the bottom of the Tools table;
-   - add a column to the Tools table showing which remaining items each tool is for, naming the feature.
-   > Claude (2026-12-03): done, please check. Only ticked boxes moved (mobile step 1's eight, and the sound system's three): everything else is built but waiting on your check, so it stays. The Tools table has the new column, ordered by what's still open; the Level editor, Class review and Press-key effects have nothing open and sit at the bottom. The Monitor (dev) panel was missing from it and is in now.
-   > Claude (2026-12-03, later): as you asked, every check is now in the one Review checklist (Desktop, then Mobile, by screen in playthrough order), all as `[ ]`; the playtest sections it replaced are gone, their non-check notes kept under "Notes from the playtests".
-
+1. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
 
 ### END OF PROJECT
 - **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
@@ -310,25 +290,10 @@ The checks are in the Review checklist, tagged `49.n`, under their screens.
   - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
 
 ### LOW (Jamie's order, before merging to master)
-1. Re-enable localStorage saves: one compressed save of all unlocks, maybe one-word codes read on load or on Play.
-   > Claude (2026-12-03): **built on `feature/saves` (d139dd0), please check** (Review checklist, tagged `Saves`: the start screen, Settings, each milestone's progress code, the finale, the dev tools). In the dev build, untick **Fresh visit** in the dev panel to test it.
-2. Sound system: 42 proposed effects waiting on Jamie's review. The volume buttons and bars exist for it (`VOLUME_LEVEL` in PlayWindow.jsx).
-   > Claude (2026-11-25): built for your review at **/sounds** (dev server): 94 sounds, all made in code (no files). The landing's and the shelved final battle's are left out, and so is music. Each has where it plays, a Play button, Approve / Redo / Cut and a note; your verdicts save to `src/Game/ReactComponents/SoundReview/soundReview.json`. Nothing plays in the game yet.
-   - (The review, putting the sounds in and the music question, all ticked: moved to DONE.md, 2026-12-03.)
-   - **Music: the themes (2026-11-26).** Each is an original loop; each theme's check is now on its screen in the Review checklist (tagged `Mus` and its number below).
-     - Character themes (each shared with that area's walking level): 1 Sleazy Agent (the Street; a ~4 s sting whenever an Agent shows), 2 Punk Guy (the Subway), 3 Ghost Girl (the Rooftop), 4 the Mermaid (the Aquarium), 5 the teammate.
-     - Battle themes: 6 Subway, 7 Rooftop, 8 Aquarium, 9 Kaiju fight, 10 Final battle, 11 Lab escape, 12 Multiplayer (struck), 13 Training and sparring (the lighter battles).
-     - Places: 14 Peninsula map, 15 the Lab, 16 the Sewers.
-     - Screens: 17 Start screen (the landing too), 18 Avatar select and picker (unused: the Agent's theme plays there), 19 Credits (a medley).
-     - Not on the list: win and lose (the approved win/lose stings cover them). Cutscenes and dialogue keep the scene's music, turned down under the words.
-   > Jamie (2026-11-26): both versions of each (8-bit and not); keep #5; #13 yes (lighter battle versions); multiplayer needs no theme of its own (its setup reuses the menu music); the landing plays the title too.
-   > Claude (2026-11-26): all built. #12 struck: multiplayer fights play their battleground's battle theme. #14 (the Peninsula map) kept; strike it if you meant that one. Sparring plays the lighter battle, like training. The teammate's own theme (#5) now plays only in the credits; its slow take plays at the final turn, and the final battle is built on it. Where else should #5 play?
-   > Jamie (2026-11-26): a dev option for 8-bit or not; dev toggles for music and sound effects; approve or redo music and sounds in the game with a comment box; redo the Kaiju fight; the volume controls hooked up.
-   - The built checks (2026-11-26) are in the Review checklist, tagged `Snd`.
-3. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
+1. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
    - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
-4. Make the before-AI / after-AI video and upload it to YouTube.
-5. README:
+2. Make the before-AI / after-AI video and upload it to YouTube.
+3. README:
    > Claude (2026-11-25): a first draft is in [README-draft.md](README-draft.md), marked TODO where it needs you (links, GIFs, credits for art, fonts and sounds). It also notes there's no LICENSE file in the repo, though the old README links one. When you're happy with it, it replaces README.md.
    - credits and attribution;
    - the project synopsis;
@@ -336,10 +301,10 @@ The checks are in the Review checklist, tagged `49.n`, under their screens.
    - the before/after YouTube link and the trailer link;
    - a link to the commit showing the game before AI;
    - images and GIFs.
-6. In-game credits: a final pass after sounds and all game data are in.
-7. Remove old files.
+4. In-game credits: a final pass after sounds and all game data are in.
+5. Remove old files.
    > Claude (2026-11-25): the audit is in [OLD-FILES.md](OLD-FILES.md): 7 source files and about 16 MB of images nothing uses (which the loaders preload today). Tick the ones to remove there; nothing's been deleted.
-8. Match the window picture's little monitor to the Kaiju-Vision.
+6. Match the window picture's little monitor to the Kaiju-Vision.
    > Claude: not yet placed in Jamie's order.
    > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
    > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
@@ -364,11 +329,6 @@ The checks are in the Review checklist, tagged `49.n`, under their screens.
 - A chunkier monitor stand and border.
 - The ability picker's yellow circuit background.
 - Refresh the dialogue viewer summaries.
-
-### Other open lists
-- Flaky tests (found 2026-11-28): the full test run fails a different test on some runs (the full match, the Mermaid's stairway, the final fight's Kaiju), on the commit before the mobile work too (e62581a); each passes alone. They lean on random rolls and the run's timing. Worth making steady (seeded randomness) at some point.
-- Multiplayer playtests 2–4. Playtest 2 has 4 questions for Jamie: heal, ragdoll layer, New Match label, turned Kaiju.
-- Review the dialogue polish in /dialogue (MEDIUM).
 
 ---
 

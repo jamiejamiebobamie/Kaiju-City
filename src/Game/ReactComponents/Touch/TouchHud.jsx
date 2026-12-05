@@ -439,6 +439,9 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   }, [text, showMs, isRepeating, sceneKey]);
   // the way clear again: a showing owed goes now
   useEffect(() => { if (!isHeld && !isPaused && isDue.current && text) start(); }, [isHeld, isPaused]);
+  // (a notice come up while it shows: it goes at once, and isn't owed again. Jamie, mobile playtest 2, M30: the count
+  // ran across "Kaiju Terminated")
+  useEffect(() => { if (isHeld && isShowing) setIsShowing(false); }, [isHeld]);
   useEffect(() => {
     if (!isShowing) return;
     const timer = setTimeout(() => setIsShowing(false), showMs + 200);
@@ -760,6 +763,9 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   const abilities = (pd && pd.abilities) || [];
   const extras = abilities.slice(3);
   const isAlive = pd && !pd.isDead;
+  // (no stick, no power buttons either: the talk before a fight showed them, with nothing to press them for. The menu
+  // stays. Jamie, mobile playtest 2, M29)
+  if (!isStickShowing) isPowersShowing = false;
   return (
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}

@@ -575,8 +575,13 @@ export class GameBoardManager {
     findPathFromTo = (startIndex, goalIndex, /* and (optionally) avoid: */ enemyTiles = undefined, isAlwaysAvoid = false, crowdPieceIndex = undefined) => {
         const crowdCosts = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getCrowdCosts(crowdPieceIndex);
         const getCrowdCost = tile => (crowdCosts && crowdCosts.get(`${tile.i} ${tile.j}`)) || 0;
-        const getIsEnemyTile = tile => !!enemyTiles && enemyTiles.some(e => e.i === tile.i && e.j === tile.j);
-        const getIsNextToEnemy = tile => !!enemyTiles && this.getAdjacentAdjacentTileIndices(tile).some(getIsEnemyTile);
+        // (lookups made once for the search, the same answers quicker: Jamie, mobile playtest 2, M27. "Next to an enemy" is
+        // within two tiles of one on the board, and the two-tile ring goes both ways, so it's marked out from each enemy)
+        const enemyKeys = enemyTiles ? new Set(enemyTiles.map(({ i, j }) => `${i} ${j}`)) : undefined;
+        const getIsEnemyTile = tile => !!enemyKeys && enemyKeys.has(`${tile.i} ${tile.j}`);
+        const nearEnemyKeys = new Set();
+        if (enemyTiles) enemyTiles.filter(this.getIsInBounds).forEach(enemy => this.getAdjacentAdjacentTileIndices(enemy, false).forEach(({ i, j }) => nearEnemyKeys.add(`${i} ${j}`)));
+        const getIsNextToEnemy = tile => nearEnemyKeys.has(`${tile.i} ${tile.j}`);
         // an NPC resting from portals plans without them
         const piece = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getPiece(crowdPieceIndex);
         const isWithoutLinks = !!piece && !!piece.getIsPortalResting && piece.getIsPortalResting();
@@ -645,7 +650,8 @@ export class GameBoardManager {
         return this.getAdjacentTilesFromNormVec(fromTileIndex, normVec, numTiles);
     }
 
-    getAdjacentAdjacentTileIndices = tileIndex => {
+    // ('isOnBoard': only tiles on the board; false: all eighteen)
+    getAdjacentAdjacentTileIndices = (tileIndex, isOnBoard = true) => {
         return [
             // ADJACENT TILES
             { i: 0, j: -1 },
@@ -671,7 +677,7 @@ export class GameBoardManager {
         ]
             .map(t => {
                 return { i: t.i + tileIndex.i, j: t.j + tileIndex.j };
-            }).filter(tileIndex => this.getIsInBounds(tileIndex))
+            }).filter(tileIndex => !isOnBoard || this.getIsInBounds(tileIndex))
     };
 
     // 'isSameFloorOnly': only those it could reach (the Lab's catwalk and floor are apart: GameManager.getIsSameFloor)
