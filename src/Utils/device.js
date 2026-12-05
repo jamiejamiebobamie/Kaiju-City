@@ -26,13 +26,21 @@ export const getIsTuning = () => {
   return window.localStorage.getItem(TUNE_KEY) == "1";
 };
 
+/*
+  (Jamie, 2026-12-04: off for now) the forced device is no longer saved in the browser: a Desktop picked once on the
+  iPhone stuck there and hid the phone layout on the next playtest. The dev panel's switch lasts until the page is
+  reloaded; ?device=phone still forces it for one visit. Any old saved choice is cleared.
+*/
+let sessionOverride = undefined;
+if (typeof window != "undefined") {
+  try { window.localStorage.removeItem(OVERRIDE_KEY); } catch { /* (no storage) */ }
+}
 const getOverride = () => {
   if (typeof window == "undefined") return undefined;
   const fromAddress = new URLSearchParams(window.location.search).get("device");
   if (DEVICE_KINDS.includes(fromAddress)) return fromAddress;
   if (!getIsTuning()) return undefined;
-  const saved = window.localStorage.getItem(OVERRIDE_KEY);
-  return DEVICE_KINDS.includes(saved) ? saved : undefined;
+  return sessionOverride;
 };
 
 const detect = () => {
@@ -51,8 +59,7 @@ export const getIsDeviceForced = () => !!getOverride();
 const listeners = new Set();
 // dev: force a device ("auto": as detected). The page re-lays itself out at once.
 export const setDeviceOverride = kind => {
-  if (DEVICE_KINDS.includes(kind)) window.localStorage.setItem(OVERRIDE_KEY, kind);
-  else window.localStorage.removeItem(OVERRIDE_KEY);
+  sessionOverride = DEVICE_KINDS.includes(kind) ? kind : undefined;
   listeners.forEach(listener => listener());
 };
 
