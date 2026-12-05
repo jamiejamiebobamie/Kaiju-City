@@ -29,9 +29,37 @@ const NEAR_TRAFFIC = { distance: 330, speed: 2.4, carEvery: 4, size: { near: 260
 // (its place and size: the tuner's, LandingTuner)
 const REFLECTION = { slip: 1.4, shown: 0.45, dash: [2, 5], gapEvery: [1, 2], color: "250, 238, 168", most: 0.5, dark: { color: "120, 132, 196", most: 0.16 } };
 
+/*
+  The Peninsula's land, row by row, from its coastline's points (landingTraffic.coast): the reflection's dashes stop at
+  it (Jamie, mobile playtest 3: on a phone the moon is moved left, and its reflection ran onto the land). Each row: the
+  left shore's leftmost point and the right shore's rightmost (the two sides split at the picture's middle), a row
+  either side too, so it errs to the water.
+*/
+const LAND_ROWS = (() => {
+  const rows = new Map();
+  const middle = LANDING_VIEW.size.width / 2 - 60;
+  landingTraffic.coast.forEach(([px, py]) => {
+    for (let row = Math.round(py) - 1; row <= Math.round(py) + 1; row++) {
+      const span = rows.get(row) || { left: Infinity, right: -Infinity };
+      if (px < middle) span.left = Math.min(span.left, px);
+      else span.right = Math.max(span.right, px);
+      rows.set(row, span);
+    }
+  });
+  return rows;
+})();
+// (a run from x1 to x2 on the picture's row y)
+const getIsOnLand = (x1, x2, y) => {
+  const span = LAND_ROWS.get(Math.round(y));
+  if (!span || !isFinite(span.left) || !isFinite(span.right)) return false;
+  return x2 >= span.left && x1 <= span.right;
+};
+
 const MoonReflection = ({ x, y, radius }) => {
   const ref = useRef(null);
   useEffect(() => {
+    const rx = Math.round(x);
+    const ry = Math.round(y);
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -52,7 +80,7 @@ const MoonReflection = ({ x, y, radius }) => {
         const middle = x + length / 2;
         const inDisc = middle * middle + y * y <= r * r;
         const inBite = (middle + 0.45 * r) ** 2 + (y - 0.15 * r) ** 2 <= (0.95 * r) ** 2;
-        if (inDisc) dashes.push({ x, y, length, isLit: !inBite, phase: Math.random() * Math.PI * 2, speed: 0.7 + Math.random() * 1.4 });
+        if (inDisc && !getIsOnLand(rx + x - slip - 1, rx + x + length + slip + 1, ry + y)) dashes.push({ x, y, length, isLit: !inBite, phase: Math.random() * Math.PI * 2, speed: 0.7 + Math.random() * 1.4 });
         x += length + between(gapEvery);
       }
     }
@@ -73,7 +101,7 @@ const MoonReflection = ({ x, y, radius }) => {
     };
     frameId = requestAnimationFrame(run);
     return () => cancelAnimationFrame(frameId);
-  }, [radius]);
+  }, [radius, x, y]);
   const pad = Math.ceil(REFLECTION.slip) + 2;
   const r = Math.round(radius);
   return <canvas ref={ref} aria-hidden="true" style={{ position: "absolute", left: Math.round(x) - r - pad, top: Math.round(y) - r - pad, zIndex: 1, pointerEvents: "none", imageRendering: "pixelated" }} />;
@@ -618,7 +646,12 @@ const Fade = styled.div`
 // 'tune': the moon's and its reflection's places and sizes (LandingTuner); 'event': the scene's current event (its
 // number, while one is on: MainMenu's cycle), when the Kaiju stand in the water and the helicopters fly;
 // 'isEventFading': it's ending (the Kaiju fading out); 'onBuoyFacing': the buoy's lamp has turned to the viewer
-export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift = 0, tune = LANDING_TUNE_DEFAULTS, event = undefined, isEventFading = false, onBuoyFacing = undefined, isKaijuFading = false, onKaijuDone = undefined, onKaijuFire = undefined, isHidden = false, fadeMs = 0 }) => {
+// ('stageStyle': a phone's framing of the picture (MainMenu, the tuner's mobileScene), on each of its two layers: a box
+// round both kept the helicopters and the Kaiju in the water under the logo. Jamie, mobile playtest 3)
+export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift = 0, tune = LANDING_TUNE_DEFAULTS, event = undefined, isEventFading = false, onBuoyFacing = undefined, isKaijuFading = false, onKaijuDone = undefined, onKaijuFire = undefined, isHidden = false, fadeMs = 0, stageStyle = undefined, logoUndo = undefined }) => {
+  // ('logoUndo': a phone's move and size of the logo's block (the tuner's mobileLogo: 'scale', and 'x', 'y' in screen
+  // px), taken back out of the logo's box as it's measured, so the picture stays where the tuner's mobileScene puts it
+  // and doesn't follow the logo. Jamie's values were set so: tuning live, the picture hadn't followed it)
   // ('isHidden': not shown, for the landing's intro, faded in (opacity) over 'fadeMs'; 'isKaijuFading': the Kaiju in the
   // water fading out before the event ends; 'onKaijuDone': each has finished breathing fire)
   const stageRef = useRef(null);
@@ -636,12 +669,17 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
       const stage = stageRef.current;
       const wrapper = logo && logo.offsetParent;
       if (!wrapper || !stage) return;
-      const holder = wrapper.getBoundingClientRect();
+      const measured = wrapper.getBoundingClientRect();
       const own = stage.getBoundingClientRect();
-      const k = holder.width / wrapper.offsetWidth;
+      const undo = logoUndo || { scale: 1, x: 0, y: 0 };
+      const middle = { x: measured.left + measured.width / 2 - undo.x, y: measured.top + measured.height / 2 - undo.y };
+      const holder = { left: middle.x - measured.width / (2 * undo.scale), top: middle.y - measured.height / (2 * undo.scale), width: measured.width / undo.scale };
+      // (in the stage's own px: a phone's framing zooms the stage, and its box on the screen with it. 1 on a desktop)
+      const stageScale = own.width / stage.offsetWidth || 1;
+      const k = holder.width / wrapper.offsetWidth / stageScale;
       setVanish({
-        x: holder.left - own.left + k * (logo.offsetLeft + spot.x * logo.offsetWidth),
-        y: holder.top - own.top + k * (logo.offsetTop + spot.y * logo.offsetHeight - lift),
+        x: (holder.left - own.left) / stageScale + k * (logo.offsetLeft + spot.x * logo.offsetWidth),
+        y: (holder.top - own.top) / stageScale + k * (logo.offsetTop + spot.y * logo.offsetHeight - lift),
         k
       });
     };
@@ -650,7 +688,7 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
     const onResize = () => requestAnimationFrame(place);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [logoScale, lift]);
+  }, [logoScale, lift, logoUndo && logoUndo.scale, logoUndo && logoUndo.x, logoUndo && logoUndo.y, stageStyle && stageStyle.transform]);
   const scale = LANDING_VIEW.scale * (vanish ? vanish.k : 1);
   const content = (
     <View style={{ left: -LANDING_VIEW.vanish.x * scale, top: -LANDING_VIEW.vanish.y * scale + (vanish ? vanish.k : 1) * lift, transform: `scale(${scale})`, ...getEdgeFade(0.025) /* (its edges fade to the dark, where a window shows past it: layout phase 1, 1B) */ }}>
@@ -679,7 +717,7 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
   );
   return (
     <>
-      <Stage ref={stageRef} aria-hidden="true" style={hiddenStyle}>
+      <Stage ref={stageRef} aria-hidden="true" style={{ ...stageStyle, ...hiddenStyle }}>
         {vanish && (
           <Anchor $zoom={zoom} style={{ left: vanish.x, top: vanish.y }}>
             {isBack ? content : <Fade>{content}</Fade>}
@@ -687,7 +725,7 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
         )}
         {isIrisShown && <IrisCanvas ref={irisRef} />}
       </Stage>
-      <Stage ref={frontRef} aria-hidden="true" style={{ zIndex: 12, ...hiddenStyle }}>
+      <Stage ref={frontRef} aria-hidden="true" style={{ ...stageStyle, zIndex: 12, ...hiddenStyle }}>
         {/* (always there, empty between events: mounted with each event, it ran the zoom back from Quit again from its
             start, so the helicopters and the Kaiju slid in from off the screen. Jamie, playtest 47) */}
         {vanish && <Anchor $zoom={zoom} style={{ left: vanish.x, top: vanish.y }}>{front || null}</Anchor>}

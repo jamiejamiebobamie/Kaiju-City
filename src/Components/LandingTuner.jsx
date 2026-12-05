@@ -57,7 +57,21 @@ export const LANDING_TUNE_DEFAULTS = {
 };
 export const MOBILE_TUNE_GROUPS = ["mobileFrame", "mobileScene", "mobileLogo", "mobileTitle", "mobileWalker", "mobilePrompt"];
 // (the desktop's settings, but the phone's own: Jamie's values from the phone go here, desktop untouched)
-const MOBILE_CHANGES = {};
+// (Jamie's second go on the phone, 2026-12-05)
+const MOBILE_CHANGES = {
+  moon: { x: 892, y: 371, radius: 32 },
+  reflection: { x: 908, y: 464, radius: 32 },
+  baseJoiner: { top: 197 },
+  kaijuLeft: { x: 650, y: 454, height: 104 },
+  kaijuRight: { x: 938, y: 470, height: 110 },
+  buoy: { x: 640, y: 435, size: 0.5 },
+  mobileFrame: { zoom: 1, x: 0, y: 0.14 },
+  mobileScene: { zoom: 1.75, x: 0, y: 0.14 },
+  mobileLogo: { scale: 1.77, x: 0, y: -0.065 },
+  mobileTitle: { scale: 1, x: 0, y: 0.02 },
+  mobileWalker: { scale: 0.9, x: 0, y: 0.008 },
+  mobilePrompt: { top: 0.73, scale: 0.8 }
+};
 export const MOBILE_LANDING_TUNE_DEFAULTS = Object.fromEntries(Object.entries(LANDING_TUNE_DEFAULTS).map(([group, values]) => [group, { ...values, ...(MOBILE_CHANGES[group] || {}) }]));
 // a phone's panel: everything but the desktop's prompt height (mobilePrompt has its own)
 const getIsShown = (group, isMobile) => (isMobile ? group != "pressKey" : !MOBILE_TUNE_GROUPS.includes(group));

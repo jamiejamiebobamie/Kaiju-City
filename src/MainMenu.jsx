@@ -218,6 +218,11 @@ const getMobileLogoVars = (tune, logoScale) => {
     "--walk-scale": tune.mobileWalker.scale, "--walk-x": `${(width * tune.mobileWalker.x) / inLogo}px`, "--walk-y": `${(height * tune.mobileWalker.y) / inLogo}px`
   };
 };
+// the logo block's move and size, in screen px (in the frame, so times its zoom), for the picture to leave out
+const getLogoUndo = tune => {
+  const { width, height } = getSafeArea();
+  return { scale: tune.mobileLogo.scale, x: width * tune.mobileLogo.x * tune.mobileFrame.zoom, y: height * tune.mobileLogo.y * tune.mobileFrame.zoom };
+};
 const getFrameStyle = ({ zoom, x, y }) => ({ transform: `translate(calc(var(--safe-w) * ${x}), calc(var(--safe-h) * ${y})) scale(${zoom})` });
 
 const SceneSlide = styled.div`
@@ -486,9 +491,7 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
     <ShiftLayer $isShiftingIn={isShiftingIn && isLandingShifting}>
     <SpeedBlurFilter />
     <MobileFrame $isOn={isMobileTuned} style={isMobileTuned ? getFrameStyle(tune.mobileFrame) : undefined}>
-    <MobileFrame $isOn={isMobileTuned} style={isMobileTuned ? getFrameStyle(tune.mobileScene) : undefined}>
-    <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} />
-    </MobileFrame>
+    <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} stageStyle={isMobileTuned ? { ...getFrameStyle(tune.mobileScene), transformOrigin: "50% 50%" } : undefined} logoUndo={isMobileTuned ? getLogoUndo(tune) : undefined} />
     <EmberSlide $isLeaving={isLeaving} style={isLeaving ? undefined : { opacity: event === undefined || isEventFading || !isEmbersOn ? 0 : 1, transition: `opacity ${LANDING_CYCLE.embersMs}ms ease-in-out` }}><Embers /></EmberSlide>
     <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale * (isMobileTuned ? tune.mobileLogo.scale : 1), "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? getMobileLogoVars(tune, logoScale) : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
     <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />
