@@ -4,6 +4,7 @@ import { ROOM, ROOM_HANDOFF, RoomExtras, RoomMonitor } from "./RoomScene";
 import { getTrialViewZoom } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { getSafeArea } from "Utils/stage";
 import { getIsTouchLayout } from "Utils/device";
+import { DeadGlass } from "./CrtPower";
 
 // Leave (Jamie): the way back to the landing is the zoom backwards, quicker; set before the landing shows
 // 'fromView': the room's box (px) as the game page's pull-back left it, the way back blending on from there
@@ -78,18 +79,26 @@ export const getZoomThroughMs = startMs => startMs + getPushMs();
   screen fills the view ('screenShare': the screen's share of the monitor's height), then black, then the game's start
   screen. No live monitor over it.
 */
-export const TOUCH_ZOOM_END = { screenShare: 0.72, blackMs: 600 };
+/*
+  (Jamie, mobile playtest 3, M36: tighter, the room picture's screen alone, no casing, then a fade to what the start
+  screen opens on: its turn-on starts from the dead glass (CrtPower's DeadGlass), so the fade ends on that)
+  'screen': the room picture's screen (its px, just inside the dark rim), which ends up covering the view
+*/
+export const TOUCH_ZOOM_END = { screen: { left: 340, top: 250, right: 755, bottom: 560 }, blackMs: 600 };
 const getRoomEnd = (isTouch = false) => {
   // (the monitor's height from the stage's safe area, as the game frame's is: layout phase 1; the same at the reference
   // window. The pictures still cover the whole window)
   const screen = { width: window.innerWidth, height: window.innerHeight };
   const safeHeight = getSafeArea().height;
   const frameWidth = Math.max(screen.width, screen.height * (ROOM.size.width / ROOM.size.height));
+  const glass = TOUCH_ZOOM_END.screen;
   const k = isTouch
-    ? screen.height / (ROOM.monitor.height * TOUCH_ZOOM_END.screenShare)
+    ? Math.max(screen.width / (glass.right - glass.left), screen.height / (glass.bottom - glass.top)) // (covering the view)
     : (0.8 * getTrialViewZoom() * safeHeight) / ROOM.monitor.height; // screen px for the picture's px (smaller with ?zoom=)
   const zoom = (k * ROOM.size.width) / frameWidth;
-  const middle = { x: ROOM.monitor.centerX, y: ROOM.monitor.bottom - ROOM.monitor.height / 2 };
+  const middle = isTouch
+    ? { x: (glass.left + glass.right) / 2, y: (glass.top + glass.bottom) / 2 }
+    : { x: ROOM.monitor.centerX, y: ROOM.monitor.bottom - ROOM.monitor.height / 2 };
   return { span: Math.log(Math.max(zoom, 1.05)), target: { x: middle.x / ROOM.size.width, y: middle.y / ROOM.size.height } };
 };
 
@@ -107,7 +116,6 @@ const ToBlack = styled.div`
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: black;
   animation: ${zoomToBlack} ${TOUCH_ZOOM_END.blackMs}ms ease-in both;
 `;
 const Stage = styled.div`
@@ -328,7 +336,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
         ))}
       </Frame>
       {isReverse ? <Clouds isReverse startMs={getZoomBackMs() - 650} /> : <Clouds />}
-      {isBlack && <ToBlack />}
+      {isBlack && <ToBlack><DeadGlass /></ToBlack>}
     </Stage>
   );
 };

@@ -7,7 +7,7 @@ import { GIANT_KAIJU } from 'Game/DataClasses/GiantKaiju';
 import { Credits, CREDITS_TIMING } from './Credits';
 import { createPortal } from "react-dom";
 import { LabTerminal } from "./LabTerminal";
-import { AVATAR_BIOS, onAgentShown, RECRUIT_BIOS } from "./AvatarBio";
+import { AGENT_CALL_LINE, AVATAR_BIOS, onAgentShown, RECRUIT_BIOS, useAgentPanelSignals } from "./AvatarBio";
 import { BEATEN_CODE } from "../DataClasses/UnlockCodes";
 import styled, { css, keyframes } from "styled-components";
 import { useSnapshot } from "valtio";
@@ -49,7 +49,7 @@ import { ABILITY_KEY_CODES, ABILITY_KEY_MAPPINGS, GAME_TICK, PIECES_INFO, TILE_S
 import { getIsTouchLayout, TOUCH_INTRO, useDevice } from "Utils/device";
 import { TouchHud } from "./Touch/TouchHud";
 import { getTouchLayoutId, saveTouchLayoutId, TOUCH_DIALOGUE, TOUCH_VAT } from "./Touch/touchLayouts";
-import { AgentPanel, AgentScreen } from "./Touch/TouchPreGame";
+import { AgentPanel } from "./Touch/TouchPreGame";
 import { useTouchTuning } from "./Touch/touchTuning";
 import { WIDE_SHOT } from "../DataClasses/Camera";
 import { GameManager, GameResult } from '../DataClasses/GameManager';
@@ -3032,6 +3032,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const touchPickerLine = isLabPicker
     ? (isLabPicksChanged && isPickedThree ? "You're ready to go." : "Choose new abilities or keep the ones you have.")
     : (isPickedThree ? "You're ready to go." : "Pick three abilities.");
+  /*
+    A phone's avatar select (Jamie, mobile playtest 3, M37): the Agent in the picker's panel (his picture and words had
+    been tiny on a screen between the tanks): "Welcome, recruit. Who are you?", or the file of the one tapped. The one
+    panel stays from the avatar select to the picker and back, only its words changing; the game beside it slides.
+  */
+  const isTouchSelect = isTouch && isBooted && isChoosingAvatar && !isMultiplayerSetupOpen && !isMultiplayerVat;
+  useAgentPanelSignals(isTouchSelect && isMonitorOn, isBackFromPicker ? 0 : TOUCH_SELECT_FADE_MS);
+  const selectBioOf = hoveredAvatar || handOverAvatar;
+  const selectBio = selectBioOf && AVATAR_BIOS[selectBioOf];
+  const touchPanel = isTouchSelect
+    ? { text: selectBio ? showNames(selectBio.bio) : AGENT_CALL_LINE, speaker: selectBio ? { name: showNames(selectBio.name), avatar: selectBioOf } : undefined }
+    : { text: touchPickerLine, button: touchPickerButton };
   const preGameMonitor = (
     <GameArea style={pullStyle}>
       {IS_LINKED_ENTRY && <LinkFadeIn />}
@@ -3044,7 +3056,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         {/* (touch: no casing, the whole screen; the picker on the left beside the Agent's panel) */}
         {/* (touch: the screen's box changes at once between the avatar select and the picker, not sliding: mid-slide the
             picker's avatar and the tank behind it, placed by different rules, came apart. Jamie, playtest 43) */}
-        <PlayWindow playWindow={!isTouch ? preGameWindow : isTouchPicker ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW} isBare={isTouch} isCut={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={false} isOpen={false} isPoweredOn={isMonitorOn} isClipped hasGlare={!isTouch} buttons={!isTouch && getBezelButtons({
+        <PlayWindow playWindow={!isTouch ? preGameWindow : isTouchPicker || isTouchSelect ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW} isBare={isTouch} isCut={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={false} isOpen={false} isPoweredOn={isMonitorOn} isClipped hasGlare={!isTouch} buttons={!isTouch && getBezelButtons({
           isPauseOff: true, // nothing to pause yet
           ticker: <ObjectiveTicker text="" isKaijuCount={false} count={0} toWin={0} />
         })}>
@@ -3059,10 +3071,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           <DesignBox style={isTouch && isChoosingAvatar ? { transform: `scale(${TOUCH_SELECT_SHOT.zoom})`, transformOrigin: TOUCH_SELECT_SHOT.origin } : undefined}>
           {/* the Lab behind them, darkened, lit round the avatars (Jamie) */}
           <MonitorLabBackdrop mode={isChoosingAvatar ? "choice" : "picker"} hovered={hoveredAvatar} focus={isChoosingAvatar ? (isTouch ? undefined : handOverAvatar) : selectedAvatar} isInstant={isTouch} />
-          {/* (touch: the side monitor's Agent on a screen behind, between the two characters: Jamie) */}
-          {isTouch && isChoosingAvatar && isBooted && !isMultiplayerSetupOpen && (
-            <AgentScreen bioOf={hoveredAvatar || handOverAvatar} isFadingOut={isAvatarPicked} agentDelayMs={isBackFromPicker ? 0 : TOUCH_SELECT_FADE_MS} />
-          )}
+          {/* (touch: the Agent was on a screen behind, between the two characters; he's in the panel now: M37) */}
           {isMultiplayerSetupOpen || isMultiplayerVat ? null : isChoosingAvatar ? (
             <AvatarsInTheDark style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transition: FOCUS_MOVE, transform: isTouch ? "none" : getFocusTransform(handOverAvatar), ...(isBooted && !isBackFromPicker && !isTouch ? {} : { animation: "none" }) }}>
             <AvatarChoice isReady={isMonitorOn} isArcs={!isBackFromPicker && !isTouch} onPick={() => setIsAvatarPicked(true)} onHover={setHoveredAvatar} onHandOver={setHandOverAvatar} onChoose={chooseAvatar} />
@@ -3112,7 +3121,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           </TouchSlide>
           {screenFade == 'out' && <ScreenBlack />}
         </PlayWindow>
-        {isTouchPicker && isMonitorOn && <AgentPanel text={touchPickerLine} button={touchPickerButton} />}
+        {(isTouchPicker || isTouchSelect) && isMonitorOn && <AgentPanel {...touchPanel} />}
         {isMonitorOn && isBooted && !isMultiplayerSetupOpen && !device.isTouch && (
           <>
             {/* from the avatar select on, flying in with the console (Jamie) */}

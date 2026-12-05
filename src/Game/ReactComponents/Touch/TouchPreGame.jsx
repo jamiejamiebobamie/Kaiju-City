@@ -72,16 +72,21 @@ export const PanelButton = ({ text, tone, onClick, isDisabled = false }) => {
   The Agent's panel: his line, anything else below it ('children': the vat's color picker), and the one button.
 */
 // ('isWordless': no picture, name or words, the panel all for 'children': the vat's. Jamie, playtest 43)
-export const AgentPanel = ({ text, button, children = null, isWordless = false }) => (
-  <DialogueLogPanel
-    isWordless={isWordless}
-    entries={[{ key: text, who: "agent", name: "Agent", text, avatar: "agent" }]}
-    isWaiting={false}
-    isVisible
-    onContinue={() => {}}
-    footer={<>{children}<PanelButton {...button} /></>}
-  />
-);
+// ('speaker': another's words in it, { name, avatar }: a character's file on the avatar select; 'button': none there.
+// Jamie, mobile playtest 3, M37)
+export const AgentPanel = ({ text, button = undefined, children = null, isWordless = false, speaker = undefined }) => {
+  const who = speaker ? speaker.avatar : "agent";
+  return (
+    <DialogueLogPanel
+      isWordless={isWordless}
+      entries={[{ key: `${who} ${text}`, who, name: speaker ? speaker.name : "Agent", text, avatar: who }]}
+      isWaiting={false}
+      isVisible
+      onContinue={() => {}}
+      footer={<>{children}{button && <PanelButton {...button} />}</>}
+    />
+  );
+};
 
 /*
   The avatar select's Agent (Jamie): what the side monitor showed (his "who are you", a character's file), on a screen

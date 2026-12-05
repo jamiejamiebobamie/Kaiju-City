@@ -126,6 +126,21 @@ const finishAgentIntro = () => {
   introListeners.forEach(listener => listener());
   introListeners.clear();
 };
+// the Agent's opening line, for a phone's panel (M37)
+export const AGENT_CALL_LINE = AGENT_CALL.line;
+/*
+  A phone's avatar select (Jamie, mobile playtest 3, M37): the Agent talks from the panel, not this screen, so the panel
+  tells what the screen did: he's shown ('startDelayMs' in: his theme starts), and his line is typed (the tanks wait for
+  it), about as long as the panel takes to type it
+*/
+export const useAgentPanelSignals = (isOn, startDelayMs = 0) => useEffect(() => {
+  if (!isOn) return;
+  const timeouts = [
+    setTimeout(() => shownListeners.forEach(listener => listener()), startDelayMs),
+    setTimeout(() => { if (!isAgentIntroDone) finishAgentIntro(); }, startDelayMs + 600 + AGENT_CALL.line.length * AGENT_TIMING.typeMs)
+  ];
+  return () => timeouts.forEach(clearTimeout);
+}, [isOn]);
 
 const spotUp = keyframes`
   0% { opacity: 0; }

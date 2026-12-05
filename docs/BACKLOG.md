@@ -117,7 +117,11 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Layering**: the roaring Kaiju over the walking Kaiju and the skyline; the helicopters over the logo; the moon's reflection stops at the Peninsula's shore. (MP3 M35)
 
 #### 2. Start screen
+- [ ] **The intro's end**: the zoom goes on until the room picture's screen alone fills the view (no casing), then it fades to the dark glass and the start screen turns on from it, with no jump. (MP3 M36)
 - [ ] **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
+
+#### 3. Avatar select
+- [ ] **The Agent's panel** on the right, as on the picker: his picture and "Welcome, recruit. Who are you?"; a tapped one's file in it. On to the picker and Back: the panel stays, only its words change; the game beside it slides. (MP3 M37)
 
 #### 6. Fights (Peninsula, recruits, the Lab)
 - [ ] **Kate's "Heads-up, teammate"**: the tail on Kate. (MP3 M39)
@@ -159,8 +163,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile playtest 3 (2026-12-05, iPhone; all high; mobile only): being built; done ones marked (built), checks in the Review checklist, Mobile, tagged `MP3`
 Jamie's screenshots: `Downloads/kaiju-mobile-playtest-12-05-26`; music reference: `Downloads/Recruited-Terminated-Hackers-Movie-Intro-Inspo.m4a`.
 - M35. Landing: the logo too small beside "[Tap to start]" (Jamie's mock-up: `KaijuCity/mobile-landing-mockup/EXPORTS/mobile-landing-mockup.png`). Jamie: a "for mobile" setting in the landing tuner, to frame the shot and place and size everything, the Peninsula too. (built: on a phone the tuner has its own copy of every setting (the desktop's untouched), plus the frame, the Peninsula, the logo block, the title, the walking Kaiju and the prompt; number boxes beside the sliders; Reset all. A first go from the mock-up; Jamie to tune and send the values. An iPad option maybe later: Jamie to say)
-- M36. The intro: in tighter on the room picture's monitor, and fade to the PLAY screen's background color, so the picture and the PLAY screen meet seamlessly.
-- M37. Avatar select: the Agent's side panel as on the picker (his picture and words were tiny on the screen between the tanks). Select to picker and back (forward and Back): only the game content changes; the panel stays and its line updates (IMG_9538 to IMG_9422).
+- M36. The intro: in tighter on the room picture's monitor, and fade to the PLAY screen's background color, so the picture and the PLAY screen meet seamlessly. (built: the zoom ends with the picture's screen alone covering the view, no casing, then fades to the dead glass the start screen's turn-on opens from)
+- M37. Avatar select: the Agent's side panel as on the picker (his picture and words were tiny on the screen between the tanks). Select to picker and back (forward and Back): only the game content changes; the panel stays and its line updates (IMG_9538 to IMG_9422). (built: "Welcome, recruit. Who are you?", or the tapped one's file; no button on the select; the small screen between the tanks gone)
 - M38. Fights: bring the desktop camera back to mobile (the mobile controls cover a lot of the screen), then mobile-only tweaks. ON HOLD (Jamie: hold the camera changes for now).
 - M39. Kate's "Heads-up, teammate" balloon: still off center (IMG_9495). (built: on a phone, balloons stay inside what's on the screen, not the map's edges; the Peninsula is narrower than a phone's screen)
 - M40. The walking Lab's game-stopping bug (45.21) again: music stops, the tiles blink out, the game seems paused with no "Paused" (IMG_9561: Safari's "This webpage was reloaded because a problem occurred").
