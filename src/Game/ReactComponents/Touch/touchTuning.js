@@ -134,7 +134,7 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     const moveY = y => middle.y + (y - middle.y) * scale + dy;
     const spot = layout[group];
     const tuneOne = one => {
-      const next = { ...one, y: moveY(one.y), size: one.size * scale };
+      const next = { ...one, y: moveY(one.y), size: one.size * scale, ...(one.dxh !== undefined ? { dxh: one.dxh * scale, dyh: one.dyh * scale } : {}) };
       if (one.left !== undefined) return { ...next, left: moveX(one.left), right: moveX(one.right) };
       if (one.right !== undefined) return { ...next, x: moveX(one.x), right: moveX(one.right) };
       return { ...next, x: moveX(one.x), ...(one.knob ? { knob: one.knob * scale } : {}) };

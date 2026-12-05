@@ -112,91 +112,91 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile
 
 #### 1. Landing and the intro
-- [ ] **"[Tap to start]"** on the landing on a touch screen (was "[Press any key]"); a tap starts it. (Mob 4)
-- [ ] **The landing's Kaiju outlines**: 1.8 px on touch now (they were 0.6 px, gone at a phone's size). (44 B4)
-- [ ] **The landing's left and right Kaiju**: their purple outline moved onto a holder outside the waterline cut, where Safari had dropped it. (MP1 M2)
-- [ ] **The intro**: tap the landing; the zoom goes on into the room picture's own monitor (no live monitor over it) until its dark screen fills the view, fades to black, and the game opens on its start screen. PLAY waits for you, as after Quit. (44 L1)
-- [ ] (Earlier take of the intro, since replaced by 44 L1: the zoom ended on the computer's live screen, PLAY pressed itself, the avatar select opened on the computer, then a quick fade to the phone layout. Tuning: `TOUCH_INTRO` in Utils/device.js.) (Mob 2)
-- [ ] **The cut into the apartment**: the room picture is decoded during loading, so it should be there at the hand-off rather than black. Unchecked on an iPhone. (43 P3)
-- [ ] **No Kaiju rain behind PLAY** on touch, so the auto-play should keep pace. (43 P8)
-- [ ] **Music on iPhone**: the game asks for "playback" sound (so the ring/silent switch doesn't mute it), plays a silent loop on older iOS to do the same, and retries starting sound on each tap. (MP1 M25)
+- [x] **"[Tap to start]"** on the landing on a touch screen (was "[Press any key]"); a tap starts it. (Mob 4)
+- [x] **The landing's Kaiju outlines**: 1.8 px on touch now (they were 0.6 px, gone at a phone's size). (44 B4)
+- [x] **The landing's left and right Kaiju**: their purple outline moved onto a holder outside the waterline cut, where Safari had dropped it. (MP1 M2)
+- [x] **The intro**: tap the landing; the zoom goes on into the room picture's own monitor (no live monitor over it) until its dark screen fills the view, fades to black, and the game opens on its start screen. PLAY waits for you, as after Quit. (44 L1)
+- [x] (Earlier take of the intro, since replaced by 44 L1: the zoom ended on the computer's live screen, PLAY pressed itself, the avatar select opened on the computer, then a quick fade to the phone layout. Tuning: `TOUCH_INTRO` in Utils/device.js.) (Mob 2)
+- [x] **The cut into the apartment**: the room picture is decoded during loading, so it should be there at the hand-off rather than black. Unchecked on an iPhone. (43 P3)
+- [x] **No Kaiju rain behind PLAY** on touch, so the auto-play should keep pace. (43 P8)
+- [x] **Music on iPhone**: the game asks for "playback" sound (so the ring/silent switch doesn't mute it), plays a silent loop on older iOS to do the same, and retries starting sound on each tap. (MP1 M25)
 
 #### 2. Start screen
-- [ ] **On a phone, no mode screen** (straight on to single player); an iPad keeps it. (Mob 2)
+- [x] **On a phone, no mode screen** (straight on to single player); an iPad keeps it. (Mob 2)
 - [ ] **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
-- [ ] **The PLAY screen runs smoothly**: the avatar select's scene (its tanks' water, the Lab's lights, the screens' static) no longer runs unseen under it, and the Kaiju rain no longer reads the canvas back twice a second. In a slowed phone test its frames went from 36 ms to 6 ms. (MP2 M27)
+- [x] **The PLAY screen runs smoothly**: the avatar select's scene (its tanks' water, the Lab's lights, the screens' static) no longer runs unseen under it, and the Kaiju rain no longer reads the canvas back twice a second. In a slowed phone test its frames went from 36 ms to 6 ms. (MP2 M27)
 
 #### 3. Avatar select
-- [ ] **It fades in from black** (no tube lights, lit avatars or arcs). (44 S3)
-- [ ] **The whole screen**; the Agent's screen (his "who are you", the chosen one's file) behind and between the two characters; no side monitor or console; tapping a character goes on. (Mob 2)
-- [ ] **The Agent's screen**: its size as it was, but behind the tanks (its sides cut away where the tanks stand in front of it); his picture and words fit in what shows. (44 L2)
-- [ ] (Earlier) narrower, in the gap between the two tanks instead of over their glass; 44 L2 has since put it back to size, behind the tanks. (43 P9)
-- [ ] **The Agent's words** fit inside his balloon. (Mon)
-- [ ] **His name** shows on the avatar select's screen. (46 F)
-- [ ] **To the picker: a plain slide.** The picker slides in from the right; Back slides the select in from the left. No zoom onto the chosen tank. (44 S4)
-- [ ] **To the picker**: the screen's box changes size at once rather than sliding (the picker's avatar and the tank behind it had come apart mid-slide). (43 P10, P11)
-- [ ] Known: thin dark bands at the sides (the scene is drawn for 16:9). Say if it bothers you. (Mob 4)
-- [ ] **In closer on the two tanks**, as your crop of IMG_9489: about 1.3x, the names and "Choose your character" still in. Tuning: `TOUCH_SELECT_SHOT` in Game.tsx. (MP2 M31)
+- [x] **It fades in from black** (no tube lights, lit avatars or arcs). (44 S3)
+- [x] **The whole screen**; the Agent's screen (his "who are you", the chosen one's file) behind and between the two characters; no side monitor or console; tapping a character goes on. (Mob 2)
+- [x] **The Agent's screen**: its size as it was, but behind the tanks (its sides cut away where the tanks stand in front of it); his picture and words fit in what shows. (44 L2)
+- [x] (Earlier) narrower, in the gap between the two tanks instead of over their glass; 44 L2 has since put it back to size, behind the tanks. (43 P9)
+- [x] **The Agent's words** fit inside his balloon. (Mon)
+- [x] **His name** shows on the avatar select's screen. (46 F)
+- [x] **To the picker: a plain slide.** The picker slides in from the right; Back slides the select in from the left. No zoom onto the chosen tank. (44 S4)
+- [x] **To the picker**: the screen's box changes size at once rather than sliding (the picker's avatar and the tank behind it had come apart mid-slide). (43 P10, P11)
+- [x] Known: thin dark bands at the sides (the scene is drawn for 16:9). Say if it bothers you. (Mob 4)
+- [x] **In closer on the two tanks**, as your crop of IMG_9489: about 1.3x, the names and "Choose your character" still in. Tuning: `TOUCH_SELECT_SHOT` in Game.tsx. (MP2 M31)
 
 #### 4. Power picker
-- [ ] **The picker on the left, the Agent's panel on the right**: "Pick 3 abilities." while fewer are picked. The button: BACK (red) until three, then PLAY (green); it fades between the colors and types the new word in. The pendants 1.7x bigger, no key numbers. **Your call:** with three picked the Agent says "Ready when you are." (my stand-in: change it or say none). (Mob 2)
-- [ ] **The Agent's lines**: "Pick 3 abilities." then "You're ready to go." (43 P22, P23)
-- [ ] **The ability buttons blink round clockwise** as the Agent says "Pick 3 abilities." (45.15)
-- [ ] **His name** shows on his panel. (46 F)
-- [ ] **The Agent's panel cut off at the bottom**: it fits in Chrome's phone mode, so likely iPhone Safari's screen height. If it's still cut off, a screenshot would help. (43 P21)
-- [ ] Known: thin dark bands at the sides. (Mob 4)
+- [x] **The picker on the left, the Agent's panel on the right**: "Pick 3 abilities." while fewer are picked. The button: BACK (red) until three, then PLAY (green); it fades between the colors and types the new word in. The pendants 1.7x bigger, no key numbers. **Your call:** with three picked the Agent says "Ready when you are." (my stand-in: change it or say none). (Mob 2)
+- [x] **The Agent's lines**: "Pick 3 abilities." then "You're ready to go." (43 P22, P23)
+- [x] **The ability buttons blink round clockwise** as the Agent says "Pick 3 abilities." (45.15)
+- [x] **His name** shows on his panel. (46 F)
+- [x] **The Agent's panel cut off at the bottom**: it fits in Chrome's phone mode, so likely iPhone Safari's screen height. If it's still cut off, a screenshot would help. (43 P21)
+- [x] Known: thin dark bands at the sides. (Mob 4)
 
 #### 5. Peninsula 1: the radio call
-- [ ] **The radar** in its own window on the left beside the panel, as the Street's talk, centered on the Peninsula. (MP1 M3)
-- [ ] **The answers and Go!**: a column of buttons across the foot of the radar, not in the panel (they had been under the radar since playtest 44). (44 L4, Mon)
-- [ ] **A lone Go!** is back at the foot of the panel; only two or more answers go across the radar. (MP2 M33)
+- [x] **The radar** in its own window on the left beside the panel, as the Street's talk, centered on the Peninsula. (MP1 M3)
+- [x] **The answers and Go!**: a column of buttons across the foot of the radar, not in the panel (they had been under the radar since playtest 44). (44 L4, Mon)
+- [x] **A lone Go!** is back at the foot of the panel; only two or more answers go across the radar. (MP2 M33)
 
 #### 6. Fights (Peninsula, recruits, the Lab)
-- [ ] **A fixed camera.** One zoom, 10 tile rows from you to the top and bottom of the screen, and you in the middle. At a level's edge it stops and you walk on toward the side. No easing out for enemies, no looks at portals, stairs or sea creatures. Cutscenes keep their own shots. Tuning: `TOUCH_BATTLE_CAMERA.tilesToEdge` in DataClasses/Camera.ts. The allies' leash follows it (10 tiles). (44 S1)
-- [ ] (Earlier touch camera, since replaced by 44 S1 in fights: wider (min tile 30 px, was 50), the player a little above the middle, less lean toward the Kaiju, the zoom changing at less than half the speed. Tuning: `CAMERA.touch`.) (MP1 M9, M10, M15, M19)
-- [ ] **The team in the shot**: on touch the camera stays on the player. (43 P1)
-- [ ] **The camera glides** after you: no stop-start as it follows (it eases every frame now, not 9 times a second). Walking scenes too. Tuning: `TOUCH_FOLLOW.tauMs` in Camera.ts (smaller is snappier). (MP2 M26)
-- [ ] **Peninsula fights at the map walks' zoom** (IMG_9499): people as big as on the walks. Other fights keep the 10-rows camera. (MP2 M34)
-- [ ] **Fights stutter less**: the people's paths (fleeing, keeping away from Kaiju) are found much quicker, with the same paths as before. If a fight still drags, tell me which and when (start, or with many Kaiju). (MP2 M27)
-- [ ] **No power buttons without the stick** (the talk before a fight); the menu button stays. (MP2 M29)
-- [ ] **The Kaiju count** doesn't run over "Kaiju Terminated" or an objective notice: it waits, and one already showing goes. (MP2 M30)
-- [ ] **Kate's "Heads-up, teammate"** balloon: its tail on her. On a phone a balloon now opens whichever way keeps it from sliding off its speaker. My best guess at the cause; tell me if it's still off. (MP2 M28)
+- [x] **A fixed camera.** One zoom, 10 tile rows from you to the top and bottom of the screen, and you in the middle. At a level's edge it stops and you walk on toward the side. No easing out for enemies, no looks at portals, stairs or sea creatures. Cutscenes keep their own shots. Tuning: `TOUCH_BATTLE_CAMERA.tilesToEdge` in DataClasses/Camera.ts. The allies' leash follows it (10 tiles). (44 S1)
+- [x] (Earlier touch camera, since replaced by 44 S1 in fights: wider (min tile 30 px, was 50), the player a little above the middle, less lean toward the Kaiju, the zoom changing at less than half the speed. Tuning: `CAMERA.touch`.) (MP1 M9, M10, M15, M19)
+- [x] **The team in the shot**: on touch the camera stays on the player. (43 P1)
+- [x] **The camera glides** after you: no stop-start as it follows (it eases every frame now, not 9 times a second). Walking scenes too. Tuning: `TOUCH_FOLLOW.tauMs` in Camera.ts (smaller is snappier). (MP2 M26)
+- [x] **Peninsula fights at the map walks' zoom** (IMG_9499): people as big as on the walks. Other fights keep the 10-rows camera. (MP2 M34)
+- [x] **Fights stutter less**: the people's paths (fleeing, keeping away from Kaiju) are found much quicker, with the same paths as before. If a fight still drags, tell me which and when (start, or with many Kaiju). (MP2 M27)
+- [x] **No power buttons without the stick** (the talk before a fight); the menu button stays. (MP2 M29)
+- [x] **The Kaiju count** doesn't run over "Kaiju Terminated" or an objective notice: it waits, and one already showing goes. (MP2 M30)
+- [x] **Kate's "Heads-up, teammate"** balloon: its tail on her. On a phone a balloon now opens whichever way keeps it from sliding off its speaker. My best guess at the cause; tell me if it's still off. (MP2 M28)
 - [ ] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
-- [ ] **HUD layouts**: menu > HUD: 1, 2, 3 (your mock-ups) and 4 (Claude's thumb arc). Which feels right? (Mob 1)
-- [ ] **The dots** on the power buttons are gone. (MP1 M20)
-- [ ] **Tile statuses and the frame rate** (your biggest concern). The statuses weren't duplicating: each power icon leaves a fading "ghost", and at a low frame rate those pile up. Each icon is now drawn once and copied, the tiles redraw at most once a frame, the HUD explosions' canvas no longer clears every frame when idle, and the small touch pieces no longer blur the game behind them. If it still drags, tell me where (which scene, how many statuses). (MP1 M6, M18, M21)
-- [ ] **Kaiju fire outlines** have their own layer on touch (iPhone Safari skipped repainting them). Unchecked on an iPhone. (43 P2)
-- [ ] **Win and lose screens**: the stick and the buttons fade away as the fight's decided, and stay gone till the next fight. (43 P13)
-- [ ] Their buttons are much bigger, and the title's middle is 3/7 of the way down. (43 P14)
-- [ ] **Outcome titles** ("Kaiju Terminated", "You Lost") back in the middle, bigger, with more room above the buttons. (44 N4)
+- [x] **HUD layouts**: menu > HUD: 1, 2, 3 (your mock-ups) and 4 (Claude's thumb arc). Which feels right? (Mob 1)
+- [x] **The dots** on the power buttons are gone. (MP1 M20)
+- [x] **Tile statuses and the frame rate** (your biggest concern). The statuses weren't duplicating: each power icon leaves a fading "ghost", and at a low frame rate those pile up. Each icon is now drawn once and copied, the tiles redraw at most once a frame, the HUD explosions' canvas no longer clears every frame when idle, and the small touch pieces no longer blur the game behind them. If it still drags, tell me where (which scene, how many statuses). (MP1 M6, M18, M21)
+- [x] **Kaiju fire outlines** have their own layer on touch (iPhone Safari skipped repainting them). Unchecked on an iPhone. (43 P2)
+- [x] **Win and lose screens**: the stick and the buttons fade away as the fight's decided, and stay gone till the next fight. (43 P13)
+- [x] Their buttons are much bigger, and the title's middle is 3/7 of the way down. (43 P14)
+- [x] **Outcome titles** ("Kaiju Terminated", "You Lost") back in the middle, bigger, with more room above the buttons. (44 N4)
 - [ ] **The game off-center after a death** (IMG 9439-9443): the panel's close always ends now. Tell me if it happens again. (44 B2)
 
 #### 7. Street
-- [ ] **Exit sign** raised clear of the stick. (MP1 M7)
-- [ ] **Exit sign**: up level with the van's roof. (43 P17)
-- [ ] **Blurry avatars on the first load**: the loader fully decodes the sprite sheets and keeps them. Not checkable headless: tell me if it still happens. (MP1 M11)
-- [ ] **Tiles over the avatars** while walking: each avatar is its own layer on touch. Not checkable headless: tell me if it still happens. (MP1 M12)
+- [x] **Exit sign** raised clear of the stick. (MP1 M7)
+- [x] **Exit sign**: up level with the van's roof. (43 P17)
+- [x] **Blurry avatars on the first load**: the loader fully decodes the sprite sheets and keeps them. Not checkable headless: tell me if it still happens. (MP1 M11)
+- [x] **Tiles over the avatars** while walking: each avatar is its own layer on touch. Not checkable headless: tell me if it still happens. (MP1 M12)
 
 #### 8. Map walks
-- [ ] **The ticker** (the objective again and again): only on the map walks and in the walking Lab, every 20 s. (44 N2)
-- [ ] **Location carets**: one fixed, smaller size; each site's icon in a round frame like the incoming Kaiju badges; its word above or below the circle. (Desktop unchanged; say if you want it there too.) (MP1 M16)
-- [ ] **Tiles over the map walk's icons** for a moment: the icons and their words have their own layers now. (44 B3)
-- [ ] **Tiles over the avatars** while walking: each avatar is its own layer. (MP1 M12)
-- [ ] **The sun**: a paler, brighter ball in the middle, half the glint's size; the glint round it as it was. (44 V1)
-- [ ] **The camera**: wider (min tile 30 px), the player a little above the middle, the zoom changing slowly. (MP1 M9, M10, M15, M19)
+- [x] **The ticker** (the objective again and again): only on the map walks and in the walking Lab, every 20 s. (44 N2)
+- [x] **Location carets**: one fixed, smaller size; each site's icon in a round frame like the incoming Kaiju badges; its word above or below the circle. (Desktop unchanged; say if you want it there too.) (MP1 M16)
+- [x] **Tiles over the map walk's icons** for a moment: the icons and their words have their own layers now. (44 B3)
+- [x] **Tiles over the avatars** while walking: each avatar is its own layer. (MP1 M12)
+- [x] **The sun**: a paler, brighter ball in the middle, half the glint's size; the glint round it as it was. (44 V1)
+- [x] **The camera**: wider (min tile 30 px), the player a little above the middle, the zoom changing slowly. (MP1 M9, M10, M15, M19)
 
 #### 9. Subway
-- [ ] **Train station shake**: off on touch screens. (MP1 M17)
+- [x] **Train station shake**: off on touch screens. (MP1 M17)
 
 #### 10. Recruit choice
-- [ ] **Recruit / Terminate**: much taller; no key numbers. (MP1 M23)
-- [ ] **After the choice**: the panel goes at once and the result plays full screen. (MP1 M24)
+- [x] **Recruit / Terminate**: much taller; no key numbers. (MP1 M23)
+- [x] **After the choice**: the panel goes at once and the result plays full screen. (MP1 M24)
 
 #### 11. Training and sparring
-- [ ] **The opening**: in close on the partner as they speak, not the whole battleground. (44 B5)
-- [ ] **Results** ("Gained +1 temporary health point"): in the middle, bigger, held 5 s. (44 N5)
-- [ ] **After a recruit's fight, training or sparring**: the ragdoll's slow-motion shot holds 3 s before anything goes on. (44 B6)
-- [ ] **The Subway after sparring**: the team comes back in the middle, not behind the stick. (44 L6)
+- [x] **The opening**: in close on the partner as they speak, not the whole battleground. (44 B5)
+- [x] **Results** ("Gained +1 temporary health point"): in the middle, bigger, held 5 s. (44 N5)
+- [x] **After a recruit's fight, training or sparring**: the ragdoll's slow-motion shot holds 3 s before anything goes on. (44 B6)
+- [x] **The Subway after sparring**: the team comes back in the middle, not behind the stick. (44 L6)
 
 #### 12. The walking Lab (the computer, the Lab picker, the color vat)
 - [ ] **A game-stopping bug** on entering the walking Lab (needed a reload), with no computer interaction. Not found yet; may be fixed. If it happens again on the newest build, note what was on screen and the last thing you tapped (a screenshot helps most). (45.21)
@@ -214,28 +214,52 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **The Kaiju's powers**: all ten on touch: the usual three, and the other seven as a row of smaller buttons across the top right. Is the row fine, or should they sit differently (an arc round the three, a column down the right edge)? Place HUD's "Extra powers" moves and sizes the row. (Mob 4, Mob 1)
 
 #### 14. On many screens
-- [ ] **The dialogue panel opens and closes simply**: a quick slide and fade in, a quick fade out (no building blocks, strips or projector). The glitch stays. (44 S2)
-- [ ] **The dialogue panel**: more room above the words. Each new line is made a step smaller if it wouldn't fit, so no line needs scrolling. The gap under the speaker isn't part of the scrolling words, so the line before doesn't peek out under the name. (44 L3)
-- [ ] **The dialogue panel**: words and names a quarter smaller, a gap under the speaker's picture and name, and the name a little in from the picture. (43 P12)
-- [ ] **Dialogue text** about twice the size (1.9x): names and words (since made a quarter smaller by 43 P12). (MP1 M4)
-- [ ] **The dialogue panel's buttons** (the radar's GO! included): the panel's whole width, with room left, right, above and below. (43 P6)
-- [ ] **Continue**: the panel's whole width at its foot, taller, bigger text; no "[ENTER]". (MP1 M14)
-- [ ] **The objective**: shown once each time it changes (the green smoke words), a little higher than before (Punk Guy's, as your mock-up), over a dark haze. The desktop's objective title at the top is off on touch. (44 N1)
-- [ ] **One at a time, in order**: the objective waits while a match outcome, unlock cards, a reward or take-over notice is up, or while you're not in control, and shows once they're gone. (44 N3)
-- [ ] (Earlier objective smoke, since changed by 44 N1: in the middle, over the stick and buttons, every 10 s, a black outline, the words blinking bright three times. Tuning: `TICKER` in Touch/touchLayouts.js.) (43 P15, P19)
-- [ ] (Earlier) each letter condenses out of a puff of smoke (middle first), holds a beat, then drifts up and apart; shown only while you're in control. (MP1 M13, M22)
-- [ ] **The volume**: the touch menu's -/+ and the monitor's share one volume (its meter keeps up with either), kept on the device. (44 V2)
-- [ ] **Menu**: no Controls on touch. (Mob 2)
-- [ ] **The HUD and Device selects** in the menu open on iPhone. (MP1 M1)
+- [x] **The dialogue panel opens and closes simply**: a quick slide and fade in, a quick fade out (no building blocks, strips or projector). The glitch stays. (44 S2)
+- [x] **The dialogue panel**: more room above the words. Each new line is made a step smaller if it wouldn't fit, so no line needs scrolling. The gap under the speaker isn't part of the scrolling words, so the line before doesn't peek out under the name. (44 L3)
+- [x] **The dialogue panel**: words and names a quarter smaller, a gap under the speaker's picture and name, and the name a little in from the picture. (43 P12)
+- [x] **Dialogue text** about twice the size (1.9x): names and words (since made a quarter smaller by 43 P12). (MP1 M4)
+- [x] **The dialogue panel's buttons** (the radar's GO! included): the panel's whole width, with room left, right, above and below. (43 P6)
+- [x] **Continue**: the panel's whole width at its foot, taller, bigger text; no "[ENTER]". (MP1 M14)
+- [x] **The objective**: shown once each time it changes (the green smoke words), a little higher than before (Punk Guy's, as your mock-up), over a dark haze. The desktop's objective title at the top is off on touch. (44 N1)
+- [x] **One at a time, in order**: the objective waits while a match outcome, unlock cards, a reward or take-over notice is up, or while you're not in control, and shows once they're gone. (44 N3)
+- [x] (Earlier objective smoke, since changed by 44 N1: in the middle, over the stick and buttons, every 10 s, a black outline, the words blinking bright three times. Tuning: `TICKER` in Touch/touchLayouts.js.) (43 P15, P19)
+- [x] (Earlier) each letter condenses out of a puff of smoke (middle first), holds a beat, then drifts up and apart; shown only while you're in control. (MP1 M13, M22)
+- [x] **The volume**: the touch menu's -/+ and the monitor's share one volume (its meter keeps up with either), kept on the device. (44 V2)
+- [x] **Menu**: no Controls on touch. (Mob 2)
+- [x] **The HUD and Device selects** in the menu open on iPhone. (MP1 M1)
 
 #### 15. Device sizes, Place HUD and the iPad
-- [ ] **The four sizes**: small phone (short side under 380 px), standard phone (380-410), large phone (411-599), tablet (600 up). The menu's **Size** picks one by hand ("Auto" goes by the screen). (Mob 3)
-- [ ] **Place HUD** (in the touch menu, in a fight): the game holds with its scene still showing, and each part of the HUD gets a handle (Stick, Powers, Passives, Health, Menu, Objective, Extra powers). Drag to move; - and + size the chosen one; Reset puts it back. **Zoom** and **Panel** for this size too. **Move bar** shifts the bar out of the way. **Save** writes it into the game (Touch/touchTuning.json) on `npm run dev -- --host`; on `npm run phone` it's kept on that phone only, and says so. Each layout (1-4) keeps its own placement per size. (Mob 3)
+- [x] **The four sizes**: small phone (short side under 380 px), standard phone (380-410), large phone (411-599), tablet (600 up). The menu's **Size** picks one by hand ("Auto" goes by the screen). (Mob 3)
+- [x] **Place HUD** (in the touch menu, in a fight): the game holds with its scene still showing, and each part of the HUD gets a handle (Stick, Powers, Passives, Health, Menu, Objective, Extra powers). Drag to move; - and + size the chosen one; Reset puts it back. **Zoom** and **Panel** for this size too. **Move bar** shifts the bar out of the way. **Save** writes it into the game (Touch/touchTuning.json) on `npm run dev -- --host`; on `npm run phone` it's kept on that phone only, and says so. Each layout (1-4) keeps its own placement per size. (Mob 3)
 - [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; see MEDIUM 6, the iPad test)
 
 ---
 
 ## Backlog
+
+### Mobile playtest 3 (2026-12-05, iPhone; all high; mobile only): being built; done ones marked (built), checks below
+Jamie's screenshots: `Downloads/kaiju-mobile-playtest-12-05-26`; music reference: `Downloads/Recruited-Terminated-Hackers-Movie-Intro-Inspo.m4a`.
+- M35. Landing: the logo too small beside "[Tap to start]" (Jamie's mock-up: `KaijuCity/mobile-landing-mockup/EXPORTS/mobile-landing-mockup.png`). Jamie: a "for mobile" setting in the landing tuner, to frame the shot and place and size everything, the Peninsula too. (built: the tuner's mobile groups; a first go from the mock-up; Jamie to tune and send the values)
+- M36. The intro: in tighter on the room picture's monitor, and fade to the PLAY screen's background color, so the picture and the PLAY screen meet seamlessly.
+- M37. Avatar select: the Agent's side panel as on the picker (his picture and words were tiny on the screen between the tanks). Select to picker and back (forward and Back): only the game content changes; the panel stays and its line updates (IMG_9538 to IMG_9422).
+- M38. Fights: bring the desktop camera back to mobile (the mobile controls cover a lot of the screen), then mobile-only tweaks. ON HOLD (Jamie: hold the camera changes for now).
+- M39. Kate's "Heads-up, teammate" balloon: still off center (IMG_9495). (built: on a phone, balloons stay inside what's on the screen, not the map's edges; the Peninsula is narrower than a phone's screen)
+- M40. The walking Lab's game-stopping bug (45.21) again: music stops, the tiles blink out, the game seems paused with no "Paused" (IMG_9561: Safari's "This webpage was reloaded because a problem occurred").
+- M41. Map: a small blue dot on the skyscraper (Rooftop) icon, upper left (IMG_9560): remove it. (built: the teal disc behind the towers taken out of the icon, the tower's top outlined)
+- M42. The passive's smoke/steam isn't centered on the passive icons on mobile (IMG_9559): center its hollow on them. (built: its hollow measured in the sprite sheet; it sat low)
+- M43. A 5th mobile HUD in the menu's list: the passives in an arc over the top of the joystick's outer ring (as round the picture now, but on top), facing up. (built: "5. Passives over the stick", layout 3's powers)
+- M44. The joystick's backing: see-through (a light frost), not Liquid Glass hiding what's under it. (built: a faint white wash, no blur)
+- M45. Slow fights: the Aquarium and Rooftop recruit fights are unplayable (IMG_9558, IMG_9557); the walking Peninsula with several recruits slows now and then.
+- M46. After a match ends, never place the player on an exit card: the Rooftop sparring put them in the middle, on "Do Training", a loop out only by losing (IMG_9552). All maps. (built: back from a fight or a site, the team starts clear of Do Training and the way out; a test)
+- M47. Disabled map icons: a dark outline, darker, less see-through (IMG_9541). (built)
+- M48. Music for the "Recruited" and "Terminated" screens, after the Hackers intro (Jamie's recording; ignore the camera flashes). Terminated: harsh, sad, gnarly; the clip's start to 15 s, the riff or reverb at 11 s ("woah, harsh"). Recruited: togetherness, 90s rave, rising action, light pouring from above, god rays, nirvana, "the god head peeking into the material plane"; the clip from 20 s on (piano, an angelic woman's voice).
+- Note (Jamie): the plain slide to the picker (44 S4, 43 P10/P11) doesn't show on Jamie's old iPhone; that's OK.
+Checks (MP3), on the iPhone:
+- [ ] Landing (`?tune` on the address): the panel shows the mobile settings; the title bigger, "[Tap to start]" smaller and lower; Hide folds it to a Tune button; Copy values shows them to copy. Send the values when it looks right. (M35)
+- [ ] Peninsula, Kate's "Heads-up, teammate": the tail on Kate. (M39)
+- [ ] Map walk: no blue dot on the Rooftop icon (M41); a site with nothing to do: dark, outlined, not see-through (M47).
+- [ ] A fight: a passive's smoke centered on its dot (M42); the stick's backing see-through (M44); menu, layout 5: the passives in an arc over the stick (M43).
+- [ ] Rooftop: spar with the teammate and win: you're back clear of Do Training. (M46)
 
 ### Mobile playtest 2 (2026-12-05, iPhone; all high; mobile only): built, please check (Review checklist, Mobile, tagged `MP2`)
 Jamie's screenshots: `Downloads/kaiju-mobile-playtest-12-04-26` (the file names are the notes).

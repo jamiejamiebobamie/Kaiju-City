@@ -873,6 +873,13 @@ const HotspotLabel = styled.div`
 `;
 
 // 'isDialogueLog': a scene's speech goes to the log beside the monitor instead
+// a phone's idle site icon (M47): darker, less see-through, outlined (four hard shadows, one each way, make the outline)
+const IDLE_ICON_OUTLINE = { px: 1.5, color: "#05070d" };
+const IDLE_ICON_LOOK = {
+  opacity: 0.85,
+  filter: `brightness(0.32) ${[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => `drop-shadow(${dx * IDLE_ICON_OUTLINE.px}px ${dy * IDLE_ICON_OUTLINE.px}px 0 ${IDLE_ICON_OUTLINE.color})`).join(" ")}`
+};
+
 // 'lockedSites': co-op's guest, the map's places not open to them (their icons, glows and mist: grey. Jamie)
 export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [] }) => (
   <>
@@ -884,16 +891,19 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
       } = element;
       const isActive = !phase || activePhases.includes(phase);
       const isDimmed = !!dimPhase && activePhases.includes(dimPhase);
+      // (a phone's: an idle site's icon darker and less see-through, with a dark outline, so it still reads on the map.
+      // Jamie, mobile playtest 3, M47)
+      const isTouchIdleIcon = element.isIdle && type == "image" && id.endsWith("Icon") && getIsTouchLayout();
       const style = {
         left: `${x}px`,
         top: `${y}px`,
         width: `${width}px`,
         height: `${height}px`,
-        opacity: isPaused ? 0 : element.isIdle ? 0.5 : undefined, // (a map site with nothing to do: Jamie, playtest 46)
+        opacity: isPaused ? 0 : isTouchIdleIcon ? IDLE_ICON_LOOK.opacity : element.isIdle ? 0.5 : undefined, // (a map site with nothing to do: Jamie, playtest 46)
         mixBlendMode: blend,
         animationPlayState: isPaused ? "paused" : "running",
         zIndex: sortY !== undefined ? getSortZIndex(level, sortY) : zIndex,
-        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : element.isIdle ? "brightness(0.45)" : undefined,
+        filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : isTouchIdleIcon ? IDLE_ICON_LOOK.filter : element.isIdle ? "brightness(0.45)" : undefined,
         // (a touch screen's map walk: each its own layer, as the avatars, so Safari keeps the sites' icons and words over
         // the tiles' canvas as they come into the shot. Jamie, playtest 44: the tiles showed over them a moment)
         willChange: level.isMapWalk && getIsTouchLayout() ? "transform" : undefined

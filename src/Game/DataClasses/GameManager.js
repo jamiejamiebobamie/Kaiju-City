@@ -693,7 +693,7 @@ export class GameManager {
 
         this.gameBoardManager.initTiles();
 
-        this.gameBoardPiecesManager.initPlayerLocationsOnBoard(this.returnSpot ? this.getReturnTiles(this.returnSpot) : this.getTrainingReturnTiles() || this.level.spawnTiles);
+        this.gameBoardPiecesManager.initPlayerLocationsOnBoard(this.returnSpot ? this.getTilesClearOfDoors(this.getReturnTiles(this.returnSpot)) : this.getTrainingReturnTiles() || this.level.spawnTiles);
 
         // a fight: the teammate starts beside the player, on a tile no one else is on, as the recruits do (Jamie). after the spawn, which used to undo it (playtest 19)
         if (!this.level.isWalkingLevel) {
@@ -745,7 +745,34 @@ export class GameManager {
         const outcome = this.trainingOutcome;
         // (a touch screen's: back from sparring too, in the middle, not by the way in, behind the stick. Jamie, playtest 44)
         if (!outcome || (outcome.isSparring && !getIsTouchLayout()) || !this.level.training) return undefined;
-        return [this.gameBoardManager.getClosestWalkableTileToLocation(this.level.training.spot)];
+        return this.getTilesClearOfDoors([this.gameBoardManager.getClosestWalkableTileToLocation(this.level.training.spot)]);
+    }
+
+    /*
+        Never back on a way out (Jamie, mobile playtest 2, M46: back from sparring on the Rooftop, the player stood on "Do
+        Training", which opened under them and started the fight again: a loop out only by losing). Each tile within reach
+        of the training spot or the exit moves to the nearest walkable tile clear of both, by a row more than their reach.
+    */
+    getTilesClearOfDoors(tiles) {
+        const { rowStep, scale } = this.level.grid;
+        const doors = [
+            this.level.training && { spot: this.level.training.spot, rows: TRIGGER_ROWS },
+            this.level.exit && { spot: this.level.exit.spot, rows: this.level.exit.nearRows || TRIGGER_ROWS }
+        ].filter(Boolean);
+        const getIsClear = tile => {
+            const { x, y } = getTileCenter(this.level.grid, tile);
+            return doors.every(({ spot, rows }) => Math.hypot(x - spot.x, y - spot.y) > (rows + 1) * rowStep * scale);
+        };
+        const clearTiles = this.gameBoardManager.walkableTiles.filter(getIsClear);
+        return tiles.map(tile => {
+            if (!tile || getIsClear(tile) || !clearTiles.length) return tile;
+            const here = getTileCenter(this.level.grid, tile);
+            return clearTiles.reduce((best, next) => {
+                const a = getTileCenter(this.level.grid, best);
+                const b = getTileCenter(this.level.grid, next);
+                return Math.hypot(b.x - here.x, b.y - here.y) < Math.hypot(a.x - here.x, a.y - here.y) ? next : best;
+            });
+        });
     }
 
     /*

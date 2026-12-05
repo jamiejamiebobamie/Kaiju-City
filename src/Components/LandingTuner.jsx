@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import styled from "styled-components";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   The landing's tuner (dev, Jamie 2026-11-18): open the landing with ?tune to place the joiner's two parts up or down
@@ -21,6 +22,14 @@ import styled from "styled-components";
       fireAngle (degrees from upright); kaiju.show (a toggle, on by default with ?tune): both held still, mid-breath
       of fire, to set them
     buoy: its foot on the water (the picture's px) and its size; "Flash now" sets an event off without waiting
+  For mobile (Jamie, mobile playtest 3, M35: the logo too small beside "[Tap to start]"; his mock-up
+  KaijuCity/mobile-landing-mockup): on a phone (or ?device=phone) the panel shows these instead, used only there:
+    mobileFrame: the whole shot (the Peninsula, the skyline, the title, the Kaiju) zoomed about the screen's middle and
+      moved (x, y: shares of the screen): the crop
+    mobileScene: the Peninsula picture alone, on top of that (zoom about its middle, x, y as above)
+    mobileTitle: "Kaiju City" alone: its scale, and x, y (shares of the screen)
+    mobilePrompt: "[Tap to start]": its height (as pressKey's top) and its scale
+  On a phone the panel folds away ("Hide"), and "Copy values" shows them to copy where the clipboard can't be used.
 */
 // (Jamie's, 2026-11-18)
 export const LANDING_TUNE_DEFAULTS = {
@@ -33,8 +42,14 @@ export const LANDING_TUNE_DEFAULTS = {
   kaijuLeft: { x: 510, y: 533, height: 151, waterRow: 286, fireX: 0, fireY: -9.5, fireScale: 1, fireAngle: 52 },
   kaijuRight: { x: 1101, y: 570, height: 173, waterRow: 298, fireX: 0, fireY: -12, fireScale: 1, fireAngle: 52 },
   kaiju: { show: 0 }, // (on with ?tune: loadLandingTune)
-  buoy: { x: 582, y: 448, size: 1 }
+  buoy: { x: 582, y: 448, size: 1 },
+  // (a first go from Jamie's mock-up, to tune on the phone)
+  mobileFrame: { zoom: 1, x: 0, y: 0 },
+  mobileScene: { zoom: 1, x: 0, y: 0 },
+  mobileTitle: { scale: 1.3, x: 0, y: -0.02 },
+  mobilePrompt: { top: 0.8, scale: 0.8 }
 };
+export const MOBILE_TUNE_GROUPS = ["mobileFrame", "mobileScene", "mobileTitle", "mobilePrompt"];
 const RANGES = {
   joiner: { both: [-20, 20, 0.5], band: [-20, 20, 0.5], glow: [-20, 20, 0.5] },
   moon: { x: [600, 1700, 1], y: [120, 400, 1], radius: [8, 90, 1], darkSide: [0, 1.2, 0.01], glow: [0, 1.5, 0.01] },
@@ -45,7 +60,11 @@ const RANGES = {
   kaijuLeft: { x: [300, 1500, 1], y: [404, 760, 1], height: [20, 220, 1], waterRow: [150, 380, 1], fireX: [-60, 60, 0.5], fireY: [-60, 60, 0.5], fireScale: [0.2, 3, 0.05], fireAngle: [-30, 120, 1] },
   kaijuRight: { x: [300, 1500, 1], y: [404, 760, 1], height: [20, 220, 1], waterRow: [150, 380, 1], fireX: [-60, 60, 0.5], fireY: [-60, 60, 0.5], fireScale: [0.2, 3, 0.05], fireAngle: [-30, 120, 1] },
   kaiju: { show: [0, 1, 1] }, // (a 0 to 1 by 1: a checkbox)
-  buoy: { x: [300, 1500, 1], y: [404, 760, 1], size: [0.5, 3, 0.05] }
+  buoy: { x: [300, 1500, 1], y: [404, 760, 1], size: [0.5, 3, 0.05] },
+  mobileFrame: { zoom: [0.5, 2.5, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobileScene: { zoom: [0.5, 2.5, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobileTitle: { scale: [0.5, 3, 0.01], x: [-0.5, 0.5, 0.005], y: [-0.5, 0.5, 0.005] },
+  mobilePrompt: { top: [0.3, 0.97, 0.005], scale: [0.3, 2, 0.01] }
 };
 const STORE_KEY = "kaiju-landing-tune";
 
@@ -119,9 +138,19 @@ export const LandingTuner = ({ tune, setTune, onFlash = undefined }) => {
     saveLandingTune(next);
     setTune(next);
   };
+  // (a phone: only the mobile settings, and the panel can fold away to see the whole shot)
+  const isMobile = getIsTouchLayout();
+  const [isFolded, setIsFolded] = useState(false);
+  const copyValues = () => {
+    const text = JSON.stringify(tune);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text);
+    else window.prompt("Copy these values", text); // (a phone on the local address: no clipboard there)
+  };
+  if (isFolded) return <Panel $isLeft={isLeft} style={{ width: "auto" }} onClick={stop} onPointerDown={stop} aria-label="Landing tuner"><button onClick={() => setIsFolded(false)}>Tune</button></Panel>;
   return (
     <Panel $isLeft={isLeft} onClick={stop} onPointerDown={stop} onKeyDown={stop} onKeyUp={stop} aria-label="Landing tuner">
-      {Object.entries(RANGES).map(([group, keys]) => (
+      <div>{isMobile ? "For mobile (this screen's a phone)" : "Desktop (?device=phone for the mobile settings)"}</div>
+      {Object.entries(RANGES).filter(([group]) => MOBILE_TUNE_GROUPS.includes(group) == isMobile).map(([group, keys]) => (
         <fieldset key={group}>
           <legend>{group}</legend>
           {Object.entries(keys).map(([key, [low, high, step]]) => (
@@ -133,7 +162,8 @@ export const LandingTuner = ({ tune, setTune, onFlash = undefined }) => {
           ))}
         </fieldset>
       ))}
-      <button onClick={() => navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(tune))}>Copy values</button>
+      <button onClick={copyValues}>Copy values</button>
+      {isMobile && <button onClick={() => setIsFolded(true)}>Hide</button>}
       <button onClick={moveSide}>{isLeft ? "Move right →" : "← Move left"}</button>
       <button onClick={reset}>Reset</button>
       {onFlash && <button onClick={onFlash}>Flash now</button>}

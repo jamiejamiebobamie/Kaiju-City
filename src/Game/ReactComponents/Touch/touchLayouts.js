@@ -11,6 +11,16 @@
 */
 const MENU = { x: 0.045, y: 0.085, size: 0.11 };
 const EXTRAS = { x: 0.56, right: 0.95, y: 0.25, size: 0.12 };
+// dots on an arc just outside the stick's ring: each at 'degrees' (90 straight up), 'gap' clear of the ring (heights)
+const getStickArc = (stick, { size, gap, degrees }) => {
+  const radius = stick.size / 2 + size / 2 + gap;
+  return degrees.map(angle => ({
+    x: stick.x, y: stick.y, size,
+    dxh: radius * Math.cos((angle * Math.PI) / 180),
+    dyh: -radius * Math.sin((angle * Math.PI) / 180)
+  }));
+};
+const STICK_5 = { x: 0.159, y: 0.731, size: 0.44, knob: 0.18 };
 
 export const TOUCH_LAYOUTS = {
   1: {
@@ -57,6 +67,17 @@ export const TOUCH_LAYOUTS = {
     health: { left: 0.64, right: 0.965, y: 0.93, size: 0.045 },
     passives: [{ x: 0.79, y: 0.83, size: 0.07 }, { x: 0.85, y: 0.83, size: 0.07 }, { x: 0.91, y: 0.83, size: 0.07 }],
     ticker: { left: 0.12, right: 0.88, y: 0.075, size: 0.06 },
+    extras: EXTRAS
+  },
+  // (Jamie, mobile playtest 3, M43) layout 3, but the passives in an arc over the top of the stick's ring, upright
+  5: {
+    name: "5. Passives over the stick",
+    menu: MENU,
+    joystick: STICK_5,
+    powers: [{ x: 0.767, y: 0.753, size: 0.237 }, { x: 0.89, y: 0.57, size: 0.258 }, { x: 0.902, y: 0.828, size: 0.226 }],
+    health: { left: 0.525, right: 0.967, y: 0.082, size: 0.052 },
+    passives: getStickArc(STICK_5, { size: 0.086, gap: 0.025, degrees: [125, 90, 55] }),
+    ticker: { left: 0.1, right: 0.49, y: 0.082, size: 0.05 },
     extras: EXTRAS
   }
 };

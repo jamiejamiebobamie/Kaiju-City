@@ -110,7 +110,9 @@ export const HUD_LOOK = {
   // the passive's smoke when it first works: the sprite's shape, as many socket-widths wide
   // (passiveSmoke.png: the old sheet with room above, its smoke fading out before the top: it ended on a hard edge.
   // 'ring': the ring at a frame's foot, its middle and width as shares of the frame: it wraps the passive's icon)
-  smoke: { src: "/spritesheet/passiveSmoke.png", frames: 11, frameWidth: 77.46, frameHeight: 284, ring: { y: 249 / 284, width: 0.49 }, ringOverIcon: 1.18, ms: 750 },
+  // 'hollow': the middle of the hole in the ring, measured over the frames (a phone's dots center it on themselves. Jamie,
+  // mobile playtest 3, M42: the smoke sat low on them)
+  smoke: { src: "/spritesheet/passiveSmoke.png", frames: 11, frameWidth: 77.46, frameHeight: 284, ring: { y: 249 / 284, width: 0.49 }, hollow: { x: 0.495, y: 0.894 }, ringOverIcon: 1.18, ms: 750 },
   health: { equalFrom: 4, maxCapsules: 16, shareOfBar: 80, from: "#d22b2b", to: "#880808", bonus: ["#2bd24a", "#065d1c"], lost: ["#dfdfdf", "#c8c8c8"] },
   deathWords: { text: "Wasted!", color: "rgb(113, 255, 113)" },
   healthFlicker: { low: 0.6, high: 0.9, ms: 50 }, // the health's hologram flicker (brighter: it is under the glass now)

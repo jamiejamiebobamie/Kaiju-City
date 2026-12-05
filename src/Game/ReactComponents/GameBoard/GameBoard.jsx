@@ -1558,11 +1558,20 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
   const overlayScale = SpeechBubbleScale / shotZoom;
 
   // a balloon is kept inside the scene: near an edge, it slides in (the tail still starts from the same spot on it)
+  // (on a phone, inside what's on the screen, not the scene's own edges: the Peninsula is narrower than a phone's screen,
+  // and Kate's "Heads-up, teammate" was pushed off her, its tail with it, to stay over the map. Jamie, mobile playtest 3,
+  // M39)
+  const getSpeechBounds = () => {
+    if (!getIsTouchScreen()) return { lo: 0, hi: world.width };
+    const shotCamera = currentShot && !currentShot.isWide && !currentShot.pair ? getShotCamera(currentShot) : isWideShot ? wideCamera : getIsCoverScene() ? coverCamera : closeCamera;
+    return { lo: shotCamera.x, hi: shotCamera.x + shotView.viewWidth / shotCamera.zoom };
+  };
   const getSpeechSlide = currentSpeech => {
     const box = getSpeechScreenBox(currentSpeech, overlayScale);
-    const margin = world.width * 0.02;
-    const pastLeft = Math.max(margin - (currentSpeech.x + box.left), 0);
-    const pastRight = Math.max(currentSpeech.x + box.right - (world.width - margin), 0);
+    const { lo, hi } = getSpeechBounds();
+    const margin = (hi - lo) * 0.02;
+    const pastLeft = Math.max(lo + margin - (currentSpeech.x + box.left), 0);
+    const pastRight = Math.max(currentSpeech.x + box.right - (hi - margin), 0);
     return pastLeft - pastRight;
   };
   const getSpeechX = currentSpeech => currentSpeech.x + getSpeechSlide(currentSpeech);

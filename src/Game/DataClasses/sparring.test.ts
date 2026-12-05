@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LEVELS, SPARRING, TRAINING_PHASE, getSparringLevelId, getVisitLevelId } from './Levels/levels';
 import { GameManager, GameResult } from './GameManager';
 import { SettingsManager } from './SettingsManager';
 import { storage } from 'Utils/storage';
+
+// (a phone, for the one test that needs it; this test run has no window, so the device can't be forced the usual way)
+const device = vi.hoisted(() => ({ isTouch: false }));
+vi.mock('Utils/device', async original => ({ ...(await original<any>()), getIsTouchLayout: () => device.isTouch }));
 
 // sparring with the teammate (Jamie, 2026-11-10)
 const makeGame = (level, options: any = {}) => {
@@ -85,6 +89,22 @@ describe('sparring with the teammate', () => {
     for (let k = 0; k < 4000 && gm.cutscene; k++) gm.stepPieces();
     expect(gm.getActivePhases()).toContain(TRAINING_PHASE);
     expect(player.isHeld).toBe(false);
+  });
+
+  it('back from sparring on a phone: never on the Do Training card or the way out (mobile playtest 3, M46)', () => {
+    storage.clear();
+    device.isTouch = true;
+    try {
+      const level: any = LEVELS[getVisitLevelId('rooftop')];
+      const gm = makeGame(level, { terminated: ['black_female'], healthReward: true, trainingOutcome: { isSparring: true }, trainingPoints: { player: 1, teammate: 1 } });
+      const { x, y } = gm.getPieces()[0].charLocation;
+      const { rowStep, scale } = level.grid;
+      const doors = [level.training && { spot: level.training.spot, rows: 2 }, level.exit && { spot: level.exit.spot, rows: level.exit.nearRows || 2 }].filter(Boolean);
+      expect(doors.length).toBeGreaterThan(0);
+      doors.forEach(({ spot, rows }) => expect(Math.hypot(x - spot.x, y - spot.y)).toBeGreaterThan(rows * rowStep * scale));
+    } finally {
+      device.isTouch = false;
+    }
   });
 
   it('sparred here before: "Want to go again?"', () => {

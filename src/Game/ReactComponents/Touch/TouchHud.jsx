@@ -42,9 +42,10 @@ export const LIQUID_GLASS_LITE = css`
 `;
 
 // a thing's place: its middle at (x, y) of the safe area, 'size' of its height across (round things)
-const placeRound = ({ x, y, size }) => ({
-  left: `${x * 100}cqw`,
-  top: `${y * 100}cqh`,
+// ('dxh', 'dyh': a further offset in screen heights, so a ring round the stick stays round on any width. M43)
+const placeRound = ({ x, y, size, dxh = 0, dyh = 0 }) => ({
+  left: dxh ? `calc(${x * 100}cqw + ${dxh * 100}cqh)` : `${x * 100}cqw`,
+  top: `${(y + dyh) * 100}cqh`,
   width: `${size * 100}cqh`,
   height: `${size * 100}cqh`
 });
@@ -93,12 +94,16 @@ export const getStickDir = (x, y) => {
   return SECTOR_DIRS[((Math.round(angle / 45) % 8) + 8) % 8];
 };
 
+/*
+  (Jamie, mobile playtest 3, M44: see-through, a light frost, not the Liquid Glass that hid what was under it. No blur of
+  what's behind: a faint white wash, a touch stronger toward the rim, so the scene shows through it as it is)
+*/
 const StickBase = styled(Round)`
   pointer-events: auto;
   touch-action: none;
-  ${LIQUID_GLASS}
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.12));
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.14) 85%, rgba(255, 255, 255, 0.2));
   border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.18);
   /* (the hit area round it: a thumb that lands just outside the ring still takes the stick) */
   &::before {
     content: "";
@@ -332,8 +337,12 @@ const Smoke = styled.div`
   pointer-events: none;
   animation: ${smokePlay} ${HUD_LOOK.smoke.ms}ms steps(${HUD_LOOK.smoke.frames - 1}) forwards;
 `;
-// (the smoke's box, as shares of the dot)
-const SMOKE_BOX = getSmokeBox({ x: 0, y: 0, width: 100, height: 100 });
+// (the smoke's box, as shares of the dot: the same size, its ring's hollow on the dot's middle. M42)
+const SMOKE_BOX = (() => {
+  const { width, height } = getSmokeBox({ x: 0, y: 0, width: 100, height: 100 });
+  const { hollow } = HUD_LOOK.smoke;
+  return { x: 50 - width * hollow.x, y: 50 - height * hollow.y, width, height };
+})();
 const Passive = ({ spot, ability }) => {
   const { element, color, isPassiveApplied, accTime, passiveName } = ability;
   const [smokeKey, setSmokeKey] = useState(0);

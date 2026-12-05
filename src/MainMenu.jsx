@@ -16,6 +16,7 @@ import {
 import { getIsNeonLit, Logo } from "./Components/Logo";
 import { COPTER_MS, LandingScene } from "./Components/LandingScene";
 import { getIsTunePanel, LandingTuner, loadLandingTune } from "./Components/LandingTuner";
+import { getIsTouchLayout } from "Utils/device";
 import { GlobalSettingsContext } from "Home";
 import { IrradiationVat } from "./Game/ReactComponents/IrradiationVat";
 import { getAvatarColor, getIsToolOpen, saveAvatarColor } from "./Game/DataClasses/Avatars";
@@ -200,6 +201,15 @@ const citySheen = keyframes`
   100% { background-position: 0% 0%; }
 `;
 
+/*
+  A phone's framing of the landing (Jamie, mobile playtest 3, M35; the tuner's mobile settings): the shot zoomed about
+  the screen's middle and moved (shares of the safe area). Off: no box of its own, so the desktop is as it was.
+*/
+const MobileFrame = styled.div`
+  ${props => props.$isOn ? css`position: fixed; inset: 0; transform-origin: 50% 50%;` : css`display: contents;`}
+`;
+const getFrameStyle = ({ zoom, x, y }) => ({ transform: `translate(calc(var(--safe-w) * ${x}), calc(var(--safe-h) * ${y})) scale(${zoom})` });
+
 const SceneSlide = styled.div`
   position: absolute;
   inset: 0;
@@ -212,6 +222,8 @@ const SceneSlide = styled.div`
   & [data-walk] { ${props => props.$isWalkHeld && css`animation: none; opacity: 0;`} }
   /* the title and the Kaiju slide off left in parallax; the skyline zooms into the city (the embers fade) */
   & > div > :first-child { ${props => layerSlide(SLIDE.title, props.$isLeaving)} }
+  /* (a phone's title: its own size and place, the tuner's mobileTitle; with the title's own scale(1.5), Title. M35) */
+  ${props => props.$isMobile && css`& > div > :first-child { transform: translate(var(--title-x), var(--title-y)) scale(calc(1.5 * var(--title-scale))); }`}
   & img, & [data-spotlights], & [data-base-joiner] { ${props => props.$isLeaving && css`
     transform-origin: ${CITY_ZOOM.spot.x * 100}% ${CITY_ZOOM.spot.y * 100}%;
     animation: ${zoomIntoCity} ${CITY_ZOOM.ms}ms cubic-bezier(0.6, 0, 0.9, 0.35) forwards;
@@ -324,6 +336,7 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
   const [logoScale, setLogoScale] = useState(getLogoScale);
   // the joiner's, the moon's and its reflection's places (?tune: Jamie's panel)
   const [tune, setTune] = useState(loadLandingTune);
+  const isMobileTuned = getIsTouchLayout(); // (a phone: the tuner's mobile settings frame the shot. M35)
   // the scene's cycle (Jamie, 2026-11-19): the buoy's lamp turning; every third time it swings into the viewer's eyes,
   // the Kaiju fade in, standing in the water, the helicopters fly in and the embers glow;
   // once the helicopters are gone the Kaiju and embers fade out, and the buoy counts again
@@ -456,12 +469,15 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
   return <Wrapper>
     <ShiftLayer $isShiftingIn={isShiftingIn && isLandingShifting}>
     <SpeedBlurFilter />
+    <MobileFrame $isOn={isMobileTuned} style={isMobileTuned ? getFrameStyle(tune.mobileFrame) : undefined}>
+    <MobileFrame $isOn={isMobileTuned} style={isMobileTuned ? getFrameStyle(tune.mobileScene) : undefined}>
     <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} />
+    </MobileFrame>
     <EmberSlide $isLeaving={isLeaving} style={isLeaving ? undefined : { opacity: event === undefined || isEventFading || !isEmbersOn ? 0 : 1, transition: `opacity ${LANDING_CYCLE.embersMs}ms ease-in-out` }}><Embers /></EmberSlide>
-    <SceneSlide $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale, "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity }}><Logo spotlights circuit baseJoiner /></SceneSlide>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
+    <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale, "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? { "--title-scale": tune.mobileTitle.scale, "--title-x": `${(getSafeArea().width * tune.mobileTitle.x) / logoScale}px`, "--title-y": `${(getSafeArea().height * tune.mobileTitle.y) / logoScale}px` } : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
     <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />
     {isZoomingBack && <ZoomThrough isOn isReverse startMs={0} onDone={() => setIsZoomingBack(false)} />}
-    <PressAnyKey $isLeaving={isLeaving} style={{ top: `calc(var(--safe-y) + var(--safe-h) * ${tune.pressKey.top})`, opacity: isZoomingBack || introStage < 3 ? 0 : undefined, transition: introStage < 4 ? `opacity ${INTRO.pressMs}ms ease-in-out` : "opacity 600ms ease-out" }}>
+    <PressAnyKey $isLeaving={isLeaving} style={{ top: `calc(var(--safe-y) + var(--safe-h) * ${isMobileTuned ? tune.mobilePrompt.top : tune.pressKey.top})`, scale: isMobileTuned ? `${tune.mobilePrompt.scale}` : undefined, opacity: isZoomingBack || introStage < 3 ? 0 : undefined, transition: introStage < 4 ? `opacity ${INTRO.pressMs}ms ease-in-out` : "opacity 600ms ease-out" }}>
       {pressEffect == "neon" ? <NeonRow isLeaving={isLeaving} /> : <PressKeyRow settings={pressSettings} isLeaving={isLeaving} />}
     </PressAnyKey>
     </ShiftLayer>
