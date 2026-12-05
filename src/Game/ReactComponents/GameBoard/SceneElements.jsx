@@ -663,6 +663,26 @@ const HotspotOutline = styled.img`
   image-rendering: pixelated;
   animation: ${hotspotPulse} 1.6s ease-in-out infinite;
 `;
+// (just the part of the picture with the outline in it, 'outlineBox': the pulse's glow redrawn over that much only. Jamie,
+// mobile playtest 3, M40: the Lab's three scene-sized pulsing pictures, the walking Lab crashing a phone. The picture
+// is the scene's size, so its shares of the scene are shares of the picture)
+const OUTLINE_ART = { width: 1408, height: 768 };
+const CroppedOutline = styled.div`
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: ${hotspotPulse} 1.6s ease-in-out infinite;
+`;
+const getCroppedOutlineStyle = (src, { x, y, width, height }) => ({
+  left: `${(x / OUTLINE_ART.width) * 100}%`,
+  top: `${(y / OUTLINE_ART.height) * 100}%`,
+  width: `${(width / OUTLINE_ART.width) * 100}%`,
+  height: `${(height / OUTLINE_ART.height) * 100}%`,
+  backgroundImage: `url(${src})`,
+  backgroundSize: `${(OUTLINE_ART.width / width) * 100}% ${(OUTLINE_ART.height / height) * 100}%`,
+  backgroundPosition: `${(x / (OUTLINE_ART.width - width)) * 100}% ${(y / (OUTLINE_ART.height - height)) * 100}%`
+});
 
 const HotspotElement = styled.button`
   position: absolute;
@@ -715,7 +735,7 @@ const WaterBox = styled.div`
   position: absolute;
   overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: screen;
+  mix-blend-mode: ${props => props.$isTouch ? "normal" : "screen"}; /* (a phone: not blended, as the scene's 'blend', M45) */
 `;
 const WaterLight = styled.div`
   position: absolute;
@@ -735,19 +755,25 @@ const WaterBubble = styled.div`
   one after another, along the beach. With the wind's drift over it all, and the far waves twinkling.
 */
 const SURF = { lines: 18, seconds: [4, 6.5], from: 0.6, to: 0.97 };
-const surfIn = keyframes`
-  0% { transform: translateY(0) scaleX(0.55); opacity: 0; }
-  25% { opacity: 0.55; }
-  78% { transform: translateY(var(--run)) scaleX(1); opacity: 0.9; }
-  88% { transform: translateY(var(--run)) scaleX(1.12) scaleY(2.2); opacity: 0.75; }
-  100% { transform: translateY(var(--run)) scaleX(1.2) scaleY(2.6); opacity: 0; }
-`;
+// (the run in px written into the keyframes, one set per distance: a var() in them kept the browser from running them off
+// the main thread. Mobile playtest 3, M45)
+const surfInByRun = new Map();
+const getSurfIn = run => {
+  if (!surfInByRun.has(run)) surfInByRun.set(run, keyframes`
+    0% { transform: translateY(0) scaleX(0.55); opacity: 0; }
+    25% { opacity: 0.55; }
+    78% { transform: translateY(${run}px) scaleX(1); opacity: 0.9; }
+    88% { transform: translateY(${run}px) scaleX(1.12) scaleY(2.2); opacity: 0.75; }
+    100% { transform: translateY(${run}px) scaleX(1.2) scaleY(2.6); opacity: 0; }
+  `);
+  return surfInByRun.get(run);
+};
 const SurfLine = styled.div`
   position: absolute;
   height: 2px;
   border-radius: 1px;
   background: linear-gradient(to right, transparent, rgba(240, 250, 255, 0.95) 25%, rgba(255, 255, 255, 1) 50%, rgba(240, 250, 255, 0.95) 75%, transparent);
-  animation: ${surfIn} var(--seconds) ease-in var(--delay) infinite;
+  animation: ${props => getSurfIn(props.$run)} var(--seconds) ease-in var(--delay) infinite;
 `;
 const SeaGlint = styled.div`
   position: absolute;
@@ -804,7 +830,7 @@ const WaterLife = ({ element, style, isPaused }) => {
   const stripes = angle => `repeating-linear-gradient(${angle}deg, transparent 0 ${look.gapPx}px, rgba(200, 245, 255, ${look.alpha}) ${look.gapPx + look.stripePx / 2}px, transparent ${look.gapPx + look.stripePx}px)`;
   const play = isPaused ? "paused" : "running";
   return (
-    <WaterBox style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, opacity: style.opacity }}>
+    <WaterBox $isTouch={getIsTouchLayout()} style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: style.zIndex, clipPath: clip, WebkitClipPath: clip, opacity: style.opacity }}>
       {/* (the sea: without the slanted layer drifting right to left, the wind over the water. Jamie, 2026-12-04) */}
       <WaterLight style={{ backgroundImage: kind == "sea" ? stripes(look.angle) : `${stripes(look.angle)}, ${stripes(look.angle + 160)}`, "--drift": `${look.driftPx}px`, "--seconds": `${look.seconds}s`, animationPlayState: play }} />
       {/* (the far waves twinkling: out toward the horizon, smaller the farther: playtest 46) */}
@@ -815,7 +841,7 @@ const WaterLife = ({ element, style, isPaused }) => {
       {kind == "sea" && [...Array(SURF.lines).keys()].map(k => {
         const [least, most] = SURF.seconds;
         const seconds = least + seeded(k, 12) * (most - least);
-        return <SurfLine key={`surf${k}`} style={{ left: `${seeded(k, 13) * 88}%`, top: `${SURF.from * 100}%`, width: `${50 + seeded(k, 14) * 140}px`, "--run": `${(SURF.to - SURF.from) * box.height}px`, "--seconds": `${seconds}s`, "--delay": `${-seeded(k, 15) * seconds}s`, animationPlayState: play }} />;
+        return <SurfLine key={`surf${k}`} $run={Math.round((SURF.to - SURF.from) * box.height)} style={{ left: `${seeded(k, 13) * 88}%`, top: `${SURF.from * 100}%`, width: `${50 + seeded(k, 14) * 140}px`, "--seconds": `${seconds}s`, "--delay": `${-seeded(k, 15) * seconds}s`, animationPlayState: play }} />;
       })}
       {[...Array(bubbles).keys()].map(k => {
         const size = 3 + seeded(k, 6) * 7;
@@ -900,7 +926,9 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         width: `${width}px`,
         height: `${height}px`,
         opacity: isPaused ? 0 : isTouchIdleIcon ? IDLE_ICON_LOOK.opacity : element.isIdle ? 0.5 : undefined, // (a map site with nothing to do: Jamie, playtest 46)
-        mixBlendMode: blend,
+        // (a phone: drawn over the scene as it is, not blended into it. Safari re-blends a blended layer with everything under
+        // it each frame: the Aquarium's rays, the slow fights of mobile playtest 3, M45)
+        mixBlendMode: getIsTouchLayout() ? undefined : blend,
         animationPlayState: isPaused ? "paused" : "running",
         zIndex: sortY !== undefined ? getSortZIndex(level, sortY) : zIndex,
         filter: lockedSites.some(icon => id.startsWith(icon)) ? "grayscale(1) brightness(0.7)" : isTouchIdleIcon ? IDLE_ICON_LOOK.filter : element.isIdle ? "brightness(0.45)" : undefined,
@@ -971,7 +999,9 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         return (
           <React.Fragment key={id}>
             {/* the outline is under everyone standing in the scene; its label stays over them */}
-            {element.outline && <HotspotOutline src={element.outline} style={{ zIndex: HOTSPOT_OUTLINE_Z }} />}
+            {element.outline && (element.outlineBox
+              ? <CroppedOutline style={{ ...getCroppedOutlineStyle(element.outline, element.outlineBox), zIndex: HOTSPOT_OUTLINE_Z }} />
+              : <HotspotOutline src={element.outline} style={{ zIndex: HOTSPOT_OUTLINE_Z }} />)}
             <HotspotLabel data-scene-button onClick={() => onHotspot(element.action)} style={{ left: `${element.labelX || getLabelX(x + width / 2, element.label, level.world.width)}px`, top: `${element.labelY || y - 14}px`, zIndex: SIGN_Z }}>
               <span><HotspotKey>{getActiveHotspots(level, activePhases).indexOf(element) + 1}</HotspotKey>{element.label}</span>
               {/* 'caretX': the label moved aside, its caret kept pointing at this spot (Jamie, playtest 38) */}

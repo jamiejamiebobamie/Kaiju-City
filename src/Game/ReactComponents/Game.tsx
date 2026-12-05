@@ -3051,7 +3051,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       {isTouchIntro && <div data-touch-intro style={{ position: "fixed", inset: 0, zIndex: 2147483647 }} />}
       {isTouchCut && <TouchCut style={{ animationDuration: `${TOUCH_INTRO.cutMs}ms` }} />}
       {!isTouch && <RoomBackdrop />}
-          <HudExplosions />
+      {/* (the HUD drones' blasts: the desktop HUD's only. Not on a phone, where its full-screen blended canvas cost every
+          frame for nothing: mobile playtest 3, M45) */}
+          {!isTouch && <HudExplosions />}
       <GameFrame data-game-frame $shift={!isTouch && (monitorShift == 'in' || monitorShift == 'fade') ? monitorShift : undefined} style={isTouch ? getTouchFrameStyle() : undefined}>
         {/* (touch: no casing, the whole screen; the picker on the left beside the Agent's panel) */}
         {/* (touch: the screen's box changes at once between the avatar select and the picker, not sliding: mid-slide the
@@ -3171,7 +3173,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       : radioLines ?
         <GameArea style={pullStyle}>
           {!isTouch && <RoomBackdrop />}
-          <HudExplosions />
+          {!isTouch && <HudExplosions />}
           <GameFrame data-game-frame style={isTouch ? getTouchFrameStyle() : undefined}>
             {/* the alarm only when the call sends the team into a Kaiju fight */}
             {/* aside, for the call's dialogue panel beside it (Jamie: the panel moves the monitor too) */}
@@ -3205,7 +3207,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         </GameArea>
       : !gameManager.current ? (isCoopHostBusy ? <CoopHostBusy playWindow={preGameWindow} /> : null) : (<GameArea style={pullStyle}>
           {!isTouch && <RoomBackdrop />}
-          <HudExplosions />
+          {!isTouch && <HudExplosions />}
           {import.meta.env.DEV && !isDevHidden && (
             <PhaseToggles>
               <button onClick={() => setIsDevHidden(true)}>Hide dev options (F2)</button>

@@ -94,6 +94,9 @@ export type SceneElement = {
   label?: string; // door, hotspot
   name?: string; // speech: who is talking
   outline?: string; // hotspot: its shape, drawn over the whole scene
+  // hotspot: the part of the outline's picture with anything in it (its own pixels, the picture as big as the scene), so
+  // only that much is drawn and pulses (Jamie, mobile playtest 3, M40: three scene-sized glowing pictures in the Lab)
+  outlineBox?: { x: number; y: number; width: number; height: number };
   action?: string; // hotspot: what clicking it opens
   labelY?: number; // hotspot: where its label sits, if not just above it
   labelX?: number; // hotspot: its label's middle, if not over its middle
@@ -819,13 +822,13 @@ const LAB_INTRO_SCENE = {
       dialogue: 'labIntro.nervous'
     },
     // (one tank to the right, Jamie, playtest 49: the left three's middle is 1, its right one 2; the far left none)
-    { id: 'avatarTank', type: 'hotspot' as const, action: 'powers', label: 'Change powers', labelY: 300, outline: '/levels/lab-outline-specimen.png', x: 290, y: 310, width: 170, height: 300, rotate: -24, sortY: ABOVE_CHARACTERS },
-    { id: 'specimenTank', type: 'hotspot' as const, action: 'agentTalk', label: 'What is this?', labelY: 335, outline: '/levels/lab-outline-specimen-right.png', x: 497, y: 341, width: 146, height: 258, rotate: -24, sortY: ABOVE_CHARACTERS, hidePhase: LAB_TALK_HEARD_PHASE },
+    { id: 'avatarTank', type: 'hotspot' as const, action: 'powers', label: 'Change powers', labelY: 300, outline: '/levels/lab-outline-specimen.png', outlineBox: { x: 245, y: 305, width: 293, height: 362 }, x: 290, y: 310, width: 170, height: 300, rotate: -24, sortY: ABOVE_CHARACTERS },
+    { id: 'specimenTank', type: 'hotspot' as const, action: 'agentTalk', label: 'What is this?', labelY: 335, outline: '/levels/lab-outline-specimen-right.png', outlineBox: { x: 458, y: 334, width: 253, height: 312 }, x: 497, y: 341, width: 146, height: 258, rotate: -24, sortY: ABOVE_CHARACTERS, hidePhase: LAB_TALK_HEARD_PHASE },
     // the techs' desk monitors at the back, after the nervous answer (Jamie). (its label left, off the exit's sign, its
     // caret still on the desk: Jamie, playtest 38) TODO: the hack itself (the player's monitor
     // showing a monitor showing a monitor, and story info); for now its click does nothing (Game.tsx, 'monitorHack')
     { id: 'techMonitor', type: 'hotspot' as const, isDesktopOnly: true, action: 'monitorHack', label: 'Check Computer', labelY: 455, labelX: 870, caretX: 967, x: 885, y: 485, width: 165, height: 60, sortY: ABOVE_CHARACTERS, phase: LAB_TALK_HEARD_PHASE },
-    { id: 'colorTank', type: 'hotspot' as const, action: 'colors', label: 'Choose color', labelY: 330, labelX: 1215, outline: '/levels/lab-outline-colors.png', x: 1225, y: 370, width: 170, height: 340, rotate: 34, sortY: ABOVE_CHARACTERS }, // labelX: in shot, the art ends at the right (Jamie, playtest 19)
+    { id: 'colorTank', type: 'hotspot' as const, action: 'colors', label: 'Choose color', labelY: 330, labelX: 1215, outline: '/levels/lab-outline-colors.png', outlineBox: { x: 1197, y: 335, width: 211, height: 383 }, x: 1225, y: 370, width: 170, height: 340, rotate: 34, sortY: ABOVE_CHARACTERS }, // labelX: in shot, the art ends at the right (Jamie, playtest 19)
     { id: 'exit', type: 'door' as const, phase: EXIT_OPEN_PHASE, x: 1090, y: 530, width: 0, height: 0, sortY: ABOVE_CHARACTERS, label: 'Exit' }
   ]
 };

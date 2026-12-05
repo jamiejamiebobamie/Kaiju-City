@@ -128,6 +128,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **A passive's smoke** centered on its dot. (MP3 M42)
 - [ ] **The stick's backing** see-through, a light frost. (MP3 M44)
 - [ ] **HUD layout 5** (menu): the passives in an arc over the stick, upright. (MP3 M43)
+- [ ] **The Aquarium and Rooftop fights**: playable now? (They were unplayable.) The Aquarium's light rays and the Rooftop's sea are drawn without blending on a phone: they should look about the same; tell me if the rays look flat or milky. (MP3 M45)
+- [ ] **The walking Peninsula with several recruits**: still slowing now and then? (MP3 M45)
 - [ ] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
 - [ ] **The game off-center after a death** (IMG 9439-9443): the panel's close always ends now. Tell me if it happens again. (44 B2)
 
@@ -139,7 +141,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Rooftop: spar and win**: you come back clear of Do Training. (MP3 M46)
 
 #### 12. The walking Lab (the computer, the Lab picker, the color vat)
-- [ ] **A game-stopping bug** on entering the walking Lab (needed a reload), with no computer interaction. Not found yet; may be fixed. If it happens again on the newest build, note what was on screen and the last thing you tapped (a screenshot helps most). (45.21)
+- [ ] **The walking Lab crash** (music stops, tiles blink out, Safari reloads the page): walk around the Lab for a few minutes. The glowing tank outlines should look as before. Most likely it was the phone running out of graphics memory, which is now much lower here. If it still happens, note how long you'd been in the Lab. (MP3 M40, 45.21)
 - [ ] **The ticker**: every 20 s here. (44 N2)
 - [ ] **The computer** isn't offered on touch at all; its "ESC" legend works as a tap too (back, or quit from the menu). If the music still stops on its own after the Agent's talk, tell me. (43 P20, P28)
 - [ ] **Lab picker**: CANCEL (red) while nothing's changed, or changed with fewer than three; CONFIRM (green) once one or more differs and three are picked. CANCEL puts the old powers back. (Mob 2)
@@ -167,12 +169,12 @@ Jamie's screenshots: `Downloads/kaiju-mobile-playtest-12-05-26`; music reference
 - M37. Avatar select: the Agent's side panel as on the picker (his picture and words were tiny on the screen between the tanks). Select to picker and back (forward and Back): only the game content changes; the panel stays and its line updates (IMG_9538 to IMG_9422). (built: "Welcome, recruit. Who are you?", or the tapped one's file; no button on the select; the small screen between the tanks gone)
 - M38. Fights: bring the desktop camera back to mobile (the mobile controls cover a lot of the screen), then mobile-only tweaks. ON HOLD (Jamie: hold the camera changes for now).
 - M39. Kate's "Heads-up, teammate" balloon: still off center (IMG_9495). (built: on a phone, balloons stay inside what's on the screen, not the map's edges; the Peninsula is narrower than a phone's screen)
-- M40. The walking Lab's game-stopping bug (45.21) again: music stops, the tiles blink out, the game seems paused with no "Paused" (IMG_9561: Safari's "This webpage was reloaded because a problem occurred").
+- M40. The walking Lab's game-stopping bug (45.21) again: music stops, the tiles blink out, the game seems paused with no "Paused" (IMG_9561: Safari's "This webpage was reloaded because a problem occurred"). (built: most likely the phone running out of graphics memory. The Lab's three glowing tank outlines were each a scene-sized picture with an animated glow; now each is cut to its tank. Also, the landing's finished fade no longer holds the whole page, game included, as one fading layer. Measured layer memory at an iPhone's pixel density: the walking Lab's down by about a third)
 - M41. Map: a small blue dot on the skyscraper (Rooftop) icon, upper left (IMG_9560): remove it. (built: the teal disc behind the towers taken out of the icon, the tower's top outlined)
 - M42. The passive's smoke/steam isn't centered on the passive icons on mobile (IMG_9559): center its hollow on them. (built: its hollow measured in the sprite sheet; it sat low)
 - M43. A 5th mobile HUD in the menu's list: the passives in an arc over the top of the joystick's outer ring (as round the picture now, but on top), facing up. (built: "5. Passives over the stick", layout 3's powers)
 - M44. The joystick's backing: see-through (a light frost), not Liquid Glass hiding what's under it. (built: a faint white wash, no blur)
-- M45. Slow fights: the Aquarium and Rooftop recruit fights are unplayable (IMG_9558, IMG_9557); the walking Peninsula with several recruits slows now and then.
+- M45. Slow fights: the Aquarium and Rooftop recruit fights are unplayable (IMG_9558, IMG_9557); the walking Peninsula with several recruits slows now and then. (built: on a phone, no blend modes in the scene (the Aquarium's light rays, the Rooftop's sea: Safari re-blends them with everything under them every frame), no full-screen HUD-explosion canvas (the desktop HUD's only), the landing fade let go of the page, the Rooftop surf's animation able to run off the main thread. Layer memory at an iPhone's density: Rooftop 248 to 87 MB, Aquarium 233 to 141 MB. Edge's phone emulation never showed the slowness, so the iPhone is the real test. The walking Peninsula's occasional slowdown not looked at separately yet)
 - M46. After a match ends, never place the player on an exit card: the Rooftop sparring put them in the middle, on "Do Training", a loop out only by losing (IMG_9552). All maps. (built: back from a fight or a site, the team starts clear of Do Training and the way out; a test)
 - M47. Disabled map icons: a dark outline, darker, less see-through (IMG_9541). (built)
 - M48. Music for the "Recruited" and "Terminated" screens, after the Hackers intro (Jamie's recording; ignore the camera flashes). Terminated: harsh, sad, gnarly; the clip's start to 15 s, the riff or reverb at 11 s ("woah, harsh"). Recruited: togetherness, 90s rave, rising action, light pouring from above, god rays, nirvana, "the god head peeking into the material plane"; the clip from 20 s on (piano, an angelic woman's voice).

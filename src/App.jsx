@@ -46,6 +46,7 @@ const SPLASH_MIN_MS = 1500;
 const App = () => {
   const [shouldPlayAnim, setShouldPlayAnim] = useState(false);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const [isLandingFadeDone, setIsLandingFadeDone] = useState(false);
   const isTransitioning = useRef(false);
   const device = useDevice();
 
@@ -81,7 +82,9 @@ const App = () => {
 
   const appContent = isFirstLoad
     ? <div className="app-page" style={{ opacity: isSplashLeaving ? 0 : 1, transition: `opacity ${SPLASH_FADE_MS}ms ease-out` }}><SplashScreen progress={progress} /></div>
-    : <div className={isSplashLeaving ? "app-page landing-fade-in" : "app-page"}><Home triggerTransition={triggerTransition} /></div>;
+    // (the fade's class taken off once it's done: kept on, its finished fade held the whole page, the game too, as one
+    // fading layer for good. Mobile playtest 3, M45: slow fights on a phone)
+    : <div className={isSplashLeaving && !isLandingFadeDone ? "app-page landing-fade-in" : "app-page"} onAnimationEnd={event => { if (event.target == event.currentTarget) setIsLandingFadeDone(true); }}><Home triggerTransition={triggerTransition} /></div>;
 
   if (isLevelEditor) return <Suspense fallback={null}><LevelEditor /></Suspense>;
   if (isDialogueViewer) return <Suspense fallback={null}><DialogueViewer /></Suspense>;
