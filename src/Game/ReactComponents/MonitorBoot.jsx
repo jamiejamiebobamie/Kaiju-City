@@ -246,9 +246,11 @@ const Logo = styled.img`
   `}
   /* with Continue too (four buttons: the column's taller), smaller and higher, to fit the space over them with a gap
      (Jamie, playtest 47: they cut off the logo's bottom) */
+  /* (bigger and higher, into the room left at the top: about 5% of the screen over it, 10% under it to Continue.
+     Jamie, playtest 49; was 50% at 23.5%) */
   ${props => props.$isSmall && props.$hasContinue && css`
-    width: 50%;
-    top: 23.5%;
+    width: 64%;
+    top: 22.5%;
   `}
 `;
 const Bar = styled.div`

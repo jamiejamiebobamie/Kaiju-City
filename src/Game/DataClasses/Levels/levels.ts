@@ -211,6 +211,7 @@ export type LevelConfig = {
   shakePhases: Array<string>; // phases that shake the whole scene
   rival?: Rival;
   transformScene?: string; // after the fight is won, the teammate transforms (dialogue.json)
+  finalSpread?: { teammate: TileIndex; teammateDir: string; player: TileIndex; playerDir: string; recruits: Array<TileIndex>; shot: { x: number; y: number } }; // the final turn's spread (Jamie, playtest 49)
   finalTurn?: { scene: string; introScene?: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean }; // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
   linkWalls?: Array<{ tile: TileIndex; point: { x: number; y: number }; behind: { x: number; y: number }; outDir: { x: number; y: number }; outTile?: TileIndex }>; // where a tile link's walk-through goes out of sight (and, maybe, the tile the walk out ends on)
   giantKaiju?: { // the final battle (GiantKaiju.ts): the teammate as a giant Kaiju, marching up the Peninsula
@@ -641,12 +642,18 @@ const AQUARIUM_SCENE = {
   defaultPhases: ['tongue', 'shards'],
   sceneElements: [
     // the ground floor's tanks alive (Jamie, playtest 45: as the character select's tanks, but stronger), till the glass goes
+    // (each wall in pieces, between its pillars and off the glass corners, which wavered too: Jamie, playtest 49, marked in
+    // docs/images/aquarium-refraction-1.png and -2.png)
     ...[
-      [[0, 458], [410, 346], [410, 540], [0, 705]], // the left wall
-      [[436, 352], [550, 352], [550, 505], [436, 510]], // either side of the stairs
-      [[858, 352], [975, 352], [975, 505], [858, 500]],
-      [[998, 346], [1408, 458], [1408, 705], [998, 545]] // the right wall
-    ].map((points, k) => ({ id: `tankLife${k}`, type: 'waterLife' as const, kind: 'tank', bubbles: k == 1 || k == 2 ? 7 : 16, points, hidePhase: 'shattered', x: 0, y: 0, width: 0, height: 0, zIndex: -3 })),
+      [[0, 458], [128, 423], [128, 653], [0, 705]], // the left wall: the eel's pane
+      [[180, 409], [350, 362], [350, 564], [180, 633]], // its middle pane, to the glass corner
+      [[367, 358], [406, 347], [406, 542], [367, 557]], // past the corner
+      [[436, 352], [550, 352], [550, 505], [436, 510], 'small'], // either side of the stairs
+      [[858, 352], [975, 352], [975, 505], [858, 500], 'small'],
+      [[1002, 347], [1040, 357], [1040, 561], [1002, 547]], // the right wall, to its glass corner
+      [[1058, 362], [1230, 409], [1230, 636], [1058, 568]], // its middle pane
+      [[1280, 423], [1408, 458], [1408, 705], [1280, 655]] // the octopus's pane
+    ].map((corners, k) => ({ id: `tankLife${k}`, type: 'waterLife' as const, kind: 'tank', bubbles: corners.includes('small') ? 7 : 16, points: corners.filter(corner => corner != 'small') as Array<[number, number]>, hidePhase: 'shattered', x: 0, y: 0, width: 0, height: 0, zIndex: -3 })),
     { id: 'shattered', type: 'image' as const, phase: 'shattered', src: '/levels/aquarium/shattered.png', x: 0, y: 0, width: 1408, height: 768, zIndex: -3, fadeSeconds: 1.2, delaySeconds: 0.8 },
     ...GLASS_PANELS,
     aquariumRay(1, 234, -16, 349, 463, 7, 0, 0.9),
@@ -811,8 +818,9 @@ const LAB_INTRO_SCENE = {
       lines: getDialogueTexts('labIntro.nervous'),
       dialogue: 'labIntro.nervous'
     },
-    { id: 'avatarTank', type: 'hotspot' as const, action: 'powers', label: 'Change powers', labelY: 345, outline: '/levels/lab-outline-avatars.png', x: 62, y: 235, width: 175, height: 440, rotate: -24, sortY: ABOVE_CHARACTERS },
-    { id: 'specimenTank', type: 'hotspot' as const, action: 'agentTalk', label: 'What is this?', labelY: 300, outline: '/levels/lab-outline-specimen.png', x: 290, y: 310, width: 170, height: 300, rotate: -24, sortY: ABOVE_CHARACTERS, hidePhase: LAB_TALK_HEARD_PHASE },
+    // (one tank to the right, Jamie, playtest 49: the left three's middle is 1, its right one 2; the far left none)
+    { id: 'avatarTank', type: 'hotspot' as const, action: 'powers', label: 'Change powers', labelY: 300, outline: '/levels/lab-outline-specimen.png', x: 290, y: 310, width: 170, height: 300, rotate: -24, sortY: ABOVE_CHARACTERS },
+    { id: 'specimenTank', type: 'hotspot' as const, action: 'agentTalk', label: 'What is this?', labelY: 335, outline: '/levels/lab-outline-specimen-right.png', x: 497, y: 341, width: 146, height: 258, rotate: -24, sortY: ABOVE_CHARACTERS, hidePhase: LAB_TALK_HEARD_PHASE },
     // the techs' desk monitors at the back, after the nervous answer (Jamie). (its label left, off the exit's sign, its
     // caret still on the desk: Jamie, playtest 38) TODO: the hack itself (the player's monitor
     // showing a monitor showing a monitor, and story info); for now its click does nothing (Game.tsx, 'monitorHack')
@@ -1258,6 +1266,10 @@ LEVELS.finalPeninsula = {
   name: 'Final battle (Peninsula)',
   kaijuEntry: undefined,
   // 'aloneScene': with no teammate left to turn, the player's own words before they turn (startPlayerTurn)
+  // (the team at the top of the Peninsula, by the city, and spread over it as the teammate says "we'll be here": the
+  // teammate to the left, facing out to sea, the recruits to the north-west, the player to the right edge. Jamie, playtest 49)
+  spawnTiles: [{ i: 9, j: 10 }, { i: 8, j: 10 }],
+  finalSpread: { teammate: { i: 3, j: 10 }, teammateDir: 'upLeft', player: { i: 15, j: 8 }, playerDir: 'upRight', recruits: [{ i: 4, j: 6 }, { i: 6, j: 5 }, { i: 5, j: 8 }, { i: 8, j: 7 }], shot: { x: 170, y: 160 } },
   finalTurn: { scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone', kaijuLives: 10, coolDownMs: 6000, castEveryMs: 1200 } // each power waits coolDownMs; one of them every castEveryMs
 };
 

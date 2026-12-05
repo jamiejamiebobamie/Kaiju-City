@@ -1427,9 +1427,11 @@ export class GameManager {
         }
         this.finalTurnState = 'turning';
         const rowPx = this.getGhostRowPx();
-        const closeOn = piece => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * 1.4, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
+        // (each shot worked out as its step starts: they walk apart in the intro. Jamie, playtest 49)
+        const closeOn = piece => () => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * 1.4, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
         // (Jamie, playtest 48) first the team on the Agent gone and the Peninsula theirs to protect, in the panel
         const introLines = this.level.finalTurn.introScene ? this.getSceneSteps(this.level.finalTurn.introScene, over => closeOn(over || teammate)) : [];
+        this.addFinalSpread(introLines, player, teammate);
         const lines = this.getSceneSteps(this.level.finalTurn.scene, over => closeOn(over || teammate));
         // (Jamie, 2026-11-24) the recruits still standing turn with the teammate: each says why as it starts, so the player
         // sees it coming
@@ -1458,6 +1460,28 @@ export class GameManager {
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
             { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; } }
         ]);
+    }
+
+    /*
+        The team spreads out before the turn (Jamie, playtest 49: "spread out the combatants before everyone turns into a
+        Kaiju"): on the intro's last line (the teammate's "whatever comes out of that sea, we'll be here"), the teammate
+        walks to the top of the Peninsula's left side and faces out to sea, the recruits to its north-west, apart, and the
+        player to its right edge, the camera on the whole top of it.
+    */
+    addFinalSpread(introLines, player, teammate) {
+        const spread = this.level.finalSpread;
+        if (!spread || !introLines.length) return;
+        const recruits = this.getTurningRecruits();
+        const board = this.gameBoardManager;
+        const getTile = tile => (board.getIsInBounds(tile) ? tile : board.getClosestWalkableTileToLocation(board.getCharXAndYFromTileIndex(tile)));
+        const step = introLines[introLines.length - 1];
+        step.isWalkDuringLine = true;
+        step.shot = { point: spread.shot, zoomScale: PENINSULA.cameraZoom, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs };
+        step.arrivals = [
+            { piece: teammate, toTile: getTile(spread.teammate), dir: spread.teammateDir },
+            { piece: player, toTile: getTile(spread.player), dir: spread.playerDir },
+            ...recruits.map((recruit, index) => ({ piece: recruit, toTile: getTile(spread.recruits[index % spread.recruits.length]), dir: 'upLeft' }))
+        ];
     }
 
     // each turning recruit's words as the change starts, in close on them
@@ -2720,6 +2744,8 @@ export class GameManager {
         }
         cutscene.msLeft = step.ms;
         this.isCutsceneLineWaiting = false;
+        // a shot worked out as its step starts (where someone has walked to since the scene was built)
+        if (typeof step.shot == 'function') step.shot = step.shot();
         // words can be placed when they are said, over wherever the speaker has walked to
         this.speech = this.fillSpeech((typeof step.speech == 'function' ? step.speech() : step.speech) || null);
         if (this.speech && getIsDialogueLog() && !this.speech.isShout) {
@@ -2937,6 +2963,16 @@ export class GameManager {
         const step = cutscene.steps[cutscene.index];
         if (step.arrivals) {
             step.arrivals = step.arrivals.filter(({ piece }) => !piece.stepArrival());
+            // 'isWalkDuringLine': a line said as they walk; it goes on once both the walks and the line are done
+            if (step.isWalkDuringLine) {
+                if (step.arrivals.length) {
+                    if (cutscene.msLeft > 0) cutscene.msLeft -= GAME_TICK.pieceMs;
+                    return;
+                }
+                step.arrivals = undefined;
+                if (cutscene.msLeft <= 0) this.nextCutsceneStep();
+                return;
+            }
             if (!step.arrivals.length) this.nextCutsceneStep();
             return;
         }
@@ -3864,14 +3900,26 @@ export class GameManager {
             ...(loneRecruit ? [{ name: loneEntry ? loneEntry.name : 'Recruit', text: recruitAlone, piece: loneRecruit }] : []),
             ...(teammatePiece && !this.followers.includes(teammatePiece) ? [{ name: this.getTeammateName(), text: this.isRecruitsFighting && !loneRecruit ? teammateWithRecruits : teammate, piece: teammatePiece }] : [])
         ];
-        let atMs = 1; // after the cutscene has cleared its own words
-        lines.forEach(({ name, text, getSpot, piece }) => {
-            this.timeoutHandler.registerTimeout(() => {
-                this.speech = this.fillSpeech({ ...(piece ? this.getSpeechOver(piece, name, text) : { name, text, ...getSpot() }), isShout: true });
-            }, atMs);
-            atMs += getSpeechMs(text);
-        });
-        this.timeoutHandler.registerTimeout(() => { this.speech = null; }, atMs);
+        /*
+            (Jamie, playtest 49: the balloons didn't follow their speakers, and the camera was so far out in the chaos it
+            wasn't clear who spoke) the Agent's shout as the Agents drop, as before; then the fight holds once, and the
+            camera moves in on each of the team who speaks, the recruit and then the teammate, centered on them with their
+            balloon over their head, as the Rooftop's and the Aquarium's scenes in their fights.
+        */
+        const [agentLine, ...teamLines] = lines;
+        this.timeoutHandler.registerTimeout(() => {
+            this.speech = this.fillSpeech({ name: agentLine.name, text: agentLine.text, ...agentLine.getSpot(), isShout: true });
+        }, 1); // (after the cutscene has cleared its own words)
+        this.timeoutHandler.registerTimeout(() => {
+            this.speech = null;
+            const rowPx = this.getGhostRowPx();
+            const closeOn = piece => () => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * CUTSCENE.outcomeZoomScale * 0.8, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
+            const steps = teamLines.filter(({ piece }) => piece && !piece.isDead).flatMap(({ name, text, piece }) => [
+                { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
+                { shot: closeOn(piece), ms: getSpeechMs(text), speech: () => ({ ...this.getSpeechOver(piece, name, text, { isAboveHead: true }), isShout: true }) }
+            ]);
+            if (steps.length && !this.cutscene) this.startCutscene(steps, { isMidFight: true });
+        }, 1 + getSpeechMs(agentLine.text));
     }
 
     updateChaseSlowMotion() {

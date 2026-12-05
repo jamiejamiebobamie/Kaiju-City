@@ -423,6 +423,12 @@
         },
         {
           "speaker": "player",
+          "text": "Every power we ever fought... I can feel all of them in me now.",
+          "id": "peninsula.finalTurnAfter.3",
+          "original": ""
+        },
+        {
+          "speaker": "player",
           "text": "My teammate's lost {teammate:his} mind. {teammate:He}'ll destroy the city. I have to stop {teammate:him}.",
           "id": "peninsula.finalTurnAfter.1"
         },

@@ -27,7 +27,7 @@ const SWAPS: Array<[RegExp, string]> = [
   [/\bAgents\b/g, 'Agent Smiths'],
   [/\bthe Agent\b(?! Smith)/g, 'Agent Smith'],
   [/\bThe Agent\b(?! Smith)/g, 'Agent Smith'],
-  [/\bAgent\b(?! Smith)/g, 'Agent Smith']
+  [/(?<!swanky )\bAgent\b(?! Smith)/g, 'Agent Smith'] // ("that swanky Agent" as written: Jamie, playtest 49)
 ];
 // (in capitals: the phrases themselves, each a whole word or words)
 const UPPER_PHRASES: Array<[string, string]> = [

@@ -2028,7 +2028,7 @@ export const AbilityPicker = ({
   // the pendants wait, dimmed and dead, until Stompy has said his hello and "Pick three abilities" (Jamie, playtest 34);
   // once he's met them (a later visit), they're live at once
   // (or with a power picked already, as they open: they've met him. Jamie, playtest 35)
-  const [wasIntroduced] = useState(() => {
+  const [wasIntroduced, setWasIntroduced] = useState(() => {
     // (the Lab's picker, the first time in: Stompy's "Hi, I'm Stompy!" there, and only then "Pick three abilities".
     // Jamie, 2026-12-04)
     if (isLabPicker && !isLabHelloDone && !isTouch) {
@@ -2041,6 +2041,15 @@ export const AbilityPicker = ({
   });
   // every button on the screen off while he says hello (Jamie, 2026-12-04); the pendants come on with his "Pick three"
   const [isSayingHello, setIsSayingHello] = useState(() => !wasIntroduced && !isTouch && !isAgentScreen && getIsTamagotchiSayingHello());
+  // (the picker stays mounted from the first picker on: the Lab opening it is a change, not a mount. Jamie, playtest 49:
+  // Stompy's hello didn't show in the Lab)
+  useEffect(() => {
+    if (!isLabPicker || isLabHelloDone || isTouch) return;
+    isLabHelloDone = true;
+    startTamagotchiHello();
+    setWasIntroduced(false);
+    setIsSayingHello(true);
+  }, [isLabPicker]);
   useEffect(() => {
     if (!isSayingHello) return;
     const timer = setInterval(() => { if (!getIsTamagotchiSayingHello()) setIsSayingHello(false); }, 150);

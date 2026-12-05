@@ -9,7 +9,18 @@ import { getIsTouchLayout } from "Utils/device";
 // 'fromView': the room's box (px) as the game page's pull-back left it, the way back blending on from there
 // (Jamie, playtest 47: the way back is one steady pull with an ease-in, no hold in the room: 'ms' long, its zoom (as a
 // log) going as 1 - t^'easePower', slow in the room at first and quick through the city's close-up at the end)
-export const ZOOM_BACK = { isPending: false, speed: 1.7, cityFadeMs: 500, fromView: undefined, blendMs: 700, ms: 4200, easePower: 2.2 };
+// (Jamie, playtest 49: the city's close-up lingered at the end, with the title showing over it: the city's part is
+// 'cityMs' of it now, carrying on at the pace the pull had and speeding up through it)
+export const ZOOM_BACK = { isPending: false, speed: 1.7, cityFadeMs: 500, fromView: undefined, blendMs: 700, ms: 4200, easePower: 2.2, cityMs: 700 };
+// the way back's zoom (as a log) at a time: the room and the window eased in, then the city in its own 'cityMs'
+const getZoomBackAt = (elapsed, totalSpan, citySpan) => {
+  const firstMs = ZOOM_BACK.ms - ZOOM_BACK.cityMs;
+  const outer = totalSpan - citySpan;
+  if (elapsed < firstMs) return citySpan + outer * (1 - Math.pow(elapsed / firstMs, ZOOM_BACK.easePower));
+  const v = Math.min(1, (elapsed - firstMs) / ZOOM_BACK.cityMs);
+  const carried = Math.min(citySpan, (outer * ZOOM_BACK.easePower / firstMs) * ZOOM_BACK.cityMs); // (the pace it had, over the city's time)
+  return citySpan - carried * v - (citySpan - carried) * v * v;
+};
 
 /*
   The landing's extreme zoom (Jamie, 2026-11-16): after the logo's zoom and the clouds, one camera push through three
@@ -229,7 +240,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       const elapsed = performance.now() - start;
       // (the way back: the time left, and its own zoom, one ease-in from the room out to the city: playtest 47)
       const into = isReverse ? Math.max(0, ZOOM_BACK.ms - elapsed) : Math.max(0, elapsed - startMs);
-      const zoom = isReverse ? totalSpan * (1 - Math.pow(Math.min(1, elapsed / ZOOM_BACK.ms), ZOOM_BACK.easePower)) : getZoomAt(Math.min(into, pushMs));
+      const zoom = isReverse ? getZoomBackAt(elapsed, totalSpan, pictures[0].span) : getZoomAt(Math.min(into, pushMs));
       let before = 0;
       let lastView; // (the picture before's, this frame)
       pictures.forEach(({ target, span }, k) => {

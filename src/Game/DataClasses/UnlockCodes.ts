@@ -1,5 +1,5 @@
 import { ROSTER, SKILL_UNLOCKS, unlockEverything } from './Avatars';
-import { GAME_BEATEN_UNLOCK, getBattlegroundUnlockId, getUnlocks } from './Unlocks';
+import { GAME_BEATEN_UNLOCK, getAllUnlocks, getBattlegroundUnlockId } from './Unlocks';
 import { applyProgressUnlocks, readProgressCode } from './progressCodes';
 import { saveCampaign } from './saveGame';
 
@@ -40,13 +40,13 @@ export const enterUnlockCode = (typed: string) => {
   if (!code) {
     const progress = readProgressCode(typed);
     if (!progress) return undefined;
-    const before = getUnlocks();
+    const before = getAllUnlocks();
     applyProgressUnlocks(progress.unlocks);
-    saveCampaign(progress.campaign);
+    saveCampaign({ ...progress.campaign, unlocks: progress.unlocks }); // (the campaign opens only what the code had: Jamie, playtest 49)
     const cards = getEverythingCards().filter(({ id }) => progress.unlocks.includes(id) && !before.includes(id));
     return { result: 'PROGRESS RESTORED. CHOOSE CONTINUE.', cards, isProgress: true };
   }
-  const opened = getUnlocks();
+  const opened = getAllUnlocks();
   const cards = code.getCards().filter(({ id }) => !opened.includes(id));
   code.apply();
   return { result: code.result, cards };

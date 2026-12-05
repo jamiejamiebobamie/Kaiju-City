@@ -456,7 +456,19 @@ const fadeIn = keyframes`
 const IRIS = {
   arms: 8, points: 144, squash: 1.4, color: "#0b0c0e", armDepth: 0.6, jag: 0.12, blur: 14, wobble: 0.03, ease: 4,
   reach: { side: 0.4, up: 1.6, down: 2 },
-  twinkle: { depth: 0.22, valley: 0.12, ms: 170 }
+  twinkle: { depth: 0.22, valley: 0.12, ms: 170 },
+  /* (Jamie, playtest 49) a guide box, never drawn, centered on the iris and growing with it, 'box.width' wide by
+     'box.height' high: each point of the asterisk reaches as far as the box's edge in its direction, so the shape widens
+     with the box, and its perspective (long arms, short arms) is the box's too. Off ('box' undefined): 'squash' and
+     'reach' as before */
+  box: { width: 3, height: 1 }
+};
+// how far the guide box's edge is in a direction (its half-width 1, its half-height height/width)
+const getBoxReach = angle => {
+  const halfHeight = IRIS.box.height / IRIS.box.width;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  return Math.min(cos > 1e-6 ? 1 / cos : Infinity, sin > 1e-6 ? halfHeight / sin : Infinity);
 };
 const IRIS_SPOT = { x: 0.495, y: 0.478 };
 const irisSeed = k => {
@@ -474,8 +486,13 @@ const getIrisPoints = (cx, cy, radius, nowMs) => [...Array(IRIS.points).keys()].
   const valley = (1 - IRIS.armDepth) * (1 + IRIS.twinkle.valley * Math.sin(nowMs / (IRIS.twinkle.ms * 0.8) + k * 0.7));
   // the perspective: up and down long (down longest), the sides short
   const vertical = Math.sin(angle);
-  const reach = IRIS.reach.side + (vertical < 0 ? IRIS.reach.up - IRIS.reach.side : IRIS.reach.down - IRIS.reach.side) * Math.pow(Math.abs(vertical), 1.5);
   const jag = (irisSeed(k) - 0.5) * 2 * IRIS.jag + Math.sin(nowMs / 140 + k) * IRIS.wobble;
+  if (IRIS.box) {
+    // (the arms out to the box's edge: the corners' directions the longest, the box's own shape)
+    const r = radius * (valley + IRIS.armDepth * arm) * (1 + jag) * getBoxReach(angle);
+    return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+  }
+  const reach = IRIS.reach.side + (vertical < 0 ? IRIS.reach.up - IRIS.reach.side : IRIS.reach.down - IRIS.reach.side) * Math.pow(Math.abs(vertical), 1.5);
   const r = radius * (valley + IRIS.armDepth * arm * reach) * (1 + jag);
   return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r * IRIS.squash];
 });
@@ -523,7 +540,8 @@ const useIris = (isHidden, ms, stageRef, canvasRef, frontRef) => {
       const height = (canvas.height = window.innerHeight);
       const at = getIrisCenter(stageRef.current);
       // (slow from a pinhole, then opening fast; big enough at the end that even its shortest reach is past every corner)
-      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * (1 - IRIS.twinkle.valley) * Math.min(1, IRIS.squash) * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
+      const shortest = IRIS.box ? IRIS.box.height / IRIS.box.width : Math.min(1, IRIS.squash); // (the shape's shortest reach)
+      const full = (Math.hypot(width, height) / ((1 - IRIS.armDepth) * (1 - IRIS.twinkle.valley) * shortest * (1 - IRIS.jag - IRIS.wobble))) * 1.05;
       const radius = Math.max(1, full * Math.pow(share, IRIS.ease));
       const points = getIrisPoints(at.x, at.y, radius, now);
       const ctx = canvas.getContext("2d");

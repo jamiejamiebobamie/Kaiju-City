@@ -58,7 +58,7 @@ import { getIsDetourLevel } from "../DataClasses/Objectives";
 import { getIsFirstPlay, getIsSkillOpen, markPlaythroughStarted, SKILL_UNLOCKS } from "../DataClasses/Avatars";
 import { getIsFreshVisit, getSavedCampaign, restoreCampaignStorage, saveCampaign, setIsFreshVisit } from '../DataClasses/saveGame';
 import { getMilestonesBefore, getProgressCode } from '../DataClasses/progressCodes';
-import { addUnlock, GAME_BEATEN_UNLOCK, clearRecruitChoices, getBattlegroundUnlockId, getRecruitChoices, getUnlocks, getWonBattlegrounds, resetUnlocks, saveRecruitChoice } from '../DataClasses/Unlocks';
+import { addUnlock, endCampaignUnlocks, getAllUnlocks, getCampaignUnlocks, startCampaignUnlocks, GAME_BEATEN_UNLOCK, clearRecruitChoices, getBattlegroundUnlockId, getRecruitChoices, getUnlocks, getWonBattlegrounds, resetUnlocks, saveRecruitChoice } from '../DataClasses/Unlocks';
 
 // the map walks show the battlegrounds already won on, from whatever was saved
 updateMapWalkSites(getWonBattlegrounds());
@@ -841,6 +841,11 @@ const OnMonitor = ({ zIndex = 2147483646, children }) => {
     return () => cancelAnimationFrame(frameId);
   }, []);
   if (picture) return createPortal(<div style={{ position: "absolute", inset: 0, zIndex, pointerEvents: "none", overflow: "hidden", borderRadius: "inherit" }}>{children}</div>, picture);
+  // (no screen picture yet, as Continue opens the game: the screen itself, or nothing on desktop until it's there; the
+  // whole browser window went black: Jamie, playtest 49. Touch has no monitor: the whole screen is its screen)
+  const screen = document.querySelector("[data-play-screen]");
+  if (screen) return createPortal(<div style={{ position: "absolute", inset: 0, zIndex, pointerEvents: "none", overflow: "hidden", borderRadius: "inherit" }}>{children}</div>, screen);
+  if (!getIsTouchLayout()) return null;
   return <div style={{ position: "fixed", inset: 0, zIndex, pointerEvents: "none", overflow: "hidden" }}>{children}</div>;
 };
 
@@ -1000,6 +1005,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const { selectedAvatar, setSelectedAvatar, selectedTeammate, setSelectedTeammate, selectedDifficulty, settingsManager } = useContext(GlobalSettingsContext);
   const { objectiveText, isObjectiveKaijuCount, objectiveCount } = useSnapshot(gameUiStore);
   const { takeOverCount, takeOverText } = useSnapshot(gameUiStore);
+  // (a game opening, or opened again after Quit: the start screen and Multiplayer go by what's opened for good, till New
+  // Game or Continue starts a playthrough's own list. Jamie, playtest 49)
+  useState(() => { endCampaignUnlocks(); updateMapWalkSites(getWonBattlegrounds()); return true; });
   // the touch layout (Jamie, 2026-11-28; mobile): no room, no monitor, the game filling the screen, touch controls over it
   const device = useDevice();
   // the touch intro (TOUCH_INTRO): from the landing's zoom, the room and its computer first, as on a desktop, till the cut
@@ -1221,6 +1229,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     on, the screen clicks off as an old TV does, then the way back to the landing carries on from there (ZoomThrough).
   */
   const [pullOrigin, setPullOrigin] = useState<string | undefined>(undefined);
+  const [isQuittingToStart, setIsQuittingToStart] = useState(false); // (Quit to the start screen under way: Jamie, playtest 49)
   const leaveByZoom = () => {
     if (!handleZoomHome) {
       handleClickHome();
@@ -1256,6 +1265,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   */
   const quitToStart = (startAt = "start", isMultiplayerUnveil = false) => {
     if (pullOrigin) return;
+    setIsQuittingToStart(true);
     setPullOrigin("50% 50%"); // (once)
     setIsSideLeaving(true);
     setIsFlyingOff(true);
@@ -1693,7 +1703,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       section: index, avatar: now.selectedAvatar, teammate: now.selectedTeammate,
       powers: now.pickedAbilities && now.pickedAbilities.length == 3 ? [...now.pickedAbilities] : undefined,
       recruited: now.recruitedAvatars, terminated: now.terminatedAvatars, fallen: now.fallenRecruits, trainingPoints: now.trainingPoints,
-      sparred: now.sparredLevelIds, choices: getRecruitChoices(), colors, labVisits: labVisits.current
+      sparred: now.sparredLevelIds, choices: getRecruitChoices(), colors, labVisits: labVisits.current, unlocks: getCampaignUnlocks()
     });
   };
   // the progress code (progressCodes.ts): on a blank screen of its own, then 'then' (the next section's call)
@@ -1737,6 +1747,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     const saved = getSavedCampaign();
     if (!saved) return startNewGame();
     restoreCampaignStorage(saved);
+    // what this playthrough had opened (a save from before playtest 49 has no list: what's opened for good, as it was then)
+    startCampaignUnlocks(saved.unlocks || getAllUnlocks());
+    updateMapWalkSites(getWonBattlegrounds());
     setRecruitedAvatars(saved.recruited);
     setTerminatedAvatars(saved.terminated);
     setFallenRecruits(saved.fallen);
@@ -1758,6 +1771,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
   // New Game: the campaign from its start (a saved one's left until the new one's first section saves over it)
   const startNewGame = () => {
+    // nothing opened in the new playthrough, whatever the unlock codes opened for Multiplayer (Jamie, playtest 49)
+    startCampaignUnlocks([]);
+    updateMapWalkSites(getWonBattlegrounds());
     resumeCampaign.current = undefined;
     isContinuing.current = false;
     setCampaignIndex(0);
@@ -2863,6 +2879,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     it between them, and nothing coming centers it straight away.
   */
   useEffect(() => {
+    // (Quit: the monitor stays where it is till it's off; it went aside and back as the HUDs and panel left. Jamie,
+    // playtest 49)
+    if (isQuittingToStart) return;
     if (isSideContent || !isPlayingGame) {
       setIsMonitorCentered(false);
       return;
@@ -2870,7 +2889,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     const isFightComing = !level.isWalkingLevel && isCutscene && !matchEnd;
     if (isFightComing || isLogAhead) return;
     setIsMonitorCentered(true);
-  }, [isSideContent, isPlayingGame, matchCount, !!level.isWalkingLevel, isCutscene, !!recruitScene, !!matchEnd, isLogAhead]);
+  }, [isSideContent, isPlayingGame, matchCount, !!level.isWalkingLevel, isCutscene, !!recruitScene, !!matchEnd, isLogAhead, isQuittingToStart]);
   // dev: each center or aside, with what was beside it, for scripted checks of the rule (window.__kaiju.centerLog)
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -3430,7 +3449,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
-              {progressCode && <ProgressCodeScreen><ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen>}
+              {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
+              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

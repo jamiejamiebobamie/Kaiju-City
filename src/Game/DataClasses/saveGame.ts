@@ -32,6 +32,7 @@ export type SavedCampaign = {
   choices: Record<string, string>;
   colors?: Record<string, string>;
   labVisits?: number;
+  unlocks?: Array<string>; // (what this playthrough has opened: Unlocks.ts's campaign list. Jamie, playtest 49)
 };
 type Save = { v: number; volume?: number; unlocks: Array<string>; campaign?: SavedCampaign };
 
@@ -70,7 +71,8 @@ const readCampaign = (value: any): SavedCampaign | undefined => {
     sparred: isStringList(value.sparred) ? value.sparred : [],
     choices: isStringMap(value.choices) ? value.choices : {},
     colors: isStringMap(value.colors) ? value.colors : undefined,
-    labVisits: Number.isInteger(value.labVisits) ? value.labVisits : undefined
+    labVisits: Number.isInteger(value.labVisits) ? value.labVisits : undefined,
+    unlocks: isStringList(value.unlocks) ? value.unlocks : undefined
   };
 };
 const readSave = (): Save => {
