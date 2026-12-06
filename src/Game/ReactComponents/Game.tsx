@@ -13,6 +13,7 @@ import styled, { css, keyframes } from "styled-components";
 import { useSnapshot } from "valtio";
 import { GlobalSettingsContext } from "Home";
 import { GameBoard } from "./GameBoard/GameBoard";
+import { setTrafficHeld } from "./GameBoard/TrafficLights";
 import { getScreenPicture, CRT } from "Components/CrtPower";
 import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow } from "./GameBoard/PlayWindow";
 import { UI } from "./UI/UI";
@@ -1316,6 +1317,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const isOnLabDetour = useRef(false); // the Lab, or a battleground visited again, off a map walk
   const detourSpot = useRef(undefined); // where that site is on the map: the walk carries on from beside it
   const [labScreen, setLabScreen] = useState(undefined); // 'colors'
+  // the Lab's window traffic held while a Lab screen covers it (Jamie, mobile playtest 4, M54)
+  useEffect(() => {
+    setTrafficHeld(!!labScreen);
+    return () => setTrafficHeld(false);
+  }, [labScreen]);
   const [labCover, setLabCover] = useState(undefined); // 'in' or 'out': the Lab screen's fade from or to black
   const [fadeCards, setFadeCards] = useState(undefined); // the screen is fading to black, and these are the unlocks shown on it
   const [isFadingOut, setIsFadingOut] = useState(false);
@@ -1402,7 +1408,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         ghost: share("isGhosted", "isPhaseGhost", "isSeaGhost"),
         city: level.kaijuEntry || level.isMapWalk || level.finalTurn || baseId == "peninsula" ? 0.7 : baseId == "rooftop" ? 0.35 : 0, // (the Rooftop: the city far below)
         traffic: baseId == "street" ? 0.8 : 0,
-        wind: baseId == "rooftop" ? 0.6 : 0,
+        wind: 0, // (the Rooftop's wind, a white-noise hiss: gone. Jamie, mobile playtest 4, M50: "remove the white noise from the rooftop level")
         aquarium: baseId == "aquarium" || baseId == "floodedAquarium" ? 0.7 : 0,
         machinery: isLab ? 0.6 : 0,
         vat: isLab ? 0.35 : 0,
@@ -3407,7 +3413,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {/* for a Lab screen, the scene slides away inside the monitor, and the screen takes its place there */}
               <SlideClip><SlideAway style={leavingFor
                 // (the Lab's computer: a fade to black in place, no slide. Jamie, 2026-11-24)
-                ? { transform: leavingFor == "terminal" ? "none" : `translateX(${leavingFor == "colors" ? -45 : 45}%)`, opacity: 0, transition: isSlidingBack ? "none" : undefined }
+                // (and once a Lab screen's up, not drawn at all: Jamie, mobile playtest 4, M54)
+                ? { transform: leavingFor == "terminal" ? "none" : `translateX(${leavingFor == "colors" ? -45 : 45}%)`, opacity: 0, transition: isSlidingBack ? "none" : undefined, ...(labScreen ? { visibility: "hidden" as const } : {}) }
                 : isSlidingBack ? { transition: `transform ${LAB_SLIDE_MS}ms ease-out, opacity ${LAB_SLIDE_MS}ms ease-out` } : undefined}>
               <GameBoard
                 isCurtained={!!matchEnd && !!matchEnd.isFinale}

@@ -220,11 +220,14 @@ const ScreenFlash = styled.div`
 `;
 
 // reaches past the scene so it also covers the part glows that spill over the edges
+// (a phone's: only a little past the scene's edges, where its camera may show. Its white reaching 100vmax all round
+// made a layer of about 3100 x 2500 px as it faded in, some 260 MB at an iPhone's pixel density: Safari reloaded the
+// page at Sewer 2's touch. Jamie, mobile playtest 4, M51)
 const WhiteoutElement = styled.div`
   position: absolute;
   pointer-events: none;
   background: white;
-  box-shadow: 0 0 0 100vmax white;
+  box-shadow: 0 0 0 ${getIsTouchLayout() ? "120px" : "100vmax"} white;
 `;
 
 const loadImage = src => new Promise(resolve => {

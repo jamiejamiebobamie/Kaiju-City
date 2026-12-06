@@ -670,16 +670,22 @@ export const LandingScene = ({ spot, zoom, isBack = false, logoScale = 1, lift =
       const wrapper = logo && logo.offsetParent;
       if (!wrapper || !stage) return;
       const measured = wrapper.getBoundingClientRect();
+      // (the stage's box without its own framing (a phone's mobileScene zoom and move): the picture is placed by the
+      // logo as on a desktop, and the framing then zooms and moves it. Measured with the framing in, it undid it, so
+      // the phone's picture ignored mobileScene and came out smaller and lower than Jamie's mock-up. Mobile playtest 4, M56)
+      const framing = stage.style.transform;
+      stage.style.transform = "none";
       const own = stage.getBoundingClientRect();
+      stage.style.transform = framing;
       const undo = logoUndo || { scale: 1, x: 0, y: 0 };
       const middle = { x: measured.left + measured.width / 2 - undo.x, y: measured.top + measured.height / 2 - undo.y };
       const holder = { left: middle.x - measured.width / (2 * undo.scale), top: middle.y - measured.height / (2 * undo.scale), width: measured.width / undo.scale };
-      // (in the stage's own px: a phone's framing zooms the stage, and its box on the screen with it. 1 on a desktop)
-      const stageScale = own.width / stage.offsetWidth || 1;
-      const k = holder.width / wrapper.offsetWidth / stageScale;
+      // (in the stage's own px: the phone's whole-shot framing, mobileFrame, zooms the stage and the logo alike)
+      const frameScale = own.width / stage.offsetWidth || 1;
+      const k = holder.width / wrapper.offsetWidth / frameScale;
       setVanish({
-        x: (holder.left - own.left) / stageScale + k * (logo.offsetLeft + spot.x * logo.offsetWidth),
-        y: (holder.top - own.top) / stageScale + k * (logo.offsetTop + spot.y * logo.offsetHeight - lift),
+        x: (holder.left - own.left) / frameScale + k * (logo.offsetLeft + spot.x * logo.offsetWidth),
+        y: (holder.top - own.top) / frameScale + k * (logo.offsetTop + spot.y * logo.offsetHeight - lift),
         k
       });
     };

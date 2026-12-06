@@ -438,9 +438,13 @@ const ChoiceAvatar = ({ id, sheet, keyName, figureOffset, chosen, isLeaving, onC
       <SpriteBox ref={boxRef} data-avatar={id} $isLeaving={false}>
         {/* the grid's sparks under everything here: the grid, the three readouts and the figure (Jamie) */}
         <GridSparks sparks={sparks} />
-        <DoodadHolder>
-          <Doodads hasPrompt={false} show={isHovered && !chosen} persistDisc={false} hasDisc={false} isDrifting fadeInMs={CHOICE.doodadFadeInMs} fadeOutMs={CHOICE.doodadFadeOutMs} globalTranslation={`${figureOffset}px, 0px`} opacity={doodadOpacity} setOpacity={setDoodadOpacity} />
-        </DoodadHolder>
+        {/* (only while hovered or fading out: unseen, their filter animations still ran every frame. Jamie, mobile playtest
+            4, M54: the select felt slow; a phone never hovers) */}
+        {((isHovered && !chosen) || doodadOpacity > 0) && (
+          <DoodadHolder>
+            <Doodads hasPrompt={false} show={isHovered && !chosen} persistDisc={false} hasDisc={false} isDrifting fadeInMs={CHOICE.doodadFadeInMs} fadeOutMs={CHOICE.doodadFadeOutMs} globalTranslation={`${figureOffset}px, 0px`} opacity={doodadOpacity} setOpacity={setDoodadOpacity} />
+          </DoodadHolder>
+        )}
         <Sprite $sheet={sheet} $color={CHOICE.colors[id]} $isChosen={chosen == id} $isLocked={!!chosen} />
       </SpriteBox>
       <NumberRow style={{ left: `${(FIGURE_SPOTS[id]?.middle ?? FRAME_WIDTH / 2) - FRAME_WIDTH / 2 + (NAME_NUDGE[id] ?? 0)}px` }}>

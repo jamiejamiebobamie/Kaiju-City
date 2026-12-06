@@ -142,20 +142,25 @@ export const CrtScreen = ({ isOn, isClipped = false, hasGlare = false, isUnderCa
 };
 
 // fits a fixed-size design (width x height, in px) into its parent, centered, scaled to fit
+// (measured before it's first drawn, and hidden until its parent has a size: on a phone the avatar select showed a frame
+// at the design's own size, the avatars big and beside their tanks, before it fit. Jamie, mobile playtest 4, M57)
 export const ScaleToFit = ({ width, height, children }) => {
   const ref = useRef(null);
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
+  const [scale, setScale] = useState(undefined);
+  useLayoutEffect(() => {
     const parent = ref.current && ref.current.parentElement;
     if (!parent) return;
-    const fit = () => setScale(Math.min(parent.clientWidth / width, parent.clientHeight / height) || 1);
+    const fit = () => {
+      const fitted = Math.min(parent.clientWidth / width, parent.clientHeight / height);
+      if (fitted > 0) setScale(fitted);
+    };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(parent);
     return () => observer.disconnect();
   }, [width, height]);
   return (
-    <div ref={ref} style={{ position: "absolute", left: "50%", top: "50%", width, height, transform: `translate(-50%, -50%) scale(${scale})` }}>
+    <div ref={ref} style={{ position: "absolute", left: "50%", top: "50%", width, height, transform: `translate(-50%, -50%) scale(${scale || 1})`, opacity: scale ? undefined : 0 }}>
       {children}
     </div>
   );

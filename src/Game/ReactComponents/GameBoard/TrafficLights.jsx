@@ -18,6 +18,13 @@ const TRAFFIC = {
 };
 const between = ([low, high]) => low + Math.random() * (high - low);
 
+// held (not drawn) while the scene it's in is hidden: the Lab behind the color vat or the computer (Jamie, mobile
+// playtest 4, M54: it drew every frame behind them, unseen)
+let isHeld = false;
+export const setTrafficHeld = held => {
+  isHeld = held;
+};
+
 /*
   A road's outline made drivable (Jamie, 2026-11-19: near cars bunched and left the highway where side streets join it):
   - its spurs cut: where the outline runs out and back (a side street's stub) within a few points, the excursion's
@@ -108,6 +115,10 @@ export const TrafficLights = ({ paths, glints = [], width, height, zIndex, near 
       const now = performance.now();
       const seconds = Math.min(0.1, (now - last) / 1000);
       last = now;
+      if (isHeld) {
+        frameId = requestAnimationFrame(run);
+        return;
+      }
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
       sparkles.forEach(glint => {

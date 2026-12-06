@@ -302,7 +302,16 @@ const RewardPulse = styled.div`
   ${props => props.$isOn && css`animation: ${rewardPulse} 0.9s ease-in-out infinite;`}
 `;
 
-const GhostForm = styled.div`
+/*
+  (the drift on the outer box, the ghost's look on an inner one that never moves: on an iPhone the look was lost in her
+  fight, the filter on the drifting box's own layer not drawn. Jamie, mobile playtest 4, M49)
+*/
+const GhostDrift = styled.div`
+  position: absolute;
+  inset: 0;
+  ${props => props.$isGhost && css`animation: ${ghostDrift} 2.4s ease-in-out infinite;`}
+`;
+const GhostLook = styled.div`
   position: absolute;
   inset: 0;
   ${props => props.$isGhost && css`
@@ -310,9 +319,9 @@ const GhostForm = styled.div`
     filter: grayscale(1) contrast(0.4) brightness(3.2)
       drop-shadow(1px 0 0 #14141c) drop-shadow(-1px 0 0 #14141c) drop-shadow(0 1px 0 #14141c) drop-shadow(0 -1px 0 #14141c)
       drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(220, 230, 255, 0.7));
-    animation: ${ghostDrift} 2.4s ease-in-out infinite;
   `}
 `;
+const GhostForm = ({ $isGhost, children }) => <GhostDrift $isGhost={$isGhost}><GhostLook $isGhost={$isGhost}>{children}</GhostLook></GhostDrift>;
 
 /*
   The class battle's Kaiju (Jamie, 2026-11-24): the avatar's powers tried out in a holo-sim, a safe virtual fight, so

@@ -242,19 +242,29 @@ const makeFire = (ctx, { seconds, seed, flame, crackles, snaps, fade, level = -1
   pitch alone, keeping its length and the voice's body (pitch-synchronous overlap-add: each cycle of the voice cut out
   and laid down closer together); 'rate' then brightens it a little, as a tape would.
 */
-const shiftPitch = (ctx, from, { ratio, rate = 1 }) => {
+/*
+  (made in slices, a few milliseconds each, letting the page draw between: made all at once as the vat opened, it held a
+  phone's page still for over a second. Jamie, mobile playtest 4, M54. The same sound)
+*/
+const SLICE_MS = 8;
+const shiftPitch = async (ctx, from, { ratio, rate = 1 }) => {
   const sr = from.sampleRate;
   const x = from.getChannelData(0);
   const n = x.length;
-  // each 5 ms, the voice's period by autocorrelation (80 Hz to 1 kHz), found on a copy at a quarter of the rate (quick
-  // enough to make as the vat opens); unvoiced: a 6 ms grain
+  // each 5 ms, the voice's period by autocorrelation (80 Hz to 1 kHz), found on a copy at a quarter of the rate; unvoiced:
+  // a 6 ms grain
   const D = 4;
   const small = new Float32Array(Math.floor(n / D));
   for (let k = 0; k < small.length; k++) small[k] = (x[k * D] + x[k * D + 1] + x[k * D + 2] + x[k * D + 3]) / 4;
   const hop = Math.floor(sr * 0.005), win = Math.floor((sr * 0.03) / D);
   const minLag = Math.floor(sr / 1000 / D), maxLag = Math.floor(sr / 80 / D);
   const periods = [];
+  let sliceFrom = performance.now();
   for (let at = 0; at < n; at += hop) {
+    if (performance.now() - sliceFrom > SLICE_MS) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      sliceFrom = performance.now();
+    }
     const a = Math.floor(at / D);
     let best = 0, bestLag = 0, energy = 0;
     for (let k = a; k < Math.min(small.length, a + win); k++) energy += small[k] * small[k];
