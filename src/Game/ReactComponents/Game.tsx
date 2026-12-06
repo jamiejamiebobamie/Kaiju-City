@@ -1358,11 +1358,14 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // the radar's call (Jamie, playtest 42): quiet, then with its red light the Kaiju fight's music fades in, on into the fight
     // (no alarm: the map's tune for dancing, not silence. Jamie, playtest 46)
     if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : playMusic("radar", { fadeSeconds: 1.5 });
+    // (the recruit choice made: RECRUITED or TERMINATED gets its own music, under the word and the unlock cards. Jamie,
+    // mobile playtest 3, M48)
+    if (recruitScene && recruitChoice) return playMusic(recruitChoice == "recruit" ? "recruited" : "terminated", { fadeSeconds: 0.4 });
     // (Jamie, playtest 42: a fight's music plays on under its win and its retry screen, every fight's)
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });
     setMusicIntensity(musicIntensity);
-  }, [isPlayingGame, isMonitorOn, isBooted, isMultiplayerSetupOpen, matchEnd, musicId, musicLight, musicIntensity, isChoosingAvatar, isAgentShown, !!radioLines, isRadioAlarm, isLabPicker]);
+  }, [isPlayingGame, isMonitorOn, isBooted, isMultiplayerSetupOpen, matchEnd, musicId, musicLight, musicIntensity, isChoosingAvatar, isAgentShown, !!radioLines, isRadioAlarm, isLabPicker, !!recruitScene, recruitChoice]);
   useEffect(() => {
     if (!isMusicDucked) return;
     // (Jamie, playtest 42: only a little under words: the talk blips are just "...", the music matters more)

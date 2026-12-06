@@ -133,7 +133,16 @@ export const DRUMS = {
   hkFlood: { k: "x.....x.x.....x.", d: "....f..x....X.xx", h: "xxxxxxxxxxxxxxxx" },
   hkFloodCrash: { k: "x.....x.x.....x.", d: "....f..x....X.xx", h: ".xxxxxxxxxxxxxxx", c: "X..............." },
   rave: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
-  raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." }
+  raveFill: { k: "x...x...x...x...", r: "....x.......x.xx", t: "............x.xx", c: "x..............." },
+  // (the Terminated theme's, M48: a heavy half-time kick and snare, toms swelling into the riff, the riff, the ring-out)
+  tmDoom: { k: "X.........x.....", s: "........X......." },
+  tmSwell: { k: "X.........x.....", s: "........X.......", t: "............xxxx" },
+  tmRiff: { k: "X.x...x.X.x...x.", s: "....X.......X...", c: "X..............." },
+  tmTail: { k: "X..............." },
+  // (the Recruited theme's, M48: the light coming in, the piano's bars, the build, then the rave)
+  rvIntro: { h: "..x...x...x...x.", g: "x..............." },
+  rvPiano: { k: "x.......x.......", h: "..x...x...x...x." },
+  rvBuild: { k: "x...x...x...x...", s: "........x.x.xxxx", h: "..x...x...x...x." }
 };
 
 export const THEMES = {
@@ -661,4 +670,48 @@ Object.assign(THEMES, {
     drums: ["hkCalm", "hkCalm2", "hkCalm", "hkFill"],
     roarChops: [[248, "radio"]]
   }),
+});
+
+/*
+  The recruit choice's last word (Jamie, mobile playtest 3, M48), after the Hackers intro (Jamie's recording): each
+  plays once the choice is made, under RECRUITED or TERMINATED and the unlock cards (about 11 s: 8 bars at 128 bpm is
+  15 s). In E, the recording's key, at its tempo (about 129 bpm); the game's cyber sound (the tape lead, the bells, the
+  roar on tape).
+  - Terminated: harsh, sad, gnarly (the recording's start to 15 s, the riff and the reverb at 11 s, "woah, harsh"): a
+    low drone, the tape lead falling slowly through E Phrygian (the F rubbing on the E), a heavy half-time kick; a
+    reversed roar swells into bar 7 (11.25 s), where a growling riff (a tritone in it) and a crash land; then it rings out.
+  - Recruited: togetherness, 90s rave, rising, light pouring down, god rays, nirvana (the recording from 20 s: the piano,
+    an angelic woman's voice): the bells shimmering, a woman's voice singing "aah" up through the chords (E C#m A B,
+    E G#m A B), a rave piano from bar 3, the build, then four on the floor and the octave bass from bar 5.
+*/
+const screenTheme = (name, context, take) => ({
+  name, context, group: "Screens", synthwave: { flavor: "none, cyber only" }, onlyStyles: ["cyber"], defaultStyle: "cyber",
+  ...take, cyber: take
+});
+Object.assign(THEMES, {
+  terminated: screenTheme("Terminated", "The recruit choice: Terminate. Harsh, sad, gnarly; the riff lands at 11 s. After the Hackers intro's opening.", {
+    flavor: "Cyber: a drone, the tape lead falling through E Phrygian, half-time doom; a reversed roar into a growling riff at 11 s",
+    bpm: 128, swing: 0,
+    chords: "Em | F | Em | Bb5 | C | F | E5 | E5",
+    melody: ".:4 B4:4 G4:4 E4:4 | F4:10 E4:2 .:4 | .:4 B4:4 C5:4 B4:4 | Bb4:12 .:4 | G4:4 C5:4 B4:4 G4:4 | A4:6 G4:2 F4:8 | .:16 | E4:12 .:4",
+    counter2: ".:16 | .:16 | .:16 | .:16 | .:16 | .:16 | E3:2 F3:2 E3:2 Bb3:2 E3:2 F3:2 E3:2 B2:2 | E3:6 .:10",
+    leadOctave: 0, pulseLead: false,
+    bass: "long", harmony: "pad", harmony2: null, wavePad: false,
+    voices: { cyber: { counter2: "cyGrowl", bass: "cySub" } },
+    drums: ["tmDoom", "tmDoom", "tmDoom", "tmDoom", "tmDoom", "tmSwell", "tmRiff", "tmTail"],
+    roarChops: [[80, "reverse"], [96, "clip"], [112, "slowed"]]
+  }),
+  recruited: screenTheme("Recruited", "The recruit choice: Recruit. Togetherness, a 90s rave rising into the light. After the Hackers intro, from 20 s.", {
+    flavor: "Cyber: shimmering bells, a woman's voice rising, a rave piano, the build, then four on the floor",
+    bpm: 128, swing: 0,
+    chords: "E | C#m | A | B | E | G#m | A | Bsus4:8 B:8",
+    melody: ".:4 B4:12 | G#4:8 E5:8 | C#5:8 E5:4 F#5:4 | D#5:16 | E5:4 G#5:8 B5:4 | B5:8 G#5:4 D#5:4 | E5:4 F#5:4 A5:8 | F#5:8 D#5:8",
+    leadOctave: 0, pulseLead: false,
+    bass: "octave8", harmony: "arp16", harmony2: "ravePiano", wavePad: false,
+    partBars: { bass: [5, 8], "harmony:ravePiano": [3, 8] },
+    voices: { cyber: { lead: "cyVoice", ravePiano: "cyPianoLow" } },
+    gain: 0.7, // (as loud as the battles and the credits: offline renders)
+    drums: ["rvIntro", "rvIntro", "rvPiano", "rvBuild", "cyLift", "rave", "rave", "raveFill"],
+    roarChops: [[64, "slowed"]]
+  })
 });

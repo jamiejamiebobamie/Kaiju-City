@@ -141,6 +141,8 @@ const HARMONY_PATTERNS = {
   comp: () => [[0, 6, "all", 0], [7, 5, "all", 0], [14, 2, "all", 0]],
   // (the Mermaid's cyber take, Jamie, 2026-12-04) a saloon piano's left hand: the chord on beats 2 and 4
   stride: () => [[4, 3, "all", 0], [12, 3, "all", 0]],
+  // (a 90s rave piano's chords, pushed: the Recruited theme, M48)
+  ravePiano: () => [[0, 2, "all", 0], [3, 2, "all", 0], [6, 3, "all", 0], [10, 2, "all", 0], [12, 3, "all", 0]],
   /*
     (the Aquarium battle, Jamie, 2026-12-04: a march "for a spider that is drunk", from Jamie's reference recording) the
     left hand's crooked step, one bar: a low chord on the one, a chord a sixteenth late on two, one on three, then
@@ -358,6 +360,13 @@ const INSTRUMENTS = {
   cyHonkyLow: { piano: true, honky: 13, gain: 0.3, attack: 0.001, decay: 1, sustain: 1, release: 0.07, filter: 1800, send: ["reverb"] },
   // (the flood's piano stabs, under the duel)
   cyGrandStab: { wave: "triangle", gain: 0.035, attack: 0.001, decay: 0.6, sustain: 0.2, release: 0.25, filter: 2600, filterEnv: { from: 5000, to: 1600, seconds: 0.25 }, detunePair: 7, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.05 }, layer: { wave: "sine", gain: 0.025, filter: 1200 }, send: ["reverb"] },
+  /*
+    (the Recruited and Terminated themes, Jamie, mobile playtest 3, M48, after the Hackers intro) cyVoice: a woman's
+    voice singing "aah", high and far off in the hall, a slow swell and a singer's vibrato (the god rays); cyGrowl: the
+    Terminated riff's gnarly low guitar-like tone, two saws apart and a square, dark, the filter biting on each note
+  */
+  cyVoice: { wave: "sawtooth", gain: 0.3, attack: 0.4, decay: 0.8, sustain: 0.9, release: 1.4, filter: 4200, formants: [[800, 7, 1], [1150, 8, 0.55], [2900, 9, 0.3]], detunePair: 9, vibrato: 22, send: ["reverb", "echo", "chorus"] },
+  cyGrowl: { wave: "sawtooth", gain: 0.075, attack: 0.004, decay: 0.25, sustain: 0.7, release: 0.25, filter: 900, filterEnv: { from: 3000, to: 700, seconds: 0.16 }, detunePair: 22, layer: { wave: "square", gain: 0.05, filter: 600 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
@@ -470,6 +479,24 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
     }
     shape.connect(level);
     into = shape;
+  }
+  /*
+    'formants' (the Recruited theme's voice, Jamie, mobile playtest 3, M48: "an angelic woman's voice"): the tone through
+    a vowel's resonances, each [Hz, sharpness, level], side by side: an "aah" sung, not a synth
+  */
+  if (spec.formants) {
+    const vowel = ctx.createGain();
+    const after = into;
+    spec.formants.forEach(([hz, q, gain]) => {
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.value = hz;
+      band.Q.value = q;
+      const bandLevel = ctx.createGain();
+      bandLevel.gain.value = gain;
+      vowel.connect(band).connect(bandLevel).connect(after);
+    });
+    into = vowel;
   }
   const stopAt = end + spec.release * 2 + 0.05;
   // (a slow tremolo on the level: cyKeys, the electric piano)
