@@ -191,7 +191,11 @@ Jamie's screenshots: the final dialog (IMG 9579 a recruit's line; Kate, Bob, Bre
 - M71. Final battle with teammates as Kaiju: the healing seemed to go toward the enemy Kaiju teammates. Check.
 - M72. The final dialogue (both): after "Its protectors... I like that" (looking out to sea, good), on "That's the last of them..." Brett and Kate stay in place but turn toward each other; half the recruits turn inward too. Each one who transforms (or speaks a line, as a recruit in IMG 9579) faces south, down the Peninsula, at the camera, for the drama.
 - M73. (desktop and mobile) After beating the game, no "Continue": there's nothing to continue.
+- M74. (desktop) Clear the objective ticker once the recruit's fight is won, so it's empty through the choice. Built.
+- M75. (desktop, and mobile) Terminated and Recruited music 25% louder (Terminated 5 sounded very quiet on desktop). Built: both up 25%.
 - M38 (from playtest 3), next: the camera.
+
+Built so far: M60-M63, M65, M66, M69-M72 (5fe766b); M64 Ghost Girl's ghost (filter on her own sprite layer, unverified on iPhone) and M64/M67 slowdowns (28c9d77): under a 4x slowed CPU, Rooftop phase start 188 -> 18 ms a frame, Aquarium fight 212 -> 18, flood 394 -> 6. The cause was every AI piece searching for a path to its closest enemy every frame, and a search with no way there (the ghost boss on her own roof) covering the whole board; the flood and tracking tiles were only ~3%. Still to do: M68 crash, M73, M38.
 
 ### Mobile playtest 4 (2026-12-06, iPhone playthrough; all high; mobile only unless noted): built but M53 (waits on Jamie), please check (Review checklist, Mobile, tagged `MP4`)
 - M49. Ghost Girl's formal form wasn't a ghost in her battle, but became one in the decision scene (as the ghost avatar rises). A delay of the effect on an iPhone? (built: not a delay, most likely: in the fight her ghost look (a filter) was on the same box as her drift animation, which a phone puts on a layer of its own, where Safari can drop that filter; the drift and the look are on separate boxes now. Can't be tried on an iPhone here: please check)

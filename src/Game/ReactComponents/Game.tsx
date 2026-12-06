@@ -3440,7 +3440,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               ticker: !isWindowOpen && (gameManager.current && gameManager.current.getMultiplayerScore
                 // (defense: each side's Kaiju, on the casing's display: Jamie)
                 ? (score => <ObjectiveTicker text={`You ${score.mine} - Them ${score.theirs} of ${score.toWin}`} isKaijuCount={false} count={0} toWin={0} />)(gameManager.current.getMultiplayerScore())
-                : <ObjectiveTicker text={showNames(tickerText)} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
+                // (empty once the recruit's fight is won: not on through the choice. Jamie, 2026-12-06)
+                : (!!recruitScene || (!!level.rival && winner !== null))
+                  ? <ObjectiveTicker text="" isKaijuCount={false} count={0} toWin={0} />
+                  : <ObjectiveTicker text={showNames(tickerText)} isKaijuCount={isObjectiveKaijuCount} count={kaijuKillCount} toWin={kaijuToWin} />)
             })}>
               {/* for a Lab screen, the scene slides away inside the monitor, and the screen takes its place there */}
               <SlideClip><SlideAway style={leavingFor

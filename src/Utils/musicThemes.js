@@ -885,7 +885,7 @@ Object.assign(THEMES, {
     harmony: "pad", harmony2: "hoover",
     partBars: { "harmony:hoover": [5, 6] },
     voices: { cyber: { lead: "cyAcid", counter: "cyReese", pad: "cyMetalPad", hoover: "cyHoover" } },
-    gain: 0.89, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    gain: 1.11, // (0.89, then 25% up: quiet on desktop. Jamie, 2026-12-06)
     drums: ["dnIntro", "dnIntro2", "dnBreak", "dnBuild", "dnDrop", "dnDrop2", "dnOut", "dnTail"],
     roarChops: [[48, "reverse"], [66, "radio"], [96, "slowed"]]
   }),
@@ -924,7 +924,7 @@ Object.assign(THEMES, {
     bass: "octave8", harmony: "circuit",
     partBars: { bass: [3, 5] },
     voices: { cyber: { lead: "cyBellLead", counter: "cyCircuit", counter2: "cyVoice", circuit: "cyBlip", bass: "cyBass" } },
-    gain: 0.78, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    gain: 0.98, // (0.78, then 25% up with Terminated 5. Jamie, 2026-12-06)
     drums: ["ciIntro", "ciTwo", "ciThree", "ciDrop", "ciDrop2", "ciEnd"]
   }),
   recruitedTake4: shortTake("Recruited 4 (rave breakbeat, 11 s)", "Plays once, 11 s. Intro: the voice and bells. Rising: circuit blips, a filtered break, then the break whole, the rave piano, a riser. Climax: the piano, the bass and a bell tune rising through B, E G#m, A B. Denouement: the break stops; E rings, the voice settling.", {
