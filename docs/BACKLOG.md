@@ -115,6 +115,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **The landing, your values** (your second go is the phone's default now): the title, the skyline, the walking Kaiju, the moon, the sea Kaiju and the buoy where you put them. The picture now places itself the same way live and after a reload (it hadn't followed some sliders while you tuned), so it may need a quick re-tune. (MP3 M35)
 - [ ] **`?tune` on a phone**: its own copy of every setting (the desktop's untouched); number boxes beside the sliders; Reset all; Hide; Copy values. (MP3 M35)
 - [ ] **Layering**: the roaring Kaiju over the walking Kaiju and the skyline; the helicopters over the logo; the moon's reflection stops at the Peninsula's shore. (MP3 M35)
+- [ ] **The landing on your iPhone**: the Peninsula, the moon and its reflection, the roaring Kaiju and the buoy where your tuner mock-up has them (not just the logo, prompt, walking Kaiju and skyline). (MP4 M56)
 
 #### 2. Start screen
 - [ ] **The intro's end**: the zoom goes on until the room picture's screen alone fills the view (no casing), then it fades to the dark glass and the start screen turns on from it, with no jump. (MP3 M36)
@@ -122,6 +123,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 3. Avatar select
 - [ ] **The Agent's panel** on the right, as on the picker: his picture and "Welcome, recruit. Who are you?"; a tapped one's file in it. On to the picker and Back: the panel stays, only its words change; the game beside it slides. (MP3 M37)
+- [ ] **First load**: the avatars appear already in their vats, no big-then-jump. (MP4 M57)
+- [ ] **Feel**: snappier than before? (The hidden hover doodads are gone on a phone.) (MP4 M54)
 
 #### 6. Fights (Peninsula, recruits, the Lab)
 - [ ] **Kate's "Heads-up, teammate"**: the tail on Kate. (MP3 M39)
@@ -130,6 +133,10 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **HUD layout 5** (menu): the passives in an arc over the stick, upright. (MP3 M43)
 - [ ] **Recruit or Terminate** (any recruit): the new music comes in with RECRUITED or TERMINATED. Terminated's riff lands about 11 s in, by when the cards may already be up. Listen to both whole at /music (Screens): Approve, Redo (with a note) or Cut. (MP3 M48)
 - [ ] **The Aquarium and Rooftop fights**: playable now? (They were unplayable.) The Aquarium's light rays and the Rooftop's sea are drawn without blending on a phone: they should look about the same; tell me if the rays look flat or milky. (MP3 M45)
+- [ ] **Ghost Girl's fight**: in her final form she's see-through and ghostly in the battle itself, not only in the decision scene. (MP4 M49)
+- [ ] **Rooftop**: no white-noise hiss; the city's low hum stays. (MP4 M50)
+- [ ] **Sewers 2, the Kaiju touch**: the white-out plays through with no reload; the white still fills the screen. (MP4 M51)
+- [ ] **/music, Screens**: Terminated 2 (guitar solo) and Recruited 2 (trance): Approve, Redo (with a note) or Cut; the game plays take 1 until you pick. (MP4 M55)
 - [ ] **The walking Peninsula with several recruits**: still slowing now and then? (MP3 M45)
 - [ ] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
 - [ ] **The game off-center after a death** (IMG 9439-9443): the panel's close always ends now. Tell me if it happens again. (44 B2)
@@ -150,6 +157,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Lab picker**: the Agent's panel not cut off at the bottom. (43 P21)
 - [ ] **Color vat**: the Agent's panel wider (45%), "Choose your color."; the color square and a thick hue strip inside it between his words and the button; no title, no hex field. CANCEL until the color changes, then CONFIRM, which dunks them and goes back (the button greys out during the dunk). (Mob 2)
 - [ ] **The vat**: lit round its edge in soft white, set off from the dark room. (43 P24)
+- [ ] **Opening the color vat**: no pause as it opens (it held over a second before); smoother inside. (MP4 M54)
 - [ ] **The vat's shot**: about 1.2 times closer from the bottom, so about a head and a half of rope shows above them. The panel has no picture, name or words now: just the color picker, much bigger, and the button. The vat's panel is shorter. (43 P25, P21)
 - [ ] **After the dip**: it waits for the lab tech's line to be read before going back. (43 P26)
 
@@ -163,7 +171,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
-### Mobile playtest 4 (2026-12-06, iPhone playthrough; all high; mobile only unless noted): in progress
+### Mobile playtest 4 (2026-12-06, iPhone playthrough; all high; mobile only unless noted): built but M53 (waits on Jamie), please check (Review checklist, Mobile, tagged `MP4`)
 - M49. Ghost Girl's formal form wasn't a ghost in her battle, but became one in the decision scene (as the ghost avatar rises). A delay of the effect on an iPhone? (built: not a delay, most likely: in the fight her ghost look (a filter) was on the same box as her drift animation, which a phone puts on a layer of its own, where Safari can drop that filter; the drift and the look are on separate boxes now. Can't be tried on an iPhone here: please check)
 - M50. Rooftop: remove the white noise (the traffic or the waves); it doesn't work. (built: the Rooftop's "wind" loop, a high hiss of white noise, is off; the city's low hum stays. On the desktop too, as it's the same sound: say if it should stay there)
 - M51. Crash in Sewers 2 during the Kaiju touch transition. (built: the white-out's white reached a screen's size past the scene all round, so as it faded in it was a layer of about 3100 x 2500 px, some 260 MB at an iPhone's pixel density, on top of the parts' growing glows: Safari reloads the page. On a phone it reaches 120 px past the scene now. Measured at the climax: 460 to 256 MB)
