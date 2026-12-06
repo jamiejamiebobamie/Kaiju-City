@@ -25,7 +25,7 @@ describe('music themes', () => {
 
 // the 80s synthwave takes (Jamie, 2026-11-28): every theme has one, and it names only drums, patterns and voices there are
 describe('synthwave takes', () => {
-  const BASS = ['long', 'rootFifth', 'root8', 'octave8', 'pulse16', 'arp', 'stomp', 'walk', 'pump8', 'roll16', 'funk', 'bounce', 'oompah'];
+  const BASS = ['long', 'rootFifth', 'root8', 'octave8', 'pulse16', 'arp', 'stomp', 'walk', 'pump8', 'roll16', 'funk', 'bounce', 'oompah', 'offbeat'];
   Object.entries(THEMES).forEach(([id, theme]: [string, any]) => {
     it(`${id}: a synthwave take that holds together`, () => {
       expect(theme.synthwave).toBeDefined();

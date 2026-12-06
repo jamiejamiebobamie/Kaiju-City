@@ -109,6 +109,8 @@ const BASS_PATTERNS = {
   stomp: () => [[0, 4, 0], [6, 2, 0], [8, 4, 0], [12, 2, 12], [14, 2, 0]],
   // (Saloon showdown 2, 2026-12-04) a honky-tonk left hand's low notes: the root on one, the fifth on three
   oompah: () => [[0, 3, 0], [8, 3, 7]],
+  // (Recruited 2, M55) trance's: the root on every offbeat, between the kicks
+  offbeat: () => [2, 6, 10, 14].map(step => [step, 2, 0]),
   // synthwave's: the root pumping in eighths; rolling sixteenths with the octave on the offbeats
   pump8: () => [0, 2, 4, 6, 8, 10, 12, 14].map(step => [step, 2, 0]),
   roll16: () => Array.from({ length: 16 }, (_, step) => [step, 1, step % 4 == 2 ? 12 : 0]),
@@ -148,6 +150,8 @@ const HARMONY_PATTERNS = {
     left hand's crooked step, one bar: a low chord on the one, a chord a sixteenth late on two, one on three, then
     nothing; 'march2' (the flood) presses on into the empty half
   */
+  // (Terminated 2, M55) a power chord rung out low, then hit again on three and four, the amp ringing
+  power: () => [[0, 7, "all", -1], [8, 4, "all", -1], [12, 4, "all", -1]],
   march: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0]],
   march2: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0], [11, 1, [1, 2], 0], [13, 2, "all", -1]]
 };
@@ -366,6 +370,13 @@ const INSTRUMENTS = {
     Terminated riff's gnarly low guitar-like tone, two saws apart and a square, dark, the filter biting on each note
   */
   cyVoice: { wave: "sawtooth", gain: 0.3, attack: 0.4, decay: 0.8, sustain: 0.9, release: 1.4, filter: 4200, formants: [[800, 7, 1], [1150, 8, 0.55], [2900, 9, 0.3]], detunePair: 9, vibrato: 22, send: ["reverb", "echo", "chorus"] },
+  // (Terminated 2, M55) an overdriven lead guitar (wide, slow vibrato on held notes, bends with '~'), a distorted rhythm
+  // guitar for the power chords; (Recruited 2) trance's supersaws, gated into sixteenths, and its plucked arpeggio
+  cyShred: { wave: "sawtooth", gain: 0.16, attack: 0.004, decay: 0.4, sustain: 0.85, release: 0.25, filter: 3400, detunePair: 8, vibrato: 32, drive: { amount: 7 }, layer: { wave: "square", gain: 0.02, filter: 1800 }, send: ["reverb", "echo"] },
+  cyRhythm: { wave: "sawtooth", gain: 0.09, attack: 0.003, decay: 0.3, sustain: 0.7, release: 0.1, filter: 1500, detunePair: 14, drive: { amount: 9 }, send: ["reverb"] },
+  cySupersaw: { wave: "sawtooth", gain: 0.022, attack: 0.005, decay: 0.12, sustain: 0.5, release: 0.08, filter: 5200, detunePair: 17, layer: { wave: "sawtooth", gain: 0.016, filter: 4000 }, send: ["reverb", "echo", "chorus"] },
+  cyTranceLead: { wave: "sawtooth", gain: 0.075, attack: 0.01, decay: 0.3, sustain: 0.8, release: 0.35, filter: 6000, detunePair: 21, vibrato: 12, layer: { wave: "sawtooth", gain: 0.03, filter: 5000 }, send: ["reverb", "echo", "chorus"] },
+  cyTrancePluck: { wave: "sawtooth", gain: 0.05, attack: 0.002, decay: 0.12, sustain: 0.1, release: 0.1, filter: 2600, filterEnv: { from: 6500, to: 1200, seconds: 0.12 }, detunePair: 10, send: ["echo", "reverb"] },
   cyGrowl: { wave: "sawtooth", gain: 0.075, attack: 0.004, decay: 0.25, sustain: 0.7, release: 0.25, filter: 900, filterEnv: { from: 3000, to: 700, seconds: 0.16 }, detunePair: 22, layer: { wave: "square", gain: 0.05, filter: 600 }, send: ["reverb"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
@@ -455,6 +466,19 @@ const getPluckBuffer = (ctx, midi) => {
   pluckBuffers.set(key, buffer);
   return buffer;
 };
+const driveCurves = new Map();
+const getDriveCurve = amount => {
+  if (!driveCurves.has(amount)) {
+    const curve = new Float32Array(1024);
+    // (a little lopsided, as a valve amp: the even harmonics, the grit)
+    for (let k = 0; k < curve.length; k++) {
+      const x = (k / (curve.length - 1)) * 2 - 1;
+      curve[k] = Math.tanh(x * 2.5 + 0.15) - Math.tanh(0.15);
+    }
+    driveCurves.set(amount, curve);
+  }
+  return driveCurves.get(amount);
+};
 const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gainScale = 1 } = {}) => {
   const spec = INSTRUMENTS[instrument];
   if (!spec) return;
@@ -497,6 +521,21 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
       vowel.connect(band).connect(bandLevel).connect(after);
     });
     into = vowel;
+  }
+  /*
+    'drive' (Terminated 2, Jamie, mobile playtest 4, M55: an 80s/90s guitar solo, "gnarly bad"): the tone pushed into a
+    soft clipper first, a guitar through an overdriven amp; the lowpass after it is the amp's speaker. { amount }
+  */
+  if (spec.drive) {
+    const push = ctx.createGain();
+    push.gain.value = spec.drive.amount;
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getDriveCurve(spec.drive.amount);
+    shaper.oversample = "2x";
+    const back = ctx.createGain();
+    back.gain.value = 1 / Math.sqrt(spec.drive.amount);
+    push.connect(shaper).connect(back).connect(into);
+    into = push;
   }
   const stopAt = end + spec.release * 2 + 0.05;
   // (a slow tremolo on the level: cyKeys, the electric piano)

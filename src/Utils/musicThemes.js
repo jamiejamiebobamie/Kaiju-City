@@ -142,7 +142,18 @@ export const DRUMS = {
   // (the Recruited theme's, M48: the light coming in, the piano's bars, the build, then the rave)
   rvIntro: { h: "..x...x...x...x.", g: "x..............." },
   rvPiano: { k: "x.......x.......", h: "..x...x...x...x." },
-  rvBuild: { k: "x...x...x...x...", s: "........x.x.xxxx", h: "..x...x...x...x." }
+  rvBuild: { k: "x...x...x...x...", s: "........x.x.xxxx", h: "..x...x...x...x." },
+  // (Terminated 2, M55) a rock ballad's half time: the kick, the snare on three, eighth hats; a tom fill; the last hit
+  tgHalf: { k: "X.......x.x.....", s: "........X.......", h: "x.x.x.x.x.x.x.x." },
+  tgFill: { k: "X.......x.......", s: "........X.......", t: "..........x.xxxx" },
+  tgEnd: { k: "X...............", c: "X..............." },
+  // (Recruited 2, M55) trance: the breakdown's open hats, the snare build and its roll, the drop
+  trBreak: { o: "..x...x...x...x." },
+  trBuild: { s: "x...x...x...x...", o: "..x...x...x...x." },
+  trRoll: { s: "x.x.x.x.xxxxxxxx", t: "............xxxx" },
+  trDrop1: { k: "x...x...x...x...", o: "..x...x...x...x.", h: "xxxxxxxxxxxxxxxx", c: "X..............." },
+  trDrop: { k: "x...x...x...x...", o: "..x...x...x...x.", h: "xxxxxxxxxxxxxxxx", r: "....x.......x..." },
+  trDropFill: { k: "x...x...x...x...", o: "..x...x...x...x.", s: "........x.x.xxxx" }
 };
 
 export const THEMES = {
@@ -713,5 +724,37 @@ Object.assign(THEMES, {
     gain: 0.7, // (as loud as the battles and the credits: offline renders)
     drums: ["rvIntro", "rvIntro", "rvPiano", "rvBuild", "cyLift", "rave", "rave", "raveFill"],
     roarChops: [[64, "slowed"]]
+  }),
+  /*
+    Second takes (Jamie, mobile playtest 4, M55: both "too video game inspired"), for /music, to compare; the game plays
+    the first until one is picked.
+    - Terminated 2: an 80s/90s guitar solo, downbeat: an overdriven lead bending and wailing over power chords rung out
+      in half time, "gnarly bad", rough: E minor's Em C D B, a high bend held and shaking at bar 5, a run down the neck
+      at bar 7, and it sinks home onto a low E.
+    - Recruited 2: trance: gated supersaw chords and a plucked arpeggio in the breakdown, a woman's "aah" over them, a
+      snare build and roll, then the drop: four on the floor, the offbeat bass and the supersaw anthem (C#m A E B).
+  */
+  terminatedTake2: screenTheme("Terminated 2 (80s/90s guitar solo)", "A second take: a downbeat guitar solo, overdriven, bending and wailing over power chords in half time; gnarly bad. 128 bpm, as take 1.", {
+    flavor: "Cyber: an overdriven lead guitar's solo, bends and a wail, over power chords in half time",
+    bpm: 128, swing: 0,
+    chords: "E5 | C5 | D5 | B5 | E5 | C5 | A5 | B5:8 E5:8",
+    melody: "A5:2 ~B5:10 A5:2 G5:2 | E5:4 G5:2 E5:2 D5:2 B4:2 ~D5:4 | A4:2 B4:2 D5:2 E5:2 F#5:4 ~G5:2 F#5:2 | D#5:8 ~E5:2 D#5:6 | B5:2 ~D6:12 B5:2 | G5:2 E5:2 D5:2 B4:2 A5:2 G5:2 E5:2 D5:2 | E5:1 G5:1 A5:1 B5:1 D6:1 E6:1 D6:1 B5:1 A5:1 G5:1 E5:1 D5:1 B4:1 A4:1 G4:1 E4:1 | ~F#4:4 G4:2 ~F#4:2 E4:8",
+    leadOctave: 0, pulseLead: false,
+    bass: "root8", harmony: "power", harmony2: null, wavePad: false,
+    voices: { cyber: { lead: "cyShred", power: "cyRhythm", bass: "cySub" } },
+    gain: 0.89, // (as loud as take 1: offline renders)
+    drums: ["tgHalf", "tgHalf", "tgHalf", "tgHalf", "tgHalf", "tgHalf", "tgFill", "tgEnd"]
+  }),
+  recruitedTake2: screenTheme("Recruited 2 (trance)", "A second take: trance. Gated supersaws, a plucked arpeggio and a woman's voice in the breakdown, the build and roll, then the drop: four on the floor, the offbeat bass, the anthem. 138 bpm.", {
+    flavor: "Cyber: trance: gated supersaws and an arpeggio, the build, then the drop and the supersaw anthem",
+    bpm: 138, swing: 0,
+    chords: "C#m | A | E | B | C#m | A | E | B",
+    melody: ".:16 | .:16 | .:16 | .:16 | G#5:3 G#5:3 E5:2 G#5:4 B5:4 | A5:3 A5:3 G#5:2 E5:4 C#5:4 | B4:3 E5:3 G#5:2 B5:4 E6:4 | D#6:6 C#6:2 B5:8",
+    counter2: "G#4:16 | E4:16 | E4:16 | D#4:16 | .:16 | .:16 | .:16 | .:16",
+    leadOctave: 0, pulseLead: false,
+    bass: "offbeat", harmony: "tremolo", harmony2: "arp16", wavePad: false,
+    partBars: { bass: [5, 8], lead: [5, 8] },
+    voices: { cyber: { lead: "cyTranceLead", counter2: "cyVoice", tremolo: "cySupersaw", arp16: "cyTrancePluck", bass: "cyBass" } },
+    drums: ["trBreak", "trBreak", "trBuild", "trRoll", "trDrop1", "trDrop", "trDrop", "trDropFill"]
   })
 });
