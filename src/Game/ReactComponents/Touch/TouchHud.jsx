@@ -724,6 +724,8 @@ const PlacementTool = ({ layout, layoutId, tuning, preset, onDone }) => {
         <GlassButton aria-label="Zoom out" onClick={() => updatePresetTuning(now => ({ minTilePx: Math.max(14, now.minTilePx - 2) }))}>-</GlassButton>
         <span>{tuning.minTilePx}</span>
         <GlassButton aria-label="Zoom in" onClick={() => updatePresetTuning(now => ({ minTilePx: Math.min(80, now.minTilePx + 2) }))}>+</GlassButton>
+        <span>Fight camera:</span>
+        <GlassButton aria-label="Fight camera" onClick={() => updatePresetTuning(now => ({ fightCamera: now.fightCamera == "fixed" ? "follow" : "fixed" }))}>{tuning.fightCamera == "fixed" ? "Fixed" : "Follow"}</GlassButton>
         <span>Panel:</span>
         <GlassButton aria-label="Panel narrower" onClick={() => updatePresetTuning(now => ({ dialogueShare: Math.max(0.25, +(now.dialogueShare - 0.02).toFixed(2)) }))}>-</GlassButton>
         <span>{Math.round(tuning.dialogueShare * 100)}%</span>

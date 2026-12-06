@@ -46,7 +46,9 @@ export const setDevicePresetOverride = id => {
   'dx', 'dy': a share of the screen's width and height; 'scale' about the group's own middle. Anything left out is the
   layout's own (touchLayouts.js) and the defaults below.
 */
-export const TUNING_DEFAULTS = { minTilePx: 30, dialogueShare: 0.38, vatShare: 0.45 };
+// 'fightCamera' (Jamie, M38): "follow", the desktop's camera in a fight (easing out for the enemy, leaning its way, the
+// steadicam), with the touch tuning (CAMERA.touch); "fixed", playtest 44's one zoom on the player (TOUCH_BATTLE_CAMERA)
+export const TUNING_DEFAULTS = { minTilePx: 30, dialogueShare: 0.38, vatShare: 0.45, fightCamera: "follow" };
 export const HUD_GROUPS = ["joystick", "powers", "passives", "health", "menu", "ticker", "extras"];
 export const HUD_GROUP_LABELS = { joystick: "Stick", powers: "Powers", passives: "Passives", health: "Health", menu: "Menu", ticker: "Objective", extras: "Extra powers" };
 

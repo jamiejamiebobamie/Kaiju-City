@@ -919,7 +919,7 @@ const getCoverZoom = ({ viewWidth, viewHeight }, world) => {
 
 // 'isPreview': the class battle's board (Jamie, playtest 29): no health bars, no status icons, no off-screen markers
 const WATER_REACH_PX = 4000;
-export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewHexes = undefined, kaijuFade = undefined, isCurtained = false, controlMarker = "outline", speakingLineLength = 0, isSwirling = false, speakingPieceIndex = undefined, choiceFromRef = undefined, isWindowOpen = true, isPaused, gameManager, level, activePhases, isWholeScene, playWindow, isShowingWindowSize, isEditingTiles, isMouseLook, isEnemyZoom, isSlowMotion, isTeamColors, speech, recruitScene, recruitChoice, onChooseRecruit, onHotspot, isCardsUp = false }) => {
+export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = false, isPreview = false, viewHexes = undefined, kaijuFade = undefined, isCurtained = false, controlMarker = "outline", speakingLineLength = 0, isSwirling = false, speakingPieceIndex = undefined, choiceFromRef = undefined, isWindowOpen = true, isPaused, gameManager, level, activePhases, isWholeScene, playWindow, isShowingWindowSize, isEditingTiles, isMouseLook, isEnemyZoom, isSlowMotion, isTeamColors, speech, recruitScene, recruitChoice, onChooseRecruit, onHotspot, isCardsUp = false }) => {
   // redraws the pieces when the game updates. the tiles draw themselves.
   useSyncExternalStore(gameManager.subscribeToBoard, gameManager.getBoardRevision);
   const pieces = gameManager.getPieces();
@@ -958,7 +958,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
   const closeCamera = useMemo(() => {
     const sizes = { ...worldSizes, viewWidth: windowWidth, viewHeight: windowHeight };
     // (a touch screen's fights: one fixed zoom, the player in the middle: TOUCH_BATTLE_CAMERA. Jamie, playtest 44)
-    const isFixed = getIsTouchScreen() && !viewHexes && !isWholeScene && !level.isWalkingLevel;
+    // (Jamie, M38: now the desktop's camera, eased for touch; the fixed one only when chosen in the tuning bar)
+    const isFixed = isFixedTouchCamera && getIsTouchScreen() && !viewHexes && !isWholeScene && !level.isWalkingLevel;
     if (isFixed && windowHeight > 0) {
       // (the Peninsula's fights: the map walks' zoom, on the same ground: people as big as there. Jamie, mobile playtest 2,
       // M34: IMG_9499 "a good zoom for them on mobile"; the fights were further out, about 24 tile rows down the screen
@@ -984,7 +985,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isPreview = false, viewH
         minTouchTilePx // (each screen size's own: touchTuning.js)
       })
     });
-  }, [level, frame, isWholeScene, playWindow, viewHexes, minTouchTilePx]);
+  }, [level, frame, isWholeScene, playWindow, viewHexes, minTouchTilePx, isFixedTouchCamera]);
   // what the play camera shows round the player, in tiles to the nearer edge: the allies' leash at its widest
   // (GameManager's ALLY_LEASH. Jamie, 2026-11-25)
   useEffect(() => {

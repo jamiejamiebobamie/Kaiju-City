@@ -3467,6 +3467,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 speakingLineLength={((speech && speech.text) || (dialogueLog.length ? dialogueLog[dialogueLog.length - 1].text : "") || "").length}
                 isSwirling={isSwirling}
                 minTouchTilePx={touchTuning.minTilePx}
+                isFixedTouchCamera={touchTuning.fightCamera == "fixed"}
                 isWindowOpen={isTouch ? false : isWindowOpen} // (touch: a walking scene fills the screen and follows the player, as in the monitor)
                 isPaused={isPaused && !isTouchPlacing} // (the placement tool: the scene seen, the game still held)
                 gameManager={gameManager.current}

@@ -111,6 +111,22 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Mobile
 
+#### Mobile playtest 5 checks (MP5; branch feature/mobile-playtest-5, M38 on feature/m38-camera)
+- [ ] **Avatar select and picker**: no sparks, label changes or bios from a tap on a vat; a deselected power looks deselected (its info still shows on tap). (MP5 M60)
+- [ ] **First Peninsula intro**: no passive icons until the powers show. (MP5 M61)
+- [ ] **Progress code screens** (leaving the Street, and the rest): no joystick or HUD; after the Lab fight's code, no 300 ms flash of the HUD. (MP5 M62, M70)
+- [ ] **Spike's intro, and every dialogue panel**: the button's click sound on each tap. (MP5 M63)
+- [ ] **Rooftop fight**: smooth at the phase changes and teleports; Ghost Girl's final form see-through in the fight. (MP5 M64)
+- [ ] **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
+- [ ] **Rooftop after a fight**: the team on the left building, as when arriving from the map; no Do Training by accident. (MP5 M66)
+- [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67)
+- [ ] **Map to Lab**: no crash as the map walk loads (not reproduced here; tell me if it happens again, and when). (MP5 M68)
+- [ ] **Sewer 2's Kaiju touch**: no joystick in the white or the black before the Lab. (MP5 M69)
+- [ ] **Final battle with teammates as Kaiju**: heals go to your own side. (MP5 M71)
+- [ ] **Final dialogue**: Brett and Kate turn to each other on "That's the last of them", half the recruits turn inward, each one transforming or speaking a line faces down the Peninsula. (MP5 M72)
+- [ ] **After beating the game**: no Continue on the start screen (desktop too). (MP5 M73)
+- [ ] **Fights' camera** (M38): the desktop's camera now (easing out for the enemy, leaning its way), tuned for touch; `?tune`'s bar has Fight camera: Follow / Fixed to compare, and Zoom. Smooth enough? (MP5 M38)
+
 #### 1. Landing and the intro
 - [ ] **The landing, your values** (your second go is the phone's default now): the title, the skyline, the walking Kaiju, the moon, the sea Kaiju and the buoy where you put them. The picture now places itself the same way live and after a reload (it hadn't followed some sliders while you tuned), so it may need a quick re-tune. (MP3 M35)
 - [ ] **`?tune` on a phone**: its own copy of every setting (the desktop's untouched); number boxes beside the sliders; Reset all; Hide; Copy values. (MP3 M35)
