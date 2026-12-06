@@ -2848,7 +2848,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       return;
     }
     if (isWon && level.agentDrops) unlockRecruitSkill("agent");
-    if (isWon && campaignIndex !== null && getIsLastSection(campaignIndex)) addUnlock("agent");
+    if (isWon && campaignIndex !== null && getIsLastSection(campaignIndex)) {
+      addUnlock("agent");
+      // the game beaten, and nothing left to Continue, at once: not only once the title's timer fires, which leaving
+      // before it cancels (Jamie, mobile playtest 5: M73, Continue still on the start screen after beating it)
+      addUnlock(GAME_BEATEN_UNLOCK);
+      saveCampaign(undefined);
+    }
     const ragdollHoldMs = device.isTouch && level.rival ? TOUCH_RAGDOLL_HOLD_MS : MATCH_END_DELAY_MS;
     const titleTimeoutRef = setTimeout(() => setMatchEnd(getMatchEnd(isWon)), ragdollHoldMs);
     if (!isWon || !level.rival) return () => clearTimeout(titleTimeoutRef);
