@@ -75,5 +75,20 @@
  },
  "aquariumTake1": {
   "verdict": "ok"
+ },
+ "terminatedTake3": {
+  "verdict": "ok"
+ },
+ "terminatedTake4": {
+  "verdict": "ok"
+ },
+ "terminatedTake5": {
+  "verdict": "ok",
+  "note": "I like this one.",
+  "style": "cyber"
+ },
+ "recruitedTake3": {
+  "verdict": "ok",
+  "note": "I like this one."
  }
 }

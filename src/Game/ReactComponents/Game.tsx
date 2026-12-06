@@ -1365,8 +1365,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // (no alarm: the map's tune for dancing, not silence. Jamie, playtest 46)
     if (radioLines) return isRadioAlarm ? playMusic("kaijuFight", { fadeSeconds: 3 }) : playMusic("radar", { fadeSeconds: 1.5 });
     // (the recruit choice made: RECRUITED or TERMINATED gets its own music, under the word and the unlock cards. Jamie,
-    // mobile playtest 3, M48)
-    if (recruitScene && recruitChoice) return playMusic(recruitChoice == "recruit" ? "recruited" : "terminated", { fadeSeconds: 0.4 });
+    // mobile playtest 3, M48; Jamie's picks of the 11-second takes, 2026-12-06, M59: Recruited 3, circuits coming together,
+    // and Terminated 5, drum and bass, each played once through, as long as the screen)
+    if (recruitScene && recruitChoice) return playMusic(recruitChoice == "recruit" ? "recruitedTake3" : "terminatedTake5", { fadeSeconds: 0.4 });
     // (Jamie, playtest 42: a fight's music plays on under its win and its retry screen, every fight's)
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });
