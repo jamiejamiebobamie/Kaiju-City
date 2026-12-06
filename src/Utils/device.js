@@ -51,7 +51,16 @@ const detect = () => {
   return shortSide < PHONE_SHORT_SIDE_PX ? "phone" : "tablet";
 };
 
-export const getDeviceKind = () => getOverride() || detect();
+/*
+  Kept until the screen changes (Jamie, mobile playtest 5: M64): the game asks this for each piece, each frame, and each
+  answer read the address, storage and two media queries.
+*/
+let cachedKind = undefined;
+const clearCachedKind = () => { cachedKind = undefined; };
+if (typeof window != "undefined" && window.addEventListener) {
+  ["resize", "orientationchange", "popstate"].forEach(event => window.addEventListener(event, clearCachedKind));
+}
+export const getDeviceKind = () => cachedKind ??= (getOverride() || detect());
 // the touch layout: no monitor, no room, the game filling the screen, touch controls on it
 export const getIsTouchLayout = () => getDeviceKind() != "desktop";
 export const getIsDeviceForced = () => !!getOverride();
@@ -60,6 +69,7 @@ const listeners = new Set();
 // dev: force a device ("auto": as detected). The page re-lays itself out at once.
 export const setDeviceOverride = kind => {
   sessionOverride = DEVICE_KINDS.includes(kind) ? kind : undefined;
+  clearCachedKind();
   listeners.forEach(listener => listener());
 };
 

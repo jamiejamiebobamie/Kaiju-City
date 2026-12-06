@@ -767,8 +767,21 @@ export class GameBoardPieceBase {
 
         if (hasUsedOneAbility) return;
 
-        const moveToTilesToEnemy = this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex);
-        const numTilesToEnemy = moveToTilesToEnemy.length;
+        // the path to the closest enemy, found only once a power is ready to use (Jamie, mobile playtest 5: M64/M67): each
+        // frame, for every NPC, it was half the frame time in the Rooftop and Aquarium fights
+        let numTilesToEnemyFound;
+        // (on a phone, kept STANDING_THINK_MS while the NPC stays on its tile)
+        const getNumTilesToEnemy = () => {
+            if (numTilesToEnemyFound !== undefined) return numTilesToEnemyFound;
+            const memo = this.enemyDistanceMemo;
+            const { i, j } = this.tileIndex || {};
+            if (getIsTouchLayout() && memo && memo.i == i && memo.j == j && accTime - memo.at < STANDING_THINK_MS) {
+                return numTilesToEnemyFound = memo.num;
+            }
+            numTilesToEnemyFound = this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex).length;
+            this.enemyDistanceMemo = { i, j, at: accTime, num: numTilesToEnemyFound };
+            return numTilesToEnemyFound;
+        };
         const isInDanger = this.gameManagerProxy.getIsPieceInDanger(this.pieceIndex);
         const isHealRequired = this.gameManagerProxy.getIsTeamDamaged(this.pieceIndex);
 
@@ -783,6 +796,7 @@ export class GameBoardPieceBase {
             if (!isPowersOff && !hasUsedOneAbility && !a.getIsOnCooldown(accTime, this.isNpc) && this.getIsCostAffordable(a)) {
                 const type = a.getType();
                 const desiredAIRange = a.getDesiredAIRange();
+                const numTilesToEnemy = (type.includes("offensive") || type.includes("escape")) ? getNumTilesToEnemy() : 0;
                 const isOffensivePowerAndTargetInRange =
                     type.includes("offensive") &&
                     !!numTilesToEnemy &&

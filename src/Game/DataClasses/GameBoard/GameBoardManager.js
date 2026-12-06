@@ -12,6 +12,7 @@ export const turnToward = (from, to, steps) => {
 import { getRandomIntInRange, getDistanceToFrom, getNormVecFromDestAndOrigin } from 'Game/utils'
 import { GameBoardTile } from 'Game/DataClasses/GameBoard/Tile/GameBoardTile'
 import { findPath } from 'Game/DataClasses/GameBoard/findPath'
+import { getIsTouchLayout } from 'Utils/device'
 import { getCharXAndY, getTileCenter, getTileIndexAtLocation, getTileXAndY } from 'Game/DataClasses/GameBoard/hexGrid'
 
 // a chasing power goes straight at its target within this many tile widths (no soft turn: it circled them)
@@ -26,6 +27,9 @@ export const WORMHOLE_USED_MS = 1250; // half what it was (Jamie, playtest 18)
 
 // how much pathing avoids the tiles around enemies, in tiles
 const ENEMY_NEARBY_TILE_COST = 4;
+// (Jamie, mobile playtest 5: M64) on a phone, a piece's search that found no way to a goal is believed this long: no way
+// there searches the whole board, and the Rooftop's team looked for the ghost boss on her roof that way, again and again
+const NO_PATH_MEMO_MS = 400;
 
 // how far off a wall's line a tile can sit and still be part of the wall, in half-rows
 const WALL_TOLERANCE = 0.2;
@@ -572,6 +576,8 @@ export class GameBoardManager {
     }
 
     // 'crowdPieceIndex': an NPC's path, which goes round tiles others stand on or are headed for, where there is room (A*'s weights)
+    noPathMemo = new Map();
+
     findPathFromTo = (startIndex, goalIndex, /* and (optionally) avoid: */ enemyTiles = undefined, isAlwaysAvoid = false, crowdPieceIndex = undefined) => {
         const crowdCosts = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getCrowdCosts(crowdPieceIndex);
         const getCrowdCost = tile => (crowdCosts && crowdCosts.get(`${tile.i} ${tile.j}`)) || 0;
@@ -591,6 +597,12 @@ export class GameBoardManager {
         const getIsLinkOpen = piece && (piece.linkRestMs || isWormholeBarred)
             ? tile => !(piece.linkRestMs && piece.getIsLinkResting(tile)) && !(isWormholeBarred && this.getIsWormholeTile(tile))
             : undefined;
+        // a goal the piece may not stand on is never reached: no search (Jamie, mobile playtest 5: M64, the ghost boss on her
+        // own roof, out of the team's reach, had each of them search the whole board for her, every frame)
+        if (piece && piece.getIsAllowedTile && goalIndex && !piece.getIsAllowedTile(goalIndex)) return [];
+        const noPathKey = piece && !enemyTiles && getIsTouchLayout() ? `${crowdPieceIndex}|${startIndex.i} ${startIndex.j}|${goalIndex.i} ${goalIndex.j}` : undefined;
+        const now = noPathKey ? performance.now() : 0;
+        if (noPathKey && now - (this.noPathMemo.get(noPathKey) ?? -Infinity) < NO_PATH_MEMO_MS) return [];
         const getSteps = this.getPathStepsFrom(startIndex, isWithoutLinks, getIsLinkOpen);
         const getAllowedSteps = piece && piece.getIsAllowedTile ? tile => getSteps(tile).filter(next => piece.getIsAllowedTile(next)) : getSteps;
         const avoidedPath = findPath({
@@ -601,6 +613,10 @@ export class GameBoardManager {
             getIsBlocked: tile => getIsEnemyTile(tile) || (isAlwaysAvoid && getIsNextToEnemy(tile)),
             getExtraCost: tile => (getIsNextToEnemy(tile) ? ENEMY_NEARBY_TILE_COST : 0) + getCrowdCost(tile)
         });
+        if (noPathKey && !avoidedPath.length) {
+            if (this.noPathMemo.size > 200) this.noPathMemo.clear();
+            this.noPathMemo.set(noPathKey, now);
+        }
         if (!!avoidedPath.length || !enemyTiles || isAlwaysAvoid) return avoidedPath;
 
         // boxed-in by enemies: going through them beats not moving (still the piece's own: its resting stairways, its ground)

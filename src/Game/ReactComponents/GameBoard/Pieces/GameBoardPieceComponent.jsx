@@ -71,7 +71,8 @@ const SpriteSheet = styled.div`
   }
 
   /* 'outline' marker (Jamie, playtest 21): a solid white edge round the sprite, under its glow's spread so the glow still shows */
-  ${props => props.$isOutlined
+  ${props => props.$isGhostHere ? `filter: ${GHOST_FILTER};`
+    : props.$isOutlined
     ? `filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(0 0 20px ${props.color});`
     : `filter: drop-shadow(0 0 20px ${props.color});`}
   -webkit-transition-duration: 0.4s;
@@ -96,7 +97,10 @@ const SpriteSheet = styled.div`
     transition: opacity 0.5s ease-in-out;
     /* (its own layer: iPhone Safari didn't repaint it inside the sprite's glow filter, so the fire outline never showed
        on a phone. Jamie, playtest 43) */
-    ${IS_OWN_LAYER ? "will-change: opacity; transform: translateZ(0);" : ""}
+    ${props => IS_OWN_LAYER && props.avatar == 'kaiju' ? "will-change: opacity; transform: translateZ(0);" : ""}
+    /* (a Kaiju's only: on everyone else it was an empty layer of its own on a phone, one per person, and Safari then left
+       out the ghost look on the box round it: Ghost Girl's last form not a ghost in her fight. Jamie, mobile playtest 5, M64) */
+    ${props => props.avatar == 'kaiju' ? "" : "display: none;"}
   }
 
   @keyframes upRight {
@@ -311,15 +315,15 @@ const GhostDrift = styled.div`
   inset: 0;
   ${props => props.$isGhost && css`animation: ${ghostDrift} 2.4s ease-in-out infinite;`}
 `;
+// an off-black outline round the white, so her edges show (Jamie, playtest 19), then the glow
+const GHOST_FILTER = `grayscale(1) contrast(0.4) brightness(3.2)
+      drop-shadow(1px 0 0 #14141c) drop-shadow(-1px 0 0 #14141c) drop-shadow(0 1px 0 #14141c) drop-shadow(0 -1px 0 #14141c)
+      drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(220, 230, 255, 0.7))`;
+// (touch: the look on the sprite itself, not a box round it, which Safari didn't draw: SpriteSheet's $isGhostHere. M64)
 const GhostLook = styled.div`
   position: absolute;
   inset: 0;
-  ${props => props.$isGhost && css`
-    /* an off-black outline round the white, so her edges show (Jamie, playtest 19), then the glow */
-    filter: grayscale(1) contrast(0.4) brightness(3.2)
-      drop-shadow(1px 0 0 #14141c) drop-shadow(-1px 0 0 #14141c) drop-shadow(0 1px 0 #14141c) drop-shadow(0 -1px 0 #14141c)
-      drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(220, 230, 255, 0.7));
-  `}
+  ${props => props.$isGhost && !IS_OWN_LAYER && css`filter: ${GHOST_FILTER};`}
 `;
 const GhostForm = ({ $isGhost, children }) => <GhostDrift $isGhost={$isGhost}><GhostLook $isGhost={$isGhost}>{children}</GhostLook></GhostDrift>;
 
@@ -799,6 +803,7 @@ export const GameBoardPieceComponent = ({
           anim={anim}
           color={color}
           $isOutlined={controlMarker == "outline"}
+          $isGhostHere={isGhostForm && IS_OWN_LAYER}
         /></GhostForm></HoloLines></Hologram></RewardPulse>}
       </Character>
     </Wrapper>
