@@ -192,6 +192,7 @@ export type LevelConfig = {
   isWalkingLevel: boolean; // a scene to walk through: no powers, and no HUDs
   isDepowered?: boolean; // after the Lab trap: the player's side has no glow
   visitLines?: Array<string>; // a battleground visited again: what the teammate says on arrival
+  isReturnAtStart?: boolean; // a battleground visited: back from a fight, the team where they arrive from the map (the Rooftop: M66)
   visitScene?: string; // the dialogue scene of those words ('visit' if not given)
   training?: { recruit: string; spot: { x: number; y: number }; levelId: string; sparringLevelId: string }; // a visit: the recruit's offer of training, and where it starts
   isTraining?: boolean; // a recruit's training fight: one on one, for their power
@@ -1141,9 +1142,11 @@ const VISIT_ENTRANCE_EXITS = {
 };
 
 // where a visit's way out is, and where the team starts, when not the fight's own spots
-const VISIT_SPOTS = {
+const VISIT_SPOTS: Record<string, { exit?: { x: number; y: number }; start?: { x: number; y: number }; exitLabelDrop?: number; isReturnAtStart?: boolean }> = {
   // the card below the door, clear of it (playtest 18); the way out under the card itself, not at the door (playtest 19)
-  rooftop: { exit: { x: 958, y: 440 }, exitLabelDrop: 28 }, // the stairwell door at the back, on the right; its sign below the door (Jamie)
+  // ('isReturnAtStart': back from a fight, the team where they arrive from the map, on the left building: in the middle
+  // they set off Do Training by accident. Jamie, mobile playtest 5, M66)
+  rooftop: { exit: { x: 958, y: 440 }, exitLabelDrop: 28, isReturnAtStart: true }, // the stairwell door at the back, on the right; its sign below the door (Jamie)
   aquarium: { exit: { x: 270, y: 715 }, start: { x: 470, y: 605 } } // out at the bottom left; the team starts up by the tank
 };
 
@@ -1170,6 +1173,7 @@ Object.keys(BATTLEGROUND_SITES).forEach(levelId => {
     liveWideShots: {},
     visitLines: VISIT_LINES,
     spawnTiles,
+    isReturnAtStart: !!visitSpots.isReturnAtStart,
     exit: { spot: doorSpot, afterMs: 0 },
     // the recruit's offer: once it is made, the way into the training fight, in the middle of the battlefield
     training: { recruit: level.rival.avatar, spot: trainingSpot, levelId: getTrainingLevelId(levelId), sparringLevelId: getSparringLevelId(levelId) },

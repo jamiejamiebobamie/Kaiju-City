@@ -816,7 +816,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
     <>
     {!isProjected && !isSimple && <BuildEffect />}
     {isSimple ? null : isProjected ? <SputterWrap><HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap></SputterWrap> : <HoloConeWrap><HoloCone panelRef={panelRef} /></HoloConeWrap>}
-    <Panel ref={panelRef} $isProjected={isProjected} $isSimple={isSimple} style={{ "--log-fit": fitScale }} onClick={() => isWaiting && handleContinue()}>
+    <Panel ref={panelRef} $isProjected={isProjected} $isSimple={isSimple} style={{ "--log-fit": fitScale }} onClick={() => { if (!isWaiting) return; playSfx("ui-click", { isPriority: true }); handleContinue(); } /* (a tap anywhere on the panel moves on as its button does, with its click: Jamie, mobile playtest 5, M63) */}>
       <PopGlitch />
       <GreenBar $isTop />
       <Scroll ref={scrollRef} hidden={isWordless} style={{ top: `calc(${headerHeight}px + 0.8cqw + var(--log-words-gap, 0px))`, paddingTop: 0 }} /* (the gap under the speaker isn't the scroll's: the line before peeked into it. Jamie, playtest 44) */ onScroll={({ currentTarget }) => setIsMoreAbove(currentTarget.scrollTop > 2)} onWheel={() => { isFollowing.current = false; }} onTouchMove={() => { isFollowing.current = false; }}>

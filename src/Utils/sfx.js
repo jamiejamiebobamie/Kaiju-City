@@ -1001,7 +1001,9 @@ const lastPlayedAt = {};
 let voices = [];
 // ('style': this time's, as /sounds plays each; else the one it's set to: getSfxStyle)
 // ('clip': which of a recorded sound's clips, from 0; else one at random)
-export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = undefined, clip = undefined } = {}) => {
+// ('isPriority': past the cap on sounds at once: the buttons' clicks, never lost under the dialogue's blips. Jamie, mobile
+// playtest 5, M63)
+export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = undefined, clip = undefined, isPriority = false } = {}) => {
   const sound = BY_ID[id];
   if (!sound) return;
   preloadSamples();
@@ -1012,7 +1014,7 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = 
   if (now - (lastPlayedAt[id] || -Infinity) < minGapMs) return;
   voices = voices.filter(at => now - at < SFX_LIMITS.voiceMs);
   // (fewer at once on a phone: each is built anew; Jamie, mobile playtest 4: M52)
-  if (voices.length >= (getIsTouchLayout() ? SFX_LIMITS.maxVoicesTouch : SFX_LIMITS.maxVoices)) return;
+  if (!isPriority && voices.length >= (getIsTouchLayout() ? SFX_LIMITS.maxVoicesTouch : SFX_LIMITS.maxVoices)) return;
   lastPlayedAt[id] = now;
   voices.push(now);
   noteRecent(id);

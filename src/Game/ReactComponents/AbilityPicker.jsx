@@ -2215,7 +2215,9 @@ export const AbilityPicker = ({
             .sort((a, b) => Number(getIsPicked(a.power)) - Number(getIsPicked(b.power)))
             .map(({ trace, k, power }) => {
               const isPicked = getIsPicked(power);
-              const isHovered = hovered === k;
+              // (touch: no hovered look: a tap "hovers" and it stuck, so a power just unpicked still looked picked. Jamie,
+              // mobile playtest 5, M60)
+              const isHovered = hovered === k && !getIsTouchLayout();
               const stroke = isPicked ? power.color : isHovered ? LOOK.colors.traceHover : LOOK.colors.trace;
               return (
                 <g key={power.element} filter={isPicked || isHovered ? "url(#pickerGlow)" : undefined}>
@@ -2251,7 +2253,7 @@ export const AbilityPicker = ({
               style={{ left: pctX(at.x), top: pctY(at.y) }}
               $color={power.color}
               $isPicked={getIsPicked(power)}
-              $isHovered={isPendantsLive && hovered === k}
+              $isHovered={isPendantsLive && hovered === k && !getIsTouchLayout()}
               $isOff={!isPendantsLive}
               disabled={!isPendantsLive}
               onClick={() => isPendantsLive && togglePower(power)}

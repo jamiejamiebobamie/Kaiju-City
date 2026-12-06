@@ -9,6 +9,7 @@ import { PICKER_FIGURE } from "./AbilityPicker";
 import { ElectricArcs } from "./ElectricArcs";
 import { whenAgentIntroDone } from "./AvatarBio";
 import { SCENE_DROP, SCENE_DROP_MORE, getUnderwater, setFigurePlace } from "./MonitorLabBackdrop";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   The start of the game (Jamie, playtest 21; the UI epic's mock-ups will restyle it): the guy and the girl, side by
@@ -100,7 +101,7 @@ const Sprite = styled.div`
   background: url(${props => props.$sheet});
   background-position: 0 -460px;
   filter: ${() => getUnderwater()}drop-shadow(0 0 3px ${props => props.$color}); /* in the tank's water (Jamie) */
-  ${props => !props.$isLocked && css`${Choice}:hover & { animation: ${idle} 1.2s steps(6) -0.4s infinite; }`}
+  ${props => !props.$isLocked && !getIsTouchLayout() && css`${Choice}:hover & { animation: ${idle} 1.2s steps(6) -0.4s infinite; }`} /* (no hover on touch: a tap "hovers" and it sticks. Jamie, mobile playtest 5, M60) */
   /* picked: facing front, glowing brighter (the idle cycle turns them round) */
   ${props => props.$isChosen && css`filter: ${getUnderwater()}drop-shadow(0 0 8px ${props.$color}) drop-shadow(0 0 3px white);`}
 `;
@@ -391,6 +392,7 @@ const NAME_NUDGE = { guy: 0, girl: 6 };
 const ChoiceAvatar = ({ id, sheet, keyName, figureOffset, chosen, isLeaving, onChoose, onHover, nameOnly = undefined }) => {
   const isNameHidden = !!nameOnly && nameOnly != id;
   const [isHovered, setIsHovered] = useState(false);
+  const isTouch = getIsTouchLayout();
   const boxRef = useRef(null);
   const [handOver, setHandOver] = useState(undefined);
   const isHandedOver = isLeaving && chosen == id;
@@ -432,7 +434,8 @@ const ChoiceAvatar = ({ id, sheet, keyName, figureOffset, chosen, isLeaving, onC
   const [doodadOpacity, setDoodadOpacity] = useState(0);
   const sparks = useSparkBursts(isHovered && !chosen, figureOffset);
   return (
-    <Choice $isLocked={!!chosen} onClick={onChoose} onMouseEnter={() => { setIsHovered(true); onHover(id); }} onMouseLeave={() => { setIsHovered(false); onHover(undefined); }} aria-label={id}>
+    // (touch: no hover at all: no sparks, no lit name, no doodads, no bio. Jamie, mobile playtest 5, M60)
+    <Choice $isLocked={!!chosen} onClick={onChoose} onMouseEnter={isTouch ? undefined : () => { setIsHovered(true); onHover(id); }} onMouseLeave={isTouch ? undefined : () => { setIsHovered(false); onHover(undefined); }} aria-label={id}>
       {/* (no slide of its own: the whole avatar select rides the camera's move to the picker, which brings the chosen one
           to where the picker's stands: Jamie) */}
       <SpriteBox ref={boxRef} data-avatar={id} $isLeaving={false}>

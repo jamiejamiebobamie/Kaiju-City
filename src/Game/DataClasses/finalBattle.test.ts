@@ -231,6 +231,33 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getFallenRecruits()).toEqual([]); // turned, not fallen
   });
 
+  // (Jamie, mobile playtest 5, M72) out to sea, then to each other; each one turning faces south, at the camera
+  it('the team turns to each other on the last of them line, and each one turning faces down', () => {
+    const gm: any = makeLast({ recruits: ['punk', 'mermaid'], autoRecruits: ['punk', 'mermaid'] });
+    for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
+    gm.score = 30;
+    gm.stepPieces();
+    const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
+    const recruits = gm.getPieces().filter(piece => piece.isRecruit);
+    const seen: Record<string, any> = {};
+    for (let k = 0; k < 6000 && gm.finalTurnState != 'fighting'; k++) {
+      const step = gm.cutscene && gm.cutscene.steps[gm.cutscene.index];
+      const text = step && step.speech && typeof step.speech == 'object' ? step.speech.text : '';
+      if (/last of them/.test(text) && !seen.last) seen.last = { player: player.facingDir, teammate: teammate.facingDir };
+      if (/burning/.test(text) && !seen.burning) seen.burning = { player: player.facingDir, teammate: teammate.facingDir };
+      if (/destroy/.test(text) && !seen.destroy) seen.destroy = teammate.facingDir;
+      if (/fool/.test(text) && !seen.punk) seen.punk = recruits.find(piece => piece.avatar == 'punk').facingDir;
+      gm.stepPieces();
+    }
+    const toward = (from, to) => { const dx = to.charLocation.x - from.charLocation.x; return dx > 0 ? /Right/ : /Left/; };
+    expect(seen.last.player).toMatch(toward(player, teammate));
+    expect(seen.last.teammate).toMatch(toward(teammate, player));
+    expect(seen.burning.teammate).toMatch(toward(teammate, player));
+    expect(seen.destroy).toBe('down');
+    expect(seen.punk).toBe('down');
+    expect(gm.teammateKaiju.facingDir).toBe('down');
+  });
+
   // (Jamie, 2026-11-24) the teammate fallen: the recruits still standing turn with the player, the city's end
   it('with the teammate fallen, the recruits say their lines and turn with the player; the city is destroyed', () => {
     const gm = makeLast({ recruits: ['punk'], autoRecruits: ['punk'] });

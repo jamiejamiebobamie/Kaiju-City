@@ -783,7 +783,8 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>
           <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />
-          {abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} />)}
+          {/* (the passives go with the powers: none while there's no stick, the talk before the first fight. Jamie, mobile playtest 5, M61) */}
+          {isPowersShowing && abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} />)}
           {isPowersShowing && abilities.slice(0, layout.powers.length).map((ability, k) => (
             <PowerButton key={k} spot={layout.powers[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} />
           ))}

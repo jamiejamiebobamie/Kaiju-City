@@ -744,7 +744,7 @@ export class GameManager {
     getTrainingReturnTiles() {
         const outcome = this.trainingOutcome;
         // (a touch screen's: back from sparring too, in the middle, not by the way in, behind the stick. Jamie, playtest 44)
-        if (!outcome || (outcome.isSparring && !getIsTouchLayout()) || !this.level.training) return undefined;
+        if (!outcome || (outcome.isSparring && !getIsTouchLayout()) || !this.level.training || this.level.isReturnAtStart) return undefined;
         return this.getTilesClearOfDoors([this.gameBoardManager.getClosestWalkableTileToLocation(this.level.training.spot)]);
     }
 
@@ -1464,6 +1464,7 @@ export class GameManager {
         // sees it coming
         const recruits = this.getTurningRecruits();
         const recruitSteps = this.getTurningRecruitSteps(recruits, closeOn);
+        this.addFinalTurnFacing(lines, player, teammate, recruits, recruitSteps);
         // then the player, their mind still their own: their words over the Kaiju they are now
         const afterSteps = () => getSpokenLines(FINAL_TURN.afterScene).map(({ speaker, text }) => {
             const { name, piece } = this.getLineSpeaker(speaker);
@@ -1475,6 +1476,8 @@ export class GameManager {
             this.turnTeammateKaiju(teammate);
             this.turnRecruitsKaiju(recruits);
             this.turnPlayerKaijuFighter(player);
+            // (each one turned faces south, down the Peninsula, at the camera: Jamie, mobile playtest 5, M72)
+            [this.teammateKaiju, this.playerKaiju, ...(this.recruitKaiju || [])].forEach(kaiju => kaiju && kaiju.setDir('down'));
         };
         this.startCutscene([
             { shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs },
@@ -1487,6 +1490,39 @@ export class GameManager {
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
             { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; } }
         ]);
+    }
+
+    /*
+        Who faces where in the turn's words (Jamie, mobile playtest 5, M72): out to sea for "Its protectors..." (the spread);
+        then, from "That's the last of them...", the teammate and the player turn to each other where they stand, and half
+        the recruits turn in toward the group; the teammate faces south, down the Peninsula and at the camera, on their
+        last line before the turn (the one they're lost on), and each recruit as they say their words.
+    */
+    addFinalTurnFacing(lines, player, teammate, recruits, recruitSteps) {
+        const addStart = (step, start) => {
+            if (!step) return;
+            const before = step.onStart;
+            step.onStart = () => { if (before) before(); start(); };
+        };
+        const getMiddle = pieces => {
+            const placed = pieces.filter(piece => piece && piece.charLocation);
+            return placed.length ? { x: placed.reduce((sum, piece) => sum + piece.charLocation.x, 0) / placed.length, y: placed.reduce((sum, piece) => sum + piece.charLocation.y, 0) / placed.length } : undefined;
+        };
+        addStart(lines[0], () => {
+            if (player.charLocation && teammate.charLocation) {
+                player.faceTowards(teammate.charLocation);
+                teammate.faceTowards(player.charLocation);
+            }
+            const middle = getMiddle([player, teammate, ...recruits]);
+            if (middle) recruits.filter((_, index) => index % 2 == 0).forEach(recruit => recruit.faceTowards(middle));
+        });
+        const speakers = getSpokenLines(this.level.finalTurn.scene).map(({ speaker }) => speaker);
+        const lastTeammateLine = speakers.lastIndexOf('teammate');
+        if (lastTeammateLine >= 0) addStart(lines[lastTeammateLine], () => teammate.setDir('down'));
+        recruitSteps.forEach(step => {
+            const recruit = step.speech && step.speech.speakerIndex !== undefined ? this.gameBoardPiecesManager.pieces[step.speech.speakerIndex] : undefined;
+            addStart(step, () => { if (recruit) recruit.setDir('down'); });
+        });
     }
 
     /*

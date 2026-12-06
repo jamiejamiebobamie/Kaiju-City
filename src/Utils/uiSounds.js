@@ -13,17 +13,18 @@ export const installUiSounds = () => {
   isInstalled = true;
   let hovered;
   document.addEventListener("pointerover", event => {
+    if (event.pointerType == "touch") return; // (no hover on a touch screen: a tap isn't a hover. Jamie, mobile playtest 5)
     const button = event.target instanceof Element ? event.target.closest(BUTTONS) : null;
     if (button == hovered) return;
     hovered = button;
     if (!button || button.disabled || button.getAttribute("aria-disabled") == "true") return;
     const id = button.getAttribute("data-sfx-hover") || "ui-hover";
-    if (id != "none") playSfx(id, { gain: 0.6, minGapMs: 60 });
+    if (id != "none") playSfx(id, { gain: 0.6, minGapMs: 60, isPriority: true });
   }, { passive: true });
   document.addEventListener("click", event => {
     const button = event.target instanceof Element ? event.target.closest(BUTTONS) : null;
     if (!button || button.disabled) return;
     const id = button.getAttribute("data-sfx") || "ui-click";
-    if (id != "none") playSfx(id);
+    if (id != "none") playSfx(id, { isPriority: true });
   }, { capture: true, passive: true });
 };

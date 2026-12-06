@@ -99,7 +99,10 @@ export class GameBoardPiecesManager {
 
         teammateIndices.forEach(i => {
             const test = this.pieces[i].getLives();
-            if (!this.pieces[i].getIsDead() && lowestHealth > test) {
+            // (not one hidden or off the board: the player's own body, hidden while they play as their Kaiju in the last
+            // fight, drew the Kaiju's heals off toward where it stood, among the enemy Kaiju. Jamie, mobile playtest 5, M71)
+            const isThere = this.pieces[i].isVisible !== false && this.pieces[i].isOnTiles !== false;
+            if (!this.pieces[i].getIsDead() && isThere && lowestHealth > test) {
                 lowestHealth = test;
                 mostDmgedTeammateIndex = i;
             }

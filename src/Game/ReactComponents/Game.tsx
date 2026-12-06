@@ -612,7 +612,15 @@ const BlinkingObjectiveNotice = styled(ObjectiveNotice)`
   A touch screen's training and sparring result (Jamie, playtest 44: at the top and very small): in the middle, bigger,
   and held longer
 */
-const TOUCH_REWARD = { ms: 5200, style: { top: "50%", marginTop: "-4dvh", fontSize: "7dvh", whiteSpace: "normal" } as React.CSSProperties };
+// (Jamie, mobile playtest 5, M65: a second longer, then a half-second fade, and only then the dialogue panel, which
+// pushed it to the left and wrapped it: 'fadeMs')
+const TOUCH_REWARD = { ms: 6200, fadeMs: 500, style: { top: "50%", marginTop: "-4dvh", fontSize: "7dvh", whiteSpace: "normal" } as React.CSSProperties };
+const touchRewardInOut = keyframes`
+  0% { opacity: 0; transform: translateX(-50%) scale(1.6); }
+  ${(400 / TOUCH_REWARD.ms * 100).toFixed(1)}% { opacity: 1; transform: translateX(-50%) scale(1); }
+  ${(100 - TOUCH_REWARD.fadeMs / TOUCH_REWARD.ms * 100).toFixed(1)}% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.96); }
+`;
 // health won sparring: the same title, in red, a little lower (an objective may show with it)
 const RewardNotice = styled(ObjectiveNotice)`
   top: 38%;
@@ -622,6 +630,9 @@ const RewardNotice = styled(ObjectiveNotice)`
     -0.12cqw 0.12cqw 0 #8a0020, -0.24cqw 0.24cqw 0 #6e0019, -0.36cqw 0.36cqw 0 #520012, -0.48cqw 0.48cqw 0 #3a000c,
     -0.6cqw 0.6cqw 0 #22000a, -0.72cqw 0.72cqw 0 black, -0.9cqw 0.9cqw 0.6cqw rgba(0, 0, 0, 0.8),
     0 0 2.5cqw #ff0040;
+`;
+const TouchRewardNotice = styled(RewardNotice)`
+  animation: ${touchRewardInOut} ${TOUCH_REWARD.ms}ms ease-out both;
 `;
 
 // playing on as an ally (the take-over dev option): the objective's title, in blue
@@ -974,6 +985,7 @@ const TRAINING_WIN_HOLD_MS = 2500; // a training won: the last blow's ragdoll in
 // sparring. Jamie, playtest 44: it went too quickly)
 const TOUCH_RAGDOLL_HOLD_MS = 3000;
 const SCENE_SLIDE_MS = 900;
+const TOUCH_HUD_HOLD_MS = 800; // (touch: the HUD held back as a section begins, till its first scene has started: M70)
 
 // a rising pair of notes, for finding something (Utils/sfx.js: the reviewed 'unlock-ding', Jamie 2026-11-26)
 const playUnlockDing = () => playSfx("unlock-ding");
@@ -1843,6 +1855,20 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     };
   };
 
+  /*
+    (touch: the HUD held back a moment as a section begins: between the last screen (a progress code) and the new
+    section's first scene, the game had nobody's control yet and the HUD flashed up for about 300 ms. Jamie, mobile
+    playtest 5, M70)
+  */
+  const [isTouchHudHeld, setIsTouchHudHeld] = useState(false);
+  const touchHudHoldTimer = useRef<any>(undefined);
+  const holdTouchHud = () => {
+    setIsTouchHudHeld(true);
+    clearTimeout(touchHudHoldTimer.current);
+    touchHudHoldTimer.current = setTimeout(() => setIsTouchHudHeld(false), TOUCH_HUD_HOLD_MS);
+  };
+  useEffect(() => () => clearTimeout(touchHudHoldTimer.current), []);
+
   const showSection = index => {
     const { levelId: sectionLevelId, radio, kills, label } = CAMPAIGN_SECTIONS[index];
     // (each section's start: the campaign saved as it begins it, for Continue; Jamie, 2026-12-03)
@@ -1860,6 +1886,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
   const beginSection = index => {
     const { levelId: sectionLevelId, radio, kills } = CAMPAIGN_SECTIONS[index];
+    holdTouchHud();
     endMatch();
     resetGameUi();
     setCampaignIndex(index);
@@ -2861,7 +2888,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // words. Jamie, playtest 39; the card says what was won)
   const isHudsShowing = !isEditingTiles && !isLogClosing && !isSideLeaving && !level.isWalkingLevel && (!isCutscene || isHudsKept) && !recruitScene && !(matchEnd && matchEnd.isFinale);
   hudsShowingRef.current = isHudsShowing;
-  const isLogShowing = !isSideLeaving && labScreen != "colors" && ((isCutscene && !isBalloonScene) || !!recruitScene || isTalking);
+  // (touch: not over a training's result: the panel waits for it to go. Jamie, mobile playtest 5, M65)
+  const isLogShowing = !isSideLeaving && labScreen != "colors" && ((isCutscene && !isBalloonScene) || !!recruitScene || isTalking) && !(isTouch && !!rewardNotice && !rewardNotice.power);
   /*
     The monitor in the middle when nothing is beside it (Jamie, playtest 33, a rule for every screen: e.g. after the
     Peninsula fight, the HUDs gone, it centers; the dialogue panel coming, it eases aside again). Not for a hand-off:
@@ -2917,7 +2945,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // playtest 1)
   const isTouchChoiceMade = isChoiceMade; // (every platform now: Jamie, playtest 45)
   // (touch: the player moving and fighting, so the stick and the objective show)
-  const isTouchInControl = !matchEnd && !isLogShowing && !recruitScene && !labScreen && !isShowingControls && (!isCutscene || isHudsKept);
+  // (none of it over a progress code screen, as a section begins, or once a walk has ended (Sewers 2's white-out into
+  // black, before the Lab). Jamie, mobile playtest 5, M62, M69, M70)
+  const isTouchHudHidden = !!progressCode || isTouchHudHeld || (!!level.isWalkingLevel && winner !== null);
+  const isTouchInControl = !matchEnd && !isLogShowing && !recruitScene && !labScreen && !isShowingControls && (!isCutscene || isHudsKept) && !isTouchHudHidden;
   const touchWindow = labScreen == "colors" ? { ...FULL_WINDOW, right: 1 - TOUCH_VAT.share }
     : ((isLogShowing && dialogueLog.length > 0) || isLogClosing) && !isTouchChoiceMade ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW;
 
@@ -3470,7 +3501,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, getScreenPicture())}
               {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getScreenPicture())}
               {/* (the unlock code's size, 2.4, as the KAIJU code was: Jamie, 2026-12-04) */}
-              {rewardNotice && !rewardNotice.power && createPortal(<RewardNotice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? { ...TOUCH_REWARD.style, animationDuration: `${TOUCH_REWARD.ms}ms` } : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</RewardNotice>, getScreenPicture())}
+              {rewardNotice && !rewardNotice.power && createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? TOUCH_REWARD.style : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</Notice>; })(), getScreenPicture())}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
@@ -3541,7 +3572,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 onLayout={id => { saveTouchLayoutId(id); setTouchLayoutId(id); }}
                 pd={[...players, ...(recruits || [])].find(pd => pd.isControlled)}
                 isPaused={isPaused}
-                isHudShowing={isHudsShowing}
+                isHudShowing={isHudsShowing && !isTouchHudHidden}
                 isStickShowing={isTouchInControl}
                 isPowersShowing={!level.isWalkingLevel}
                 isEnded={!level.isWalkingLevel && (winner !== null || !!matchEnd)}

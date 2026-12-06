@@ -175,6 +175,24 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
+### Mobile playtest 5 (2026-12-06 eve, iPhone playthrough; all high; mobile only unless noted; branch feature/mobile-playtest-5): in progress
+Jamie's screenshots: the final dialog (IMG 9579 a recruit's line; Kate, Bob, Brett "Its protectors...", "That's the last of them...").
+- M60. No hover effects on touch: the avatar select's vats (sparks, the label's color and effects, the bios) and the power buttons (a deselected power keeps the hover look, so it seems still picked).
+- M61. The first Peninsula's intro: the passive icons still show while the joystick and power buttons are hidden: hide them too.
+- M62. Hide the joystick on the progress code screens (leaving the Street, and every other one).
+- M63. The dialogue panel button's sound didn't play in Spike's intro scene before his recruit fight. It must play in every scene ("almost addictive").
+- M64. Rooftop recruit fight: still slows, it seems with the teleports or the phase changes (the start of a phase with its ghosts). Ghost Girl's final form still isn't a ghost (M49 didn't fix it).
+- M65. The temporary health notice: fine full-screen, but when the teammate's dialogue panel opens it's pushed far left and wraps. On mobile: show it 1 s longer, fade it over 0.5 s, then open the dialogue.
+- M66. Rooftop: Do Training still gets triggered by accident after a fight. Put the team on the left building after a fight, where they stand when they arrive from the walking Peninsula.
+- M67. Aquarium recruit fight slows; the flood part is unplayable. The tracking tiles' pathing?
+- M68. A crash after the Agent's radio call after the Peninsula fight (the call to come to the Lab, for the Lab trap).
+- M69. Sewers 2, the Kaiju touch: white, then black; during the black, before the Lab, the joystick shows: hide it.
+- M70. After the Lab fight's progress code screen, the mobile HUD shows for about 300 ms: hide it.
+- M71. Final battle with teammates as Kaiju: the healing seemed to go toward the enemy Kaiju teammates. Check.
+- M72. The final dialogue (both): after "Its protectors... I like that" (looking out to sea, good), on "That's the last of them..." Brett and Kate stay in place but turn toward each other; half the recruits turn inward too. Each one who transforms (or speaks a line, as a recruit in IMG 9579) faces south, down the Peninsula, at the camera, for the drama.
+- M73. (desktop and mobile) After beating the game, no "Continue": there's nothing to continue.
+- M38 (from playtest 3), next: the camera.
+
 ### Mobile playtest 4 (2026-12-06, iPhone playthrough; all high; mobile only unless noted): built but M53 (waits on Jamie), please check (Review checklist, Mobile, tagged `MP4`)
 - M49. Ghost Girl's formal form wasn't a ghost in her battle, but became one in the decision scene (as the ghost avatar rises). A delay of the effect on an iPhone? (built: not a delay, most likely: in the fight her ghost look (a filter) was on the same box as her drift animation, which a phone puts on a layer of its own, where Safari can drop that filter; the drift and the look are on separate boxes now. Can't be tried on an iPhone here: please check)
 - M50. Rooftop: remove the white noise (the traffic or the waves); it doesn't work. (built: the Rooftop's "wind" loop, a high hiss of white noise, is off; the city's low hum stays. On the desktop too: Jamie, off everywhere)
