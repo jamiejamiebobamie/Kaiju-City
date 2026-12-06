@@ -153,7 +153,86 @@ export const DRUMS = {
   trRoll: { s: "x.x.x.x.xxxxxxxx", t: "............xxxx" },
   trDrop1: { k: "x...x...x...x...", o: "..x...x...x...x.", h: "xxxxxxxxxxxxxxxx", c: "X..............." },
   trDrop: { k: "x...x...x...x...", o: "..x...x...x...x.", h: "xxxxxxxxxxxxxxxx", r: "....x.......x..." },
-  trDropFill: { k: "x...x...x...x...", o: "..x...x...x...x.", s: "........x.x.xxxx" }
+  trDropFill: { k: "x...x...x...x...", o: "..x...x...x...x.", s: "........x.x.xxxx" },
+  /*
+    The screens' 11-second takes (Jamie, 2026-12-06): each bar's kit in the arc, intro, rising action, climax,
+    denouement. New in the cyber kit: z a distorted kick, m a metal clang, p a piston's steam, q a ghost snare, u a riser
+    over the bar, v a fall over half a bar.
+  */
+  // Terminated 3, the industrial machine (130 bpm)
+  tiIntro: { m: "X...........x...", p: "....x.......x..." },
+  tiRise1: { z: "x...x...x...x...", p: "..x...x...x...x.", m: "............x..." },
+  tiRise2: { z: "x...x...x...x...", p: "..x...x...x...x.", h: "xxxxxxxxxxxxxxxx", m: "....x.......x...", u: "x..............." },
+  tiClimax: { z: "X...x...x...x...", m: "....X.......X...", h: "x.xxx.xxx.xxx.xx", p: "..x...x...x...x.", c: "X..............." },
+  tiClimax2: { z: "X...x...x...x.x.", m: "....X.......X...", h: "x.xxx.xxx.xxx.xx", t: "............x.xx" },
+  tiEnd: { z: "X...............", c: "X...............", v: "X...............", m: "........x......." },
+  // Terminated 4, big beat (152 bpm)
+  bbIntro: { h: "x.x.x.x.x.x.x.x.", q: "...x......x..x..", m: "X...............", u: "x..............." },
+  bbBreak: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "x.x.x.x.x.x.x.x." },
+  bbBreak2: { k: "X.....x.x.x.....", s: "....X.......X..X", q: ".x.....x.....x..", h: "x.x.x.x.x.x.x.xx", u: "x..............." },
+  bbClimax: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "xxxxxxxxxxxxxxxx", m: "....x.......x...", c: "X..............." },
+  bbClimax2: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "xxxxxxxxxxxxxxxx", m: "....x.......x..." },
+  bbFill: { k: "X.....x...x.....", s: "....X...X.X.XXXX", h: "x.x.x.x.x.......", t: "..........x.x..." },
+  bbEnd: { z: "X...............", c: "X...............", v: "X..............." },
+  // Terminated 5, drum and bass (174 bpm)
+  dnIntro: { m: "X..............." },
+  dnIntro2: { h: "..x...x...x...x.", m: "........x......." },
+  dnBreak: { k: "X.........X.....", s: "....X.......X...", h: "x.x.x.x.x.x.x.x.", q: "......x..x....x." },
+  dnBuild: { k: "X.........X.....", s: "....X.......X.XX", h: "x.x.x.x.x.x.x.x.", q: "......x..x......", u: "x..............." },
+  dnDrop: { k: "X.........X.....", z: "X...............", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", q: "..x...x..x...xx.", c: "X..............." },
+  dnDrop2: { k: "X.........X..x..", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", q: "..x...x..x....x.", t: "............xxxx" },
+  dnOut: { k: "X...............", s: "........X.......", c: "X...............", v: "X..............." },
+  dnTail: { m: "X..............." },
+  // Terminated 6, the doom grind (108 bpm)
+  dgIntro: { m: "X.......x.......", p: "....x.......x..." },
+  dgChug: { z: "X..X..X.X..X....", s: "........X.......", h: "x.x.x.x.x.x.x.x." },
+  dgRise: { z: "X..X..X.X..X....", s: "........X...X.XX", h: "xxxxxxxxxxxxxxxx", u: "x..............." },
+  dgClimax: { z: "X.......X.......", s: "....X.......X...", m: "....X.......X...", c: "X.......X.......", t: "..............xx" },
+  dgEnd: { z: "X...............", m: "........x.......", v: "X...............", c: "X..............." },
+  // Terminated 7, the EBM march (132 bpm)
+  ebIntro: { h: "..x...x...x...x." },
+  ebMarch: { z: "x...x...x...x...", r: "....x.......x...", m: "..............x." },
+  ebRise: { z: "x...x...x...x...", r: "....x.......x...", s: "..........x.xxxx", h: "xxxxxxxxxxxxxxxx", u: "x..............." },
+  ebClimax: { z: "X...x...x...x...", r: "....X.......X...", s: "..x.......x...x.", h: "xxxxxxxxxxxxxxxx", m: "......x.......x.", c: "X..............." },
+  ebClimax2: { z: "X...x...x...x...", r: "....X.......X...", s: "..x.......x.xxxx", h: "xxxxxxxxxxxxxxxx", m: "......x.......x." },
+  ebEnd: { z: "X.......x.......", c: "X...............", v: "X..............." },
+  // Recruited 3, circuits coming together (130 bpm)
+  ciIntro: { g: "x.......x......." },
+  ciTwo: { k: "x.......x.......", h: "..x...x...x...x.", g: "x..............." },
+  ciThree: { k: "x...x...x...x...", r: "....x.......x...", h: "..x...x...x...x.", u: "x..............." },
+  ciDrop: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x.", c: "X..............." },
+  ciDrop2: { k: "x...x...x...x...", r: "....x.......x.xx", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x.", g: "............x.x." },
+  ciEnd: { k: "X...............", c: "X...............", g: "x...x...x......." },
+  // Recruited 4, the rave breakbeat (152 bpm)
+  rbIntro: { g: "x.......x.......", o: "..............x." },
+  rbFiltered: { k: "x.........x.....", h: "x.x.x.x.x.x.x.x.", q: "....x..x....x..x" },
+  rbBreak: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "x.x.x.x.x.x.x.x.", u: "x..............." },
+  rbDrop: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x.", c: "X..............." },
+  rbDrop2: { k: "X.....x...x.....", s: "....X.......X...", q: ".......x.x....x.", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
+  rbFill: { k: "X.....x...x.....", s: "....X...X.X.XXXX", h: "x.x.x.x.x.......", t: "..........x.x..." },
+  rbEnd: { k: "X...............", c: "X...............", g: "x...x...x...x..." },
+  // Recruited 5, liquid drum and bass (174 bpm)
+  ldIntro: { g: "x..............." },
+  ldHats: { o: "..x...x...x...x.", g: "........x......." },
+  ldBreak: { k: "X.........X.....", s: "....X.......X...", h: "x.x.x.x.x.x.x.x.", q: "......x..x....x." },
+  ldBuild: { k: "X.........X.....", s: "....X.......X.xx", h: "x.x.x.x.x.x.x.x.", q: "......x..x......", u: "x..............." },
+  ldRoll: { k: "X.........X.....", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", q: "..x...x..x...xx.", o: "..x...x...x...x.", c: "X..............." },
+  ldRoll2: { k: "X.........X..x..", s: "....X.......X...", h: "xxxxxxxxxxxxxxxx", q: "..x...x..x....x.", t: "............x.xx" },
+  ldHalf: { k: "X...............", s: "........X.......", h: "x...x...x...x..." },
+  ldEnd: { c: "X...............", g: "x...x...x......." },
+  // Recruited 6, piano and voice (108 bpm)
+  pvIntro: { g: "x.......x......." },
+  pvSoft: { k: "x.......x.......", h: "..x...x...x...x." },
+  pvRise: { k: "x...x...x...x...", r: "....x.......x...", h: "..x...x...x...x.", u: "x..............." },
+  pvPeak: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x.", c: "X..............." },
+  pvEnd: { c: "X...............", g: "x...x...x...x..." },
+  // Recruited 7, the piano house anthem (128 bpm)
+  hpIntro: { o: "..............x." },
+  hpKick: { k: "x...x...x...x...", h: "..x...x...x...x." },
+  hpRise: { k: "x...x...x...x...", r: "....x.......x...", h: "..x...x...x...x.", u: "x..............." },
+  hpDrop: { k: "x...x...x...x...", r: "....x.......x...", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x.", c: "X..............." },
+  hpDrop2: { k: "x...x...x...x...", r: "....x.......x.xx", h: "xxxxxxxxxxxxxxxx", o: "..x...x...x...x." },
+  hpEnd: { k: "X...............", c: "X...............", g: "....x...x...x..." }
 };
 
 export const THEMES = {
@@ -756,5 +835,143 @@ Object.assign(THEMES, {
     partBars: { bass: [5, 8], lead: [5, 8] },
     voices: { cyber: { lead: "cyTranceLead", counter2: "cyVoice", tremolo: "cySupersaw", arp16: "cyTrancePluck", bass: "cyBass" } },
     drums: ["trBreak", "trBreak", "trBuild", "trRoll", "trDrop1", "trDrop", "trDrop", "trDropFill"]
+  })
+});
+
+/*
+  The screens' 11-second takes (Jamie, 2026-12-06): five more of each, for /music. The screen is up about 11.3 s from
+  the choice (RECRUITED or TERMINATED for 5 s, then the unlock cards for 6.3 s), so each plays once through, not looped
+  ('isOnce'), in about 11 s, the whole arc inside it: an intro, the rising action, the climax (landing about when the
+  cards come in), the denouement. The Hackers intro the guide for the style (90s: breakbeats, acid, hoovers, rave
+  piano, an angelic voice), in E, as takes 1 and 2.
+  - Terminated: harsh, downbeat, rough, industrial, dog-eat-dog. E Phrygian (the F rubbing on the E), the tritone (Bb).
+  - Recruited: light, happy, coming together, circuits. E major; parts joining one by one, interlocking arps.
+  Tempo and bars set the length: 6 bars at 130 bpm, 7 at 152, 8 at 174, 5 at 108, 6 at 132, 6 at 128 (all 10.9-11.25 s).
+*/
+const shortTake = (name, context, take) => screenTheme(name, context, { isOnce: true, isCounterAlways: true, leadOctave: 0, pulseLead: false, wavePad: false, swing: 0, ...take });
+Object.assign(THEMES, {
+  terminatedTake3: shortTake("Terminated 3 (industrial machine, 11 s)", "Plays once, 11 s. Intro: metal clangs, steam, a cold hum, a roar swelling backwards. Rising: a distorted kick, an acid line squelching, a riser. Climax: hoover chords, Em to F, then the tritone, a roar on the radio. Denouement: the machine powers down, the hoover diving two octaves.", {
+    flavor: "Cyber: an industrial machine; clangs and steam, a distorted kick and acid, hoovers, then it powers down",
+    bpm: 130,
+    chords: "E5 | E5 | E5 | Em:8 F:8 | Em:8 Bb5:8 | E5",
+    melody: ".:16 | .:16 | .:16 | E5:3 E5:3 F5:2 E5:8 | G5:3 F5:3 E5:2 Bb4:8 | B4:2 ~E2:14",
+    counter: ".:16 | E2:1 .:1 E2:1 E3:1 .:1 E2:1 G2:1 .:1 E2:1 F2:1 .:1 E3:1 E2:1 .:1 Bb2:1 E2:1 | E2:1 E2:1 E3:1 E2:1 .:1 E2:1 G2:1 E2:1 F2:1 .:1 E3:1 F2:1 E2:1 Bb2:1 E3:1 G2:1 | E2:1 E2:1 E3:1 E2:1 G2:1 E2:1 E3:1 E2:1 F2:1 F2:1 F3:1 F2:1 A2:1 F2:1 F3:1 F2:1 | E2:1 E2:1 E3:1 E2:1 G2:1 E2:1 E3:1 E2:1 Bb1:1 Bb1:1 Bb2:1 Bb1:1 E2:1 Bb1:1 Bb2:1 A2:1 | E2:4 .:12",
+    bass: "long", harmony: "pad", harmony2: "hoover",
+    partBars: { "harmony:hoover": [4, 5] },
+    voices: { cyber: { lead: "cyHoover", counter: "cyAcid", pad: "cyMetalPad", hoover: "cyHoover", bass: "cySub" } },
+    gain: 1.1, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["tiIntro", "tiRise1", "tiRise2", "tiClimax", "tiClimax2", "tiEnd"],
+    roarChops: [[0, "reverse"], [52, "radio"]]
+  }),
+  terminatedTake4: shortTake("Terminated 4 (big beat, guitar riff, 11 s)", "Plays once, 11 s. Intro: a breakbeat's hats and ghost notes, a clang, a riser. Rising: a crushed guitar riff with the tritone, the break kicking in. Climax: the riff over a full break, hoover stabs, a roar. Denouement: one last hit and the power chord left ringing.", {
+    flavor: "Cyber: 90s big beat; a crushed guitar riff with the tritone over a breakbeat, hoover stabs, a roar",
+    bpm: 152,
+    chords: "E5 | E5 | E5 | E5 | C5 | Bb5:8 B5:8 | E5",
+    melody: ".:16 | .:16 | .:16 | B4:8 ~C5:8 | G4:8 ~E4:8 | Bb4:8 B4:8 | .:16",
+    counter: "E3:1 .:3 E3:1 .:3 E3:1 .:3 E3:1 .:3 | E3:2 E3:1 .:1 G3:2 E3:1 .:1 .:8 | E3:2 E3:1 .:1 G3:2 E3:1 .:1 D4:2 C4:1 B3:1 Bb3:2 G3:2 | E3:2 E3:1 .:1 G3:2 E3:1 .:1 A3:2 Bb3:2 A3:1 G3:1 E3:2 | C3:2 C3:1 .:1 E3:2 C3:1 .:1 G3:2 F#3:1 E3:1 D3:2 C3:2 | Bb2:2 Bb2:1 .:1 D3:2 Bb2:1 .:1 B2:2 B2:1 .:1 D#3:2 F#3:2 | .:16",
+    bass: "long", harmony: "hoover", harmony2: "ring",
+    partBars: { "harmony:hoover": [4, 6], "harmony:ring": [7, 7], bass: [2, 7] },
+    voices: { cyber: { lead: "cyHoover", counter: "cyGrind", hoover: "cyHoover", ring: "cyGrind", bass: "cySub" } },
+    gain: 0.94, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["bbIntro", "bbBreak", "bbBreak2", "bbClimax", "bbClimax2", "bbFill", "bbEnd"],
+    roarChops: [[48, "clip"], [80, "radio"]]
+  }),
+  terminatedTake5: shortTake("Terminated 5 (drum and bass, reese, 11 s)", "Plays once, 11 s. Intro: a growling reese bass alone, a clang, hats. Rising: the break comes in, a snare build, a roar backwards. Climax: the full break, the reese and an acid lead fighting over Em, F, G, Bb, a crash and a roar. Denouement: the break drops to half time, the reese dives, a last clang.", {
+    flavor: "Cyber: dark 90s drum and bass; a growling reese, a rolling break, an acid lead, the reese diving at the end",
+    bpm: 174,
+    chords: "Em | Em | Em | Em | Em:8 F:8 | G:8 Bb:8 | Em | Em",
+    melody: ".:16 | .:16 | .:16 | .:16 | E5:4 .:2 E5:2 F5:4 E5:4 | G5:4 .:2 F5:2 Bb4:8 | .:16 | .:16",
+    counter: "E2:4 .:12 | E2:4 .:4 E2:4 F2:4 | E2:8 G2:4 F2:4 | E2:8 Bb2:4 A2:4 | E2:6 E2:2 F2:8 | G2:6 F2:2 Bb2:4 A2:4 | E2:8 ~E1:8 | .:16",
+    harmony: "pad", harmony2: "hoover",
+    partBars: { "harmony:hoover": [5, 6] },
+    voices: { cyber: { lead: "cyAcid", counter: "cyReese", pad: "cyMetalPad", hoover: "cyHoover" } },
+    gain: 0.89, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["dnIntro", "dnIntro2", "dnBreak", "dnBuild", "dnDrop", "dnDrop2", "dnOut", "dnTail"],
+    roarChops: [[48, "reverse"], [66, "radio"], [96, "slowed"]]
+  }),
+  terminatedTake6: shortTake("Terminated 6 (doom grind, 11 s)", "Plays once, 11 s. Intro: a roar slowed down under a hovering semitone, a clang, steam. Rising: crushed guitar chugs and a distorted kick, E then F, a riser. Climax: C then B rung out, a hoover wailing, a roar. Denouement: the last E rings and the hoover dives two octaves.", {
+    flavor: "Cyber: slow industrial doom; crushed chugs, rung-out power chords, a wailing hoover diving at the end",
+    bpm: 108,
+    chords: "E5 | E5 | E5:8 F5:8 | C5:8 B5:8 | E5",
+    melody: "B3:8 ~C4:8 | .:16 | .:16 | E5:6 ~F5:2 E5:4 ~B4:4 | ~E4:4 ~E2:12",
+    harmony: "grind", harmony2: "ring",
+    partBars: { "harmony:grind": [2, 4], "harmony:ring": [4, 5] },
+    voices: { cyber: { lead: "cyHoover", grind: "cyGrind", ring: "cyGrind" } },
+    gain: 1.39, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["dgIntro", "dgChug", "dgRise", "dgClimax", "dgEnd"],
+    roarChops: [[0, "slowed"], [48, "clip"]]
+  }),
+  terminatedTake7: shortTake("Terminated 7 (EBM march, 11 s)", "Plays once, 11 s. Intro: a sequenced acid bass alone in sixteenths. Rising: a distorted kick and claps marching, a snare roll, a riser, the game's tape lead falling. Climax: hoovers, Em C D F, a crash, roars. Denouement: the sequencer stops, a low E growls on, a fall.", {
+    flavor: "Cyber: 90s EBM; a sequenced acid bass, a marching distorted kick, the tape lead falling, hoovers and roars",
+    bpm: 132,
+    chords: "Em | Em | Em:8 F:8 | Em:8 C:8 | D:8 F:8 | Em",
+    melody: ".:16 | .:16 | .:8 B4:4 C5:4 | B4:6 G4:2 E4:8 | D5:6 C5:2 A4:4 F4:4 | E4:16",
+    counter2: ".:16 | .:16 | .:16 | .:16 | .:16 | E2:6 .:10",
+    bass: "roll16", harmony: "pad", harmony2: "hoover",
+    partBars: { bass: [1, 5], "harmony:hoover": [4, 5] },
+    voices: { cyber: { lead: "cyTapeUp", counter2: "cyReese", bass: "cyAcid", pad: "cyMetalPad", hoover: "cyHoover" } },
+    gain: 1, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["ebIntro", "ebMarch", "ebRise", "ebClimax", "ebClimax2", "ebEnd"],
+    roarChops: [[48, "radio"], [64, "doubled"]]
+  }),
+  recruitedTake3: shortTake("Recruited 3 (circuits coming together, 11 s)", "Plays once, 11 s. Intro: one circuit's blips ticking over, a bell. Rising: a second circuit locks in against it, the kick, then the bass, claps and the voice. Climax: everything together, four on the floor, a bell tune over E B C#m A. Denouement: it settles on E, the voice and bells ringing.", {
+    flavor: "Cyber: circuits coming together; interlocking blips and bleeps, one part joining each bar, the voice, four on the floor",
+    bpm: 130,
+    chords: "E | E | C#m:8 A:8 | E:8 B:8 | C#m:8 A:8 | Bsus4:4 B:4 E:8",
+    melody: ".:16 | .:16 | .:16 | B4:4 E5:4 G#5:6 F#5:2 | E5:4 C#5:4 E5:4 F#5:4 | D#5:4 ~E5:12",
+    counter: ".:16 | B5:2 E6:2 B5:2 G#5:2 B5:2 E6:2 B5:2 G#5:2 | C#6:2 G#5:2 E5:2 G#5:2 A5:2 E5:2 C#5:2 E5:2 | B5:2 G#5:2 E5:2 G#5:2 B5:2 F#5:2 D#5:2 F#5:2 | C#6:2 G#5:2 E5:2 G#5:2 A5:2 E5:2 C#5:2 E5:2 | .:16",
+    counter2: ".:16 | .:16 | G#4:8 A4:8 | B4:8 B4:8 | C#5:8 C#5:8 | B4:4 D#5:4 E5:8",
+    bass: "octave8", harmony: "circuit",
+    partBars: { bass: [3, 5] },
+    voices: { cyber: { lead: "cyBellLead", counter: "cyCircuit", counter2: "cyVoice", circuit: "cyBlip", bass: "cyBass" } },
+    gain: 0.78, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["ciIntro", "ciTwo", "ciThree", "ciDrop", "ciDrop2", "ciEnd"]
+  }),
+  recruitedTake4: shortTake("Recruited 4 (rave breakbeat, 11 s)", "Plays once, 11 s. Intro: the voice and bells. Rising: circuit blips, a filtered break, then the break whole, the rave piano, a riser. Climax: the piano, the bass and a bell tune rising through B, E G#m, A B. Denouement: the break stops; E rings, the voice settling.", {
+    flavor: "Cyber: a 90s rave breakbeat; the rave piano, circuit blips, the voice, rising into E",
+    bpm: 152,
+    chords: "E | C#m | A | B | E:8 G#m:8 | A:8 B:8 | E",
+    melody: ".:16 | .:16 | .:16 | D#5:2 F#5:2 B5:4 A5:2 G#5:2 F#5:4 | G#5:4 B5:4 D#6:6 B5:2 | C#6:4 B5:2 A5:2 F#5:4 D#5:4 | E5:16",
+    counter2: "B4:16 | C#5:16 | .:16 | .:16 | .:16 | .:16 | G#4:16",
+    bass: "octave8", harmony: "ravePiano", harmony2: "circuit",
+    partBars: { bass: [3, 6], "harmony:ravePiano": [3, 6], "harmony:circuit": [2, 7] },
+    voices: { cyber: { lead: "cyBellLead", counter2: "cyVoice", ravePiano: "cyPiano", circuit: "cyBlip", bass: "cyBass" } },
+    gain: 0.56, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["rbIntro", "rbFiltered", "rbBreak", "rbDrop", "rbDrop2", "rbFill", "rbEnd"]
+  }),
+  recruitedTake5: shortTake("Recruited 5 (liquid drum and bass, 11 s)", "Plays once, 11 s. Intro: an electric piano's warm chords and the voice. Rising: the break rolls in, circuits ticking, a riser. Climax: the full rolling break, the sub, a bell tune. Denouement: half time, then the last chord (E with its ninth) and bells.", {
+    flavor: "Cyber: light 90s liquid drum and bass; electric piano, the voice, ticking circuits, a rolling break, bells",
+    bpm: 174,
+    chords: "Emaj7 | C#m7 | Amaj7 | B | Emaj7 | C#m7 | Amaj7:8 B:8 | Eadd9",
+    melody: ".:16 | .:16 | .:16 | .:8 B4:4 D#5:4 | B5:3 G#5:3 E5:2 F#5:4 G#5:4 | E5:3 C#5:3 B4:2 C#5:4 E5:4 | C#6:4 B5:4 F#5:4 D#5:4 | E5:16",
+    counter2: "G#4:16 | G#4:16 | .:16 | .:16 | .:16 | .:16 | A4:8 B4:8 | B4:16",
+    bass: "long", harmony: "comp", harmony2: "circuit",
+    partBars: { bass: [3, 7], "harmony:circuit": [3, 6] },
+    voices: { cyber: { lead: "cyBellLead", counter2: "cyVoice", comp: "cyKeys", circuit: "cyCircuit", bass: "cySub" } },
+    gain: 0.65, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["ldIntro", "ldHats", "ldBreak", "ldBuild", "ldRoll", "ldRoll2", "ldHalf", "ldEnd"]
+  }),
+  recruitedTake6: shortTake("Recruited 6 (piano and voice, 11 s)", "Plays once, 11 s; the Hackers intro's piano and angelic voice the closest. Intro: a piano rippling up E, the voice. Rising: a soft kick, blips joining, the bass, claps, a riser. Climax: the voice up to B over A and B, four on the floor. Denouement: E, the voice holding its third, bells.", {
+    flavor: "Cyber: a rippling piano and an angelic voice rising, blips joining, a gentle four on the floor",
+    bpm: 108,
+    chords: "E | A | C#m:8 B:8 | A:8 B:8 | E",
+    melody: ".:8 B4:8 | C#5:8 E5:8 | G#5:8 F#5:8 | A5:8 B5:8 | G#5:16",
+    bass: "long", harmony: "arp8", harmony2: "circuit", harmony3: "ring",
+    partBars: { bass: [2, 4], "harmony:arp8": [1, 4], "harmony:circuit": [2, 4], "harmony:ring": [5, 5] },
+    voices: { cyber: { lead: "cyVoice", arp8: "cyPiano", circuit: "cyBlip", ring: "cyPiano", bass: "cySub" } },
+    gain: 0.61, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["pvIntro", "pvSoft", "pvRise", "pvPeak", "pvEnd"]
+  }),
+  recruitedTake7: shortTake("Recruited 7 (piano house anthem, 11 s)", "Plays once, 11 s. Intro: house piano chords and the voice. Rising: the kick and hats, then claps, the bass and a riser; the piano's tune comes in. Climax: the full house groove, an organ answering, the tune at its height over E C#m. Denouement: A B E, the piano landing on E.", {
+    flavor: "Cyber: 90s piano house; offbeat piano chords, the voice, a piano tune, an organ answering",
+    bpm: 128,
+    chords: "E | C#m | A | B | E:8 C#m:8 | A:4 B:4 E:8",
+    melody: ".:16 | .:16 | .:8 B4:2 C#5:2 E5:2 F#5:2 | G#5:3 F#5:3 D#5:2 F#5:8 | G#5:3 B5:3 G#5:2 E5:4 C#5:4 | C#5:2 B4:2 D#5:4 E5:8",
+    counter2: "B4:16 | .:16 | .:16 | B4:16 | B4:8 C#5:8 | B4:8 G#4:8",
+    bass: "octave8", harmony: "house", harmony2: "stabs",
+    partBars: { bass: [3, 5], "harmony:house": [1, 5], "harmony:stabs": [4, 5] },
+    voices: { cyber: { lead: "cyPiano", counter2: "cyVoice", house: "cyPiano", stabs: "cyOrgan", bass: "cyBass" } },
+    gain: 0.65, // (as loud as takes 1 and 2: offline renders, plain and with the lows filtered)
+    drums: ["hpIntro", "hpKick", "hpRise", "hpDrop", "hpDrop2", "hpEnd"]
   })
 });

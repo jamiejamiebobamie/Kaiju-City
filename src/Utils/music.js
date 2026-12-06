@@ -152,6 +152,20 @@ const HARMONY_PATTERNS = {
   */
   // (Terminated 2, M55) a power chord rung out low, then hit again on three and four, the amp ringing
   power: () => [[0, 7, "all", -1], [8, 4, "all", -1], [12, 4, "all", -1]],
+  /*
+    (the screens' 11-second takes, Jamie, 2026-12-06)
+    - circuit: three notes up the chord against four beats, two octaves, so the pattern slips round the bar (a circuit
+      ticking over: 90s rave arps)
+    - hoover: a rave stab, pushed: on one, the and of two, and held from the and of three
+    - house: the house piano/organ's offbeat chords, a push before the bar
+    - grind: an industrial guitar's chug, palm-muted eighths with gaps, low
+  */
+  circuit: () => Array.from({ length: 16 }, (_, step) => [step, 1, [step % 3], Math.floor(step / 3) % 2]),
+  hoover: () => [[0, 3, "all", 0], [6, 2, "all", 0], [10, 6, "all", 0]],
+  // (a chord struck once and left to ring, low: the last power chord)
+  ring: () => [[0, 16, "all", -1]],
+  house: () => [[2, 2, "all", 0], [6, 2, "all", 0], [10, 2, "all", 0], [14, 2, "all", 0]],
+  grind: () => [[0, 1, "all", -1], [1, 1, "all", -1], [3, 1, "all", -1], [4, 1, "all", -1], [6, 1, "all", -1], [8, 1, "all", -1], [9, 1, "all", -1], [11, 1, "all", -1], [12, 2, "all", -1], [14, 1, "all", -1]],
   march: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0]],
   march2: () => [[0, 3, "all", -1], [5, 2, [1, 2], 0], [8, 2, [0, 2], 0], [11, 1, [1, 2], 0], [13, 2, "all", -1]]
 };
@@ -209,6 +223,7 @@ const compileTheme = (theme, mods = {}) => {
   if (!mods.isLight) addChordParts("harmony", mods.harmony || theme.harmony, theme.intense && theme.intense.harmony ? "calm" : undefined);
   if (!mods.isLight && theme.intense && theme.intense.harmony) addChordParts("harmony", theme.intense.harmony, "intense");
   if (!mods.isLight && theme.harmony2) addChordParts("harmony", theme.harmony2, undefined); // (a second chord part: Jamie, playtest 42)
+  if (!mods.isLight && theme.harmony3) addChordParts("harmony", theme.harmony3, undefined); // (a third: a screen take's last chord, struck once)
 
   const addDrums = (presets, layer) => {
     const list = [].concat(presets || []);
@@ -378,6 +393,25 @@ const INSTRUMENTS = {
   cyTranceLead: { wave: "sawtooth", gain: 0.075, attack: 0.01, decay: 0.3, sustain: 0.8, release: 0.35, filter: 6000, detunePair: 21, vibrato: 12, layer: { wave: "sawtooth", gain: 0.03, filter: 5000 }, send: ["reverb", "echo", "chorus"] },
   cyTrancePluck: { wave: "sawtooth", gain: 0.05, attack: 0.002, decay: 0.12, sustain: 0.1, release: 0.1, filter: 2600, filterEnv: { from: 6500, to: 1200, seconds: 0.12 }, detunePair: 10, send: ["echo", "reverb"] },
   cyGrowl: { wave: "sawtooth", gain: 0.075, attack: 0.004, decay: 0.25, sustain: 0.7, release: 0.25, filter: 900, filterEnv: { from: 3000, to: 700, seconds: 0.16 }, detunePair: 22, layer: { wave: "square", gain: 0.05, filter: 600 }, send: ["reverb"] },
+  /*
+    (the screens' 11-second takes, Jamie, 2026-12-06, after the Hackers intro: Terminated harsh, industrial, dog-eat-dog;
+    Recruited light, happy, coming together, circuits)
+    - cyAcid: a 303-style acid line, the resonant filter snapping open and shut on each note, a little drive
+    - cyHoover: the 90s rave "hoover": many saws apart, a square under them, swelling and wide
+    - cyReese: drum and bass's reese, two saws beating low, dark and growling
+    - cyCircuit / cyBlip: a circuit's bleeps, a square's short beep and a sine's blip with a high partial
+    - cyOrgan: the 90s house organ stab, a square with its octave
+    - cyGrind: power chords crushed through a hard drive, an industrial guitar
+    - cyMetalPad: a cold, beating pad, inharmonic, for the machine's hum
+  */
+  cyAcid: { wave: "sawtooth", gain: 0.06, attack: 0.003, decay: 0.12, sustain: 0.5, release: 0.05, filter: 420, q: 11, filterEnv: { from: 3800, to: 380, seconds: 0.13 }, drive: { amount: 3 }, send: ["echo"] },
+  cyHoover: { wave: "sawtooth", gain: 0.045, glide: 1.1, attack: 0.03, decay: 0.4, sustain: 0.85, release: 0.3, filter: 3000, detunePair: 38, vibrato: 18, layer: { wave: "square", gain: 0.02, filter: 1400 }, send: ["reverb", "chorus"] },
+  cyReese: { wave: "sawtooth", gain: 0.07, glide: 0.6, attack: 0.01, decay: 0.3, sustain: 0.9, release: 0.15, filter: 650, detunePair: 26, layer: { wave: "sine", gain: 0.1, filter: 200 } },
+  cyCircuit: { wave: 0.5, gain: 0.035, attack: 0.002, decay: 0.07, sustain: 0.2, release: 0.04, filter: 4200, send: ["echo"] },
+  cyBlip: { wave: "sine", gain: 0.09, attack: 0.001, decay: 0.09, sustain: 0.1, release: 0.06, partial: 3, send: ["echo", "reverb"] },
+  cyOrgan: { wave: 0.5, gain: 0.03, attack: 0.003, decay: 0.18, sustain: 0.35, release: 0.08, filter: 3200, partial: 2, send: ["reverb", "chorus"] },
+  cyGrind: { wave: "sawtooth", gain: 0.1, attack: 0.003, decay: 0.25, sustain: 0.75, release: 0.08, filter: 1300, detunePair: 18, drive: { amount: 14 }, send: ["reverb"] },
+  cyMetalPad: { wave: "sawtooth", gain: 0.02, attack: 0.8, decay: 0.6, sustain: 0.85, release: 1, filter: 1100, detunePair: 33, partial: 2.41, send: ["reverb", "chorus"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
@@ -496,7 +530,7 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
     const shape = ctx.createBiquadFilter();
     shape.type = "lowpass";
     shape.frequency.value = spec.filter;
-    shape.Q.value = spec.filterEnv ? 3 : 1.2;
+    shape.Q.value = spec.q || (spec.filterEnv ? 3 : 1.2); // ('q': a resonant squelch, the acid line's)
     if (spec.filterEnv) {
       shape.frequency.setValueAtTime(spec.filterEnv.from, start);
       shape.frequency.exponentialRampToValueAtTime(spec.filterEnv.to, start + spec.filterEnv.seconds);
@@ -577,7 +611,8 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
     osc.detune.value = detune;
     if (glideFrom) {
       osc.frequency.setValueAtTime(getFrequency(glideFrom) * ratio, start);
-      osc.frequency.exponentialRampToValueAtTime(frequency * ratio, start + Math.min(0.07, seconds * 0.5));
+      // ('glide': an instrument's own slide time, a long dive: the hoover's and the reese's, the screens' takes)
+      osc.frequency.exponentialRampToValueAtTime(frequency * ratio, start + Math.min(spec.glide || 0.07, seconds * (spec.glide ? 0.9 : 0.5)));
     } else osc.frequency.setValueAtTime(frequency * ratio, start);
     // (a tape's wow: the pitch drifting slowly, from the note's start: cyTape)
     if (spec.wow) {
@@ -632,7 +667,7 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   }
 };
 
-const playDrum = (ctx, outs, style, drum, start, isAccent) => {
+const playDrum = (ctx, outs, style, drum, start, isAccent, stepSeconds = 0.12) => {
   const accent = isAccent ? 1.4 : 1;
   const noise = ({ gain, type, frequency, q = 1, seconds, send }) => {
     const source = ctx.createBufferSource();
@@ -664,7 +699,7 @@ const playDrum = (ctx, outs, style, drum, start, isAccent) => {
   const isChip = style == "chip";
   if (style == "synthwave") return playWaveDrum(drum, { noise, thud, accent, ctx, outs, start });
   if (style == "noir") return playNoirDrum(drum, { noise, thud });
-  if (style == "cyber") return playCyberDrum(drum, { noise, thud, accent, ctx, outs, start });
+  if (style == "cyber") return playCyberDrum(drum, { noise, thud, accent, ctx, outs, start, stepSeconds });
   switch (drum) {
     case "k":
       if (isChip) thud({ from: 190, to: 45, seconds: 0.1, gain: 0.38, wave: "triangle" });
@@ -783,7 +818,7 @@ const playNoirDrum = (drum, { noise, thud }) => {
   and 'g', a gamelan-like metal strike (inharmonic partials, on a note of D's pentatonic), Akira's bells
 */
 const CYBER_BELL_NOTES = [74, 76, 78, 81, 83, 86]; // (D5 E5 F#5 A5 B5 D6)
-const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
+const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start, stepSeconds }) => {
   switch (drum) {
     case "k":
       thud({ from: 170, to: 46, seconds: 0.22, gain: 0.7 });
@@ -824,6 +859,80 @@ const playCyberDrum = (drum, { noise, thud, accent, ctx, outs, start }) => {
     case "c":
       noise({ gain: 0.06, type: "highpass", frequency: 4500, seconds: 1.6, send: true });
       break;
+    /*
+      (the screens' 11-second takes, Jamie, 2026-12-06: Terminated industrial, dog-eat-dog)
+      z  a distorted kick, crushed through a drive: the machine's
+      m  a metal clang: a struck girder, inharmonic and low, into the hall
+      p  a piston's steam: a hiss that opens and shuts
+      q  a ghost snare, quiet (a breakbeat's in-between notes)
+      u  a riser: noise sweeping up over a bar into the next downbeat (rising action)
+      v  a fall: noise sweeping down over half a bar (the release)
+    */
+    case "z": {
+      const osc = ctx.createOscillator();
+      osc.frequency.setValueAtTime(180, start);
+      osc.frequency.exponentialRampToValueAtTime(42, start + 0.25);
+      const level = ctx.createGain();
+      level.gain.setValueAtTime(0.9 * accent, start);
+      level.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = getDriveCurve(8);
+      const push = ctx.createGain();
+      push.gain.value = 6;
+      const back = ctx.createGain();
+      back.gain.value = 0.16;
+      osc.connect(level).connect(push).connect(shaper).connect(back).connect(outs.dry);
+      osc.start(start);
+      osc.stop(start + 0.32);
+      noise({ gain: 0.09, type: "highpass", frequency: 2500, seconds: 0.012 });
+      break;
+    }
+    case "m": {
+      const base = 160 + Math.random() * 30;
+      [[1, 0.05, 0.7], [2.41, 0.04, 0.55], [3.87, 0.03, 0.4], [5.32, 0.02, 0.3], [7.1, 0.012, 0.2]].forEach(([ratio, gain, seconds]) => {
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = base * ratio;
+        const level = ctx.createGain();
+        level.gain.setValueAtTime(gain * accent, start);
+        level.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+        osc.connect(level).connect(outs.dry);
+        if (outs.reverb) level.connect(outs.reverb);
+        osc.start(start);
+        osc.stop(start + seconds + 0.02);
+      });
+      noise({ gain: 0.1, type: "bandpass", frequency: 3200, q: 2, seconds: 0.05, send: true });
+      break;
+    }
+    case "p":
+      noise({ gain: 0.06, type: "highpass", frequency: 3000, seconds: stepSeconds * 2 });
+      noise({ gain: 0.03, type: "bandpass", frequency: 900, q: 1, seconds: stepSeconds * 1.5 });
+      break;
+    case "q":
+      noise({ gain: 0.07, type: "bandpass", frequency: 2100, q: 0.9, seconds: 0.06 });
+      break;
+    case "u":
+    case "v": {
+      const isUp = drum == "u";
+      const seconds = stepSeconds * (isUp ? 16 : 8);
+      const source = ctx.createBufferSource();
+      source.buffer = getNoiseBuffer(ctx, "white");
+      source.loop = true;
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.Q.value = 2.5;
+      band.frequency.setValueAtTime(isUp ? 300 : 7000, start);
+      band.frequency.exponentialRampToValueAtTime(isUp ? 7500 : 250, start + seconds);
+      const level = ctx.createGain();
+      level.gain.setValueAtTime(isUp ? 0.0001 : 0.07 * accent, start);
+      level.gain.exponentialRampToValueAtTime(isUp ? 0.08 * accent : 0.0001, start + seconds);
+      level.gain.linearRampToValueAtTime(0.0001, start + seconds + 0.02);
+      source.connect(band).connect(level).connect(outs.dry);
+      if (outs.reverb) level.connect(outs.reverb);
+      source.start(start);
+      source.stop(start + seconds + 0.05);
+      break;
+    }
     case "g": {
       const base = getFrequency(CYBER_BELL_NOTES[Math.floor(Math.random() * CYBER_BELL_NOTES.length)]);
       [[1, 0.07, 0.9], [2.76, 0.035, 0.5], [5.4, 0.02, 0.25], [8.93, 0.01, 0.15]].forEach(([ratio, gain, seconds]) => {
@@ -911,7 +1020,7 @@ const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
   Read as the music plays, so a change is heard within a beat. Empty in the game.
 */
 export const MUSIC_MIXER = { muted: new Set(), loop: undefined, isTapeOff: false };
-const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms", n: "snare", b: "kick", d: "snare" };
+const DRUM_LAYERS = { k: "kick", s: "snare", r: "snare", h: "hats", o: "hats", g: "gamelan", c: "crash", t: "toms", n: "snare", b: "kick", d: "snare", z: "kick", m: "metal", p: "metal", q: "snare", u: "sweeps", v: "sweeps" };
 export const getEventLayer = event => event.part == "drums" ? `drums:${DRUM_LAYERS[event.drum] || event.drum}` : event.part == "harmony" ? `harmony:${event.pattern || "chords"}` : event.part;
 // the layers a theme has (in a style), in the order they're listed, and whether it has a roar
 export const getThemeLayers = (id, style) => {
@@ -924,8 +1033,10 @@ export const getThemeLayers = (id, style) => {
 const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
 class ThemePlayer {
-  constructor(id, { style = getThemeStyle(id), isLight = false, isLooping = true, bars, intensity = 0 } = {}) {
+  constructor(id, { style = getThemeStyle(id), isLight = false, isLooping, bars, intensity = 0 } = {}) {
     const theme = THEMES[id];
+    // ('isOnce': a theme played once through, not looped: the screens' 11-second takes, each its whole arc. Jamie, 2026-12-06)
+    if (isLooping === undefined) isLooping = !getStyledTheme(theme, style).isOnce;
     this.id = id;
     this.style = style;
     this.isLight = isLight;
@@ -1124,8 +1235,8 @@ class ThemePlayer {
         if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;
         const [looseAt] = getLoose(event);
         if (event.part == "drums") {
-          if (event.isFlam) playDrum(ctx, this.outs, this.style, event.drum, at + looseAt - 0.03, false);
-          return playDrum(ctx, this.outs, this.style, event.drum, at + looseAt, event.isAccent || (theme.wobble && bump > 0.6));
+          if (event.isFlam) playDrum(ctx, this.outs, this.style, event.drum, at + looseAt - 0.03, false, stepSeconds);
+          return playDrum(ctx, this.outs, this.style, event.drum, at + looseAt, event.isAccent || (theme.wobble && bump > 0.6), stepSeconds);
         }
         const harmonyStyle = event.pattern || (event.layer == "intense" ? theme.intense.harmony : theme.harmony);
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
