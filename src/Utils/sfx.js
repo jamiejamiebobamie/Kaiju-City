@@ -10,6 +10,7 @@
 import { AUDIO_LEVEL, getAudio, getAudioNodes, setAudioVolume } from "./audio";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
 import { playRecordedInto, preloadSamples } from "./sampleSfx";
+import { getIsTouchLayout } from "./device";
 import SOUND_REVIEW_FILE from "../Game/ReactComponents/SoundReview/soundReview.json";
 
 // (the review page's volume: the same as the game's, 0 to 1)
@@ -973,7 +974,7 @@ export const playSfxInto = (id, ctx, dest, style = getSfxStyle(getReviewedId(id)
   burst of events (ten hits in one frame, every tile catching fire) isn't ten sounds on top of each other; and never
   more than MAX_VOICES at once.
 */
-const SFX_LIMITS = { minGapMs: 45, maxVoices: 14, voiceMs: 1500 };
+const SFX_LIMITS = { minGapMs: 45, maxVoices: 14, maxVoicesTouch: 8, voiceMs: 1500 };
 
 // the reviewed sounds heard lately, newest first (the dev panel's, to approve or redo one in the game: Jamie, 2026-11-26);
 // a single take counts as the sound it was taken from
@@ -1010,7 +1011,8 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = 
   const now = performance.now();
   if (now - (lastPlayedAt[id] || -Infinity) < minGapMs) return;
   voices = voices.filter(at => now - at < SFX_LIMITS.voiceMs);
-  if (voices.length >= SFX_LIMITS.maxVoices) return;
+  // (fewer at once on a phone: each is built anew; Jamie, mobile playtest 4: M52)
+  if (voices.length >= (getIsTouchLayout() ? SFX_LIMITS.maxVoicesTouch : SFX_LIMITS.maxVoices)) return;
   lastPlayedAt[id] = now;
   voices.push(now);
   noteRecent(id);

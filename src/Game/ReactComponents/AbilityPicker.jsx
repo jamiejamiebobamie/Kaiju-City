@@ -13,6 +13,7 @@ import { ClassBattle } from "./ClassBattle";
 import { CrtScreen, ScaleToFit } from "Components/CrtPower";
 import { playSfx } from "Utils/sfx";
 import { CASING_SHEEN, getRoomRim, RUBBER_BUTTON, TV_LOOK } from "./GameBoard/PlayWindow";
+import { getIsTouchLayout } from "Utils/device";
 // the lamp's green on the side units' edges, against the big monitor's (further from the lamp)
 const SIDE_RIM = 0.55;
 
@@ -2236,7 +2237,7 @@ export const AbilityPicker = ({
             width: pctX(FRAME.width * scale),
             height: pctY(FRAME.height * scale),
             backgroundImage: `url(/${figure.sheet})`,
-            filter: `url(#underwater) drop-shadow(0 0 ${unit(CHOSEN_GLOW.colorPx * glowScale)} ${avatarColor}) drop-shadow(0 0 ${unit(CHOSEN_GLOW.whitePx * glowScale)} white)`
+            filter: `${getIsTouchLayout() ? "" : "url(#underwater) "}drop-shadow(0 0 ${unit(CHOSEN_GLOW.colorPx * glowScale)} ${avatarColor}) drop-shadow(0 0 ${unit(CHOSEN_GLOW.whitePx * glowScale)} white)`
           }}
         />
         <FadingIn style={{ pointerEvents: "none" }}>

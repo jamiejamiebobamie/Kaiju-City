@@ -8,7 +8,7 @@ import { ScaleToFit } from "Components/CrtPower";
 import { PICKER_FIGURE } from "./AbilityPicker";
 import { ElectricArcs } from "./ElectricArcs";
 import { whenAgentIntroDone } from "./AvatarBio";
-import { SCENE_DROP, SCENE_DROP_MORE, setFigurePlace } from "./MonitorLabBackdrop";
+import { SCENE_DROP, SCENE_DROP_MORE, getUnderwater, setFigurePlace } from "./MonitorLabBackdrop";
 
 /*
   The start of the game (Jamie, playtest 21; the UI epic's mock-ups will restyle it): the guy and the girl, side by
@@ -99,10 +99,10 @@ const Sprite = styled.div`
   height: 230px;
   background: url(${props => props.$sheet});
   background-position: 0 -460px;
-  filter: url(#underwater) drop-shadow(0 0 3px ${props => props.$color}); /* in the tank's water (Jamie) */
+  filter: ${() => getUnderwater()}drop-shadow(0 0 3px ${props => props.$color}); /* in the tank's water (Jamie) */
   ${props => !props.$isLocked && css`${Choice}:hover & { animation: ${idle} 1.2s steps(6) -0.4s infinite; }`}
   /* picked: facing front, glowing brighter (the idle cycle turns them round) */
-  ${props => props.$isChosen && css`filter: url(#underwater) drop-shadow(0 0 8px ${props.$color}) drop-shadow(0 0 3px white);`}
+  ${props => props.$isChosen && css`filter: ${getUnderwater()}drop-shadow(0 0 8px ${props.$color}) drop-shadow(0 0 3px white);`}
 `;
 
 /*

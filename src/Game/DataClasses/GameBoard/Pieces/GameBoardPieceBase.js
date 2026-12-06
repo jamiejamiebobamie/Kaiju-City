@@ -2,6 +2,10 @@ import { getWaterSlow } from 'Game/DataClasses/AquariumFlood';
 import { getThrowVec } from 'Game/DataClasses/Ragdoll';
 import { followBrainAction } from 'Game/DataClasses/npcBrain/brain';
 import { playSfx } from 'Utils/sfx';
+import { getIsTouchLayout } from 'Utils/device';
+
+// (Jamie, mobile playtest 4: M52) on a phone, an NPC standing still thinks again about 8 times a second, not every frame
+const STANDING_THINK_MS = 125;
 
 // an NPC through a portal or a tile link rests from them this long (Jamie)
 export const PORTAL_REST_MS = 5000;
@@ -264,7 +268,11 @@ export class GameBoardPieceBase {
 
             // DETERMINE DESIRED MOVEMENT LOGIC
             // only re-path between tiles. a new path each tick is wasted while walking to the next tile.
-            if (this.isThere) {
+            // (standing still on a phone: only every STANDING_THINK_MS)
+            const isStandingRest = this.isThere && !this.moveToTiles.length && getIsTouchLayout()
+                && accTime - (this.lastThoughtAt ?? -Infinity) < STANDING_THINK_MS;
+            if (this.isThere && !isStandingRest) {
+                this.lastThoughtAt = accTime;
                 // the Rooftop's guardian (no Dispel with the player): stays with the player, whoever is about
                 if (!enemy || this.isGuardian) {
                     this.followLeader();

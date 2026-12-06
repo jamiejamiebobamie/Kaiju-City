@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import { PICKER_FIGURE } from "./AbilityPicker";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   Behind the avatar select and the power picker, on the main monitor only (Jamie, 2026-11-15): the Lab, darkened, a
@@ -131,6 +132,8 @@ const BubbleBursts = ({ scale = 1, isFading = false }) => {
 };
 
 // the avatars in the water: a slow wobble, an svg filter the avatars use (url(#underwater))
+// (not on a phone: costly there, redrawn every frame; Jamie, mobile playtest 4: the avatars there are without it)
+export const getUnderwater = () => getIsTouchLayout() ? "" : "url(#underwater) ";
 const UnderwaterFilter = () => (
   <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
     <filter id="underwater" x="-10%" y="-10%" width="120%" height="120%">
