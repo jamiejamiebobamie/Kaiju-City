@@ -47,7 +47,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 ## Backlog
 
 ### HIGH
-1. **Desktop playtest 50** (Jamie, 2026-12-07; being built on `feature/playtest-50`): the list is in the notes at the bottom; its checks go into the Review checklist once built.
+1. **Desktop playtest 50** (Jamie, 2026-12-07): built on `feature/playtest-50`. Its checks are in the Review checklist, Desktop, tagged `50.n`; the list and what was built are in the notes at the bottom.
 2. **README** (feature; being built now, on its own branch):
    > Claude (2026-11-25): a first draft is in [README-draft.md](README-draft.md), marked TODO where it needs you (links, GIFs, credits for art, fonts and sounds). It also notes there's no LICENSE file in the repo, though the old README links one. When you're happy with it, it replaces README.md.
    - credits and attribution;
@@ -120,11 +120,29 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Desktop
 
 #### 2. The room and the monitor (seen from the start screen on)
-- [ ] **Quit during play**: the monitor stays centered all the way to the start screen. (49.4)
-- [ ] **Continue**: no fade over the whole browser window. (49.9)
+- [ ] **Quit during play**: the monitor switches off where it is and comes back on there to the start screen. No black window, no slide in from the side, and the room stays in the shot throughout. (49.4, 50.5)
+- [ ] **Continue**: the room and the monitor stay up, the screen blank, until the first scene comes on. The whole window never goes black. (49.9, 50.6)
+  > Claude (2026-12-07): if the monitor still jumps from the middle to the side as the radio call starts, tell me: the call has the monitor aside for its panel, and the two are separate screens, so it cuts across rather than slides.
+
+#### 7. Peninsula fights (and any fight)
+- [ ] **Charmed**: the charmed character's own HUD (yours or a teammate's) shows "?" for its powers and passives, and its smoke goes the same lilac. Only that HUD, no one else's. (50.7)
+- [ ] **A Teleport** (anyone's): no nova, the ring and sparks where it lands. An enemy's near you still slows the fight a moment. (50.3)
+
+#### 10. Subway
+- [ ] **Spike's Overgrowth**: no Healthy passive, so no +1 health when he casts it. Your hits on him land. (50.2)
+- [ ] **After the fight**: his fight music plays on through his talk and the recruit choice. Silent before the fight, as now. (50.8)
+
+#### 12. Training and sparring
+- [ ] **Spike's training**: his Overgrowth has no passive here too. Sparring with a teammate is unchanged. (50.2)
+
+#### 14. Aquarium
+- [ ] **After the tanks break**: no school of fish in the narrow panes past the glass corners (the left one, by your circle, and the pink ones on the right). (50.9)
 
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
-- [ ] **Lab picker, first visit**: Stompy's "Hi, I'm Stompy", Feed / Pet / Clean up off through it. (48.4, 49.7)
+- [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
+
+#### 20. Finale and credits
+- [ ] **The unlock code**: "Unlock code:" with the code on the line under it. (50.4)
 
 #### 21. Multiplayer
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
@@ -247,7 +265,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
 
-### Playtest 50 (2026-12-07, desktop; all high): being built on `feature/playtest-50`
+### Playtest 50 (2026-12-07, desktop; all high): built on `feature/playtest-50`, please check (Review checklist, Desktop, tagged `50.n`)
 Jamie's video: `Videos/Screen Recordings/Recording 2026-12-07 020611.mp4` (Quit and Continue).
 1. The Lab picker: Stompy's "Hi, I'm Stompy" still doesn't show on the first visit (48.4, 49.7).
 2. Spike's recruit fight and his training fight: no passive on his Overgrowth (just him, just those two): his +1 health each time he uses it makes hits seem to miss.
@@ -258,6 +276,17 @@ Jamie's video: `Videos/Screen Recordings/Recording 2026-12-07 020611.mp4` (Quit 
 7. Charmed (the player or any teammate): question marks on the desktop HUD's power buttons too, as on mobile (M90).
 8. Spike's choice (recruit or terminate): his fight's battle music carries on into the dialogue and the choice after the fight (no pre-battle music before it, as now).
 9. The Aquarium after the tanks break: a school of fish still shows in the drained tank (circled in Jamie's screenshot): find them, in the background or a layer over it, and remove them.
+
+What was built:
+- 50.1: the Lab picker opens with your three powers picked, so the side screen showed the class, and Stompy waited unseen. He's on the screen now until "Pick three abilities" is said.
+- 50.2: a rival setting, `passivesOff`; Spike's is `['wood']`, kept for his training, cleared for sparring.
+- 50.3: the nova's drawing removed; the slow-down for an enemy's teleport near you stays.
+- 50.4: the desktop finale puts the code under its label, as the phone does.
+- 50.5: Quit remade the game page, and the new one slid its monitor in from the side, the room with it. A Quit's restart now leaves it in place.
+- 50.6: Continue skipped the picker, and nothing was drawn until the first scene loaded. The room and a blank monitor are drawn there now.
+- 50.7: every HUD whose character is charmed shows "?", in lilac.
+- 50.8: the Subway's fight music now plays on through his recruit scene, if the fight was on.
+- 50.9: the fish were in the broken-glass frames (`glass/left2-4,5` and `glass/right2-3,4,5`), in the narrow panes past each glass corner. They were painted over from the shattered picture.
 
 ### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): built but M83 (open); M87/M94/M97 to check; please check (Review checklist, Mobile, tagged `MP6`)
 Jamie's photos: Downloads/12-07-26-mobile-playthrough-kaiju-city (IMG 9580-9615).

@@ -200,9 +200,8 @@ export class GameManagerProxy {
     }
 
     // a piece has just teleported, by its power or through a portal (GameManager.onTeleported)
-    // ('isPower': by the Teleport power, not a portal)
-    onTeleported(piece, isPower = false) {
-        if (this.props.onTeleported) this.props.onTeleported(piece, isPower);
+    onTeleported(piece) {
+        if (this.props.onTeleported) this.props.onTeleported(piece);
     }
 
     // a tile this piece must keep off: the Lab's catwalk, for the Agents' side, but for the talker waiting up there

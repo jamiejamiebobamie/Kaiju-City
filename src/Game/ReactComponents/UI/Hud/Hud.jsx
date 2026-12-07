@@ -224,8 +224,13 @@ const Key = styled(Part)`
   font-weight: bold;
 `;
 
-const Active = ({ box, keyBox, ability, keyNum, isPaused }) => {
-  const { activeName, cooldownTime, element, color, accTime, isOnCooldown } = ability;
+// charmed (the player or a teammate): their power icons and passives a question mark, in no power's color, as the phone's
+// (Jamie, playtest 50; the phone's: mobile playtest 6, M90)
+const MASKED = { icon: "fa-question", color: "#c9b8ff" };
+
+const Active = ({ box, keyBox, ability, keyNum, isPaused, isMasked = false }) => {
+  const { activeName, cooldownTime, element, accTime, isOnCooldown } = ability;
+  const color = isMasked ? MASKED.color : ability.color;
   const [isPopping, setIsPopping] = useState(false);
   const [isJustUsed, setIsJustUsed] = useState(false);
   // the press: a pop, and the loader shows a moment later (the cooldown itself is the game's)
@@ -236,10 +241,10 @@ const Active = ({ box, keyBox, ability, keyNum, isPaused }) => {
     const timeouts = [setTimeout(() => setIsPopping(false), 500), setTimeout(() => setIsJustUsed(false), 250)];
     return () => timeouts.forEach(clearTimeout);
   }, [accTime]);
-  const icon = isOnCooldown && !isJustUsed ? LOADER_ICON : ACTIVE_ICONS[element];
+  const icon = isOnCooldown && !isJustUsed ? LOADER_ICON : isMasked ? MASKED.icon : ACTIVE_ICONS[element];
   return (
     <>
-      <ActiveSocket title={activeName} $isPopping={isPopping} style={{ ...place(box, "actives"), "--color": color, borderWidth: `${box.width * HUD_LOOK.activeRing}px` }}>
+      <ActiveSocket title={isMasked ? "Unknown power" : activeName} $isPopping={isPopping} style={{ ...place(box, "actives"), "--color": color, borderWidth: `${box.width * HUD_LOOK.activeRing}px` }}>
         {/* a new icon each cast, so its spin starts again (an NPC that recasts at once is never seen off cooldown) */}
         <ActiveIcon key={accTime || 0} className={`fa ${icon}`} $cooldownMs={isOnCooldown ? cooldownTime : 0} $isPaused={isPaused} style={{ fontSize: `${box.width * HUD_LOOK.activeIcon}px` }} />
       </ActiveSocket>
@@ -287,8 +292,9 @@ const ExtraKey = styled.span`
 `;
 const EXTRA_KEYS = ["4", "5", "6", "7", "8", "9", "0"];
 
-const ExtraActive = ({ ability, keyLabel, size, isPaused }) => {
-  const { activeName, cooldownTime, element, color, accTime, isOnCooldown } = ability;
+const ExtraActive = ({ ability, keyLabel, size, isPaused, isMasked = false }) => {
+  const { activeName, cooldownTime, element, accTime, isOnCooldown } = ability;
+  const color = isMasked ? MASKED.color : ability.color;
   const [isPopping, setIsPopping] = useState(false);
   useEffect(() => {
     if (!accTime) return;
@@ -296,9 +302,9 @@ const ExtraActive = ({ ability, keyLabel, size, isPaused }) => {
     const timeout = setTimeout(() => setIsPopping(false), 500);
     return () => clearTimeout(timeout);
   }, [accTime]);
-  const icon = isOnCooldown ? LOADER_ICON : ACTIVE_ICONS[element];
+  const icon = isOnCooldown ? LOADER_ICON : isMasked ? MASKED.icon : ACTIVE_ICONS[element];
   return (
-    <ExtraSocket title={activeName} $isPopping={isPopping} style={{ width: `${size}px`, height: `${size}px`, "--color": color, borderWidth: `${Math.max(2, size * HUD_LOOK.activeRing)}px` }}>
+    <ExtraSocket title={isMasked ? "Unknown power" : activeName} $isPopping={isPopping} style={{ width: `${size}px`, height: `${size}px`, "--color": color, borderWidth: `${Math.max(2, size * HUD_LOOK.activeRing)}px` }}>
       <ActiveIcon key={accTime || 0} className={`fa ${icon}`} $cooldownMs={isOnCooldown ? cooldownTime : 0} $isPaused={isPaused} style={{ fontSize: `${size * HUD_LOOK.activeIcon}px` }} />
       <ExtraKey style={{ "--color": color, width: `${size * 0.42}px`, height: `${size * 0.42}px`, fontSize: `${size * 0.3}px` }}>{keyLabel}</ExtraKey>
     </ExtraSocket>
@@ -331,8 +337,9 @@ const Smoke = styled(Part)`
   ${props => props.$isPlaying && css`animation: ${smokePlay} ${HUD_LOOK.smoke.ms}ms steps(${HUD_LOOK.smoke.frames - 1}) forwards;`}
 `;
 
-const PassiveSmoke = ({ box, ability }) => {
-  const { color, isPassiveApplied, accTime } = ability;
+const PassiveSmoke = ({ box, ability, isMasked = false }) => {
+  const { isPassiveApplied, accTime } = ability;
+  const color = isMasked ? MASKED.color : ability.color; // (charmed: no power's color, as its icon)
   const [isSmoking, setIsSmoking] = useState(false);
   const smokeKey = useRef(0);
   // the smoke each time it works anew
@@ -356,11 +363,12 @@ export const getSmokeBox = box => {
   return { x: middle.x - width / 2, y: middle.y - height * smoke.ring.y, width, height };
 };
 
-const Passive = ({ box, ability }) => {
-  const { element, passiveName, color, isPassiveApplied } = ability;
+const Passive = ({ box, ability, isMasked = false }) => {
+  const { element, passiveName, isPassiveApplied } = ability;
+  const color = isMasked ? MASKED.color : ability.color;
   return (
-    <PassiveSocket title={passiveName} $isLit={!!isPassiveApplied} style={{ ...place(box, "passives"), "--color": color, fontSize: `${box.height * HUD_LOOK.passiveIcon}px` }}>
-      <i className={`fa ${PASSIVE_ICONS[element]}`} />
+    <PassiveSocket title={isMasked ? "Unknown passive" : passiveName} $isLit={!!isPassiveApplied} style={{ ...place(box, "passives"), "--color": color, fontSize: `${box.height * HUD_LOOK.passiveIcon}px` }}>
+      <i className={`fa ${isMasked ? MASKED.icon : PASSIVE_ICONS[element]}`} />
     </PassiveSocket>
   );
 };
@@ -386,15 +394,15 @@ export const Hud = ({ pd, variant = "player", isPaused, damage = 0, powerDownMs 
             <Portrait style={{ ...place(plate.portrait, "portrait"), backgroundImage: `url(${getPortraitSrc(pd.gender)})` }} />
             {!pd.isDead && <Health box={plate.health} health={pd.lives} modifier={pd.livesModifier} />}
             {abilities.slice(0, plate.actives.length).map((ability, k) => (
-              <Active key={k} box={plate.actives[k]} keyBox={plate.keys[k]} ability={ability} keyNum={pd.isControlled ? k + 1 : undefined} isPaused={isPaused} />
+              <Active key={k} box={plate.actives[k]} keyBox={plate.keys[k]} ability={ability} keyNum={pd.isControlled ? k + 1 : undefined} isPaused={isPaused} isMasked={!!pd.isCharmed} />
             ))}
             {abilities.slice(0, plate.passives.length).map((ability, k) => (
-              <Passive key={k} box={plate.passives[k]} ability={ability} />
+              <Passive key={k} box={plate.passives[k]} ability={ability} isMasked={!!pd.isCharmed} />
             ))}
           </Readouts>
           <Plate style={{ ...place({ x: 0, y: 0, width: plate.width, height: plate.height }, "plateFront"), backgroundImage: `url(${plate.front})` }} />
           {!powerDownMs && abilities.slice(0, plate.passives.length).map((ability, k) => (
-            <PassiveSmoke key={k} box={plate.passives[k]} ability={ability} />
+            <PassiveSmoke key={k} box={plate.passives[k]} ability={ability} isMasked={!!pd.isCharmed} />
           ))}
           {!pd.isControlled && plate.keys.slice(0, abilities.length).map((box, k) => <KeyCap key={k} style={place(box, "keyCaps")} />)}
           {pd.isRewardPulse && <RewardGlow style={place(plate.portrait, "rewardGlow")} />}
@@ -403,7 +411,7 @@ export const Hud = ({ pd, variant = "player", isPaused, damage = 0, powerDownMs 
         {pd.isControlled && !pd.isDead && abilities.length > plate.actives.length && (
           <ExtraRow>
             {abilities.slice(plate.actives.length, plate.actives.length + EXTRA_KEYS.length).map((ability, k) => (
-              <ExtraActive key={k} ability={ability} keyLabel={EXTRA_KEYS[k]} size={plate.actives[0].width * scale * 0.9} isPaused={isPaused} />
+              <ExtraActive key={k} ability={ability} keyLabel={EXTRA_KEYS[k]} size={plate.actives[0].width * scale * 0.9} isPaused={isPaused} isMasked={!!pd.isCharmed} />
             ))}
           </ExtraRow>
         )}

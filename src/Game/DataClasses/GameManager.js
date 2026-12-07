@@ -910,6 +910,8 @@ export class GameManager {
         piece.canTeleportAcross = !!this.level.rival.canTeleportAcross;
         const { cooldownScales } = this.level.rival; // e.g. Punk Guy's Teleport, twice as often in his fight (Jamie, playtest 18)
         if (cooldownScales) piece.abilities.forEach(ability => { ability.cooldownScale = cooldownScales[ability.gameBoardPieceAbilityData.element]; });
+        const { passivesOff } = this.level.rival; // e.g. Spike's Overgrowth: its +1 health made hits on him seem to miss (Jamie, playtest 50)
+        if (passivesOff) piece.abilities.forEach(ability => { ability.isPassiveOff = passivesOff.includes(ability.gameBoardPieceAbilityData.element); });
         piece.linkRestMs = this.level.rival.linkRestMs; // each stairway rests this long after she takes it (the Mermaid)
         piece.isTileHidden = true;
         piece.facingDir = startFacing;
@@ -2624,12 +2626,10 @@ export class GameManager {
     }
 
     /*
-        An enemy teleporting (its power, or through a portal; not the stairs: Jamie, playtest 45): a nova bursts where it
-        lands, to catch the eye ('novas', drawn by GameBoard's NovaBursts); and if it's within TELEPORT_ALERT.nearTiles of
-        the player, and so on screen, the fight slows a moment (the chase's slow motion, TELEPORT_ALERT.slowMs)
+        An enemy teleporting (its power, or through a portal; not the stairs: Jamie, playtest 45): if it's within
+        TELEPORT_ALERT.nearTiles of the player, and so on screen, the fight slows a moment (the chase's slow motion,
+        TELEPORT_ALERT.slowMs). (Its nova, a burst where it landed, is gone: Jamie, playtest 50)
     */
-    // (the player's and the team's too: the same nova shows it's the same power. Only an enemy's slows the fight.
-    // Jamie, playtest 46)
     // a Kaiju on the player's screen for the first time, 2 tiles into the shot (GameBoard's camera): its roar, once
     // (Jamie, playtest 46; it roared stepping onto the Peninsula, on screen or not). Not the player's own Kaiju.
     onKaijuSeen = piece => {
@@ -2638,13 +2638,10 @@ export class GameManager {
         playSfx('kaiju-roar', { gain: 0.7, minGapMs: 1500 });
     };
 
-    // (the team's only by the power itself, not walking through a portal)
-    onTeleported = (piece, isPower = false) => {
+    onTeleported = piece => {
         const player = this.getFocusPiece && this.getFocusPiece();
         if (!piece || !player || !piece.charLocation || this.level.isWalkingLevel) return;
-        if (piece.getTeamIndex() == player.getTeamIndex() && !isPower) return;
-        this.novas = [...(this.novas || []).filter(({ at }) => Date.now() - at < 2000), { key: `${piece.pieceIndex} ${Date.now()}`, x: piece.charLocation.x, y: piece.charLocation.y, at: Date.now(), color: piece.color || '#ff3df0' }];
-        if (piece.getTeamIndex() == player.getTeamIndex()) return this.notifyBoard();
+        if (piece.getTeamIndex() == player.getTeamIndex()) return; // (only an enemy's)
         const tilePx = this.level.grid.colStep * this.level.grid.scale;
         const tiles = Math.hypot(piece.charLocation.x - player.charLocation.x, piece.charLocation.y - player.charLocation.y) / tilePx;
         if (tiles <= Math.min(TELEPORT_ALERT.nearTiles, this.viewTileRadius || Infinity) && !this.isChaseSlowed && !this.isSlowMotion && !this.cutscene) {

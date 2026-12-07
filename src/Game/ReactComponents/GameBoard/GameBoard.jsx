@@ -822,63 +822,9 @@ const makeEnemyFocus = (focus = ENEMY_FOCUS) => {
 };
 
 
-/*
-  An enemy's teleport (Jamie, playtest 45; GameManager.onTeleported): a nova where it lands, a bright ring blasting out
-  and sparks flung all round, in its color, gone in under a second
-*/
 // (a Kaiju's roar: once it's this many tiles inside the camera's view, the first time. Jamie, playtest 46)
 const KAIJU_ROAR = { tilesIn: 2 };
-const NOVA = { ms: 900, ringPx: 150, sparks: 14, sparkPx: 110, squash: 0.45, feetPx: 0 };
-const novaRing = keyframes`
-  0% { transform: translate(-50%, -50%) scale(0.05); opacity: 1; }
-  70% { opacity: 0.7; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-`;
-const novaSpark = keyframes`
-  0% { transform: rotate(var(--angle)) translateX(0) scale(1); opacity: 1; }
-  100% { transform: rotate(var(--angle)) translateX(${NOVA.sparkPx}px) scale(0.3); opacity: 0; }
-`;
-const NovaRing = styled.div`
-  position: absolute;
-  width: ${NOVA.ringPx * 2}px;
-  height: ${NOVA.ringPx * 2}px;
-  border-radius: 50%;
-  border: 6px solid var(--nova);
-  box-shadow: 0 0 18px var(--nova), inset 0 0 18px var(--nova);
-  pointer-events: none;
-  animation: ${novaRing} ${NOVA.ms}ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
-`;
-const NovaSpark = styled.div`
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 8px 3px var(--nova);
-  pointer-events: none;
-  animation: ${novaSpark} ${NOVA.ms}ms cubic-bezier(0.15, 0.8, 0.4, 1) both;
-`;
-const NovaBursts = ({ gameManager }) => {
-  const [, setTick] = useState(0);
-  useEffect(() => gameManager.subscribeToBoard(() => {
-    if ((gameManager.novas || []).some(({ at }) => Date.now() - at < NOVA.ms)) setTick(tick => tick + 1);
-  }), [gameManager]);
-  const live = (gameManager.novas || []).filter(({ at }) => Date.now() - at < NOVA.ms);
-  useEffect(() => {
-    if (!live.length) return;
-    const timer = setTimeout(() => setTick(tick => tick + 1), NOVA.ms + 50);
-    return () => clearTimeout(timer);
-  });
-  // (squashed flat on the floor round their feet, in perspective, as the Sewers' and the Aquarium's ripples are: Jamie,
-  // playtest 46; it was a round ring at their middle)
-  return live.map(({ key, x, y, color }) => (
-    <div key={key} style={{ position: "absolute", left: `${x}px`, top: `${y + NOVA.feetPx}px`, zIndex: 2147481000, "--nova": color, pointerEvents: "none", transform: `scaleY(${NOVA.squash})` }}>
-      <NovaRing />
-      {[...Array(NOVA.sparks).keys()].map(k => <NovaSpark key={k} style={{ "--angle": `${(360 / NOVA.sparks) * k + (k % 2) * 9}deg` }} />)}
-    </div>
-  ));
-};
+// (the teleport nova, a ring and sparks where a teleport lands, is gone: Jamie, playtest 50)
 
 // the Agent's ray: a flickering beam from him to each of the team
 const rayFlicker = keyframes`
@@ -1648,7 +1594,6 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
         {levelLayers}
         {level.windowTraffic && <TrafficLights paths={level.windowTraffic.paths} glints={level.windowTraffic.glints} width={world.width} height={world.height} zIndex={level.windowTraffic.zIndex} opacity={level.windowTraffic.opacity} />}
         {foregroundLayers}
-        {!isPreview && <NovaBursts gameManager={gameManager} />}
         <SceneElements level={level} activePhases={activePhases} isPaused={isPaused} onHotspot={onHotspot} isDialogueLog={getIsDialogueLog()} isSettled={!isMain || !!gameManager.isRetry}
           lockedSites={gameManager.isCoopGuest ? (level.sites || []).filter(site => getIsSiteLocked(site, gameManager.coopWaitShown)).map(site => site.icon) : []} />
         {isSlowMotion && !recruitScene && <WinDimmer />}

@@ -12,7 +12,8 @@ describe('music cues', () => {
     expect(cueOf(LEVELS['visit-rapidTransit']).musicId).toBe(undefined);
     expect(cueOf(LEVELS.rapidTransit).musicId).toBe(undefined);
     expect(cueOf(LEVELS.rapidTransit, { phases: ['eyeTouched'] }).musicId).toBe('punk');
-    expect(cueOf(LEVELS.rapidTransit, { isMusicFightOn: true, recruitScene: {} }).musicId).toBe(undefined);
+    // (his fight's music on through his recruit choice: Jamie, playtest 50)
+    expect(cueOf(LEVELS.rapidTransit, { isMusicFightOn: true, recruitScene: {} }).musicId).toBe('punk');
     expect(cueOf(LEVELS.rooftop).musicId).toBe('ghostGirl');
     expect(cueOf(LEVELS.rooftop, { isMusicFightOn: true, ghostRing: {} })).toEqual({ musicId: 'rooftopBattle', musicLight: false, musicIntensity: 1 });
     expect(cueOf(LEVELS.aquarium, { isMusicFightOn: true, isShattered: true }).musicIntensity).toBe(1);

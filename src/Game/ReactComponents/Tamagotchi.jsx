@@ -143,6 +143,8 @@ export const markTamagotchiIntroduced = () => { PET = { ...PET, hasIntroduced: t
 export const startTamagotchiHello = () => { PET = { ...PET, hasIntroduced: false, isGreeting: true, greetingEndsAt: 0, nextSpeakAt: 0, speakingUntil: 0 }; };
 // still saying hello (not yet on to "Pick three abilities"): the picker's buttons wait
 export const getIsTamagotchiSayingHello = () => !PET.hasIntroduced || (PET.isGreeting && !PET.greetingEndsAt);
+// still greeting: the hello, then "Pick three abilities" said through
+export const getIsTamagotchiGreeting = () => !PET.hasIntroduced || PET.isGreeting;
 
 // cared for: counts for the 30 s check, and a block of happiness back
 const care = pet => ({ ...pet, caredSinceCheck: true, lastCareAt: pet.clock, happiness: Math.min(TAMA.happinessMax, pet.happiness + 1) });

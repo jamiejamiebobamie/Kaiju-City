@@ -145,6 +145,7 @@ type Rival = {
   linkRestMs?: number; // each link rests this long for her after she takes it, so she takes the other
   canTeleportAcross?: boolean; // a Teleport may land on tiles it can't walk to, like the other platforms // for the choice, the team stands either side of them (the Rooftop, below the RIP stone)
   cooldownScales?: Record<string, number>; // by element: this rival's cooldowns times this (the fight only, not training)
+  passivesOff?: Array<string>; // by element: this rival's powers that cast without their passive (the fight and training, not sparring)
   leashTiles?: number; // a rival kept within this many tiles of the player (GameManager.getAllyLeash)
   repelsOwnPortal?: boolean; // a rival kept off its own open portal and the tiles round it (GameManager.getPortalRepelTiles)
   pronoun: string;
@@ -457,6 +458,8 @@ const RAPID_TRANSIT_SCENE = {
     // (he teleported twice as often in this fight, 8 s, since playtest 18; doubled back to 16 s, he used it too much:
     // Jamie, playtest 46)
     cooldownScales: { glass: 1 },
+    // his Overgrowth without its passive, Healthy (+1 health a cast): hits on him seemed to miss (Jamie, playtest 50)
+    passivesOff: ['wood'],
     repelsOwnPortal: true, // he runs off from his own portal while it's open, and drops no ivy by it (Jamie, playtest 46)
     startFacing: 'up',
     introSortY: 640, // stands in front of the eye
@@ -1205,7 +1208,7 @@ Object.keys(BATTLEGROUND_SITES).forEach(levelId => {
     ...LEVELS[getTrainingLevelId(levelId)],
     id: getSparringLevelId(levelId),
     name: `${level.name} (sparring)`,
-    rival: { ...level.rival, isTraining: true, isSparring: true, maxLives: 4 }
+    rival: { ...level.rival, isTraining: true, isSparring: true, maxLives: 4, passivesOff: undefined }
   };
 });
 

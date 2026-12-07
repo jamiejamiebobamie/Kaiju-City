@@ -2,7 +2,7 @@
   Which theme plays, as things stand in a level (Jamie, 2026-11-26; the themes: Utils/musicThemes.js):
   - a recruit's area: their own theme on its walking level, at their intro and at their recruit choice; the battle
     theme once the fight is on (the Kaiju part touched); training and sparring a lighter take of the battle, once the
-    fight's on; the Subway silent but for its fight, which has Punk Guy's theme (Jamie, 2026-12-04);
+    fight's on; the Subway silent but for its fight, which has Punk Guy's theme (Jamie, 2026-12-04), on through his choice (playtest 50);
   - the Street the Sleazy Agent's; the Peninsula's fights the Kaiju fight; the map walk the Peninsula map's;
   - the Lab: its own theme walking; the Agents' showdown talk the Agent's; their fight, and the trap's chase, the Lab
     escape's; the Sewers' own, tense by the glowing door and at the climb to the whiteout;
@@ -43,14 +43,16 @@ export const getMusicCue = gm => {
   if (area) {
     /*
       (Jamie, 2026-12-04) The Subway: silence but for the fight, "silence here would raise tension": none walking, at
-      Punk Guy's intro or at his recruit choice; the fight's music his own theme, not the battle's. Training and
+      Punk Guy's intro; the fight's music his own theme, not the battle's, on through his recruit choice (playtest 50). Training and
       sparring, every area's: silence through their talk, the music once the fight's on.
     */
     const isSubway = baseId == "rapidTransit";
     const battle = isSubway ? area.character : area.battle;
     const between = isSubway ? cue(undefined) : cue(area.character);
     if (level.isWalkingLevel) return between;
-    if (gm.recruitScene) return between;
+    // (the Subway's fight music plays on through his after-fight talk and his recruit choice: Jamie, playtest 50; the
+    // intro stays silent)
+    if (gm.recruitScene) return isSubway && gm.isMusicFightOn ? cue(battle) : between;
     const isFighting = !gm.cutscene && !(gm.wideShotMs > 0);
     if (level.isTraining) { // (sparring too: Jamie, 2026-11-26)
       if (isFighting) gm.isMusicFightOn = true;

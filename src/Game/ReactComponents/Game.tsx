@@ -1024,13 +1024,15 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false })
       {(subtitle || []).map(line => <EndSubtitle key={line} style={{ top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}
     </>
   );
-  return <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
+  // (the code under its label on the desktop too: Jamie, playtest 50)
+  return <>{(subtitle || []).map(line => <EndSubtitle key={line} style={{ whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
 // 'handleShiftHome': back to the landing with the view's shift, not the clouds (the end of the game)
 // Quit in a game: the start screen the remounted game's monitor boots to (Game's quitToStart)
-export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean } = { startAt: undefined, isMultiplayerUnveil: false };
+// ('isInPlace': a Quit's restart, the monitor already in its spot in the room: no slide in. Jamie, playtest 50)
+export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean, isInPlace?: boolean } = { startAt: undefined, isMultiplayerUnveil: false, isInPlace: false };
 export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = undefined, handleZoomHome = undefined, handleQuitToStart = undefined }) => {
   const { selectedAvatar, setSelectedAvatar, selectedTeammate, setSelectedTeammate, selectedDifficulty, settingsManager } = useContext(GlobalSettingsContext);
   const { objectiveText, isObjectiveKaijuCount, objectiveCount } = useSnapshot(gameUiStore);
@@ -1090,7 +1092,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // the monitor: dead as the view shifts onto it from the landing, then switched on; switched off after the credits
   const [isMonitorOn, setIsMonitorOn] = useState(!!startingLevelId);
   // (from the landing's zoom, the room's already there: the monitor fades up in its spot, it doesn't slide in. Jamie)
-  const [monitorShift, setMonitorShift] = useState<'in' | 'out' | 'fade' | undefined>(startingLevelId ? undefined : ROOM_HANDOFF.view ? 'fade' : 'in');
+  // (a Quit's restart: it stays where it is, dead, and comes back on there; it slid in from the side, the room with it, and
+  // the window went black a moment. Jamie, playtest 50)
+  const [isQuitRestart] = useState(() => !!QUIT_RESTART.isInPlace);
+  useEffect(() => { QUIT_RESTART.isInPlace = false; }, []);
+  const [monitorShift, setMonitorShift] = useState<'in' | 'out' | 'fade' | undefined>(startingLevelId || isQuitRestart ? undefined : ROOM_HANDOFF.view ? 'fade' : 'in');
   useEffect(() => {
     if (startingLevelId) return;
     const on = setTimeout(() => setIsMonitorOn(true), MONITOR_SHIFT.ms + MONITOR_SHIFT.deadBeatMs);
@@ -1304,6 +1310,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       resetBoot();
       QUIT_RESTART.startAt = startAt;
       QUIT_RESTART.isMultiplayerUnveil = isMultiplayerUnveil;
+      QUIT_RESTART.isInPlace = true;
       handleQuitToStart();
     }, CRT.offMs + MONITOR_SHIFT.endDeadMs);
   };
@@ -3221,6 +3228,20 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const audioDevPanel = import.meta.env.DEV && !isDevHidden ? <AudioDevPanel /> : null;
   // dev (Jamie, 2026-12-01): the monitor's proportions (buttons, ticker, siren, inner border), tuned live; not on touch
   const monitorLookPanel = import.meta.env.DEV && !isDevHidden && !isTouch ? <MonitorLookPanel /> : null;
+  // (between the screens before a game and the game's first scene, as Continue goes straight on to it: the room and the
+  // monitor still there, its screen blank, on the desktop. Nothing was drawn, and the whole browser window went black:
+  // Jamie, playtests 49 and 50)
+  const blankMonitor = isTouch ? null : (
+    <GameArea style={pullStyle}>
+      <RoomBackdrop />
+      <GameFrame data-game-frame>
+        <PlayWindow playWindow={preGameWindow} setPlayWindow={updatePlayWindow} isAdjusting={false} isOpen={false} isPoweredOn={isMonitorOn} isClipped hasGlare buttons={getBezelButtons({
+          isPauseOff: true,
+          ticker: <ObjectiveTicker text="" isKaijuCount={false} count={0} toWin={0} />
+        })}>{null}</PlayWindow>
+      </GameFrame>
+    </GameArea>
+  );
   const screen = (
     isPreGame ?
       <>
@@ -3231,7 +3252,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       )}
       {preGameMonitor}
       </>
-    : !isPlayingGame ? null
+    : !isPlayingGame ? blankMonitor
       : radioLines ?
         <GameArea style={pullStyle}>
           {!isTouch && <RoomBackdrop />}
@@ -3267,7 +3288,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             {isTouch && <TouchHud layoutId={touchLayoutId} onLayout={id => { saveTouchLayoutId(id); setTouchLayoutId(id); }} pd={undefined} isPaused={isRadioPaused} isHudShowing={false} isStickShowing={false} isPowersShowing={false} objective="" onDir={moveByStick} onPower={pressPowerByTouch} menu={touchMenu} />}
           </GameFrame>
         </GameArea>
-      : !gameManager.current ? (isCoopHostBusy ? <CoopHostBusy playWindow={preGameWindow} /> : null) : (<GameArea style={pullStyle}>
+      : !gameManager.current ? (isCoopHostBusy ? <CoopHostBusy playWindow={preGameWindow} /> : blankMonitor) : (<GameArea style={pullStyle}>
           {!isTouch && <RoomBackdrop />}
           {!isTouch && <HudExplosions />}
           {import.meta.env.DEV && !isDevHidden && (

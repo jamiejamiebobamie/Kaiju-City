@@ -5,7 +5,7 @@ import { GlobalSettingsContext } from 'Home';
 import { getSciFiClass, SCI_FI_CLASSES } from "../DataClasses/sciFiClasses";
 import { getIsSkillOpen, OUT_OF_PLAY_POWERS } from "../DataClasses/Avatars";
 import { PIECES_INFO } from "Utils/gameState";
-import { getHasTamagotchiIntroduced, getIsTamagotchiSayingHello, holdTamagotchi, markTamagotchiIntroduced, startTamagotchiHello, Tamagotchi } from "./Tamagotchi";
+import { getHasTamagotchiIntroduced, getIsTamagotchiGreeting, getIsTamagotchiSayingHello, holdTamagotchi, markTamagotchiIntroduced, startTamagotchiHello, Tamagotchi } from "./Tamagotchi";
 // (the Lab picker's first opening this visit: Stompy says hello there)
 let isLabHelloDone = false;
 import { AgentSays, AvatarBio } from "./AvatarBio";
@@ -2026,6 +2026,12 @@ export const AbilityPicker = ({
   const [arenaWindow, setArenaWindow] = useState(null);
   const [blinks, setBlinks] = useState({});
   const [pendantFlash, setPendantFlash] = useState(0);
+  // (on a replay's picker, the tamagotchi first for a few seconds, whatever's hovered or picked: Jamie, playtest 29)
+  // (not when three are picked already as it opens: the class shows at once. Jamie, playtest 29)
+  const [isTamaHeld, setIsTamaHeld] = useState(() => pickedAbilities.length < 3);
+  // (and the Lab's hello: Stompy on the screen till he's said it and "Pick three abilities", the powers picked or not.
+  // The class covered him, and he waited unseen: Jamie, playtest 50, after 48.4 and 49.7)
+  const [isLabGreeting, setIsLabGreeting] = useState(() => isLabPicker && !isLabHelloDone && !isTouch); // (before the hello below marks it done)
   // the pendants wait, dimmed and dead, until Stompy has said his hello and "Pick three abilities" (Jamie, playtest 34);
   // once he's met them (a later visit), they're live at once
   // (or with a power picked already, as they open: they've met him. Jamie, playtest 35)
@@ -2050,7 +2056,13 @@ export const AbilityPicker = ({
     startTamagotchiHello();
     setWasIntroduced(false);
     setIsSayingHello(true);
+    setIsLabGreeting(true);
   }, [isLabPicker]);
+  useEffect(() => {
+    if (!isLabGreeting) return;
+    const timer = setInterval(() => { if (!getIsTamagotchiGreeting()) setIsLabGreeting(false); }, 150);
+    return () => clearInterval(timer);
+  }, [isLabGreeting]);
   useEffect(() => {
     if (!isSayingHello) return;
     const timer = setInterval(() => { if (!getIsTamagotchiSayingHello()) setIsSayingHello(false); }, 150);
@@ -2101,14 +2113,11 @@ export const AbilityPicker = ({
     keepMeasuring();
     return () => cancelAnimationFrame(frameId);
   }, [isArenaShowing]);
-  // (on a replay's picker, the tamagotchi first for a few seconds, whatever's hovered or picked: Jamie, playtest 29)
-  // (not when three are picked already as it opens: the class shows at once. Jamie, playtest 29)
-  const [isTamaHeld, setIsTamaHeld] = useState(() => pickedAbilities.length < 3);
   useEffect(() => {
     const timeout = setTimeout(() => setIsTamaHeld(false), MINI_TIMING.onAtMs + TAMA_FIRST_MS);
     return () => clearTimeout(timeout);
   }, []);
-  const isTamaShowing = !isAgentScreen && !isClassReview && (isTamaHeld || (hovered === undefined && !playerClass));
+  const isTamaShowing = !isAgentScreen && !isClassReview && (isTamaHeld || isLabGreeting || (hovered === undefined && !playerClass));
   // Stompy waits, his clock and his happiness with it, while he can't be seen (a power's details or the class on the
   // screen instead): Jamie, playtest 35, back from reading to find Stompy Gen 2
   useEffect(() => {

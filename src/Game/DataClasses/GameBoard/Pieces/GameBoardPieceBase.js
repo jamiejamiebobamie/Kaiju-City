@@ -559,7 +559,7 @@ export class GameBoardPieceBase {
             this.linkRests = this.linkRests || {};
             [this.tileIndex, linkedTile].forEach(({ i, j }) => { this.linkRests[`${i} ${j}`] = (this.accTime || 0) + this.linkRestMs; });
         }
-        const isPortal = this.gameManagerProxy.getIsWormholeTile(this.tileIndex); // (a portal, not the stairs: its nova, below)
+        const isPortal = this.gameManagerProxy.getIsWormholeTile(this.tileIndex); // (a portal, not the stairs: an enemy through it near the player slows the fight)
         this.gameManagerProxy.useWormhole(this.tileIndex, this.accTime || 0); // a Teleport's wormhole: one trip, then it shuts
         // the player walks through it, in a little scene of its own (GameManager.startPortalWalk)
         if (!this.isNpc && this.gameManagerProxy.startPortalWalk(this, linkedTile)) return true;
@@ -727,7 +727,7 @@ export class GameBoardPieceBase {
             this.moveFromLocation = teleportLocation;
             this.moveToTiles = [];
             this.isThere = true;
-            this.gameManagerProxy.onTeleported(this, true); // (a nova where it lands: Jamie, playtests 45 and 46)
+            this.gameManagerProxy.onTeleported(this); // (an enemy's, near the player, slows the fight: playtest 45)
 
             if (!this.isNpc) {
                 this.gameManagerProxy.resetHightlightedTiles();
@@ -1068,7 +1068,7 @@ export class GameBoardPieceBase {
             isRewardPulse: this.getIsRewardPulse(), // health won sparring: the HUD's portrait glows red a while
             isControlled: !this.isNpc && !this.isDead, // the one the player plays as: only their HUD shows the keys 1 to 3
             isOnBoard: this.isVisible !== false && this.isOnTiles !== false,
-            isCharmed: !this.isNpc && !!this.isCharmed, // (the player charmed: their keys scrambled, the phone's icons "?": M90)
+            isCharmed: !!this.isCharmed, // (charmed: the player's keys scrambled, the phone's icons "?", M90; any of the team's HUD icons "?" on the desktop: Jamie, playtest 50)
             color: this.color, // (the Hazmat Worker's orange, for his HUD: playtest 26) // (its HUD comes a beat after it shows: Jamie)
             abilities: this.abilities.map(a => a.getUiState(this.isNpc, this.accTime))
         };

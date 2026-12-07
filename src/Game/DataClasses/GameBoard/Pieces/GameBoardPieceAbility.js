@@ -62,6 +62,7 @@ export class GameBoardPieceAbility {
         }
 
         const triggerPassive = () => {
+            if (this.isPassiveOff) return; // this piece's power has no passive here (Spike's Overgrowth in his fights: Jamie, playtest 50)
             // a refreshed passive takes over the one that is on, and starts its time again, instead of stacking
             const isRefresh = isPassiveRefreshed && this.passiveIds.size > 0;
             if (isRefresh) this.passiveIds.clear();
