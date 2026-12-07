@@ -351,7 +351,10 @@ const ModeButton = styled.button`
   box-shadow: 0 0 1cqw rgba(58, 255, 58, 0.4);
   cursor: pointer;
   outline: none;
-  &:hover:not(:disabled) { background: #0f2a10; }
+  /* (no hover on a touch screen: it stuck on after a tap. The press is seen there instead. Jamie, M84) */
+  @media (hover: hover) { &:hover:not(:disabled) { background: #0f2a10; } }
+  &:active:not(:disabled) { background: #0f2a10; transform: translateY(0.15cqw) scale(0.98); box-shadow: 0 0 0.5cqw rgba(58, 255, 58, 0.4); }
+  -webkit-tap-highlight-color: transparent;
   &:disabled { color: #3e5a3a; border-color: #2a4a28; text-shadow: none; box-shadow: none; cursor: not-allowed; }
 `;
 /* Multiplayer unlocking on the start screen after the credits (Jamie, playtest 48: "show 'multiplayer' button unlocking
@@ -546,7 +549,8 @@ export const MonitorBoot = ({ onDone, startAt = undefined, isAutoPlay = false, i
       ) : phase == "mode" && getDeviceKind() == "phone" ? (
         <PhoneModeScreen>
           <PhoneLogo src="/Logo.gif" alt="" />
-          <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isContinue: true }), BOOT.afterClickMs); }}>Continue</ModeButton>
+          {/* (only with a campaign saved: after the credits the game comes back here, the save gone. Jamie, M92) */}
+          {!!getSavedCampaign() && <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isContinue: true }), BOOT.afterClickMs); }}>Continue</ModeButton>}
           <ModeButton onClick={() => { hasBooted = true; setTimeout(() => onDone({ isNewGame: true }), BOOT.afterClickMs); }}>New Game</ModeButton>
         </PhoneModeScreen>
       ) : phase == "mode" ? (

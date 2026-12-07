@@ -1477,7 +1477,7 @@ export class GameManager {
             this.turnRecruitsKaiju(recruits);
             this.turnPlayerKaijuFighter(player);
             // (each one turned faces south, down the Peninsula, at the camera: Jamie, mobile playtest 5, M72)
-            [this.teammateKaiju, this.playerKaiju, ...(this.recruitKaiju || [])].forEach(kaiju => kaiju && kaiju.setDir('down'));
+            [this.teammateKaiju, this.playerKaiju, ...(this.recruitKaiju || [])].forEach(kaiju => kaiju && kaiju.faceStill('down'));
         };
         this.startCutscene([
             { shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs },
@@ -1510,18 +1510,18 @@ export class GameManager {
         };
         addStart(lines[0], () => {
             if (player.charLocation && teammate.charLocation) {
-                player.faceTowards(teammate.charLocation);
-                teammate.faceTowards(player.charLocation);
+                player.faceTowards(teammate.charLocation, true);
+                teammate.faceTowards(player.charLocation, true);
             }
             const middle = getMiddle([player, teammate, ...recruits]);
-            if (middle) recruits.filter((_, index) => index % 2 == 0).forEach(recruit => recruit.faceTowards(middle));
+            if (middle) recruits.filter((_, index) => index % 2 == 0).forEach(recruit => recruit.faceTowards(middle, true));
         });
         const speakers = getSpokenLines(this.level.finalTurn.scene).map(({ speaker }) => speaker);
         const lastTeammateLine = speakers.lastIndexOf('teammate');
-        if (lastTeammateLine >= 0) addStart(lines[lastTeammateLine], () => teammate.setDir('down'));
+        if (lastTeammateLine >= 0) addStart(lines[lastTeammateLine], () => teammate.faceStill('down'));
         recruitSteps.forEach(step => {
             const recruit = step.speech && step.speech.speakerIndex !== undefined ? this.gameBoardPiecesManager.pieces[step.speech.speakerIndex] : undefined;
-            addStart(step, () => { if (recruit) recruit.setDir('down'); });
+            addStart(step, () => { if (recruit) recruit.faceStill('down'); });
         });
     }
 

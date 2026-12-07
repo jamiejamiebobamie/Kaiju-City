@@ -428,9 +428,10 @@ const getEndTitleFit = (title: string) => {
   const longest = Math.max(...String(title).split("\n").map(line => line.length));
   return longest > 9 ? { fontSize: `min(7.4cqw, calc(var(--safe-w) * 0.07163), ${(62 / longest).toFixed(2)}cqw)` } : undefined;
 };
-const breakTitle = (title: string) => {
+// ('isAlwaysBroken': a phone's, on two lines and so larger: "Kaiju" over "Terminated". Jamie, mobile playtest 6, M95)
+const breakTitle = (title: string, isAlwaysBroken = false) => {
   if (String(title).includes("\n")) return title; // (broken where it says: Jamie's "Other player / disconnected")
-  if (getIsOneLineTitle(title)) return title;
+  if (getIsOneLineTitle(title) && !isAlwaysBroken) return title;
   const words = String(title).split(" ");
   if (words.length < 2) return title;
   let best = 1;
@@ -469,8 +470,9 @@ const EndButtons = styled.div`
 */
 // (Jamie, playtest 44: back in the middle, the title bigger, more room between it and the buttons; was 3/7 down)
 const TOUCH_END = {
-  screen: { gap: "8dvh" } as React.CSSProperties,
-  title: { translate: "0 0", fontSize: "min(11dvh, 5.4cqw)" } as React.CSSProperties,
+  screen: { gap: "12dvh" } as React.CSSProperties, // (more room between the title and its button: M95)
+  // (two lines, larger: Jamie, mobile playtest 6, M95; the longest line, "Terminated", still fits across)
+  title: { translate: "0 0", fontSize: "min(16dvh, 8.4cqw)" } as React.CSSProperties,
   buttons: { gap: "3dvh" } as React.CSSProperties,
   button: { fontSize: "4.6dvh", padding: "2.6dvh 5dvh", borderWidth: "0.6dvh" } as React.CSSProperties
 };
@@ -1003,14 +1005,26 @@ const RECRUIT_CARDS = {
 };
 
 // after the last win's title holds a while, the credits roll over it
-const FinaleCredits = ({ title, subtitle = undefined, onDone }) => {
+/*
+  A phone's (Jamie, mobile playtest 6, M91): the title starting 2/5 down the screen, the unlock code 4/5 down, larger
+  than the desktop's, its letters half the title's height; and the code under its label (M88)
+*/
+const TOUCH_FINALE = { titleTop: "40%", codeTop: "80%", titleSize: "min(11dvh, 6cqw)", codeSize: "min(5.5dvh, 3cqw)" };
+const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false }) => {
   const [isRolling, setIsRolling] = useState(false);
   useEffect(() => {
     // (a line under it: held longer, to be read)
     const roll = setTimeout(() => setIsRolling(true), CREDITS_TIMING.titleMs + (subtitle && subtitle.length ? FINALE_SUBTITLE_MS : 0));
     return () => clearTimeout(roll);
   }, []);
-  return isRolling ? createPortal(<Credits onDone={onDone} />, getScreenPicture()) : <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
+  if (isRolling) return createPortal(<Credits onDone={onDone} />, getScreenPicture());
+  if (isTouch) return (
+    <>
+      <EndTitle style={{ position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", fontSize: TOUCH_FINALE.titleSize }}>{title}</EndTitle>
+      {(subtitle || []).map(line => <EndSubtitle key={line} style={{ top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}
+    </>
+  );
+  return <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
@@ -3086,7 +3100,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   */
   const isTouchSelect = isTouch && isBooted && isChoosingAvatar && !isMultiplayerSetupOpen && !isMultiplayerVat;
   useAgentPanelSignals(isTouchSelect && isMonitorOn, isBackFromPicker ? 0 : TOUCH_SELECT_FADE_MS);
-  const selectBioOf = hoveredAvatar || handOverAvatar;
+  // (none on a phone or tablet: the Agent's question stays. Jamie, mobile playtest 6, M77)
+  const selectBioOf = isTouch ? undefined : hoveredAvatar || handOverAvatar;
   const selectBio = selectBioOf && AVATAR_BIOS[selectBioOf];
   const touchPanel = isTouchSelect
     ? { text: selectBio ? showNames(selectBio.bio) : AGENT_CALL_LINE, speaker: selectBio ? { name: showNames(selectBio.name), avatar: selectBioOf } : undefined }
@@ -3492,7 +3507,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               </SlideAway></SlideClip>
               {matchEnd && (
                 <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title))}</EndTitle>}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch)}</EndTitle>}
                   {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
               )}
@@ -3518,7 +3533,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
               {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
-              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode}>{`Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
+              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{isTouch ? `Progress code:\n${progressCode}` : `Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {
@@ -3593,6 +3608,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 // (again every 20 s only on the map walks and in the walking Lab)
                 isObjectiveRepeating={!!level.isMapWalk || ["labIntro", "labBeforeTrap"].includes(String(level.id))}
                 sceneKey={matchCount}
+                // (the walking Lab: between the menu button and the Lab's click labels, not over them. Jamie, mobile playtest 6, M96)
+                objectiveTop={["labIntro", "labBeforeTrap"].includes(String(level.id)) ? 0.155 : undefined}
                 objective={gameManager.current && gameManager.current.getMultiplayerScore
                   ? (score => `YOU ${score.mine} - THEM ${score.theirs} OF ${score.toWin}`)(gameManager.current.getMultiplayerScore())
                   : isObjectiveKaijuCount ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : (objectiveText || "").toUpperCase()}

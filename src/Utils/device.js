@@ -16,7 +16,8 @@ const PHONE_SHORT_SIDE_PX = 600; // a touch screen whose short side is under thi
 */
 const TUNE_KEY = "kaiju-tune";
 export const getIsTuning = () => {
-  if (import.meta.env.DEV) return true;
+  // (and always in the phone playtest build, npm run phone: its own mode. Jamie, mobile playtest 6, M79)
+  if (import.meta.env.DEV || import.meta.env.MODE == "phone") return true;
   if (typeof window == "undefined") return false;
   const fromAddress = new URLSearchParams(window.location.search).get("tune");
   if (fromAddress !== null) {

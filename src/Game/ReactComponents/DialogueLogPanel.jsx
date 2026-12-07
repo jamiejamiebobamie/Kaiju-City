@@ -547,7 +547,12 @@ const TypedText = ({ text, isTyping, isRushed = false, onType, onDone, avatar = 
     return () => clearTimeout(timeoutRef);
   }, [letters, text, isRushed]);
   useLayoutEffect(() => { onType && onType(); }, [letters]);
-  return <>{text.slice(0, letters)}</>;
+  /*
+    The rest of the line laid out unseen, so the line's box is its whole size from the first letter (Jamie, mobile
+    playtest 6, M86: the words sat higher as they typed, then dropped once all in: the panel scrolled to keep a growing
+    line's end in view, and settled again when it was whole)
+  */
+  return <>{text.slice(0, letters)}{letters < text.length && <span aria-hidden="true" style={{ visibility: "hidden" }}>{text.slice(letters)}</span>}</>;
 };
 
 /*
@@ -827,7 +832,7 @@ export const DialogueLogPanel = ({ entries, isWaiting, isVisible, onContinue, ac
           const isInHeaderRun = index >= headerRunStart;
           const isRepeat = !!last && last.name == name && last.avatar == avatar && last.chain == chain;
           return (
-            <Chunk key={key} ref={isNewest ? newestRef : undefined} $isOld={!isNewest} $isNew={isNewest} $isRepeat={isRepeat}>
+            <Chunk key={key} data-log-chunk={isNewest ? "newest" : ""} ref={isNewest ? newestRef : undefined} $isOld={!isNewest} $isNew={isNewest} $isRepeat={isRepeat}>
               {/* the newest one's speaker is in the header above */}
               {!isRepeat && !isInHeaderRun && (
                 <Speaker>

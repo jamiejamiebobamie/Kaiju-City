@@ -191,6 +191,32 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
+### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): in progress
+Jamie's photos: Downloads/12-07-26-mobile-playthrough-kaiju-city (IMG 9580-9615).
+- M76. Repeated crash during the landing's zoom-in, as the apartment picture shows ("A problem repeatedly occurred", IMG 9580).
+- M77. No character bios in the Agent's dialogue panel on the avatar select, and no hover effects there, on mobile.
+- M78. No health bars during the teammate's intro in the first Peninsula fight.
+- M79. The menu lost the controls and other dropdown options: the built app (npm run phone) should have them on mobile, as agreed (IMG 9605).
+- M80. Sprites off: the Street's Agent sheet repeating and off-centre (shifted up), the background hazmat workers shifted up, Ghost Girl in her fight, Spike in the Subway. (Second playthrough: the Street's fixed themselves.)
+- M81. Ghost Girl's two screams: a little quieter, the highest pitch not so high: less grating, toned down, more one note.
+- M82. The Mermaid's and Ghost Girl's screams before the teleports and phase changes always play (as the button sound); the Mermaid's didn't.
+- M83. Another crash on the walking Peninsula right after the Peninsula fight after the Aquarium (the same spot as M68).
+- M84. No hover effects on the mobile New Game and Continue buttons; the press effect stays.
+- M85. The passive's smoke sits a little right of its icon: check once, and confirm it's aligned (or as close as the gif allows).
+- M86. The dialogue panel's text: the top padding is right, but while the text types it sits higher, then drops once it's all in. No jump.
+- M87. The Lab fight still slows: profile it.
+- M88. The progress code on its own line under its label ("Progress code:" / "Unlock code:", then the code).
+- M89. The final dialogue: no running in place: turn inward when they should, stop (idle), then the dialogue goes on; the same for facing the camera and transforming.
+- M90. Charmed (the power switch), the player's power icons and passives show question marks.
+- M91. After winning the game: the unlock code bottom and larger; the notification starts 2/5 down, the code 4/5 down, the code half the notification's height (IMG 9608).
+- M92. (desktop and mobile) Still "Continue" after winning the game (with Safari's data cleared first).
+- M93. The first radio call: its first 2-3 s are slow.
+- M94. The first Peninsula fight noticeably slower than in the first playthrough: a leak?
+- M95. "Kaiju Terminated" larger, with room between it and the button below; the two still centred as a group (IMG 9612).
+- M96. The Lab: the objective ticker higher, between the menu button and the Lab's click labels (IMG 9615).
+- M97. The Subway slowed noticeably (the phone under 20% battery: maybe that).
+- M98. (M38) The camera keeps the teammate and recruits in shot on phones too, as on desktop (Jamie: yes, try it).
+
 ### Mobile playtest 5 (2026-12-06 eve, iPhone playthrough; all high; mobile only unless noted; branch feature/mobile-playtest-5): in progress
 Jamie's screenshots: the final dialog (IMG 9579 a recruit's line; Kate, Bob, Brett "Its protectors...", "That's the last of them...").
 - M60. No hover effects on touch: the avatar select's vats (sparks, the label's color and effects, the bios) and the power buttons (a deselected power keeps the hover look, so it seems still picked).

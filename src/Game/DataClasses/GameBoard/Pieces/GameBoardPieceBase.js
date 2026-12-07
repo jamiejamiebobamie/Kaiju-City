@@ -184,6 +184,12 @@ export class GameBoardPieceBase {
         if (dir != 'idle') this.facingDir = dir;
     }
 
+    // turned to face 'dir', and standing (its idle look), not walking on the spot (Jamie, mobile playtest 6, M89)
+    faceStill(dir) {
+        this.facingDir = dir;
+        this.dir = 'idle';
+    }
+
     setTileIndex(tileIndex) {
         this.touchedTileIndices.push(this.tileIndex);
         this.tileIndex = tileIndex;
@@ -462,12 +468,15 @@ export class GameBoardPieceBase {
     }
 
     // one of the six hex directions, the closest to the way it is heading
-    faceTowards(location) {
+    // ('isStill': turned and standing, as faceStill)
+    faceTowards(location, isStill = false) {
         const dx = location.x - this.charLocation.x;
         const dy = location.y - this.charLocation.y;
         if (!dx && !dy) return;
         const upOrDown = dy < 0 ? 'up' : 'down';
-        this.setDir(Math.abs(dx) < Math.abs(dy) * 0.5 ? upOrDown : `${upOrDown}${dx > 0 ? 'Right' : 'Left'}`);
+        const dir = Math.abs(dx) < Math.abs(dy) * 0.5 ? upOrDown : `${upOrDown}${dx > 0 ? 'Right' : 'Left'}`;
+        if (isStill) this.faceStill(dir);
+        else this.setDir(dir);
     }
 
     // says whether it has got there
@@ -1059,6 +1068,7 @@ export class GameBoardPieceBase {
             isRewardPulse: this.getIsRewardPulse(), // health won sparring: the HUD's portrait glows red a while
             isControlled: !this.isNpc && !this.isDead, // the one the player plays as: only their HUD shows the keys 1 to 3
             isOnBoard: this.isVisible !== false && this.isOnTiles !== false,
+            isCharmed: !this.isNpc && !!this.isCharmed, // (the player charmed: their keys scrambled, the phone's icons "?": M90)
             color: this.color, // (the Hazmat Worker's orange, for his HUD: playtest 26) // (its HUD comes a beat after it shows: Jamie)
             abilities: this.abilities.map(a => a.getUiState(this.isNpc, this.accTime))
         };

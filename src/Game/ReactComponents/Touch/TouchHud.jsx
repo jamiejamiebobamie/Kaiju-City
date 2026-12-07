@@ -216,13 +216,16 @@ const CooldownSweep = styled.svg`
     animation: ${sweep} linear forwards;
   }
 `;
-const PowerButton = ({ spot, ability, isPaused, onPress }) => {
-  const { element, color, cooldownTime, accTime, isOnCooldown, activeName } = ability;
+// 'isMasked': the player charmed, their keys scrambled: a question mark, in no power's color (Jamie, mobile playtest 6, M90)
+const MASKED = { icon: "fa-question", color: "#c9b8ff" };
+const PowerButton = ({ spot, ability, isPaused, onPress, isMasked = false }) => {
+  const { element, cooldownTime, accTime, isOnCooldown, activeName } = ability;
+  const color = isMasked ? MASKED.color : ability.color;
   const [isPressed, setIsPressed] = useState(false);
   const sizeCqh = spot.size * 100;
   return (
     <PowerGlass
-      aria-label={activeName || element}
+      aria-label={isMasked ? "Unknown power" : activeName || element}
       $isPressed={isPressed}
       $isWaiting={isOnCooldown}
       style={{ ...placeRound(spot), "--color": color, "--ring": `${sizeCqh * 0.07}cqh` }}
@@ -237,7 +240,7 @@ const PowerButton = ({ spot, ability, isPaused, onPress }) => {
       onPointerLeave={() => setIsPressed(false)}
     >
       <PowerRing />
-      <PowerIcon className={`fa ${isOnCooldown ? LOADER_ICON : ACTIVE_ICONS[element] || "fa-circle"}`} style={{ fontSize: `${sizeCqh * 0.34}cqh` }} />
+      <PowerIcon className={`fa ${isOnCooldown ? LOADER_ICON : isMasked ? MASKED.icon : ACTIVE_ICONS[element] || "fa-circle"}`} style={{ fontSize: `${sizeCqh * 0.34}cqh` }} />
       {isOnCooldown && (
         <CooldownSweep key={accTime || 0} viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(0, 0, 0, 0.55)" strokeWidth="50" pathLength="100" strokeDasharray="100" style={{ animationDuration: `${cooldownTime}ms`, animationPlayState: isPaused ? "paused" : "running" }} />
@@ -324,6 +327,13 @@ const PassiveDot = styled(Round)`
   }
   i { position: relative; color: #152642; }
 `;
+/*
+  The smoke's ring drifts right as it plays (in the sheet itself: each frame's ring from 0.45 of the frame's width to 0.535,
+  measured), so it ended off its icon (Jamie, mobile playtest 6, M85). Each frame is moved back by its own drift, so its
+  ring stays on the icon's middle (HUD_LOOK.smoke.hollow.x).
+*/
+const SMOKE_RING_X = [0.453, 0.466, 0.472, 0.462, 0.488, 0.495, 0.502, 0.512, 0.526, 0.523, 0.535];
+const smokeSteady = keyframes`${SMOKE_RING_X.map((x, k) => `${(k / (SMOKE_RING_X.length - 1)) * 100}% { translate: ${((HUD_LOOK.smoke.hollow.x - x) * 100).toFixed(1)}% 0; }`).join(" ")}`;
 const smokePlay = keyframes`
   0% { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; }
   90% { opacity: 1; }
@@ -335,7 +345,7 @@ const Smoke = styled.div`
   -webkit-mask: url(${HUD_LOOK.smoke.src}) 0 0 / ${HUD_LOOK.smoke.frames * 100}% 100% no-repeat;
   mask: url(${HUD_LOOK.smoke.src}) 0 0 / ${HUD_LOOK.smoke.frames * 100}% 100% no-repeat;
   pointer-events: none;
-  animation: ${smokePlay} ${HUD_LOOK.smoke.ms}ms steps(${HUD_LOOK.smoke.frames - 1}) forwards;
+  animation: ${smokePlay} ${HUD_LOOK.smoke.ms}ms steps(${HUD_LOOK.smoke.frames - 1}) forwards, ${smokeSteady} ${HUD_LOOK.smoke.ms}ms step-end forwards;
 `;
 // (the smoke's box, as shares of the dot: the same size, its ring's hollow on the dot's middle. M42)
 const SMOKE_BOX = (() => {
@@ -343,8 +353,9 @@ const SMOKE_BOX = (() => {
   const { hollow } = HUD_LOOK.smoke;
   return { x: 50 - width * hollow.x, y: 50 - height * hollow.y, width, height };
 })();
-const Passive = ({ spot, ability }) => {
-  const { element, color, isPassiveApplied, accTime, passiveName } = ability;
+const Passive = ({ spot, ability, isMasked = false }) => {
+  const { element, isPassiveApplied, accTime, passiveName } = ability;
+  const color = isMasked ? MASKED.color : ability.color;
   const [smokeKey, setSmokeKey] = useState(0);
   useEffect(() => {
     if (!isPassiveApplied) return;
@@ -353,8 +364,8 @@ const Passive = ({ spot, ability }) => {
     return () => clearTimeout(done);
   }, [isPassiveApplied, accTime]);
   return (
-    <PassiveDot $isLit={!!isPassiveApplied} aria-label={passiveName || element} style={{ ...placeRound(spot), "--color": color, fontSize: `${spot.size * 50}cqh` }}>
-      <i className={`fa ${PASSIVE_ICONS[element] || "fa-circle"}`} />
+    <PassiveDot $isLit={!!isPassiveApplied} aria-label={isMasked ? "Unknown passive" : passiveName || element} style={{ ...placeRound(spot), "--color": color, fontSize: `${spot.size * 50}cqh` }}>
+      <i className={`fa ${isMasked ? MASKED.icon : PASSIVE_ICONS[element] || "fa-circle"}`} />
       {smokeKey > 0 && <Smoke key={smokeKey} style={{ left: `${SMOKE_BOX.x}%`, top: `${SMOKE_BOX.y}%`, width: `${SMOKE_BOX.width}%`, height: `${SMOKE_BOX.height}%`, "--color": color }} />}
     </PassiveDot>
   );
@@ -423,7 +434,8 @@ const getJitter = (seed, k, salt) => {
 };
 // 'isRepeating': again every TICKER.everyMs (the map walks, the walking Lab); 'isHeld': another notice is up, so it waits;
 // 'sceneKey': a new scene shows it afresh, the same words or not
-const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined }) => {
+// 'top': its own height down the screen, in place of TICKER.center's (the walking Lab's: above its click labels, M96)
+const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined, top = undefined }) => {
   const [run, setRun] = useState(0);
   const [isShowing, setIsShowing] = useState(false);
   const isDue = useRef(false); // (a showing owed: new words, or the repeat's time come round, waiting for the way to be clear)
@@ -458,7 +470,7 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   }, [run]);
   if (!text || !run || !isShowing) return null;
   const sizeCqh = spot.size * 100;
-  spot = { ...spot, ...TICKER.center }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
+  spot = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
   const letters = [...text];
   return (
     <SmokeLine key={run} style={{ left: `${spot.left * 100}cqw`, width: `${(spot.right - spot.left) * 100}cqw`, top: `${spot.y * 100}cqh`, height: `${sizeCqh * 1.4}cqh` }}>
@@ -757,7 +769,7 @@ export const DeviceSelect = () => (
 */
 // 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
 // 'isObjectiveRepeating', 'isObjectiveHeld', 'sceneKey': the objective's (Ticker)
-export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined }) => {
+export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined }) => {
   const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
   useEffect(() => {
     if (!isEnded) return setEndStage("on");
@@ -780,15 +792,16 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   return (
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
-      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} />
+      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>
-          <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />
+          {/* (and the health: none in the talk before the first fight either. Jamie, mobile playtest 6, M78) */}
+          {isStickShowing && <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />}
           {/* (the passives go with the powers: none while there's no stick, the talk before the first fight. Jamie, mobile playtest 5, M61) */}
-          {isPowersShowing && abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} />)}
+          {isPowersShowing && abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} isMasked={!!pd.isCharmed} />)}
           {isPowersShowing && abilities.slice(0, layout.powers.length).map((ability, k) => (
-            <PowerButton key={k} spot={layout.powers[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} />
+            <PowerButton key={k} spot={layout.powers[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} isMasked={!!pd.isCharmed} />
           ))}
           {/* a Kaiju's powers past the three (the final fight): a row of smaller ones across the top right */}
           {isPowersShowing && extras.map((ability, k) => {
