@@ -149,13 +149,9 @@ const makeKit = (ctx, out) => {
   const reverb = ({ seconds = 2, decay = 3, wet = 0.5 } = {}) => {
     const input = ctx.createGain();
     const room = ctx.createConvolver();
-    const length = Math.floor(ctx.sampleRate * seconds);
-    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-    for (let channel = 0; channel < 2; channel++) {
-      const data = impulse.getChannelData(channel);
-      for (let k = 0; k < length; k++) data[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / length, decay);
-    }
-    room.buffer = impulse;
+    // (made once for each room, as the synthwave hall's: made anew, each echoing sound built ~a quarter million random
+    // samples as it played, a stall on a phone. Jamie, mobile playtest 6, M93/M97)
+    room.buffer = getHallImpulse(ctx, seconds, decay);
     const level = ctx.createGain();
     level.gain.value = wet;
     input.connect(out);

@@ -1925,7 +1925,7 @@ export class GameManager {
     */
     startShatter() {
         this.isShatterPending = false;
-        playSfx('stop-scream');
+        playSfx('stop-scream', { isPriority: true }); // (always heard, past the cap on sounds at once: Jamie, mobile playtest 6, M82)
         playSfx('turn-tone', { gain: 0.8 }); // (a boss's phase changing: Jamie, 2026-11-26)
         // (the glass and the water: as each panel breaks, on camera, not under the scream: breakPanel. Jamie, 2026-12-04)
         const rival = this.rivalPiece;
@@ -2167,7 +2167,7 @@ export class GameManager {
     startGhostScream() {
         this.isGhostScreamPending = false;
         // (her first teleport, the recording's first scream; her next, the second: Jamie, playtest 46)
-        playSfx('rooftop-scream', { clip: Math.max(0, (this.ghostBossDowns || 1) - 1) });
+        playSfx('rooftop-scream', { clip: Math.max(0, (this.ghostBossDowns || 1) - 1), isPriority: true }); // (always heard: M82)
         playSfx('turn-tone', { gain: 0.8 });
         this.isGhostPhase = true; // until the ring is spent
         const rival = this.rivalPiece;

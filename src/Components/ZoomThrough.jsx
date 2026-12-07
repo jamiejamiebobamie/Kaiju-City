@@ -251,6 +251,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       const zoom = isReverse ? getZoomBackAt(elapsed, totalSpan, pictures[0].span) : getZoomAt(Math.min(into, pushMs));
       let before = 0;
       let lastView; // (the picture before's, this frame)
+      let coveredBelow = 0; // (the last picture to have taken over: those before it are wholly under it)
       pictures.forEach(({ target, span }, k) => {
         const element = refs.current[k];
         const own = zoom - before; // this picture's own zoom, as a log
@@ -292,11 +293,13 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
         element.style.webkitMaskImage = isRoomOver ? edgeMask : mask;
         element.style.maskComposite = isRoomOver ? "intersect" : "";
         element.style.webkitMaskComposite = isRoomOver ? "source-in" : "";
-        if (k == pictures.length - 1) {
-          pictures.slice(0, -1).forEach((_, before) => { if (refs.current[before]) refs.current[before].style.visibility = isRoomOver ? "hidden" : ""; });
-          if (frameRef.current) frameRef.current.parentElement.style.background = isRoomOver ? "black" : "";
-        }
+        if (blend >= 1) coveredBelow = k;
+        if (k == pictures.length - 1 && frameRef.current) frameRef.current.parentElement.style.background = isRoomOver ? "black" : "";
       });
+      // a picture wholly under one that has taken over is hidden: it would go on growing (the city to ~57x as the room
+      // comes in), a third full-screen layer drawn at a huge size, and an iPhone's tab gave out there (Jamie, mobile
+      // playtest 6, M76: "a problem repeatedly occurred" as the room showed)
+      refs.current.forEach((element, k) => { if (element) element.style.visibility = k < coveredBelow ? "hidden" : ""; });
       if (isReverse) {
         if (into > 0) frameId = requestAnimationFrame(run);
         else if (!isDone) {

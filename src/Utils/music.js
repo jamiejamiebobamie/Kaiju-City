@@ -1032,6 +1032,28 @@ export const getThemeLayers = (id, style) => {
 };
 const STYLE_LEVELS = { chip: 1, synth: 0.55, synthwave: 0.72, noir: 0.42, cyber: 0.7 }; // (noir: its booms and roar measured loud: 0.42, playtest 46) // (synthwave measured as loud as the others: offline renders, 2026-11-28)
 
+// a hall (a convolver on noise dying away): made once for each length and context, and shared by the themes, not made
+// again each time one starts. Made anew it was ~half a million random samples, and the browser readies a convolver's
+// echo all at once as it's given one: a stall of up to a second on a slowed phone as each theme came in (Jamie, mobile
+// playtest 6, M93: the first radio call's first seconds slow)
+const rooms = new WeakMap();
+const getRoom = (ctx, length, power) => {
+  if (!rooms.has(ctx)) rooms.set(ctx, new Map());
+  const made = rooms.get(ctx);
+  const key = `${length} ${power}`;
+  if (!made.has(key)) {
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      for (let k = 0; k < length; k++) data[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / length, power);
+    }
+    const room = ctx.createConvolver();
+    room.buffer = impulse;
+    made.set(key, room);
+  }
+  return made.get(key);
+};
+
 class ThemePlayer {
   constructor(id, { style = getThemeStyle(id), isLight = false, isLooping, bars, intensity = 0 } = {}) {
     const theme = THEMES[id];
@@ -1097,19 +1119,17 @@ class ThemePlayer {
       echoLevel.gain.value = isWave ? 0.3 : 0.35;
       echo.connect(back).connect(echo);
       echo.connect(echoLevel).connect(this.out);
-      const room = ctx.createConvolver();
       const length = Math.floor(ctx.sampleRate * (isNoir ? 5.5 : isWave ? 3 : 1.8)); // (synthwave's: a big hall)
-      const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-      for (let channel = 0; channel < 2; channel++) {
-        const data = impulse.getChannelData(channel);
-        for (let k = 0; k < length; k++) data[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / length, isWave ? 2.4 : 3);
-      }
-      room.buffer = impulse;
+      const room = getRoom(ctx, length, isWave ? 2.4 : 3);
+      // (the hall is shared: this theme sends into it, and takes what comes out of it, until it stops)
+      const send = ctx.createGain();
+      send.connect(room);
       const roomLevel = ctx.createGain();
       roomLevel.gain.value = isNoir ? 0.45 : isWave ? 0.32 : 0.4;
       room.connect(roomLevel).connect(this.out);
+      this.roomLinks = { room, send, roomLevel };
       this.outs.echo = echo;
-      this.outs.reverb = room;
+      this.outs.reverb = send;
       // synthwave's chorus: a short delay swaying, mixed in beside the dry sound (the pads' and arps' width)
       if (isWave) {
         const chorus = ctx.createDelay(0.05);
@@ -1510,7 +1530,15 @@ class ThemePlayer {
     out.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(fadeSeconds, 0.02));
     const sway = this.chorusSway;
     const tapeSources = this.tape ? this.tape.sources : [];
-    setTimeout(() => { out.disconnect(); if (sway) sway.stop(); tapeSources.forEach(source => source.stop()); }, (afterSeconds + fadeSeconds) * 1000 + 600);
+    const roomLinks = this.roomLinks;
+    setTimeout(() => {
+      out.disconnect();
+      if (sway) sway.stop();
+      tapeSources.forEach(source => source.stop());
+      if (roomLinks) {
+        try { roomLinks.send.disconnect(); roomLinks.room.disconnect(roomLinks.roomLevel); } catch { /* (gone) */ }
+      }
+    }, (afterSeconds + fadeSeconds) * 1000 + 600);
   }
 }
 
@@ -1572,6 +1600,8 @@ export const playMusicSting = (id, { bars = 2 } = {}) => {
   if (!player.start(0.05)) return;
   const seconds = bars * 16 * (60 / getStyledTheme(THEMES[id], player.style).bpm / 4);
   stingUntil = Date.now() + seconds * 1000 + 1500;
+  // (let go once played and its echo has rung out: it shares the themes' hall, so it mustn't stay on it)
+  setTimeout(() => player.stop(1), (seconds + 3) * 1000);
   if (current && current.player.out) {
     const gain = current.player.out.gain;
     gain.setTargetAtTime(0.2 * current.player.level, ctx.currentTime, 0.1);

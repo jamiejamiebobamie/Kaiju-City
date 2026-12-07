@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { getIsTouchLayout } from "Utils/device";
+import { getSheetBackgroundSize } from "./sheetSizes";
 
 // (a touch screen's: each its own layer, so Safari keeps them over the tiles' canvas as their order changes with each
 // row walked. Jamie, mobile playtest 1: tiles over the avatars as they moved)
@@ -63,7 +64,7 @@ const SpriteSheet = styled.div`
   position: relative;
   pointer-events: none;
 
-  ${props => `background: url(${props.spriteSheetSrc});`}
+  ${props => `background: url(${props.spriteSheetSrc}); background-size: ${getSheetBackgroundSize(props.spriteSheetSrc)};`}
 
   ${props => props.avatar == 'kaiju' ?
     `transform: scale(0.4) translate(-169px, -169px); height: 230.33px; width: 180px;`
@@ -89,6 +90,7 @@ const SpriteSheet = styled.div`
     pointer-events: none;
 
     background: url("spritesheet/kaiju_sprite_FIRE1.png");
+    background-size: ${getSheetBackgroundSize("spritesheet/kaiju_sprite_FIRE1.png")};
     background-position: center;
 
     ${props => `animation: ${props.anim} 1s steps(10) infinite;`};

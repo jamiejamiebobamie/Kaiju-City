@@ -111,6 +111,24 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Mobile
 
+#### Mobile playtest 6 checks (MP6; branch feature/mobile-playtest-6)
+- [ ] **Landing**: the zoom into the room, several times: no "a problem repeatedly occurred", and the city, window and room still blend as they did. (MP6 M76)
+- [ ] **Start screen**: no Continue without a save (after winning, or with Safari's data cleared); New Game and Continue have no hover look, only the press. (MP6 M84, M92)
+- [ ] **Avatar select**: no bios in the Agent's panel, no hover effects. (MP6 M77)
+- [ ] **Menu (npm run phone)**: the controls and dropdowns are there. (MP6 M79)
+- [ ] **First radio call**: its first seconds smooth. (MP6 M93)
+- [ ] **First Peninsula fight**: no health bars during the teammate's intro; as quick as the first playthrough was. (MP6 M78, M94)
+- [ ] **Street (first time through)**: the Agent, the hazmat workers: right size, standing where they should, no sheet repeating. Also Ghost Girl (Rooftop) and Spike (Subway). (MP6 M80)
+- [ ] **Any fight**: the passive's smoke over its icon; charmed, your power icons and passives show "?"; the dialogue's text doesn't drop once it's typed; the camera keeps the teammate and recruits in shot. (MP6 M85, M90, M86, M98)
+- [ ] **Subway**: no slowdown (with the battery above 20%). (MP6 M97)
+- [ ] **Rooftop**: Ghost Girl's screams quieter, lower, more one note, and heard every time. (MP6 M81, M82)
+- [ ] **Aquarium**: the Mermaid's "Stop!!!" heard every time. (MP6 M82)
+- [ ] **Map walk to the Lab** (after the Peninsula fight after the Aquarium): no crash. (MP6 M83, open)
+- [ ] **Lab**: the objective ticker under the menu button, above the click labels; the Lab fight's speed. (MP6 M96, M87)
+- [ ] **Progress code screens**: the code on its own line under its label. (MP6 M88)
+- [ ] **Final dialogue**: no running in place: they turn, stand still, then it goes on (facing the camera, transforming too). (MP6 M89)
+- [ ] **End**: the unlock code low and large (title 2/5 down, code 4/5); "Kaiju Terminated" larger, room before its button, centred. (MP6 M91, M95)
+
 #### Mobile playtest 5 checks (MP5; branch feature/mobile-playtest-5, M38 on feature/m38-camera)
 - [ ] **Avatar select and picker**: no sparks, label changes or bios from a tap on a vat; a deselected power looks deselected (its info still shows on tap). (MP5 M60)
 - [ ] **First Peninsula intro**: no passive icons until the powers show. (MP5 M61)
@@ -191,7 +209,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ## Backlog
 
-### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): in progress
+### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): built but M83 (open); M87/M94/M97 to check; please check (Review checklist, Mobile, tagged `MP6`)
 Jamie's photos: Downloads/12-07-26-mobile-playthrough-kaiju-city (IMG 9580-9615).
 - M76. Repeated crash during the landing's zoom-in, as the apartment picture shows ("A problem repeatedly occurred", IMG 9580).
 - M77. No character bios in the Agent's dialogue panel on the avatar select, and no hover effects there, on mobile.
@@ -216,6 +234,15 @@ Jamie's photos: Downloads/12-07-26-mobile-playthrough-kaiju-city (IMG 9580-9615)
 - M96. The Lab: the objective ticker higher, between the menu button and the Lab's click labels (IMG 9615).
 - M97. The Subway slowed noticeably (the phone under 20% battery: maybe that).
 - M98. (M38) The camera keeps the teammate and recruits in shot on phones too, as on desktop (Jamie: yes, try it).
+
+Built: M77-M79, M84-M86, M88-M92, M95, M96, M98 (87c1c0c). Then:
+- M81: both of Ghost Girl's screams remade (scratchpad soften.py): held to one note (her pitch's swings cut to 30%, octave slips ignored), 3 semitones lower (her top went from ~1185 and ~1740 Hz to ~870 and ~910), the shrill band around 2 kHz cut ~8 dB, the very top rolled off, the loud parts evened out, ~4-5 dB quieter. Same files (public/sounds/ghost-scream-1/2.wav); the originals are in git.
+- M82: the Mermaid's "Stop!!!" and Ghost Girl's screams play past the phone's cap of 8 sounds at once (as the panel button's click does), so a busy moment can't drop them.
+- M76 (likely fix, not seen on an iPhone): the landing's zoom hides each picture once the next has wholly taken over. The city went on growing under the window and the room, to ~57x, a third full-screen layer drawn huge, just as the room came in. Now there are never more than two.
+- M80 (likely fix): each character sheet is drawn at its own size, pinned (sheetSizes.js). They were drawn at whatever size the picture came in at; a phone short of memory can draw a big picture smaller, and then every frame lands off (smaller, shifted up, the sheet repeating), as in IMG 9588 vs 9613.
+- M93: the music's hall (its reverb) is made once and shared by every theme. Each theme was building ~half a million random samples and a new convolver as it started, and the browser readies a convolver all at once: under a 4x slowed CPU, the radio call's worst stall went from 747 to 188 ms, and its frames from ~18 to ~12 ms (the old themes' halls had gone on running). The sound effects' rooms are made once too.
+- M87, M94, M97: not profiled on their own (headless, the Lab walk already runs at ~6 ms a frame). The shared hall may help all three: every theme change (each fight, the Lab, the calls) had added a hall still running. Please check on the phone.
+- M83 (the night map walk to the Lab, as M68): open. It uses the same pictures as the Peninsula fight, which doesn't crash; no cause found in the code. If M76's fix holds, memory is the likely suspect here too.
 
 ### Mobile playtest 5 (2026-12-06 eve, iPhone playthrough; all high; mobile only unless noted; branch feature/mobile-playtest-5): in progress
 Jamie's screenshots: the final dialog (IMG 9579 a recruit's line; Kate, Bob, Brett "Its protectors...", "That's the last of them...").
