@@ -148,7 +148,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
 
 #### 20. Finale and credits
-- [ ] **The unlock code**: "Unlock code:" with the code on the line under it. (50.4)
+- [ ] **The unlock code**: on one line as before, a little lower, off the monitor's top border. (50.4)
 
 #### 21. Multiplayer
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
@@ -287,7 +287,7 @@ What was built:
 - 50.1: the Lab picker opens with your three powers picked, so the side screen showed the class, and Stompy waited unseen. He's on the screen now until "Pick three abilities" is said.
 - 50.2: a rival setting, `passivesOff`; Spike's is `['wood']`, kept for his training, cleared for sparring.
 - 50.3: the nova's drawing removed; the slow-down for an enemy's teleport near you stays.
-- 50.4: the desktop finale puts the code under its label, as the phone does.
+- 50.4: Jamie meant the progress code (done in the follow-ups); the unlock code went back to one line, a little lower (top 7.5cqw to 9cqw), off the monitor's top border.
 - 50.5: Quit remade the game page, and the new one slid its monitor in from the side, the room with it. A Quit's restart now leaves it in place.
 - 50.6: Continue skipped the picker, and nothing was drawn until the first scene loaded. The room and a blank monitor are drawn there now.
 - 50.7: every HUD whose character is charmed shows "?", in lilac.

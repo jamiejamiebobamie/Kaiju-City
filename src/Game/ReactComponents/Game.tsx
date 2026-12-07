@@ -402,7 +402,7 @@ const EndTitle = styled.div`
 // (Jamie, playtest 40; it was under the title. Lower: Jamie, playtest 46, clear of the casing's new tabs; was 4cqw)
 const EndSubtitle = styled.div`
   position: absolute;
-  top: 7.5cqw;
+  top: 9cqw; /* (a little lower, off the monitor's top border: Jamie, playtest 50; was 7.5cqw) */
   left: 0;
   right: 0;
   font-family: gameboy;
@@ -1024,8 +1024,7 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false })
       {(subtitle || []).map(line => <EndSubtitle key={line} style={{ top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}
     </>
   );
-  // (the code under its label on the desktop too: Jamie, playtest 50)
-  return <>{(subtitle || []).map(line => <EndSubtitle key={line} style={{ whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
+  return <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
