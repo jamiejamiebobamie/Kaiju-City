@@ -120,29 +120,29 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Desktop
 
 #### 2. The room and the monitor (seen from the start screen on)
-- [ ] **Quit during play**: the monitor switches off where it is and comes back on there to the start screen. No black window, no slide in from the side, and the room stays in the shot throughout. (49.4, 50.5)
-- [ ] **Continue**: the room and the monitor stay up, the screen blank, until the first scene comes on. The whole window never goes black. (49.9, 50.6)
+- [x] **Quit during play**: the monitor switches off where it is and comes back on there to the start screen. No black window, no slide in from the side, and the room stays in the shot throughout. (49.4, 50.5)
+- [x] **Continue**: the room and the monitor stay up, the screen blank, until the first scene comes on. The whole window never goes black. (49.9, 50.6)
   > Claude (2026-12-07): if the monitor still jumps from the middle to the side as the radio call starts, tell me: the call has the monitor aside for its panel, and the two are separate screens, so it cuts across rather than slides.
 
 #### 3. Start screen
 - [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
 
 #### 6. Radio calls and the progress code
-- [ ] **The progress code** (after a Peninsula fight): "Progress code:" with the code on the line under it. (50 F)
+- [x] **The progress code** (after a Peninsula fight): "Progress code:" with the code on the line under it. (50 F)
 
 #### 7. Peninsula fights (and any fight)
-- [ ] **Charmed**: the charmed character's own HUD (yours or a teammate's) shows "?" for its powers and passives, and its smoke goes the same lilac. Only that HUD, no one else's. (50.7)
-- [ ] **A Teleport** (anyone's): no nova, the ring and sparks where it lands. An enemy's near you still slows the fight a moment. (50.3)
+- [x] **Charmed**: the charmed character's own HUD (yours or a teammate's) shows "?" for its powers and passives, and its smoke goes the same lilac. Only that HUD, no one else's. (50.7)
+- [x] **A Teleport** (anyone's): no nova, the ring and sparks where it lands. An enemy's near you still slows the fight a moment. (50.3)
 
 #### 10. Subway
-- [ ] **Spike's Overgrowth**: no Healthy passive, so no +1 health when he casts it. Your hits on him land. (50.2)
-- [ ] **After the fight**: his fight music plays on through his talk and the recruit choice. Silent before the fight, as now. (50.8)
+- [x] **Spike's Overgrowth**: no Healthy passive, so no +1 health when he casts it. Your hits on him land. (50.2)
+- [x] **After the fight**: his fight music plays on through his talk and the recruit choice. Silent before the fight, as now. (50.8)
 
 #### 12. Training and sparring
-- [ ] **Spike's training**: his Overgrowth has no passive here too. Sparring with a teammate is unchanged. (50.2)
+- [x] **Spike's training**: his Overgrowth has no passive here too. Sparring with a teammate is unchanged. (50.2)
 
 #### 14. Aquarium
-- [ ] **After the tanks break**: no school of fish in the narrow panes past the glass corners (the left one, by your circle, and the pink ones on the right). (50.9)
+- [x] **After the tanks break**: no school of fish in the narrow panes past the glass corners (the left one, by your circle, and the pink ones on the right). (50.9)
 
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
@@ -156,111 +156,111 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile
 
 #### 1. Landing and the intro
-- [ ] **Landing**: the zoom into the room, several times: no "a problem repeatedly occurred", and the city, window and room still blend as they did. (MP6 M76)
-- [ ] **The landing, your values** (your second go is the phone's default now): the title, the skyline, the walking Kaiju, the moon, the sea Kaiju and the buoy where you put them. The picture now places itself the same way live and after a reload (it hadn't followed some sliders while you tuned), so it may need a quick re-tune. (MP3 M35)
-- [ ] **`?tune` on a phone**: its own copy of every setting (the desktop's untouched); number boxes beside the sliders; Reset all; Hide; Copy values. (MP3 M35)
-- [ ] **Layering**: the roaring Kaiju over the walking Kaiju and the skyline; the helicopters over the logo; the moon's reflection stops at the Peninsula's shore. (MP3 M35)
-- [ ] **The landing on your iPhone**: the Peninsula, the moon and its reflection, the roaring Kaiju and the buoy where your tuner mock-up has them (not just the logo, prompt, walking Kaiju and skyline). (MP4 M56)
+- [x] **Landing**: the zoom into the room, several times: no "a problem repeatedly occurred", and the city, window and room still blend as they did. (MP6 M76)
+- [x] **The landing, your values** (your second go is the phone's default now): the title, the skyline, the walking Kaiju, the moon, the sea Kaiju and the buoy where you put them. The picture now places itself the same way live and after a reload (it hadn't followed some sliders while you tuned), so it may need a quick re-tune. (MP3 M35)
+- [x] **`?tune` on a phone**: its own copy of every setting (the desktop's untouched); number boxes beside the sliders; Reset all; Hide; Copy values. (MP3 M35)
+- [x] **Layering**: the roaring Kaiju over the walking Kaiju and the skyline; the helicopters over the logo; the moon's reflection stops at the Peninsula's shore. (MP3 M35)
+- [x] **The landing on your iPhone**: the Peninsula, the moon and its reflection, the roaring Kaiju and the buoy where your tuner mock-up has them (not just the logo, prompt, walking Kaiju and skyline). (MP4 M56)
 
 #### 2. The room and the monitor (the intro's end)
-- [ ] **The intro's end**: the zoom goes on until the room picture's screen alone fills the view (no casing), then it fades to the dark glass and the start screen turns on from it, with no jump. (MP3 M36)
+- [x] **The intro's end**: the zoom goes on until the room picture's screen alone fills the view (no casing), then it fades to the dark glass and the start screen turns on from it, with no jump. (MP3 M36)
 
 #### 3. Start screen
-- [ ] **New Game and Continue**: no hover look, only the press. (MP6 M84)
-- [ ] **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
+- [x] **New Game and Continue**: no hover look, only the press. (MP6 M84)
+- [x] **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
 
 #### 4. Avatar select and the power picker
-- [ ] **Avatar select**: no bios in the Agent's panel, no hover effects. (MP6 M77)
-- [ ] **Avatar select and picker**: no sparks, label changes or bios from a tap on a vat; a deselected power looks deselected (its info still shows on tap). (MP5 M60)
-- [ ] **The Agent's panel** on the right, as on the picker: his picture and "Welcome, recruit. Who are you?"; a tapped one's file in it. On to the picker and Back: the panel stays, only its words change; the game beside it slides. (MP3 M37)
-- [ ] **First load**: the avatars appear already in their vats, no big-then-jump. (MP4 M57)
-- [ ] **The avatars, select and picker**: no underwater wobble on a phone now (the glow stays). (MP4 M54)
-- [ ] **Feel**: snappier than before? (The hidden hover doodads are gone on a phone.) (MP4 M54)
+- [x] **Avatar select**: no bios in the Agent's panel, no hover effects. (MP6 M77)
+- [x] **Avatar select and picker**: no sparks, label changes or bios from a tap on a vat; a deselected power looks deselected (its info still shows on tap). (MP5 M60)
+- [x] **The Agent's panel** on the right, as on the picker: his picture and "Welcome, recruit. Who are you?"; a tapped one's file in it. On to the picker and Back: the panel stays, only its words change; the game beside it slides. (MP3 M37)
+- [x] **First load**: the avatars appear already in their vats, no big-then-jump. (MP4 M57)
+- [x] **The avatars, select and picker**: no underwater wobble on a phone now (the glow stays). (MP4 M54)
+- [x] **Feel**: snappier than before? (The hidden hover doodads are gone on a phone.) (MP4 M54)
 
 #### 6. Radio calls
-- [ ] **First radio call**: its first seconds smooth. (MP6 M93)
+- [x] **First radio call**: its first seconds smooth. (MP6 M93)
 
 #### 7. Peninsula fights (Peninsula 1 first)
-- [ ] **First Peninsula fight**: no health bars during the teammate's intro; as quick as the first playthrough was. (MP6 M78, M94)
-- [ ] **First Peninsula intro**: no passive icons until the powers show. (MP5 M61)
+- [x] **First Peninsula fight**: no health bars during the teammate's intro; as quick as the first playthrough was. (MP6 M78, M94)
+- [x] **First Peninsula intro**: no passive icons until the powers show. (MP5 M61)
 - [ ] **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
-- [ ] **Kate's "Heads-up, teammate"**: the tail on Kate. (MP3 M39)
-- [ ] **Fights with several recruits** (Peninsula 4, the walk to the Lab): smoother? The teammates should act the same, just a beat slower to react when standing; with a lot going on, a few sounds may drop. (MP4 M52)
+- [x] **Kate's "Heads-up, teammate"**: the tail on Kate. (MP3 M39)
+- [x] **Fights with several recruits** (Peninsula 4, the walk to the Lab): smoother? The teammates should act the same, just a beat slower to react when standing; with a lot going on, a few sounds may drop. (MP4 M52)
 
 #### 8. Street
-- [ ] **Street (first time through)**: the Agent, the hazmat workers: right size, standing where they should, no sheet repeating. Also Ghost Girl (Rooftop) and Spike (Subway). (MP6 M80)
+- [x] **Street (first time through)**: the Agent, the hazmat workers: right size, standing where they should, no sheet repeating. Also Ghost Girl (Rooftop) and Spike (Subway). (MP6 M80)
 
 #### 9. Map walks (the walking Peninsula)
-- [ ] **Map walk to the Lab** (after the Peninsula fight after the Aquarium): no crash as it loads ("a problem repeatedly occurred"). Still open: tell me if it happens again, and when. (MP5 M68, MP6 M83)
-- [ ] **The walking Peninsula with several recruits**: still slowing now and then? (MP3 M45)
-- [ ] **The Rooftop icon**: no blue dot. (MP3 M41)
-- [ ] **A site with nothing to do**: dark, outlined, not see-through. (MP3 M47)
+- [x] **Map walk to the Lab** (after the Peninsula fight after the Aquarium): no crash as it loads ("a problem repeatedly occurred"). Still open: tell me if it happens again, and when. (MP5 M68, MP6 M83)
+- [x] **The walking Peninsula with several recruits**: still slowing now and then? (MP3 M45)
+- [x] **The Rooftop icon**: no blue dot. (MP3 M41)
+- [x] **A site with nothing to do**: dark, outlined, not see-through. (MP3 M47)
 
 #### 10. Subway
-- [ ] **Subway**: no slowdown (with the battery above 20%). (MP6 M97)
+- [x] **Subway**: no slowdown (with the battery above 20%). (MP6 M97)
 
 #### 11. Recruit choice and Terminated
-- [ ] **Recruit or Terminate** (any recruit): the new music comes in with RECRUITED or TERMINATED. Terminated's riff lands about 11 s in, by when the cards may already be up. Listen to both whole at /music (Screens): Approve, Redo (with a note) or Cut. (MP3 M48)
-- [ ] **/music, Screens**: Terminated 2 (guitar solo) and Recruited 2 (trance): Approve, Redo (with a note) or Cut; the game plays take 1 until you pick. (MP4 M55)
-- [ ] **Recruit or Terminate in the game**: Recruited 3 (circuits) or Terminated 5 (drum and bass) plays once, its climax as the cards come in, ending as the screen leaves. (MP4 M59)
+- [x] **Recruit or Terminate** (any recruit): the new music comes in with RECRUITED or TERMINATED. Terminated's riff lands about 11 s in, by when the cards may already be up. Listen to both whole at /music (Screens): Approve, Redo (with a note) or Cut. (MP3 M48)
+- [x] **/music, Screens**: Terminated 2 (guitar solo) and Recruited 2 (trance): Approve, Redo (with a note) or Cut; the game plays take 1 until you pick. (MP4 M55)
+- [x] **Recruit or Terminate in the game**: Recruited 3 (circuits) or Terminated 5 (drum and bass) plays once, its climax as the cards come in, ending as the screen leaves. (MP4 M59)
 
 #### 12. Training and sparring
-- [ ] **Rooftop after a fight**: the team on the left building, as when arriving from the map; no Do Training by accident. (MP5 M66)
-- [ ] **Rooftop: spar and win**: you come back clear of Do Training. (MP3 M46)
+- [x] **Rooftop after a fight**: the team on the left building, as when arriving from the map; no Do Training by accident. (MP5 M66)
+- [x] **Rooftop: spar and win**: you come back clear of Do Training. (MP3 M46)
 
 #### 13. Rooftop
-- [ ] **Rooftop**: Ghost Girl's screams quieter, lower, more one note, and heard every time. (MP6 M81, M82)
-- [ ] **Rooftop fight**: smooth at the phase changes and teleports; Ghost Girl's final form see-through in the fight. (MP5 M64)
-- [ ] **The Aquarium and Rooftop fights**: playable now? (They were unplayable.) The Aquarium's light rays and the Rooftop's sea are drawn without blending on a phone: they should look about the same; tell me if the rays look flat or milky. (MP3 M45)
-- [ ] **Ghost Girl's fight**: in her final form she's see-through and ghostly in the battle itself, not only in the decision scene. (MP4 M49)
-- [ ] **Rooftop**: no white-noise hiss; the city's low hum stays. (MP4 M50)
-- [ ] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
+- [x] **Rooftop**: Ghost Girl's screams quieter, lower, more one note, and heard every time. (MP6 M81, M82)
+- [x] **Rooftop fight**: smooth at the phase changes and teleports; Ghost Girl's final form see-through in the fight. (MP5 M64)
+- [x] **The Aquarium and Rooftop fights**: playable now? (They were unplayable.) The Aquarium's light rays and the Rooftop's sea are drawn without blending on a phone: they should look about the same; tell me if the rays look flat or milky. (MP3 M45)
+- [x] **Ghost Girl's fight**: in her final form she's see-through and ghostly in the battle itself, not only in the decision scene. (MP4 M49)
+- [x] **Rooftop**: no white-noise hiss; the city's low hum stays. (MP4 M50)
+- [x] **Zora in front of the Rooftop's Kaiju head** in her scene, no flicker: the head gets its own layer on a phone, as the people have. A Safari guess, unchecked on an iPhone. (MP2 M32)
 
 #### 14. Aquarium
-- [ ] **Aquarium**: the Mermaid's "Stop!!!" heard every time. (MP6 M82)
+- [x] **Aquarium**: the Mermaid's "Stop!!!" heard every time. (MP6 M82)
 - [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67)
 
 #### 15. The walking Lab (the computer, the Lab picker, the color vat)
-- [ ] **The objective ticker**: under the menu button, above the click labels. (MP6 M96)
-- [ ] **The walking Lab crash** (music stops, tiles blink out, Safari reloads the page): walk around the Lab for a few minutes. The glowing tank outlines should look as before. Most likely it was the phone running out of graphics memory, which is now much lower here. If it still happens, note how long you'd been in the Lab. (MP3 M40, 45.21)
-- [ ] **The ticker**: every 20 s here. (44 N2)
-- [ ] **The computer** isn't offered on touch at all; its "ESC" legend works as a tap too (back, or quit from the menu). If the music still stops on its own after the Agent's talk, tell me. (43 P20, P28)
-- [ ] **Lab picker**: CANCEL (red) while nothing's changed, or changed with fewer than three; CONFIRM (green) once one or more differs and three are picked. CANCEL puts the old powers back. (Mob 2)
-- [ ] **Lab picker, the Agent's lines**: "Choose new abilities or keep the ones you have." until a change, then "You're ready to go." (43 P22, P23)
-- [ ] **Lab picker**: the Agent's panel not cut off at the bottom. (43 P21)
-- [ ] **Color vat**: the Agent's panel wider (45%), "Choose your color."; the color square and a thick hue strip inside it between his words and the button; no title, no hex field. CANCEL until the color changes, then CONFIRM, which dunks them and goes back (the button greys out during the dunk). (Mob 2)
-- [ ] **The vat**: lit round its edge in soft white, set off from the dark room. (43 P24)
-- [ ] **Opening the color vat**: no pause as it opens (it held over a second before); smoother inside. (MP4 M54)
-- [ ] **The vat's shot**: about 1.2 times closer from the bottom, so about a head and a half of rope shows above them. The panel has no picture, name or words now: just the color picker, much bigger, and the button. The vat's panel is shorter. (43 P25, P21)
-- [ ] **After the dip**: it waits for the lab tech's line to be read before going back. (43 P26)
+- [x] **The objective ticker**: under the menu button, above the click labels. (MP6 M96)
+- [x] **The walking Lab crash** (music stops, tiles blink out, Safari reloads the page): walk around the Lab for a few minutes. The glowing tank outlines should look as before. Most likely it was the phone running out of graphics memory, which is now much lower here. If it still happens, note how long you'd been in the Lab. (MP3 M40, 45.21)
+- [x] **The ticker**: every 20 s here. (44 N2)
+- [x] **The computer** isn't offered on touch at all; its "ESC" legend works as a tap too (back, or quit from the menu). If the music still stops on its own after the Agent's talk, tell me. (43 P20, P28)
+- [x] **Lab picker**: CANCEL (red) while nothing's changed, or changed with fewer than three; CONFIRM (green) once one or more differs and three are picked. CANCEL puts the old powers back. (Mob 2)
+- [x] **Lab picker, the Agent's lines**: "Choose new abilities or keep the ones you have." until a change, then "You're ready to go." (43 P22, P23)
+- [x] **Lab picker**: the Agent's panel not cut off at the bottom. (43 P21)
+- [x] **Color vat**: the Agent's panel wider (45%), "Choose your color."; the color square and a thick hue strip inside it between his words and the button; no title, no hex field. CANCEL until the color changes, then CONFIRM, which dunks them and goes back (the button greys out during the dunk). (Mob 2)
+- [x] **The vat**: lit round its edge in soft white, set off from the dark room. (43 P24)
+- [x] **Opening the color vat**: no pause as it opens (it held over a second before); smoother inside. (MP4 M54)
+- [x] **The vat's shot**: about 1.2 times closer from the bottom, so about a head and a half of rope shows above them. The panel has no picture, name or words now: just the color picker, much bigger, and the button. The vat's panel is shorter. (43 P25, P21)
+- [x] **After the dip**: it waits for the lab tech's line to be read before going back. (43 P26)
 
 #### 17. Sewers
-- [ ] **Sewer 2's Kaiju touch**: no joystick in the white or the black before the Lab. (MP5 M69)
-- [ ] **Sewers 2, the Kaiju touch**: the white-out plays through with no reload; the white still fills the screen. (MP4 M51)
+- [x] **Sewer 2's Kaiju touch**: no joystick in the white or the black before the Lab. (MP5 M69)
+- [x] **Sewers 2, the Kaiju touch**: the white-out plays through with no reload; the white still fills the screen. (MP4 M51)
 
 #### 18. Lab fight
 - [ ] **Speed**: does it still slow? (MP6 M87)
 
 #### 19. Final battle and the final dialogue
-- [ ] **Final dialogue**: no running in place: they turn, stand still, then it goes on (facing the camera, transforming too). (MP6 M89)
-- [ ] **Final dialogue**: Brett and Kate turn to each other on "That's the last of them", half the recruits turn inward, each one transforming or speaking a line faces down the Peninsula. (MP5 M72)
+- [x] **Final dialogue**: no running in place: they turn, stand still, then it goes on (facing the camera, transforming too). (MP6 M89)
+- [x] **Final dialogue**: Brett and Kate turn to each other on "That's the last of them", half the recruits turn inward, each one transforming or speaking a line faces down the Peninsula. (MP5 M72)
 - [ ] **Final battle with teammates as Kaiju**: heals go to your own side. (MP5 M71)
-- [ ] **The Kaiju's powers**: all ten on touch: the usual three, and the other seven as a row of smaller buttons across the top right. Is the row fine, or should they sit differently (an arc round the three, a column down the right edge)? Place HUD's "Extra powers" moves and sizes the row. (Mob 4, Mob 1)
-- [ ] **"Kaiju Terminated"**: larger, room before its button, the two centred. (MP6 M95)
+- [x] **The Kaiju's powers**: all ten on touch: the usual three, and the other seven as a row of smaller buttons across the top right. Is the row fine, or should they sit differently (an arc round the three, a column down the right edge)? Place HUD's "Extra powers" moves and sizes the row. (Mob 4, Mob 1)
+- [x] **"Kaiju Terminated"**: larger, room before its button, the two centred. (MP6 M95)
 
 #### 20. Finale and credits
-- [ ] **The unlock code**: low and large (the title 2/5 down, the code 4/5). (MP6 M91)
+- [x] **The unlock code**: low and large (the title 2/5 down, the code 4/5). (MP6 M91)
 
 #### 22. On many screens (any fight, the menu, the code screens)
-- [ ] **Menu (npm run phone)**: the controls and dropdowns are there. (MP6 M79)
-- [ ] **Any fight**: the passive's smoke over its icon; charmed, your power icons and passives show "?"; the dialogue's text doesn't drop once it's typed; the camera keeps the teammate and recruits in shot. (MP3 M42, MP6 M85, M90, M86, M98)
-- [ ] **Fights' camera** (M38): the desktop's camera now (easing out for the enemy, leaning its way), tuned for touch; `?tune`'s bar has Fight camera: Follow / Fixed to compare, and Zoom. Smooth enough? (MP5 M38)
-- [ ] **The stick's backing** see-through, a light frost. (MP3 M44)
-- [ ] **HUD layout 5** (menu): the passives in an arc over the stick, upright. (MP3 M43)
-- [ ] **Spike's intro, and every dialogue panel**: the button's click sound on each tap. (MP5 M63)
-- [ ] **Progress code screens**: the code on its own line under its label. (MP6 M88)
-- [ ] **Progress code screens** (leaving the Street, and the rest): no joystick or HUD; after the Lab fight's code, no 300 ms flash of the HUD. (MP5 M62, M70)
-- [ ] **The game off-center after a death** (IMG 9439-9443): the panel's close always ends now. Tell me if it happens again. (44 B2)
+- [x] **Menu (npm run phone)**: the controls and dropdowns are there. (MP6 M79)
+- [x] **Any fight**: the passive's smoke over its icon; charmed, your power icons and passives show "?"; the dialogue's text doesn't drop once it's typed; the camera keeps the teammate and recruits in shot. (MP3 M42, MP6 M85, M90, M86, M98)
+- [x] **Fights' camera** (M38): the desktop's camera now (easing out for the enemy, leaning its way), tuned for touch; `?tune`'s bar has Fight camera: Follow / Fixed to compare, and Zoom. Smooth enough? (MP5 M38)
+- [x] **The stick's backing** see-through, a light frost. (MP3 M44)
+- [x] **HUD layout 5** (menu): the passives in an arc over the stick, upright. (MP3 M43)
+- [x] **Spike's intro, and every dialogue panel**: the button's click sound on each tap. (MP5 M63)
+- [x] **Progress code screens**: the code on its own line under its label. (MP6 M88)
+- [x] **Progress code screens** (leaving the Street, and the rest): no joystick or HUD; after the Lab fight's code, no 300 ms flash of the HUD. (MP5 M62, M70)
+- [x] **The game off-center after a death** (IMG 9439-9443): the panel's close always ends now. Tell me if it happens again. (44 B2)
 
 #### 23. Device sizes, Place HUD and the iPad
 - [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; see MEDIUM 1, the iPad test)
