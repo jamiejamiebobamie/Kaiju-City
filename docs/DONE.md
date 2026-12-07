@@ -265,6 +265,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Music and sound
 (the themes, the sound effects and their review)
+- (2026-12-07) /music, Screens: the 11-second Recruited and Terminated takes reviewed; picks Recruited 3 (circuits) and Terminated 5 (drum and bass), in the game (MP4 M59)
 - (2026-12-04) Every theme and sound has Jamie's verdict: the "one world" music plan (shared tape sound, Kaiju fight, credits, teammate, final battle, Lab escape, Mermaid, Aquarium battle) and the title's mixer, roar clips and new lead
 - (2026-12-04) 1. The shared tape sound: on every theme: played back off one worn tape (a slow wobble, gentle saturation, the top rolled off, a little low warmth, a faint hiss)
 - (2026-12-04) 2. Kaiju fight, funkier with DJ scratches: (approved by Jamie 2026-12-03) (Jamie's redo note: "add dj scratches and make it funkier"): 112 bpm with a light swing, a D
