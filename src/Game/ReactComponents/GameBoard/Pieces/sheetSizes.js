@@ -8,12 +8,10 @@
 const SHEET_SIZES = {
   "spritesheet/agent.png": [1673, 1380],
   "spritesheet/black_female.png": [1682, 1380],
-  "spritesheet/hazmat-broom.png": [1673, 1380],
   "spritesheet/hazmat.png": [1673, 1380],
   "spritesheet/kaiju_sprite.png": [1683, 1381],
   "spritesheet/kaiju_sprite2.png": [1800, 1382],
   "spritesheet/kaiju_sprite_FIRE1.png": [1800, 1382],
-  "spritesheet/kaiju_sprite_FIRE2.png": [1800, 1382],
   "spritesheet/mermaid.png": [1682, 1380],
   "spritesheet/player.png": [1682, 1380],
   "spritesheet/punk.png": [1682, 1380],

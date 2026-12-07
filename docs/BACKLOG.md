@@ -363,8 +363,9 @@ The checks are in the Review checklist, tagged `49.n`, under their screens.
    - a link to the commit showing the game before AI;
    - images and GIFs.
 4. In-game credits: a final pass after sounds and all game data are in.
-5. Remove old files.
+5. ~~Remove old files.~~ Done.
    > Claude (2026-11-25): the audit is in [OLD-FILES.md](OLD-FILES.md): 7 source files and about 16 MB of images nothing uses (which the loaders preload today). Tick the ones to remove there; nothing's been deleted.
+   > Claude (2026-12-07): done. Everything in [OLD-FILES.md](OLD-FILES.md) deleted at Jamie's word (rechecked first: all still unused): 7 source files, 43 images, ~19 MB off the loaders. In git's history if ever wanted.
 6. Match the window picture's little monitor to the Kaiju-Vision.
    > Claude: not yet placed in Jamie's order.
    > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
