@@ -3554,7 +3554,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
               {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
-              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{isTouch ? `Progress code:\n${progressCode}` : `Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
+              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{`Progress code:\n${progressCode}` /* (the code under its label on the desktop too: Jamie, playtest 50) */}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

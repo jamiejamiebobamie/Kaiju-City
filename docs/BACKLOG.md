@@ -124,6 +124,12 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Continue**: the room and the monitor stay up, the screen blank, until the first scene comes on. The whole window never goes black. (49.9, 50.6)
   > Claude (2026-12-07): if the monitor still jumps from the middle to the side as the radio call starts, tell me: the call has the monitor aside for its panel, and the two are separate screens, so it cuts across rather than slides.
 
+#### 3. Start screen
+- [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
+
+#### 6. Radio calls and the progress code
+- [ ] **The progress code** (after a Peninsula fight): "Progress code:" with the code on the line under it. (50 F)
+
 #### 7. Peninsula fights (and any fight)
 - [ ] **Charmed**: the charmed character's own HUD (yours or a teammate's) shows "?" for its powers and passives, and its smoke goes the same lilac. Only that HUD, no one else's. (50.7)
 - [ ] **A Teleport** (anyone's): no nova, the ring and sparks where it lands. An enemy's near you still slows the fight a moment. (50.3)
@@ -286,6 +292,7 @@ What was built:
 - 50.6: Continue skipped the picker, and nothing was drawn until the first scene loaded. The room and a blank monitor are drawn there now.
 - 50.7: every HUD whose character is charmed shows "?", in lilac.
 - 50.8: the Subway's fight music now plays on through his recruit scene, if the fight was on.
+- Follow-ups (50 F): the start screen's logo, with Continue showing, moved down to Jamie's line (top 22.5% to 27.3%); the progress code under its label on the desktop too.
 - 50.9: the fish were in the broken-glass frames (`glass/left2-4,5` and `glass/right2-3,4,5`), in the narrow panes past each glass corner. They were painted over from the shattered picture.
 
 ### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): built but M83 (open); M87/M94/M97 to check; please check (Review checklist, Mobile, tagged `MP6`)
