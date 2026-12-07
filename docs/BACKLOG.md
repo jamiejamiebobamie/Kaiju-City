@@ -47,22 +47,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 ## Backlog
 
 ### HIGH
-1. Check the playtest checklist items: every `[ ]` in the Review checklist below (Desktop and Mobile, by screen), whatever its tag.
-2. **PNG compression** (Jamie, 2026-12-07; built on `feature/png-compress`): every in-game PNG compressed as TinyPNG does (Jamie reviewed the before/after page: all good): 179 pictures, 42.7 MB to 14.1 MB. The apartment mock-up tool's pictures left as they are (see END OF PROJECT). Check the game looks the same anywhere you play next, the landing's zoom-in especially (the city picture is magnified up to 20x there).
-3. **Open from the playtests:**
-   - M83 (and M68): the crash as the night map walk to the Lab loads, on the iPhone. No cause found yet (see the notes at the bottom).
-   - M53: ON HOLD (Jamie, 2026-12-06): at most 3 active on a team, the other recruits waiting their turn (the full item is in mobile playtest 4's notes).
-   - [ ] 48.7 (Jamie's note to self): the screams of the Mermaid, Ghost Girl and the dunkers: quieter.
-     > Claude (2026-12-07): Ghost Girl's two screams were made quieter in mobile playtest 6 (M81); the Mermaid's and the dunkers' not yet.
-
-### MEDIUM
-1. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
-
-### LOW (Jamie's order, before merging to master)
-1. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
-   - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
-2. Make the before-AI / after-AI video and upload it to YouTube.
-3. README:
+1. **Desktop playtest 50** (Jamie, 2026-12-07; being built on `feature/playtest-50`): the list is in the notes at the bottom; its checks go into the Review checklist once built.
+2. **README** (feature; being built now, on its own branch):
    > Claude (2026-11-25): a first draft is in [README-draft.md](README-draft.md), marked TODO where it needs you (links, GIFs, credits for art, fonts and sounds). It also notes there's no LICENSE file in the repo, though the old README links one. When you're happy with it, it replaces README.md.
    - credits and attribution;
    - the project synopsis;
@@ -70,26 +56,26 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    - the before/after YouTube link and the trailer link;
    - a link to the commit showing the game before AI;
    - images and GIFs.
-4. In-game credits: a final pass after sounds and all game data are in.
-5. ~~Remove old files.~~ Done.
-   > Claude (2026-11-25): the audit is in [OLD-FILES.md](OLD-FILES.md): 7 source files and about 16 MB of images nothing uses (which the loaders preload today). Tick the ones to remove there; nothing's been deleted.
-   > Claude (2026-12-07): done. Everything in [OLD-FILES.md](OLD-FILES.md) deleted at Jamie's word (rechecked first: all still unused): 7 source files, 43 images, ~19 MB off the loaders. In git's history if ever wanted.
-6. Match the window picture's little monitor to the Kaiju-Vision.
+3. **In-game credits** (feature; being built now, on its own branch): a final pass after sounds and all game data are in.
+4. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
+5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
+   - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
+6. Match the window picture's little monitor to the game's main monitor.
+   > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
    > Claude: not yet placed in Jamie's order.
    > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
    > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
    > Jamie: Ok, sounds great.
+7. **Open from the playtests:** M83 (and M68): the crash as the night map walk to the Lab loads, on the iPhone. No cause found yet (see the notes at the bottom).
+
+### MEDIUM
+(none)
+
+### LOW (Jamie's order, before merging to master)
+1. Make the before-AI / after-AI video and upload it to YouTube.
 
 ### STRETCH
-- A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
-  > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
-- Player hand and drink obstacle (desktop only):
-  - The hand drums on the desk; every 2–5 minutes of game time it sips coffee for 5–7 s, blocking part of the view.
-  - It only happens while Pause is enabled (fights), and pausing beats it: the sip runs on real time, so it finishes while the game is paused.
-  - With a warning before it starts, partial cover, never in the hardest moments, and an off option.
-  > Claude: open question: if the player pauses during the warning, does the sip still happen during the pause, or is it skipped?
-  > Jamie: yes, sip / hand movement is not main monitor "game content." It cannot be paused by pausing the game on the main monitor. If game content transitions to an unpausible section (like during cutscene, dialogue, or walking scene)... delay transition(?) until sip is complete (do not show "Paused" or anything, just stall the game until sip no longer blocks screen...) user should not notice due to screen being blocked.
-  > Claude: got it, noted for the build: the sip is apartment content, so pausing never stops it; a sip that starts always finishes. If the game reaches a part that can't pause (a cutscene, dialogue, a walking scene) during a sip, the game quietly holds just before it, with no "Paused" shown, until the mug is down and the screen is clear.
+(none: moved to SHELVED, Jamie, 2026-12-07)
 
 ### END OF PROJECT
 - **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
@@ -112,6 +98,16 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 - A chunkier monitor stand and border.
 - The ability picker's yellow circuit background.
 - Refresh the dialogue viewer summaries.
+- M53 (from mobile playtest 4; on hold since 2026-12-06): at most 3 active on a team (the player, the teammate and 1 recruit); the other recruits wait, in the order recruited, and the next spawns in when an active one dies; the player's control moves down the list if their avatar dies; round recruit badges top left.
+- A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
+  > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
+- Player hand and drink obstacle (desktop only):
+  - The hand drums on the desk; every 2–5 minutes of game time it sips coffee for 5–7 s, blocking part of the view.
+  - It only happens while Pause is enabled (fights), and pausing beats it: the sip runs on real time, so it finishes while the game is paused.
+  - With a warning before it starts, partial cover, never in the hardest moments, and an off option.
+  > Claude: open question: if the player pauses during the warning, does the sip still happen during the pause, or is it skipped?
+  > Jamie: yes, sip / hand movement is not main monitor "game content." It cannot be paused by pausing the game on the main monitor. If game content transitions to an unpausible section (like during cutscene, dialogue, or walking scene)... delay transition(?) until sip is complete (do not show "Paused" or anything, just stall the game until sip no longer blocks screen...) user should not notice due to screen being blocked.
+  > Claude: got it, noted for the build: the sip is apartment content, so pausing never stops it; a sip that starts always finishes. If the game reaches a part that can't pause (a cutscene, dialogue, a walking scene) during a sip, the game quietly holds just before it, with no "Paused" shown, until the mug is down and the screen is clear.
 
 ---
 
@@ -123,70 +119,15 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Desktop
 
-#### 1. Landing
-- [ ] **Quit's zoom back**: the zoomed-in city goes by quicker, not lingering with the title. (49.1)
-- [ ] **The iris follows a box**, 3 wide by 1 high, as it opens (the box itself unseen); its perspective from the box. (49.2)
-
 #### 2. The room and the monitor (seen from the start screen on)
-- [ ] **Screen content under the casing**: the credits, notices and flashes inside the screen's picture, never over its buttons. (48.15)
 - [ ] **Quit during play**: the monitor stays centered all the way to the start screen. (49.4)
 - [ ] **Continue**: no fade over the whole browser window. (49.9)
 
-#### 3. Start screen (PLAY, Continue / New Game, Settings)
-- [ ] **After beating the game**, and with no save (Safari's data cleared too): no Continue on the start screen; the same on a phone. (MP5 M73, MP6 M92)
-- [ ] **With Continue**: the room at the top used. (49.5)
-- [ ] **New Game after KAIJU** (or any unlock code): the campaign has nothing opened by the code: the first picker's powers, the Hazmat Worker, the map's sites as a fresh game. (49.3)
-- [ ] **Host / Join**: the logo small and centered, clear of the buttons. (48.17)
-
-#### 7. Peninsula fights (1–4; Peninsula 1 first)
-- [ ] **The win sound** goes on into a fanfare, "buhh buhh buh-buhhh!". (48.1)
-- [ ] **Progress code screen** after each Peninsula fight: black, 7 s, the code for 5 s of it with 0.5 s fades; Enter skips. (48.12, 49.6)
-
-#### 8. Street
-- [ ] **Progress code** after the Street (NEON, or HAZMAT with the Hazmat Worker found): the code shows on the blank screen. (Saves, 49.6)
-
-#### 9. Map walks (the walking Peninsula)
-- [ ] **The map's sites** follow the campaign only: the Rooftop open until her training is done, whatever codes were entered. (49.3)
-
-#### 11. Recruit choice and Terminated (the Subway's first; the Rooftop's and Aquarium's too)
-- [ ] **"Terminated"** never behind the unlock cards. (48.8)
-- [ ] **"Hazmat Bob"** on his card (names on). (48.2)
-- [ ] **Unlock notices** at the top: the code's smaller size, all of them. (48.3)
-
-#### 13. Rooftop
-- [ ] **Phase ghosts' zoom**: a slight zoom in (x1.15, was x1.6). (48.11)
-
-#### 14. Aquarium
-- [ ] **The flood**: the glass shatters and the water floods as each panel breaks. (48.9)
-- [ ] **"Defeat Aquarium Worker Summer"**: the notice wraps if it must, the ticker shows all of it. (48.10)
-- [ ] **Tank refraction** only where it belongs (not on the marked parts). (49.10)
-
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
 - [ ] **Lab picker, first visit**: Stompy's "Hi, I'm Stompy", Feed / Pet / Clean up off through it. (48.4, 49.7)
-- [ ] **Kate's dunk scream** higher (5 takes at /sounds, Take 1 in the game). (48.5)
-- [ ] **Tanks 1 and 2**: the left group's middle tank is 1, its right one 2. (49.8)
-
-#### 16. Lab trap
-- [ ] **The recruit's and teammate's lines**: a pause, the camera in on each speaker in turn, their balloon by them. (49.11)
-- [ ] **"That swanky Agent"** (no "Smith" in that line). (49.12)
-
-#### 18. Lab fight
-- [ ] **The music** stays on the battle theme (no Agent sting at each drop). (48.13)
-
-#### 19. Final battle
-- [ ] **Straight from the Lab** to the team on the Peninsula: no radio call, no Kaiju; their words on the Agent gone, then the turn; "Forgive me, Brett." (48.14)
-- [ ] **The team spreads out** in the teammate's "we'll be here" line before the turn. (49.13)
-- [ ] **The player's Kaiju** says they have every power. (49.14)
-
-#### 20. Finale and credits
-- [ ] **After the credits**: back to the start screen, Multiplayer unlocking (flicker, flare, NEW). (48.16)
 
 #### 21. Multiplayer
-- [ ] **Color vat**: Dunk as big as Play, "Back to Lab" small on two lines. (Mon)
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
-
-#### 22. On many screens (check anywhere)
-- [ ] **Power keys and HUD order**: one of each kind first (attack, defense, utility), the shortest cooldown first; then the seconds; no gaps. (48.6)
 
 ### Mobile
 
@@ -305,6 +246,18 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ## Notes from the playtests (not checks)
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
+
+### Playtest 50 (2026-12-07, desktop; all high): being built on `feature/playtest-50`
+Jamie's video: `Videos/Screen Recordings/Recording 2026-12-07 020611.mp4` (Quit and Continue).
+1. The Lab picker: Stompy's "Hi, I'm Stompy" still doesn't show on the first visit (48.4, 49.7).
+2. Spike's recruit fight and his training fight: no passive on his Overgrowth (just him, just those two): his +1 health each time he uses it makes hits seem to miss.
+3. Remove the Teleport nova from the game: it doesn't look right.
+4. "Unlock code:" then the code on a new line under it (desktop too).
+5. Quit during play: the monitor still leaves the centre on the way to the start screen (49.4).
+6. Continue: still a fade over the whole browser window (49.9). The apartment should be in the shot all the time: in the video the scene goes in and out of the frame with fades to black and pans.
+7. Charmed (the player or any teammate): question marks on the desktop HUD's power buttons too, as on mobile (M90).
+8. Spike's choice (recruit or terminate): his fight's battle music carries on into the dialogue and the choice after the fight (no pre-battle music before it, as now).
+9. The Aquarium after the tanks break: a school of fish still shows in the drained tank (circled in Jamie's screenshot): find them, in the background or a layer over it, and remove them.
 
 ### Mobile playtest 6 (2026-12-07, iPhone 4.7" (1334x750 screenshots: SE 2nd/3rd gen or 8, 2-3 GB), via npm run phone; all high; mobile only unless noted; branch feature/mobile-playtest-6, off feature/m38-camera): built but M83 (open); M87/M94/M97 to check; please check (Review checklist, Mobile, tagged `MP6`)
 Jamie's photos: Downloads/12-07-26-mobile-playthrough-kaiju-city (IMG 9580-9615).

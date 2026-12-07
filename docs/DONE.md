@@ -24,6 +24,14 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Screens and UI
 (the landing and start screen, avatar select and picker, side monitor and console, HUDs, notices and titles)
+- (2026-12-07) Landing: **Quit's zoom back**: the zoomed-in city goes by quicker, not lingering with the title. (49.1)
+- (2026-12-07) Landing: **The iris follows a box**, 3 wide by 1 high, as it opens (the box itself unseen); its perspective from the box. (49.2)
+- (2026-12-07) The room and the monitor: **Screen content under the casing**: the credits, notices and flashes inside the screen's picture, never over its buttons. (48.15)
+- (2026-12-07) Start screen: **After beating the game**, and with no save (Safari's data cleared too): no Continue on the start screen; the same on a phone. (MP5 M73, MP6 M92)
+- (2026-12-07) Start screen: **With Continue**: the room at the top used. (49.5)
+- (2026-12-07) Start screen: **New Game after KAIJU** (or any unlock code): the campaign has nothing opened by the code: the first picker's powers, the Hazmat Worker, the map's sites as a fresh game. (49.3)
+- (2026-12-07) Start screen: **Host / Join**: the logo small and centered, clear of the buttons. (48.17)
+- (2026-12-07) On many screens: **Power keys and HUD order**: one of each kind first (attack, defense, utility), the shortest cooldown first; then the seconds; no gaps. (48.6)
 - (2026-12-04) Landing: No flash: the Peninsula never shows whole before the iris opens: it's black from the first frame, and the iris is drawn in the same frame the scene shows (47.1)
 - (2026-12-04) Landing: The iris opens from the "I" in "Kaiju", not to its right (47.2)
 - (2026-12-04) Landing: The iris twinkles and has perspective: each of its points pulls back and forth on its own beat as it opens (47.3, 47 F)
@@ -76,6 +84,23 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Levels and gameplay
 (the Peninsula, Lab, Sewers, Aquarium, Rooftop, final fight; Kaiju, recruits, powers)
+- (2026-12-07) Peninsula fights: **Progress code screen** after each Peninsula fight: black, 7 s, the code for 5 s of it with 0.5 s fades; Enter skips. (48.12, 49.6)
+- (2026-12-07) Street: **Progress code** after the Street (NEON, or HAZMAT with the Hazmat Worker found): the code shows on the blank screen. (Saves, 49.6)
+- (2026-12-07) Map walks: **The map's sites** follow the campaign only: the Rooftop open until her training is done, whatever codes were entered. (49.3)
+- (2026-12-07) Recruit choice and Terminated: **"Terminated"** never behind the unlock cards. (48.8)
+- (2026-12-07) Recruit choice and Terminated: **"Hazmat Bob"** on his card (names on). (48.2)
+- (2026-12-07) Recruit choice and Terminated: **Unlock notices** at the top: the code's smaller size, all of them. (48.3)
+- (2026-12-07) Rooftop: **Phase ghosts' zoom**: a slight zoom in (x1.15, was x1.6). (48.11)
+- (2026-12-07) Aquarium: **The flood**: the glass shatters and the water floods as each panel breaks. (48.9)
+- (2026-12-07) Aquarium: **"Defeat Aquarium Worker Summer"**: the notice wraps if it must, the ticker shows all of it. (48.10)
+- (2026-12-07) Aquarium: **Tank refraction** only where it belongs (not on the marked parts). (49.10)
+- (2026-12-07) The walking Lab: **Tanks 1 and 2**: the left group's middle tank is 1, its right one 2. (49.8)
+- (2026-12-07) Lab trap: **The recruit's and teammate's lines**: a pause, the camera in on each speaker in turn, their balloon by them. (49.11)
+- (2026-12-07) Lab trap: **"That swanky Agent"** (no "Smith" in that line). (49.12)
+- (2026-12-07) Final battle: **Straight from the Lab** to the team on the Peninsula: no radio call, no Kaiju; their words on the Agent gone, then the turn; "Forgive me, Brett." (48.14)
+- (2026-12-07) Final battle: **The team spreads out** in the teammate's "we'll be here" line before the turn. (49.13)
+- (2026-12-07) Final battle: **The player's Kaiju** says they have every power. (49.14)
+- (2026-12-07) Finale and credits: **After the credits**: back to the start screen, Multiplayer unlocking (flicker, flare, NEW). (48.16)
 - (2026-12-04) Peninsula 1: the radio call: No sonar and no fire siren: in radio calls (47.12)
 - (2026-12-04) Peninsula 1: the radio call: The new alert: with the red light: newlocknew's glassy alert, punched up: two beeps a loop, the second an octave higher with a glint over it, a fuller low under the fi (47.13)
 - (2026-12-04) Peninsula 1: the radio call: Radar options swapped: the question first (1 / Enter), "skip, straight to the mission" second (2) (45.3)
@@ -248,6 +273,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 - (2026-12-04) Finale and credits: Credits: (and the README): the three vat-voice sounds credited (Mon)
 
 ## Multiplayer
+- (2026-12-07) Multiplayer: **Color vat**: Dunk as big as Play, "Back to Lab" small on two lines. (Mon)
 - (2026-12-04) Multiplayer: The level screen: two rows of three, each card the same height (42 also)
 
 ## Tools
@@ -265,6 +291,10 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Music and sound
 (the themes, the sound effects and their review)
+- (2026-12-07) 48.7 (Jamie's note to self): the screams of the Mermaid, Ghost Girl and the dunkers: quieter.
+- (2026-12-07) Peninsula fights: **The win sound** goes on into a fanfare, "buhh buhh buh-buhhh!". (48.1)
+- (2026-12-07) The walking Lab: **Kate's dunk scream** higher (5 takes at /sounds, Take 1 in the game). (48.5)
+- (2026-12-07) Lab fight: **The music** stays on the battle theme (no Agent sting at each drop). (48.13)
 - (2026-12-07) /music, Screens: the 11-second Recruited and Terminated takes reviewed; picks Recruited 3 (circuits) and Terminated 5 (drum and bass), in the game (MP4 M59)
 - (2026-12-04) Every theme and sound has Jamie's verdict: the "one world" music plan (shared tape sound, Kaiju fight, credits, teammate, final battle, Lab escape, Mermaid, Aquarium battle) and the title's mixer, roar clips and new lead
 - (2026-12-04) 1. The shared tape sound: on every theme: played back off one worn tape (a slow wobble, gentle saturation, the top rolled off, a little low warmth, a faint hiss)
@@ -292,4 +322,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-07) PNG compression: every in-game PNG compressed as TinyPNG does (Jamie reviewed them all): 179 pictures, 42.7 MB to 14.1 MB (39fa1fc)
+- (2026-12-07) Remove old files: everything in OLD-FILES.md, plus src/Tutorial and the unused Peninsula tile tables: 7 + 3 source files, 43 images, ~19 MB off the loaders (8b00304, 253965b)
+- (2026-12-07) Check the playtest checklist items (the HIGH item): Jamie went through the desktop list; 30 ticked items moved here, the rest carried on
 - (2026-12-03) Sound system: all 94 made sounds approved at /sounds and put in the game; music made in code, 8-bit and not, with a /music review tool (2026-11-26)
