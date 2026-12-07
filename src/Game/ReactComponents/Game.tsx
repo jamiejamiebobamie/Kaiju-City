@@ -402,7 +402,7 @@ const EndTitle = styled.div`
 // (Jamie, playtest 40; it was under the title. Lower: Jamie, playtest 46, clear of the casing's new tabs; was 4cqw)
 const EndSubtitle = styled.div`
   position: absolute;
-  top: 7.5cqw;
+  top: 9cqw; /* (a little lower, off the monitor's top border: Jamie, playtest 50; was 7.5cqw) */
   left: 0;
   right: 0;
   font-family: gameboy;
@@ -1024,8 +1024,7 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false })
       {(subtitle || []).map(line => <EndSubtitle key={line} style={{ top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}
     </>
   );
-  // (the code under its label on the desktop too: Jamie, playtest 50)
-  return <>{(subtitle || []).map(line => <EndSubtitle key={line} style={{ whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
+  return <>{(subtitle || []).map(line => <EndSubtitle key={line}>{line}</EndSubtitle>)}<EndTitle>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
@@ -3554,7 +3553,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
               {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
-              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{isTouch ? `Progress code:\n${progressCode}` : `Progress code: ${progressCode}`}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
+              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{`Progress code:\n${progressCode}` /* (the code under its label on the desktop too: Jamie, playtest 50) */}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {

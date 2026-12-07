@@ -256,9 +256,10 @@ const Logo = styled.img`
      (Jamie, playtest 47: they cut off the logo's bottom) */
   /* (bigger and higher, into the room left at the top: about 5% of the screen over it, 10% under it to Continue.
      Jamie, playtest 49; was 50% at 23.5%) */
+  /* (down, its bottom edge on Jamie's line, about 5% of the screen over Continue: Jamie, playtest 50; was 22.5%) */
   ${props => props.$isSmall && props.$hasContinue && css`
     width: 64%;
-    top: 22.5%;
+    top: 27.3%;
   `}
 `;
 const Bar = styled.div`
