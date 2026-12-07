@@ -48,7 +48,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### HIGH
 1. Check the playtest checklist items: every `[ ]` in the Review checklist below (Desktop and Mobile, by screen), whatever its tag.
-2. **PNG compression** (Jamie, 2026-12-07; in progress on `feature/png-compress`): smaller picture files, as TinyPNG makes them. Jamie is reviewing the before/after page (scratchpad `png/compare.html`), skipping the five story pictures at the top (deleted with the old files); then Claude applies the chosen ones.
+2. **PNG compression** (Jamie, 2026-12-07; built on `feature/png-compress`): every in-game PNG compressed as TinyPNG does (Jamie reviewed the before/after page: all good): 179 pictures, 42.7 MB to 14.1 MB. The apartment mock-up tool's pictures left as they are (see END OF PROJECT). Check the game looks the same anywhere you play next, the landing's zoom-in especially (the city picture is magnified up to 20x there).
 3. **Open from the playtests:**
    - M83 (and M68): the crash as the night map walk to the Lab loads, on the iPhone. No cause found yet (see the notes at the bottom).
    - M53: ON HOLD (Jamie, 2026-12-06): at most 3 active on a team, the other recruits waiting their turn (the full item is in mobile playtest 4's notes).
@@ -92,6 +92,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   > Claude: got it, noted for the build: the sip is apartment content, so pausing never stops it; a sip that starts always finishes. If the game reaches a part that can't pause (a cutscene, dialogue, a walking scene) during a sip, the game quietly holds just before it, with no "Paused" shown, until the mug is down and the screen is clear.
 
 ### END OF PROJECT
+- **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 - **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
   - **Decided (2026-12-03):**
     - **Host:** the game goes on Netlify.
