@@ -49,7 +49,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 ### HIGH
 1. **Desktop playtest 50** (Jamie, 2026-12-07): built, and nearly all checked; the last few are in the Review checklist, Desktop, tagged `50.n` and `50 F`.
 2. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
-3. **The README's play link** (Jamie, 2026-12-07): Jamie deploys to Netlify and sends the link; Claude adds it to the README's top and its Run it section.
+3. **The live site** (Jamie, 2026-12-07): https://kaiju-city.netlify.app/. The README links it, with the icon by the title (master 1459a22). Open: a direct visit to `/game` (or a multiplayer join link) gets Netlify's 404; a one-line `public/_redirects` (`/*  /index.html  200`) would fix it, awaiting Jamie's go-ahead.
 4. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
 5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
    - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
