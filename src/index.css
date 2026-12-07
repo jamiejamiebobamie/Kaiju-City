@@ -4,21 +4,12 @@
 }
 
 @font-face {
-  font-family: bangers;
-  src: local("Bangers-Regular"),
-    url(./fonts/Bangers-Regular.ttf) format("truetype");
-}
-@font-face {
   font-family: green_fuz;
   src: local("green_fuz"), url(./fonts/green_fuz.otf) format("OpenType");
 }
 @font-face {
   font-family: Metro;
   src: local("Metro"), url(./fonts/Metro.otf) format("OpenType");
-}
-@font-face {
-  font-family: minotaur;
-  src: local("minotaur"), url(./fonts/minotaur.ttf) format("truetype");
 }
 
 body {

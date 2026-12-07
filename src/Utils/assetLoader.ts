@@ -32,7 +32,7 @@ const loadFile = (url: string) => (/\.(mp3|wav|ogg|m4a)$/i.test(url) ? loadSound
 
 // the fonts (index.css, Font Awesome): with the landing's load, so no word shows in a stand-in font first (Jamie,
 // 2026-11-18, as QuickCast's loader does)
-const FONTS = ["1em gameboy", "1em bangers", "1em green_fuz", "1em FontAwesome"];
+const FONTS = ["1em gameboy", "1em green_fuz", "1em Metro", "1em FontAwesome"]; // (the fonts in use: Metro is the landing logo's "City"; Bangers and Minotaur, unused, removed 2026-12-07)
 const loadFonts = () => Promise.all(FONTS.map(font => document.fonts.load(font).catch(() => undefined))).then(() => undefined);
 
 // 'onProgress': 0 to 1 as they come in

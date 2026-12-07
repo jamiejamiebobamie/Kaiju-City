@@ -182,8 +182,8 @@ The game as it was before AI-assisted development is kept under two tags:
 
 **Fonts**
 - Early GameBoy by LDEJRuff, made on FontStruct, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- Green Fuz by Ray Larabie (Larabie Fonts).
-- Metro by Alexey Maslov and Jovanny Lemonad.
+- Green Fuz by Ray Larabie (Larabie Fonts): "Kaiju" in the landing's logo.
+- [Metro](https://www.dafont.com/metro-2.font) by Jovanny Lemonad with Alexey Maslov, a free (libre) font: "City" in the landing's logo.
 
 **Sound effects** come from [freesound.org](https://freesound.org), trimmed and edited for the game (cut and levelled, and some filtered or pitched).
 
@@ -208,4 +208,4 @@ Under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain),
 
 ## License
 
-The repository has no license file yet. Third-party assets keep their own licenses, listed above. Because the alarm sound is CC BY-NC, the game as shipped is for non-commercial use.
+The code is under the [MIT License](LICENSE). Third-party assets (fonts, icons, sound effects and art) aren't covered by it: each keeps its own license, listed above. Because the alarm sound is CC BY-NC, the game as shipped is for non-commercial use.
