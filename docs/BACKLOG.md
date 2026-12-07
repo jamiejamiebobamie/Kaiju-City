@@ -48,15 +48,10 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### HIGH
 1. **Desktop playtest 50** (Jamie, 2026-12-07): built on `feature/playtest-50`. Its checks are in the Review checklist, Desktop, tagged `50.n`; the list and what was built are in the notes at the bottom.
-2. **README** (feature; being built now, on its own branch):
-   > Claude (2026-11-25): a first draft is in [README-draft.md](README-draft.md), marked TODO where it needs you (links, GIFs, credits for art, fonts and sounds). It also notes there's no LICENSE file in the repo, though the old README links one. When you're happy with it, it replaces README.md.
-   - credits and attribution;
-   - the project synopsis;
-   - the tools built during development and what each solved;
-   - the before/after YouTube link and the trailer link;
-   - a link to the commit showing the game before AI;
-   - images and GIFs.
-3. **In-game credits** (feature; being built now, on its own branch): a final pass after sounds and all game data are in.
+2. **README** (feature): final draft built on `feature/readme-credits` (2026-12-07), awaiting Jamie's review. It replaces README.md; the old draft, [README-draft.md](README-draft.md), can go once you're happy.
+   - Top: a brochure (synopsis, features, a campaign tour) with screenshots and three clips taken from the game by headless Edge. Middle: the tools and what each solved. Bottom: tech stack, engineering notes, how to run it, the before-AI tags and commits, credits.
+   - Still open: the trailer and the before/after video links (Claude will remind you once the video is made, LOW 1); a LICENSE file (the README says there's none yet).
+3. **In-game credits** (feature): final pass built on `feature/readme-credits` (2026-12-07), awaiting Jamie's look (Review checklist, Desktop, 20). Every outside asset was checked against its source; the README's credits match.
 4. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
 5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
    - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
@@ -148,6 +143,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
 
 #### 20. Finale and credits
+- [ ] **The credits** (final pass): fonts now credited (Early GameBoy by LDEJRuff, CC BY-SA 3.0; Green Fuz by Ray Larabie; Metro by Alexey Maslov and Jovanny Lemonad), the sea icons' authors (Lorc and Delapouite), music and sound design, and the libraries. The roll is longer (34 s) to keep the same reading speed. (Credits)
 - [ ] **The unlock code**: on one line as before, a little lower, off the monitor's top border. (50.4)
 
 #### 21. Multiplayer

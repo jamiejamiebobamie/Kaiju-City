@@ -22,12 +22,12 @@ Then the trail leads to Agent Smith's Lab, and to what the Kaiju really are.
 
 ![A Kaiju fight on the Peninsula, in motion: powers on the hex tiles, the team's HUDs beside the monitor](docs/readme/fight.webp)
 
-![The start screen on the Kaiju-Vision monitor, in the apartment](docs/readme/start-screen.jpg)
+![The start screen on the monitor, in the apartment](docs/readme/start-screen.jpg)
 
 ## Features
 
 ### A computer inside a computer
-The game opens on a city skyline, then zooms through a window into a small apartment. Everything after that plays on the **Kaiju-Vision**, an old CRT monitor on a desk that boots, flickers and switches off. The room around it has a life of its own: a clock blinking 12:00, steam off a coffee, a black light. A side monitor, a console and drone-like HUDs fly in beside the screen when they're needed, and the camera drifts with the mouse.
+The game opens on a city skyline, then zooms through a window into a small apartment. Everything after that plays on **an old CRT monitor** on a desk, which boots, flickers and switches off. The room around it has a life of its own: a clock blinking 12:00, steam off a coffee, a black light. A side monitor, a console and drone-like HUDs fly in beside the screen when they're needed, and the camera drifts with the mouse.
 
 ![Choosing your character on the monitor, with the side screen's bio](docs/readme/avatar-select.jpg)
 
