@@ -969,9 +969,11 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   // with words on screen, the shot looks between the spot and the balloon, and pulls out until both fit
   const speechRef = useRef(speech);
   speechRef.current = speech; // the camera's loop is set up once, and reads the words from here
-  const getShotFraming = ({ point, zoomScale, isCover, isPeninsulaSized = false, isPlayZoom = false }) => {
+  const getShotFraming = ({ point, zoomScale, isCover, isPeninsulaSized = false, isPlayZoom = false, isPlayZoomOnTouch = false }) => {
     // 'isPlayZoom': the zoom the fight is played at (the portal walk's pan between its two ends)
-    if (isPlayZoom) return { zoom: closeCamera.zoom, center: point };
+    // 'isPlayZoomOnTouch': the same, on a touch screen only (the first fight's arrival: on a phone the play camera sits closer
+    // than the scene's own zoom, so the arrival looked further out than the fight. Jamie, mobile playtest 7, M99)
+    if (isPlayZoom || (isPlayZoomOnTouch && getIsTouchScreen())) return { zoom: closeCamera.zoom, center: point };
     // 'isPeninsulaSized': the zoom that makes people as big on screen as this shot would at the Peninsula
     const fitZoom = isPeninsulaSized
       ? getFitZoom({ ...shotView, worldWidth: PENINSULA.world.width, worldHeight: PENINSULA.world.height }) * PENINSULA.pieceScale / level.pieceScale
@@ -1508,10 +1510,20 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   // (on a phone, inside what's on the screen, not the scene's own edges: the Peninsula is narrower than a phone's screen,
   // and Kate's "Heads-up, teammate" was pushed off her, its tail with it, to stay over the map. Jamie, mobile playtest 3,
   // M39)
+  const getSpeechCamera = () => currentShot && !currentShot.isWide && !currentShot.pair ? getShotCamera(currentShot) : isWideShot ? wideCamera : getIsCoverScene() ? coverCamera : closeCamera;
   const getSpeechBounds = () => {
     if (!getIsTouchScreen()) return { lo: 0, hi: world.width };
-    const shotCamera = currentShot && !currentShot.isWide && !currentShot.pair ? getShotCamera(currentShot) : isWideShot ? wideCamera : getIsCoverScene() ? coverCamera : closeCamera;
+    const shotCamera = getSpeechCamera();
     return { lo: shotCamera.x, hi: shotCamera.x + shotView.viewWidth / shotCamera.zoom };
+  };
+  // and down from the top: a balloon over someone near the top of the scene went past the shot's top edge, the camera
+  // kept to the scene (the Mermaid's "Attack the invaders, my beauties!" up on the Aquarium's top floor, cut off at times.
+  // Jamie, mobile playtest 7, M103). Its tail still points down from the same spot on it
+  const getSpeechY = currentSpeech => {
+    const box = getSpeechScreenBox(currentSpeech, overlayScale);
+    const top = getIsTouchScreen() ? getSpeechCamera().y : 0;
+    const view = getIsTouchScreen() ? shotView.viewHeight / getSpeechCamera().zoom : world.height;
+    return currentSpeech.y + Math.max(top + view * 0.03 - (currentSpeech.y + box.top), 0);
   };
   const getSpeechSlide = currentSpeech => {
     const box = getSpeechScreenBox(currentSpeech, overlayScale);
@@ -1620,8 +1632,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
           );
         })()}
         {isMain && speech && !isPaused && !speech.isLogged && (speech => speech.lines
-          ? <PagedSpeechBalloon name={showNames(speech.name)} lines={speech.lines} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />
-          : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={speech.y} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)(getTouchFacedSpeech(speech))}
+          ? <PagedSpeechBalloon name={showNames(speech.name)} lines={speech.lines} x={getSpeechX(speech)} y={getSpeechY(speech)} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />
+          : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={getSpeechY(speech)} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)(getTouchFacedSpeech(speech))}
         <WorldContent style={{ left: `${contentOffset.x}px`, top: `${contentOffset.y}px` }}>
           {/* canvases are sized from the zoom, which means nothing until the frame has been measured */}
           {isFrameMeasured && <TileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}

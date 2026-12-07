@@ -48,7 +48,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### HIGH
 1. **Desktop playtest 50** (Jamie, 2026-12-07): built, and nearly all checked; the last few are in the Review checklist, Desktop, tagged `50.n` and `50 F`.
-2. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone; being built): the list is in the notes at the bottom.
+2. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
 3. **The README's play link** (Jamie, 2026-12-07): Jamie deploys to Netlify and sends the link; Claude adds it to the README's top and its Run it section.
 4. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
 5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
@@ -116,6 +116,10 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 3. Start screen
 - [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
 
+#### 12. Training and sparring (the map's battlegrounds)
+- [ ] **No objective notice on a walking battleground** (the Rooftop before Ghost Girl's training; the Subway's and the Aquarium's too): no title in the middle, no two-note sound. The walking Peninsula and the walking Lab still show theirs; fights unchanged. Desktop and phone alike. (MP7 M100)
+- [ ] **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
+
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
 
@@ -129,16 +133,23 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile
 
 #### 7. Peninsula fights (Peninsula 1 first)
+- [ ] **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
+- [ ] **Speed** in the Kaiju fights, and the music through any slowdown: no louder, dragging notes. (MP7 M104)
 - [ ] **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
 
 #### 14. Aquarium
-- [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67)
+- [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67; MP7 M104: the path searches made quicker)
+- [ ] **The Mermaid upstairs**: "Attack the invaders, my beauties!" whole, never cut off by the top edge. (MP7 M103)
 
 #### 18. Lab fight
-- [ ] **Speed**: does it still slow? (MP6 M87)
+- [ ] **Speed**: does it still slow? (MP6 M87; MP7 M104)
 
 #### 19. Final battle and the final dialogue
+- [ ] **Speed with many recruits.** (MP7 M104)
 - [ ] **Final battle with teammates as Kaiju**: heals go to your own side. (MP5 M71)
+
+#### 22. On many screens
+- [ ] **Ragdolls**: every fallen body whole (head, arms, legs, the right figure), in every fight and in the recruit choice's spotlight. (MP7 M102)
 
 #### 23. Device sizes, Place HUD and the iPad
 - [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; see MEDIUM 1, the iPad test)
@@ -149,7 +160,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
 
-### Mobile playtest 7 (2026-12-07, iPhone playthrough; all high, being built)
+### Mobile playtest 7 (2026-12-07, iPhone playthrough; all high): built on feature/mobile-playtest-7, awaiting checks (tagged `MP7`)
 Jamie's screenshots: `OneDrive/Pictures/Screenshots/kaiju-city-mobile-playtest-12-06-26`.
 - M99. The camera: the first Peninsula fight looks more zoomed out than the second (the second looks right). Is it the number of recruits? Check the code.
 - M100. The objective notice showed on the walking Rooftop before Ghost Girl's training. Objective notices only on the walking Peninsula and the walking Lab.
@@ -157,6 +168,13 @@ Jamie's screenshots: `OneDrive/Pictures/Screenshots/kaiju-city-mobile-playtest-1
 - M102. All the ragdoll avatars are cut off or mangled (the screenshots).
 - M103. The Mermaid's speech bubble upstairs ("..., my beauties!"), after her teleport and before the flood: sometimes cut off by the frame's top edge, sometimes not.
 - M104. Still some slowdowns: the Peninsula's Kaiju fights, the Aquarium (most in the flood), the Lab fight, and the final battle with many recruits. Intermittent, and heard in the music (some notes louder and slower during a slowdown).
+- Built:
+  - M99: the code gives both fights the same camera (recruits only pull it out a little, and on a phone the tile size floor holds it). The difference was Peninsula 1's arrival: its pull-in used the desktop's zoom, wider than a phone's fight zoom, until the controls came. On touch it now ends at the fight's zoom. Measured headless at phone size: both fights play at the same zoom.
+  - M100: on a walking scene, the objective's title and sound only on the walking Peninsula and the Lab's walking scenes.
+  - M101: every door sign sent "out" when tapped; "Do Training" now starts the training.
+  - M102: the ragdoll parts now pin the sheet to its own size, as M80 did for the living sprites (the phone drew it smaller, so every part was cut from the wrong place).
+  - M103: a balloon near the top of the shot slides down inside it (as they already slid in from the sides). Not seen headless yet.
+  - M104: the music looks 0.4 s ahead (was 0.15) and leaves out notes already late, so a stall no longer piles notes up. Path searches: each tile's neighbours kept, and number keys in the search; in the flood (headless, CPU slowed 4x) the median frame went from 279 ms to 188 ms. Intermittent slowdowns may remain.
 
 ### Playtest 50 (2026-12-07, desktop; all high): built; most checked, the rest in the Review checklist, Desktop, tagged `50.n`
 Jamie's video: `Videos/Screen Recordings/Recording 2026-12-07 020611.mp4` (Quit and Continue).

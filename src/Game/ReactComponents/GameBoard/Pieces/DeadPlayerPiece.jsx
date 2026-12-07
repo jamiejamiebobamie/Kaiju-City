@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import { GAME_TICK } from "Utils/gameState";
 import { getTorsoSpot, LIMBS } from "Game/DataClasses/Ragdoll";
+import { getSheetBackgroundSize } from "./sheetSizes";
 
 // the body moves once a game tick: easing between ticks keeps a thrown body smooth
 const TICK_EASE = `${GAME_TICK.pieceMs}ms linear`;
@@ -92,6 +93,10 @@ const RagdollParts = ({ avatar, spriteSheetSrc, body, color }) => {
     return (
       <Part key={id} style={{
         backgroundImage: `url(${spriteSheetSrc})`,
+        // (the sheet pinned to its own size, as the living sprites are: on an iPhone it was drawn smaller, and every part was
+        // cut from the wrong place, the bodies mangled. Jamie, mobile playtest 7, M102; the sprites' fix was M80)
+        backgroundSize: getSheetBackgroundSize(spriteSheetSrc),
+        backgroundRepeat: "no-repeat",
         clipPath: getClip(avatar, PARTS[id].box),
         transformOrigin: `${joint.x}px ${joint.y}px`,
         transform: `rotate(${angle}deg)`,

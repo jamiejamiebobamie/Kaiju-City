@@ -3048,7 +3048,7 @@ export class GameManager {
         const getTile = spot => this.gameBoardManager.getClosestWalkableTileToLocation(spot);
         player.initCharLocation(true, getTile(CUTSCENE.arrivalPlayerSpot));
 
-        const closeShot = { point: player.charLocation, zoomScale: this.level.cameraZoom, panMs: CUTSCENE.arrivalPanMs, ease: 'cubic-bezier(0.8, 0, 1, 0.6)' };
+        const closeShot = { point: player.charLocation, zoomScale: this.level.cameraZoom, isPlayZoomOnTouch: true, panMs: CUTSCENE.arrivalPanMs, ease: 'cubic-bezier(0.8, 0, 1, 0.6)' };
         const steps = [{ shot: { isWide: true }, ms: CUTSCENE.wideMs }, { shot: closeShot, ms: CUTSCENE.arrivalPanMs }];
         if (teammate) {
             teammate.initCharLocation(true, getTile(CUTSCENE.arrivalTeammateSpot));
@@ -4324,7 +4324,8 @@ export class GameManager {
         }
         if (exit && this.activePhases.has(EXIT_OPEN_PHASE) && (this.isExitChosen || this.getIsPlayerNear(exit.spot, exit.nearRows))) return true; // ('isExitChosen': its sign clicked)
         // the recruit's training, once offered: its spot starts it (Game.tsx)
-        if (this.level.training && this.activePhases.has(TRAINING_PHASE) && this.getIsPlayerNear(this.level.training.spot)) {
+        // ('isTrainingSignChosen': its sign tapped or clicked. Jamie, mobile playtest 7, M101)
+        if (this.level.training && this.activePhases.has(TRAINING_PHASE) && (this.isTrainingSignChosen || this.getIsPlayerNear(this.level.training.spot))) {
             this.isTrainingChosen = true;
             return true;
         }

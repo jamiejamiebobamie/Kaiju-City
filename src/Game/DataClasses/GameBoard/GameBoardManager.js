@@ -646,8 +646,23 @@ export class GameBoardManager {
             .some(t => tileIndex2.i === t.i && tileIndex2.j === t.j);
     };
 
+    /*
+        Kept per tile until the walkable tiles change ('walkableRevision'): the path searches ask for them over and over, and
+        working them out each time was the biggest part of a phone's frame in the Aquarium's flood (Jamie, mobile playtest 7,
+        M104). Copies are handed out, so a caller can't change the kept ones.
+    */
     getAdjacentTileIndices(tileIndex) {
-        return this.getNeighborTiles(tileIndex).filter(this.getIsInBounds);
+        if (!this.adjacentMemo || this.adjacentMemoRevision !== this.walkableRevision) {
+            this.adjacentMemo = new Map();
+            this.adjacentMemoRevision = this.walkableRevision;
+        }
+        const key = `${tileIndex.i} ${tileIndex.j}`;
+        let tiles = this.adjacentMemo.get(key);
+        if (!tiles) {
+            tiles = this.getNeighborTiles(tileIndex).filter(this.getIsInBounds);
+            this.adjacentMemo.set(key, tiles);
+        }
+        return tiles.map(({ i, j }) => ({ i, j }));
     }
 
     getNeighborTiles(tileIndex) {

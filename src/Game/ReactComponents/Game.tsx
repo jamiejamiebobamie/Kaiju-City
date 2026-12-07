@@ -1369,7 +1369,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     the credits' medley at the end. A won or lost match's title: the music fades for its sting. Turned down under words.
   */
   // a new objective: two notes up (Jamie, 2026-11-26)
-  useEffect(() => { if (objectiveCount > 0 && objectiveText) playSfx("objective"); }, [objectiveCount]);
+  // (on a walking scene, only the walking Peninsula's and the Lab's: a visit to a battleground has none. Jamie, mobile
+  // playtest 7, M100: one showed on the walking Rooftop, before Ghost Girl's training)
+  const isObjectiveNoticed = !level.isWalkingLevel || !!level.isMapWalk || /^lab/i.test(level.id);
+  useEffect(() => { if (objectiveCount > 0 && objectiveText && isObjectiveNoticed) playSfx("objective"); }, [objectiveCount]);
   // a radio call: the squelch and static under it
   useEffect(() => { if (radioLines && radioLines.length) playSfx("radio-static", { gain: 0.7 }); }, [radioLines]);
   const DIALOGUE_DUCK_LEVEL = 0.75; // (the music's level under dialogue: 1 full; was 0.35)
@@ -1697,7 +1700,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // "Survive the Ghosts"); not the same one again on a new level (the carried "Go to the Lab")
   const lastNoticeText = useRef("");
   useEffect(() => {
-    if (!objectiveCount || !objectiveText) return;
+    if (!objectiveCount || !objectiveText || !isObjectiveNoticed) return;
     if (objectiveText == lastNoticeText.current) return;
     lastNoticeText.current = objectiveText;
     setObjectiveNotice({ key: objectiveCount, text: objectiveText });
@@ -2440,6 +2443,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // a scene's exit sign clicked or tapped: out, as walking to it does (Jamie, playtest 45)
     if (screen == "exitSign") {
       if (gameManager.current && !gameManager.current.cutscene) gameManager.current.isExitChosen = true;
+      return;
+    }
+    // the "Do Training" sign: the training starts, as walking to its spot does (Jamie, mobile playtest 7, M101)
+    if (screen == "trainingSign") {
+      if (gameManager.current && !gameManager.current.cutscene) gameManager.current.isTrainingSignChosen = true;
       return;
     }
     if (screen == "exit") {
