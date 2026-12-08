@@ -15,7 +15,12 @@ export const DEVICE_PRESETS = [
   { id: "largePhone", label: "Large phone", maxShortPx: 600, examples: "iPhone XR/11 (414), Plus/Air/Pro Max (420-440), big Androids (412)" },
   // (the HUD's sizes are shares of the screen's height: on a tablet's tall screen they'd be far bigger than a thumb
   // needs, so it starts smaller: 'hudScale', under any tuning)
-  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6 }
+  // ('thumbScale', 'thumbDropPx': the stick and the power buttons smaller again and lower, each kept as far from its side
+  // of the screen as it was, where the thumbs are: getThumbAnchoredLayout. Jamie, iPad playtest 1, I2: 70%, half an inch
+  // down; an iPad's CSS inch is about 132 px)
+  // ('defaults': its own starting tuning. A tablet's tiles at least 60 px, not a phone's 30: its screen is twice as tall,
+  // so the fights showed about the whole level. Jamie, iPad playtest 1, I6)
+  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6, thumbScale: 0.7, thumbDropPx: 66, defaults: { minTilePx: 60 } }
 ];
 
 const PRESET_KEY = "kaiju-touch-preset";
@@ -64,7 +69,7 @@ const notify = () => {
   listeners.forEach(listener => listener());
 };
 
-export const getPresetTuning = (presetId = getDevicePresetId()) => ({ ...TUNING_DEFAULTS, hud: {}, ...(tuning.presets[presetId] || {}) });
+export const getPresetTuning = (presetId = getDevicePresetId()) => ({ ...TUNING_DEFAULTS, ...((DEVICE_PRESETS.find(({ id }) => id == presetId) || {}).defaults || {}), hud: {}, ...(tuning.presets[presetId] || {}) });
 // the panels' widths, kept on the shared settings the game reads
 const applyShares = () => {
   const { dialogueShare, vatShare } = getPresetTuning();
@@ -143,5 +148,37 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     };
     tuned[group] = Array.isArray(spot) ? spot.map(tuneOne) : tuneOne(spot);
   });
+  return tuned;
+};
+
+/*
+  The thumbs' controls smaller and lower, but no further from the screen's sides (Jamie, iPad playtest 1, I2): the stick
+  and its passives shrink toward the stick's outer (left) edge, the power buttons toward their outer (right) edge, so each
+  stays where a thumb finds it; then both move down 'dropShare' of the screen's height. 'aspect': the screen's width over
+  its height (sizes are shares of the height, places of the width).
+*/
+export const getThumbAnchoredLayout = (layout, { scale = 1, dropShare = 0, aspect = 16 / 9 }) => {
+  if (scale == 1 && !dropShare) return layout;
+  const halfWidth = size => size / aspect / 2;
+  const toward = (one, anchor) => ({
+    ...one,
+    x: anchor.x + (one.x - anchor.x) * scale,
+    y: anchor.y + (one.y - anchor.y) * scale + dropShare,
+    size: one.size * scale,
+    ...(one.knob ? { knob: one.knob * scale } : {}),
+    ...(one.dxh !== undefined ? { dxh: one.dxh * scale, dyh: one.dyh * scale } : {})
+  });
+  const tuned = { ...layout };
+  const stick = layout.joystick;
+  if (stick) {
+    const anchor = { x: stick.x - halfWidth(stick.size), y: stick.y };
+    tuned.joystick = toward(stick, anchor);
+    if (Array.isArray(layout.passives)) tuned.passives = layout.passives.map(one => toward(one, anchor));
+  }
+  if (Array.isArray(layout.powers) && layout.powers.length) {
+    const right = Math.max(...layout.powers.map(({ x, size }) => x + halfWidth(size)));
+    const anchor = { x: right, y: layout.powers.reduce((sum, { y }) => sum + y, 0) / layout.powers.length };
+    tuned.powers = layout.powers.map(one => toward(one, anchor));
+  }
   return tuned;
 };

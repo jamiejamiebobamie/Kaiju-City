@@ -787,7 +787,10 @@ const STREET_SCENE = {
     {
       id: 'agentSpeech', type: 'speech' as const, x: 335, y: 372, width: 0, height: 0, sortY: ABOVE_CHARACTERS,
       lines: STREET_LINES,
-      dialogue: 'street.talk' // who says each line, from the dialogue file
+      dialogue: 'street.talk', // who says each line, from the dialogue file
+      // (on a touch screen, the whole street while he's on the mess and the Kaiju parts; back in at "Speaking of which".
+      // Jamie, iPad playtest 1, I12)
+      wideLines: 3
     },
     streetGlow('hand', 586, 0, 168, 129, 4.7, 0),
     streetGlow('tail', 571, 126, 348, 266, 6.3, 1.4),
@@ -1200,7 +1203,8 @@ Object.keys(BATTLEGROUND_SITES).forEach(levelId => {
     liveWideShots: {},
     ghostBoss: undefined,
     aquariumFlood: undefined,
-    rival: { ...level.rival, isTraining: true, cooldownScales: undefined },
+    // (Ghost Girl faces the camera before her training, not away as before her recruit fight: Jamie, iPad playtest 1, I4)
+    rival: { ...level.rival, isTraining: true, cooldownScales: undefined, ...(levelId == 'rooftop' ? { startFacing: 'down' as const } : {}) },
     visitLevelId: getVisitLevelId(levelId) // back here after (Jamie): the walking battleground, not the map
   };
   // the same, against the teammate (their look and powers are filled in when it starts: GameManager.addRival)

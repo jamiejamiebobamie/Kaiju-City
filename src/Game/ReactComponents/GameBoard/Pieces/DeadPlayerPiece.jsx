@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
 import { GAME_TICK } from "Utils/gameState";
 import { getTorsoSpot, LIMBS } from "Game/DataClasses/Ragdoll";
+import { getSheetBackgroundSize } from "./sheetSizes";
 
 // the body moves once a game tick: easing between ticks keeps a thrown body smooth
 const TICK_EASE = `${GAME_TICK.pieceMs}ms linear`;
@@ -84,7 +85,12 @@ const getClip = (avatar, box) => {
   return `inset(${from.y}px ${FRAME.width - to.x}px ${FRAME.height - to.y}px ${from.x}px)`;
 };
 
-const RagdollParts = ({ avatar, spriteSheetSrc, body, color }) => {
+// a ghost's parts: each one turned white itself, and the white glow round the whole figure (on an iPad, the filter on the
+// figure as a whole wasn't drawn: Ghost Girl's body was her own colors. Jamie, iPad playtest 1, I14)
+const GHOST_PART_FILTER = "grayscale(1) contrast(0.4) brightness(3.2)";
+const GHOST_GLOW = "drop-shadow(0 0 4px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(220, 230, 255, 0.8))";
+
+const RagdollParts = ({ avatar, spriteSheetSrc, body, color, isGhost = false }) => {
   const torso = toFrame(avatar, PARTS.torso.joint);
   const ease = body.easeMs ? `transform ${body.easeMs}ms ease-in-out` : body.isResting ? "transform 200ms ease-out" : `transform ${TICK_EASE}`;
   const drawPart = (id, angle = 0) => {
@@ -92,7 +98,12 @@ const RagdollParts = ({ avatar, spriteSheetSrc, body, color }) => {
     return (
       <Part key={id} style={{
         backgroundImage: `url(${spriteSheetSrc})`,
+        // (the sheet pinned to its own size, as the living sprites are: on an iPhone it was drawn smaller, and every part was
+        // cut from the wrong place, the bodies mangled. Jamie, mobile playtest 7, M102; the sprites' fix was M80)
+        backgroundSize: getSheetBackgroundSize(spriteSheetSrc),
+        backgroundRepeat: "no-repeat",
         clipPath: getClip(avatar, PARTS[id].box),
+        filter: isGhost ? GHOST_PART_FILTER : undefined,
         transformOrigin: `${joint.x}px ${joint.y}px`,
         transform: `rotate(${angle}deg)`,
         transition: ease
@@ -103,7 +114,7 @@ const RagdollParts = ({ avatar, spriteSheetSrc, body, color }) => {
   const limbs = LIMBS.map((limb, k) => ({ ...limb, angle: body.limbs[k] ? body.limbs[k].angle : 0 }));
   const getLimb = id => limbs.find(limb => limb.id == id);
   return (
-    <div style={{ transform: `rotate(${body.angle}deg)`, transition: ease, filter: `drop-shadow(0 0 ${FRAME.glowPx}px ${color})` }}>
+    <div style={{ transform: `rotate(${body.angle}deg)`, transition: ease, filter: isGhost ? GHOST_GLOW : `drop-shadow(0 0 ${FRAME.glowPx}px ${color})` }}>
       <div style={{ position: "absolute", transformOrigin: "0 0", transform: `scale(${FRAME.scale}) translate(${-torso.x}px, ${-torso.y}px)` }}>
         {["armLeft", "armRight", "legLeft", "legRight"].map(id => {
           // the upper part turns at its joint, and the lower one with it, turning again at the elbow or knee
@@ -137,7 +148,7 @@ const ghostRise = keyframes`
 
 const GhostBody = styled.div`
   ${props => (props.$ghost == "ghost" || props.$ghost == "rising") && css`
-    filter: ${GHOST_FILTER};
+    ${!props.$isParts && css`filter: ${GHOST_FILTER};`}
     opacity: 0.7;
   `}
   ${props => props.$ghost == "rising" && css`
@@ -203,9 +214,9 @@ export const DeadPlayer = ({
         transformOrigin: "0 0",
         transition: body && !body.isResting ? `left ${TICK_EASE}, top ${TICK_EASE}` : "none"
       }}>
-      <GhostBody $ghost={ghost}>
+      <GhostBody $ghost={ghost} $isParts={!!(body && spriteSheetSrc)}>
         {body && spriteSheetSrc
-          ? <RagdollParts avatar={avatar} spriteSheetSrc={spriteSheetSrc} body={body} color={color} />
+          ? <RagdollParts avatar={avatar} spriteSheetSrc={spriteSheetSrc} body={body} color={color} isGhost={ghost == "ghost" || ghost == "rising"} />
           : <StillBody style={{ backgroundImage: `url(/levels/dead/${avatar}.png)`, filter: `drop-shadow(0 0 ${FRAME.glowPx}px ${color})` }} />}
       </GhostBody>
     </Wrapper>

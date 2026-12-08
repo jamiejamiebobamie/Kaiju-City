@@ -848,6 +848,13 @@ export class GameBoardPieceBase {
     moveWithEnemy(enemy) {
         const idealDistance = this.getIdealDistanceFromEnemy();
         const moveToTilesToEnemy = this.gameManagerProxy.getPathFromTileToTile({ fromTile: this.tileIndex, toTile: enemy.tileIndex, pieceIndex: this.pieceIndex });
+        // (the same search useAbilities' getPathToClosestEnemy makes this tick, for the closest enemy: kept for it, not made
+        // twice. Jamie, iPad playtest 1, I18: the Lab and Aquarium fights' stutter)
+        const closest = this.gameManagerProxy.getClosestEnemy(this.pieceIndex);
+        const isClosest = !!closest && !!closest.tileIndex && !!enemy.tileIndex && closest.tileIndex.i == enemy.tileIndex.i && closest.tileIndex.j == enemy.tileIndex.j;
+        if (this.tileIndex && this.lastThoughtAt !== undefined && isClosest) {
+            this.enemyDistanceMemo = { i: this.tileIndex.i, j: this.tileIndex.j, at: this.lastThoughtAt, num: moveToTilesToEnemy.length };
+        }
 
         // the furthest a ready attack reaches. without this, two NPCs could settle just out of each other's range for good.
         const attackReach = this.getReadyAttackReach();
@@ -950,6 +957,8 @@ export class GameBoardPieceBase {
                 this.absorbedHits = (this.absorbedHits || 0) + (dmg - remainingDmg);
             }
 
+            // (each hit counted, the player's flashing the screen's edge red: Jamie, iPad playtest 1, I13)
+            if (!isHeal && dmg > 0) this.hitCount = (this.hitCount || 0) + 1;
             const livesNewVal = this.lives - remainingDmg;
             // constrain health to [0, this.maxLives]
             this.lives = Math.max(Math.min(this.maxLives, livesNewVal), 0);
@@ -1068,6 +1077,7 @@ export class GameBoardPieceBase {
             isRewardPulse: this.getIsRewardPulse(), // health won sparring: the HUD's portrait glows red a while
             isControlled: !this.isNpc && !this.isDead, // the one the player plays as: only their HUD shows the keys 1 to 3
             isOnBoard: this.isVisible !== false && this.isOnTiles !== false,
+            hitCount: this.hitCount || 0, // (hits taken: the player's flash the screen's edge. I13)
             isCharmed: !!this.isCharmed, // (charmed: the player's keys scrambled, the phone's icons "?", M90; any of the team's HUD icons "?" on the desktop: Jamie, playtest 50)
             color: this.color, // (the Hazmat Worker's orange, for his HUD: playtest 26) // (its HUD comes a beat after it shows: Jamie)
             abilities: this.abilities.map(a => a.getUiState(this.isNpc, this.accTime))

@@ -12,7 +12,9 @@ type FindPathProps = {
   getExtraCost?: (tile: TileIndex) => number; // extra cost of entering a tile, in tiles
 };
 
-const getKey = ({ i, j }: TileIndex) => `${i} ${j}`;
+// (a number, not text: quicker to make and look up, and the searches make a great many. Jamie, mobile playtest 7, M104.
+// Unique while a column is under 32768 tiles from 0, either way)
+const getKey = ({ i, j }: TileIndex) => i * 65536 + j;
 
 /*
     A* over the hexagon tiles.
@@ -44,12 +46,12 @@ export const findPath = ({
     fights' paths slow on a phone). The same pick as that pass: the lowest estimate, and of equal ones the tile that
     went into the open set first (a Map's order: 'seq', given when a tile goes in, kept when its estimate improves).
   */
-  const openSeq = new Map<string, number>([[startKey, 0]]);
+  const openSeq = new Map<number, number>([[startKey, 0]]);
   let nextSeq = 1;
-  const costSoFar = new Map<string, number>([[startKey, 0]]);
-  const estimatedCost = new Map<string, number>([[startKey, getHeuristic(start)]]);
-  const cameFrom = new Map<string, TileIndex>();
-  type Entry = { cost: number; seq: number; key: string; tile: TileIndex };
+  const costSoFar = new Map<number, number>([[startKey, 0]]);
+  const estimatedCost = new Map<number, number>([[startKey, getHeuristic(start)]]);
+  const cameFrom = new Map<number, TileIndex>();
+  type Entry = { cost: number; seq: number; key: number; tile: TileIndex };
   const heap: Array<Entry> = [];
   const isBefore = (a: Entry, b: Entry) => a.cost < b.cost || (a.cost === b.cost && a.seq < b.seq);
   const push = (entry: Entry) => {

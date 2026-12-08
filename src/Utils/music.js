@@ -1012,7 +1012,12 @@ const getReversed = (ctx, buffer) => {
   return copy;
 };
 
-const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.15 };
+/*
+  How far ahead the notes are set down. (Jamie, mobile playtest 7, M104: in a slowdown some notes came out louder and
+  slower. A phone busy for longer than the look-ahead left the notes due in that time to be set down late, all at once,
+  piled up. Now further ahead, and a note already past due by 'lateSeconds' is left out: the tune keeps its time.)
+*/
+const LOOK_AHEAD = { everyMs: 25, aheadSeconds: 0.4, lateSeconds: 0.03 };
 
 /*
   The mixer (dev, /music: Jamie, 2026-12-03, to pick the parts of the title's cyber take to keep): 'muted' holds the
@@ -1247,9 +1252,11 @@ class ThemePlayer {
       const loop = MUSIC_MIXER.loop;
       if (loop && this.sections.length == 1 && (this.step < (loop[0] - 1) * 16 || this.step >= Math.min(loop[1] * 16, section.length))) this.step = Math.min((loop[0] - 1) * 16, section.length - 1);
       this.position = { bar: Math.floor(this.step / 16) + 1, bars: Math.ceil(section.length / 16), at };
-      if ((theme.roarSteps || []).includes(this.step) && !MUSIC_MIXER.muted.has("roar")) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
-      (theme.roarChops || []).forEach(([step, kind, pattern]) => step == this.step && !MUSIC_MIXER.muted.has(kind == "scratch" ? "scratches" : "roarChops") && this.playRoarChop(at, kind, stepSeconds, pattern));
+      const isLate = at < ctx.currentTime - LOOK_AHEAD.lateSeconds;
+      if (!isLate && (theme.roarSteps || []).includes(this.step) && !MUSIC_MIXER.muted.has("roar")) this.playRoar(at, { isElectronic: this.style == "cyber", stepSeconds });
+      (isLate ? [] : theme.roarChops || []).forEach(([step, kind, pattern]) => step == this.step && !MUSIC_MIXER.muted.has(kind == "scratch" ? "scratches" : "roarChops") && this.playRoarChop(at, kind, stepSeconds, pattern));
       section.events[this.step].forEach(event => {
+        if (isLate) return;
         if (event.layer == "intense" && this.intensity < 1) return;
         if (event.layer == "calm" && this.intensity >= 1) return;
         if (MUSIC_MIXER.muted.size && MUSIC_MIXER.muted.has(getEventLayer(event))) return;

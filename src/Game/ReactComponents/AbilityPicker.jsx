@@ -1,5 +1,7 @@
 import React, { useState, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { getDevicePresetId } from "./Touch/touchTuning";
+import { getIsPacifistPick, PACIFIST_LINES } from "Game/DataClasses/pickerLines";
 import styled, { css, keyframes } from "styled-components";
 import { GlobalSettingsContext } from 'Home';
 import { getSciFiClass, SCI_FI_CLASSES } from "../DataClasses/sciFiClasses";
@@ -119,6 +121,22 @@ const PickCount = styled.div`
   color: #ffd24a;
   text-shadow: 0 0 ${(8 / STAGE.height) * 100}cqh #ffb020;
   pointer-events: none;
+`;
+
+/*
+  On a tablet, the count in the screen's own corner (Jamie, iPad playtest 1, I1): on an iPad's squarer screen the stage
+  runs past the left edge, and "0/3" was cut off. Placed from the screen's top left instead, twice as far from the top
+  as from the left; about as big as on the stage.
+*/
+const TABLET_PICK_COUNT = { leftDvh: 5.5, fontDvh: 5.5 };
+const TabletPickCount = styled(PickCount)`
+  position: fixed;
+  left: ${TABLET_PICK_COUNT.leftDvh}dvh;
+  top: ${TABLET_PICK_COUNT.leftDvh * 2}dvh;
+  font-size: ${TABLET_PICK_COUNT.fontDvh}dvh;
+  letter-spacing: 0.25dvh;
+  text-shadow: 0 0 1dvh #ffb020;
+  z-index: 2147483000;
 `;
 
 // the chosen avatar's highlight on the avatar select (its color's glow, a white edge, in the sprite's own pixels),
@@ -1860,6 +1878,7 @@ export const AbilityPicker = ({
   const isPendantsLiveRef = useRef(false); // (for the number keys)
   const anchorRef = useRef(null);
   const [frame, setFrame] = useState(null);
+  const isTabletCount = isTouch && getDevicePresetId() == "tablet"; // (I1)
   // the side monitor's screen and border, for the picker's things (SideMonitor)
   const [side, setSide] = useState(null);
   // (looked for until it's there, and again if it's made anew: the side monitor now comes after the monitor's boot, so
@@ -2127,7 +2146,7 @@ export const AbilityPicker = ({
   const sideScreen = isAgentScreen ? (
     <>
             <ClassLayer style={{ opacity: hovered === undefined ? 1 : 0, transitionDelay: hovered === undefined ? `${CROSSFADE.holdMs}ms` : "0ms" }}>
-              <AgentSays line={pickedAbilities.length >= PICK_COUNT ? "You're ready to go." : "Pick three abilities."} />
+              <AgentSays line={pickedAbilities.length >= PICK_COUNT ? (getIsPacifistPick(pickedAbilities) ? PACIFIST_LINES.agent /* (I7) */ : "You're ready to go.") : "Pick three abilities."} />
             </ClassLayer>
             <CrossFade id={hovered === undefined ? "none" : `power-${hovered}`} restIds={["none"]}>
               {hovered === undefined ? null : <Info $isClass={false}>{getInfo()}</Info>}
@@ -2284,7 +2303,9 @@ export const AbilityPicker = ({
             </Pendant>
           );
         })}
-        <PickCount>{`${pickedAbilities.length}/ ${PICK_COUNT}`}</PickCount>
+        {isTabletCount
+          ? createPortal(<TabletPickCount>{`${pickedAbilities.length}/ ${PICK_COUNT}`}</TabletPickCount>, document.body)
+          : <PickCount>{`${pickedAbilities.length}/ ${PICK_COUNT}`}</PickCount>}
         </FadingIn>
       </Stage>
     </ScaleToFit>

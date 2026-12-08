@@ -6,7 +6,7 @@ import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
 import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getIsTuning } from "Utils/device";
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getTunedLayout, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getThumbAnchoredLayout, getTunedLayout, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -504,6 +504,26 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   );
 };
 
+// ---- the Kaiju count, always there in a Kaiju fight (Jamie, iPad playtest 1, I8): right of the menu button, in the
+// notice's green letters (the notice stays too). Placed from the menu, not the health, so it stays put as health changes ----
+const KAIJU_COUNTER = { gapH: 0.025, sizeH: 0.04 }; // its gap from the menu button, its letters' size (screen heights)
+const CounterLine = styled(SmokeLetter)`
+  position: absolute;
+  translate: 0 -50%;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+`;
+const KaijuCountLine = ({ menuSpot, text }) => (
+  <CounterLine style={{
+    left: `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2 + KAIJU_COUNTER.gapH) * 100}cqh)`,
+    top: `${menuSpot.y * 100}cqh`,
+    fontSize: `${KAIJU_COUNTER.sizeH * 100}cqh`,
+    lineHeight: 1
+  }}>{text}</CounterLine>
+);
+
 // ---- the menu: one button, a glass sheet with Resume, Controls, the volume and Quit ----
 const MenuButton = styled(Round)`
   pointer-events: auto;
@@ -769,7 +789,7 @@ export const DeviceSelect = () => (
 */
 // 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
 // 'isObjectiveRepeating', 'isObjectiveHeld', 'sceneKey': the objective's (Ticker)
-export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined }) => {
+export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined, kaijuCount = undefined }) => {
   const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
   useEffect(() => {
     if (!isEnded) return setEndStage("on");
@@ -781,7 +801,14 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   if (endStage == "gone") isStickShowing = isHudShowing = false;
   // (this screen's size's moves and sizes on the layout: touchTuning.js)
   const { tuning, preset } = useTouchTuning();
-  const layout = getTunedLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], tuning.hud[layoutId], preset.hudScale || 1);
+  const tunedLayout = getTunedLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], tuning.hud[layoutId], preset.hudScale || 1);
+  // (a tablet's: the stick and the powers smaller and lower, as far from the sides as before. Jamie, iPad playtest 1, I2)
+  const screenHeight = typeof window != "undefined" ? window.innerHeight : 800;
+  const layout = getThumbAnchoredLayout(tunedLayout, {
+    scale: preset.thumbScale || 1,
+    dropShare: (preset.thumbDropPx || 0) / screenHeight,
+    aspect: typeof window != "undefined" ? window.innerWidth / window.innerHeight : 16 / 9
+  });
   const [isPlacing, setIsPlacing] = useState(false);
   const abilities = (pd && pd.abilities) || [];
   const extras = abilities.slice(3);
@@ -792,6 +819,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   return (
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
+      {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
@@ -847,9 +875,9 @@ const PhoneShape = styled.div`
   box-shadow: 0 0 12px #2dff6a;
   animation: ${turn} 2.2s ease-in-out infinite alternate;
 `;
-export const RotatePrompt = () => (
+export const RotatePrompt = ({ kind = "phone" }) => (
   <RotateCover>
     <PhoneShape />
-    Turn your phone sideways to play
+    {`Turn your ${kind == "tablet" ? "tablet" : "phone"} sideways to play`}
   </RotateCover>
 );
