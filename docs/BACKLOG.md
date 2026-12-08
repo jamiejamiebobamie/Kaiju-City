@@ -73,10 +73,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **README screenshots** (Jamie, 2026-12-07, from the README's "TO CLAUDE" notes; the two text questions are answered and fixed):
   - Landing: retake later, with the Kaiju roaring; no intro sparks on the logo and no receding pin-hole at the bottom edge; mind the walking Kaiju's place in the logo. Several takes for Jamie to choose from.
+    > Claude (2026-12-07): five takes in `docs/readme/landing-options/` (landing-take-1 to 5: the walking Kaiju over "KA", over "IJ", over "JU", beside the K, left of it). The README uses take 2 for now; tell me which you want and I'll swap it and delete the rest.
   - [x] Power picker: hover "Wildfire" so the side screen shows its active and passive info, not the Agent's line. (Done 2026-12-07.)
   - Desktop vs phone: two pictures of the same Peninsula Kaiju fight under "Desktop and phone", the same height. The phone one shows the touch HUD; the desktop one the apartment and its HUDs. Stretch: the same game state in both (tiles, places, health, passives).
   - Rooftop: retake "The Rooftop fight, with ghost rings" as the zoomed-out first-phase ring, the ghosts round the player and team on the right building.
-    > Claude (2026-12-07): tried headless twice: forcing her first down (`onGhostBossDown()`) gives "Survive the ghosts" but no ghosts in sight, and it ends in about 4 s. Next try: bring her health to zero with real hits, or take it from a real playthrough.
+    > Claude (2026-12-07): tried headless twice: forcing her first down (`onGhostBossDown()`) gives "Survive the ghosts" but no ghosts in sight, and it ends in about 4 s. Later (2026-12-07): the ring does run (logged: ghosts circle about 2 s, then launch), but the ghosts never show in headless screenshots (they're tile statuses), and 20 direct hits don't bring her down. Best taken from a real playthrough, or I look at why the ghost tiles don't capture.
 
 - **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
 

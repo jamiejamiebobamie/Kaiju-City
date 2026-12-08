@@ -6,7 +6,7 @@
 
 Designed, written and directed by Jamie McCrory, and programmed by Jamie with Claude Code as a pair programmer.
 
-![The landing: Kaiju City at night, the Peninsula's lights, a Kaiju in the bay](docs/readme/landing.jpg)
+![The landing: Kaiju City at night, two Kaiju roaring purple fire over the Peninsula](docs/readme/landing.jpg)
 
 <!-- Trailer and before/after video links go here once they're made. -->
 
