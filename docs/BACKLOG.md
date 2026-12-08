@@ -149,6 +149,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 7. Peninsula fights (Peninsula 1 first)
 - [ ] **Kaiju counter**: always there in a Kaiju fight, right of the menu button, in the notice's green letters; stays put as health changes; the notice still runs too. (iPad1 I8)
+  > Claude (2026-12-08): now centered between the menu button and the health row (equal room both sides, checked on a phone-sized shot).
 - [ ] **Hit**: the whole screen's edges flash red for 1 s after each hit. (iPad1 I13)
 - [ ] **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
 - [ ] **Speed** in the Kaiju fights, and the music through any slowdown: no louder, dragging notes. (MP7 M104)

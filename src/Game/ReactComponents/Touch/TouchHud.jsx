@@ -510,19 +510,22 @@ const KAIJU_COUNTER = { gapH: 0.025, sizeH: 0.04 }; // its gap from the menu but
 const CounterLine = styled(SmokeLetter)`
   position: absolute;
   translate: 0 -50%;
+  box-sizing: border-box;
   letter-spacing: 0.1em;
   white-space: nowrap;
   pointer-events: none;
   z-index: 40;
 `;
-const KaijuCountLine = ({ menuSpot, text }) => (
-  <CounterLine style={{
-    left: `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2 + KAIJU_COUNTER.gapH) * 100}cqh)`,
-    top: `${menuSpot.y * 100}cqh`,
-    fontSize: `${KAIJU_COUNTER.sizeH * 100}cqh`,
-    lineHeight: 1
-  }}>{text}</CounterLine>
-);
+// (centered in the room between the menu button and the health row, when the health is up beside it: Jamie, 2026-12-08.
+// The health row's own slot, not its capsules, so it holds still as health changes. Otherwise, just right of the menu)
+const KaijuCountLine = ({ menuSpot, healthSpot, text }) => {
+  const menuRight = `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2) * 100}cqh)`;
+  const isBeside = !!healthSpot && Math.abs(healthSpot.y - menuSpot.y) < 0.08;
+  const common = { top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100}cqh`, lineHeight: 1 };
+  return isBeside
+    ? <CounterLine style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{text}</CounterLine>
+    : <CounterLine style={{ ...common, left: `calc(${menuRight} + ${KAIJU_COUNTER.gapH * 100}cqh)` }}>{text}</CounterLine>;
+};
 
 // ---- the menu: one button, a glass sheet with Resume, Controls, the volume and Quit ----
 const MenuButton = styled(Round)`
@@ -819,7 +822,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   return (
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
-      {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} text={kaijuCount} />}
+      {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
