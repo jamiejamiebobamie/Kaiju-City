@@ -71,6 +71,12 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
+- **README screenshots** (Jamie, 2026-12-07, from the README's "TO CLAUDE" notes; the two text questions are answered and fixed):
+  - Landing: retake later, with the Kaiju roaring; no intro sparks on the logo and no receding pin-hole at the bottom edge; mind the walking Kaiju's place in the logo. Several takes for Jamie to choose from.
+  - Power picker: hover "Wildfire" so the side screen shows its active and passive info, not the Agent's line.
+  - Desktop vs phone: two pictures of the same Peninsula Kaiju fight under "Desktop and phone", the same height. The phone one shows the touch HUD; the desktop one the apartment and its HUDs. Stretch: the same game state in both (tiles, places, health, passives).
+  - Rooftop: retake "The Rooftop fight, with ghost rings" as the zoomed-out first-phase ring, the ghosts round the player and team on the right building.
+
 - **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
 
 - **Fable pattern review**: try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.

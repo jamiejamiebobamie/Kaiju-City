@@ -364,7 +364,8 @@ const AgentBalloon = styled.div`
   font-family: gameboy;
   /* (a little smaller: each of the two lines on one line: Jamie, playtest 29). Smaller still where the screen is narrower
      (a phone's avatar select, behind the tanks: the words ran out of it. Jamie, 2026-12-01): --fit, from AgentCall */
-  font-size: calc(1.05cqw * var(--fit, 1));
+  /* ('--size': the ability picker's lines smaller, as in Jamie's mock-up (2026-12-07); the avatar select's as before) */
+  font-size: calc(1.05cqw * var(--fit, 1) * var(--size, 1));
   letter-spacing: 0.06cqw;
   line-height: 1.6;
   white-space: nowrap;
@@ -469,7 +470,7 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
         <Static />
         <Tear />
       </AgentFeed>
-      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit }}><BalloonGrain /><NameLabel>{showNames(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...words.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
+      {isBalloonUp && <AgentBalloon ref={balloonRef} style={{ ...(isQuick ? { animation: "none" } : {}), "--fit": fit, "--size": isIntro ? 1 : 0.75 }}><BalloonGrain /><NameLabel>{showNames(AGENT_NAME)}</NameLabel><MeasureLine ref={measureRef} aria-hidden="true">{longestLine}</MeasureLine>{[...words.slice(0, typed)].map((char, k) => char == "\n" ? <br key={k} /> : char == " " ? " " : <PopChar key={k} $isQuick={isQuick}>{char}</PopChar>)}</AgentBalloon>}
       {/* the rolling bar over everything on the screen, the balloon too (Jamie, playtest 29) */}
       <RollBar />
     </Screen>

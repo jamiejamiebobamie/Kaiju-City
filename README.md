@@ -1,6 +1,6 @@
 # <img src="public/icon-192.png" alt="" width="44" height="44" align="center"> Kaiju City
 
-**A story-driven tactics-action game for the browser, played on a 90s monitor in a pixel-art apartment at midnight.**
+**A story-driven, tactics-action game for the browser, played on a 90s monitor in a pixel-art apartment.**
 
 **[▶ Play it in your browser](https://kaiju-city.netlify.app/)** (desktop or phone)
 
@@ -16,11 +16,11 @@ Designed, written and directed by Jamie McCrory, and programmed by Jamie with Cl
 
 ## The game
 
-Kaiju are coming ashore at Kaiju City's Peninsula, and a government man called Agent Smith needs soldiers to hold the line. You play Brett or Kate, with the other at your side, and you take your orders over the radio.
+Kaiju are coming ashore on the peninsula of Kaiju City, and a government man called Agent Smith needs soldiers to hold the line. You play Brett or Kate, with the other as your teammate, taking orders from this mysterious Agent Smith.
 
-After every fight, pieces of the fallen Kaiju fall into the city. Anyone who touches one gets its power. Spike, a punk waiting on a subway platform, becomes the first, then Zora, a goth girl on a rooftop cemetery, then Summer, an aquarium worker who is sure she's a mermaid. You fight each of them, and when they're down you choose whether to **recruit** them or **terminate** them. Recruits join your team, train you, and can die for good.
+After every fight, pieces of the dead Kaiju scatter the city. Anyone who touches a part is changed forever. First, a punk named Spike, waiting on a subway platform, then Zora, a goth girl on a rooftop cemetery, finally Summer, an aquarium worker who plays a mermaid in the kids show. You fight each of them, and then must decide whether to **recruit** or **terminate** them, to gain their Kaiju power. Recruits join your team, but can perish during a fight.
 
-Then the trail leads to Agent Smith's Lab, and to what the Kaiju really are.
+Finally, your winding path leads you to Agent Smith's Lab, and to what the Kaiju really are...
 
 ![A Kaiju fight on the Peninsula, in motion: powers on the hex tiles, the team's HUDs beside the monitor](docs/readme/fight.webp)
 
@@ -29,37 +29,37 @@ Then the trail leads to Agent Smith's Lab, and to what the Kaiju really are.
 ## Features
 
 ### A computer inside a computer
-The game opens on a city skyline, then zooms through a window into a small apartment. Everything after that plays on **an old CRT monitor** on a desk, which boots, flickers and switches off. The room around it has a life of its own: a clock blinking 12:00, steam off a coffee, a black light. A side monitor, a console and drone-like HUDs fly in beside the screen when they're needed, and the camera drifts with the mouse.
+The game opens on a city skyline, then zooms through a window into a small apartment. Everything after that plays on **an old CRT monitor** on a desk, which boots, flickers and switches off when it's time to go. The room around it has a life of its own: a clock blinking 12:00, steam from a coffee mug, a flickering black light. A side monitor and console, drone-like HUDs and a holographic display all make an appearance when they're needed. The game's camera looks around the apartment scene, following the player's mouse.
 
 ![Choosing your character on the monitor, with the side screen's bio](docs/readme/avatar-select.jpg)
 
 ### 11 powers, 165 classes
-Pick three of 11 powers. Each has an active (Wildfire, Tidal Wave, Ice Slice, Discharge, Overgrowth, Haunt, Dispel, Aegis, Escape, Heal, Charm) and a passive that kicks in when you use it. Every one of the 165 combinations is a named class.
+Pick 3 of 11 powers. Each has an active ability that places a tile status onto the hex board when triggered, and a passive ability that kicks in when active power is on cooldown. Each unique combination of 3 powers (165 combinations in all) has an associated class name and description that provide a sci-fi "flavoring" to your choice of abilities.
 
-Powers leave **statuses on the hex tiles**: fire, ice, water, poison ivy, ghosts, shields, portals. Statuses interact and take each other over, so a fight plays out differently each time.
+Powers leave **statuses on the hex tiles**: fire, ice, water, poison ivy, ghosts, shields, portals. Statuses interact and take each other over, heal or hurt a player, or teleport them across the board, so fights play out differently every time.
 
 ![The power picker, with Stompy the virtual pet on the side screen](docs/readme/power-picker.jpg)
 
 ### A campaign told through radio calls, scenes and choices
-The campaign runs 18 parts:
-- Peninsula fights against Kaiju waves.
-- Walking scenes on the Street, in the Lab and in the Sewers.
-- Map walks between sites.
-- Three recruit fights, each ending in a choice.
-- Training with your recruits.
-- A final battle.
+The campaign spans 19 sections:
+- 4 peninsula battles against waves of Kaiju that approach from the seas.
+- 3 walking scenes on the Street, in the Agent's Lab and in the Sewers.
+- 3 daytime and 1 nighttime map walk between mission locations.
+- 3 recruit battles, each ending in a choice.
+- 3 training battles with your recruits.
+- 2 final battles: one against the Agent and the last with yourself!
 
-The story plays out in a dialogue panel beside the monitor, over the radar during radio calls, and in speech bubbles in the scenes.
+The story is conveyed in a holographic dialogue panel beside the monitor, over radio calls with the Agent, and in speech bubbles during scenes.
 
 ![A radio call from Agent Smith over the radar](docs/readme/radio-call.jpg)
 
 ### Phased boss fights
-- **The Rooftop:** Zora screams and teleports the team, and rings of ghosts close in.
-- **The Aquarium:** Summer's scream shatters every tank. Water floods the floor, sea creatures swim out, and she heals upstairs.
-- **The Lab:** Agent Smith and his clones drop from the catwalks.
+- **The Rooftop:** Zora screams and teleports the team, while a ring of ghosts closes in!
+- **The Aquarium:** Summer's scream shatters the aquarium's tanks. Water floods the floor, while sea creatures swim out to attack the player.
+- **The Lab:** Agent Smith and his clones drop from the catwalk above.
 
 ### A team with minds of their own
-Your teammate and recruits fight on their own. Enemies, recruits and Kaiju all run on an AI with roles, aggression and tactics, and the game shows when someone is tracking you. There's also an experimental reinforcement-learning model for the NPCs, trained in Python on the game's own rules and run in the browser.
+Your teammate and recruits fight on their own. Enemies, recruits and Kaiju all run on an AI with roles, aggression and tactics, and the game shows when someone is tracking you. An experimental reinforcement-learning model for the NPCs, trained in Python on the game's own rules, is in the code but shelved; the game plays with the rule-based AI.
 
 ### Multiplayer with no server
 Play co-op through the campaign, or versus on the battlegrounds you've unlocked. One player shares a join link, and the two browsers connect peer to peer.
@@ -68,10 +68,10 @@ Play co-op through the campaign, or versus on the battlegrounds you've unlocked.
 Every music theme and about 90 sound effects are synthesized in the browser with the Web Audio API, with no audio files. Each theme was written in five styles (8-bit, synth, 80s synthwave, noir film score and cyber), compared side by side, and the best style was kept for each place in the game. A handful of recordings (Kaiju roars, screams, an alarm) come from freesound.org.
 
 ### Saves, progress codes and unlock codes
-Continue where you left off. Each milestone shows a progress code you can enter to pick up from there. Beating the game shows an unlock code that opens multiplayer extras.
+Continue where you left off. Each milestone shows a progress code you can enter to pick up from there. Beating the game shows an unlock code that opens multiplayer extras. Unlocks are also saved in local storage for easy access for later sessions.
 
 ### Desktop and phone
-On a phone, the game has its own layout: a touch HUD and joystick, the dialogue in a side panel, and a camera that follows the player. Players can move and resize the HUD to fit their own screen.
+On a phone, the game has its own layout: a touch HUD and joystick, the dialogue in a side panel, and a camera that follows the player.
 
 ## A tour of the campaign
 
@@ -80,7 +80,7 @@ On a phone, the game has its own layout: a touch HUD and joystick, the dialogue 
 | ![A Kaiju fight on the Peninsula, at night](docs/readme/peninsula-fight.jpg) **The Peninsula.** Kaiju waves come up from the bay. The count to beat is on the monitor's display. | ![The Street, with hazmat workers and a Kaiju part](docs/readme/street.jpg) **The Street.** A walking scene with Agent Smith, his hazmat crew, and the first glowing part. |
 | ![The map walk across the Peninsula](docs/readme/map-walk.jpg) **Map walks.** The team walks the map from one site to the next. | ![Spike meets the Kaiju eye in the Subway](docs/readme/subway-intro.jpg) **The Subway.** Spike finds a Kaiju eye on the platform. |
 | ![The Subway fight, with trains through the station](docs/readme/subway-fight.jpg) **Trains.** Trains run through the fight, and they hit hard. | ![Recruit or terminate Spike](docs/readme/recruit-choice.jpg) **The choice.** Recruit or terminate. Both change what comes later. |
-| ![Zora on the Rooftop cemetery](docs/readme/rooftop-intro.jpg) **The Rooftop.** Zora hears the Kaiju's heart. | ![The Rooftop fight, with ghost rings](docs/readme/rooftop-ghosts.jpg) **Ghost rings.** Ghosts close in on the team. |
+| ![Zora on the Rooftop cemetery](docs/readme/rooftop-intro.jpg) **The Rooftop.** Zora hears the dead Kaiju's roar. | ![The Rooftop fight, with ghost rings](docs/readme/rooftop-ghosts.jpg) **Ghost rings.** Ghosts close in on the team. |
 | ![Summer at the Aquarium](docs/readme/aquarium-intro.jpg) **The Aquarium.** "I'm a mermaid!!" | ![The flooded Aquarium fight](docs/readme/aquarium-flood.jpg) **The flood.** The tanks break, and the sea comes out. |
 | ![The walking Lab](docs/readme/lab-walk.jpg) **The Lab.** Change powers, change colors, read Agent Smith's computer. | ![The Sewers](docs/readme/sewers.jpg) **The Sewers.** The story's low point, and the way back. |
 | ![The Lab fight against Agent Smith's clones](docs/readme/lab-fight.jpg) **The Lab fight.** Agent Smith and his clones. | ![The final battle on the Peninsula](docs/readme/final-battle.jpg) **The final battle.** No spoilers. |
