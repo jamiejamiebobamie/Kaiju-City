@@ -73,10 +73,7 @@ Continue where you left off. Each milestone shows a progress code you can enter 
 ### Desktop and phone
 On a phone, the game has its own layout: a touch HUD and joystick, the dialogue in a side panel, and a camera that follows the player.
 
-<p>
-  <img src="docs/readme/compare-desktop.jpg" height="240" alt="A Peninsula Kaiju fight on desktop: the monitor in the apartment, the team's HUDs beside it">
-  <img src="docs/readme/compare-phone.jpg" height="240" alt="The same fight on a phone: the touch HUD, joystick and power buttons">
-</p>
+<p><img src="docs/readme/compare-desktop.jpg" width="44.2%" alt="A Peninsula Kaiju fight on desktop: the monitor in the apartment, the team's HUDs beside it"> <img src="docs/readme/compare-phone.jpg" width="53.8%" alt="The same fight on a phone: the touch HUD, joystick and power buttons"></p>
 
 
 ## A tour of the campaign
