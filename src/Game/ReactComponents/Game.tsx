@@ -3198,7 +3198,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         })}>
           {/* multiplayer's match setup: the host's, the guest waiting on it (Jamie) */}
           {isMonitorOn && isBooted && multiplayer && !multiplayerSetup && <MatchSetup isWaiting={multiplayer.link.role == 'guest'} progress={multiplayerProgress} onProgress={progress => mp.current.link && mp.current.link.send({ t: 'setupProgress', progress })} onDone={chooseMultiplayerSetup} />}
-          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isMultiplayerUnveil={isMultiplayerUnveil} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); if (linked && linked.isNewGame) startNewGame(); setIsBooted(true); }} />}
+          {/* (single player that isn't Continue is always a New Game, its own unlocks empty: a phone with no campaign saved
+              skips Continue / New Game and came in with no word, so the campaign read what's opened for good, all of it
+              after a full playthrough: the Hazmat Worker and every power in the first fight. Jamie, 2026-12-08) */}
+          {isMonitorOn && !isBooted && <MonitorBoot startAt={bootStartAt} isMultiplayerUnveil={isMultiplayerUnveil} isAutoPlay={isTouchIntro} onDone={linked => { if (linked && linked.link) setMultiplayer(linked); if (linked && linked.isContinue) continueCampaign(); else if (!(linked && linked.link)) startNewGame(); setIsBooted(true); }} />}
           {/* (the avatar select, the picker and the vat: in the screen's design box, today's size on a wider screen; the
               Lab picture runs on past it. Layout phase 2) */}
           {/* (touch: not drawn under the start screen: its tanks' water filter, the Lab's lights and the screens' static

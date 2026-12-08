@@ -146,6 +146,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 3. Start screen
 - [ ] **Held upright**: the turn-sideways prompt (phone, and now tablet). (iPad1 I11)
 - [ ] **HUD layout 5** is the default in the built app (`npm run build` or the live site); the dev and phone builds still remember your pick. (iPad1 I10)
+- [ ] **New campaign starts locked on a phone**: after beating the game (the save gone), Play goes straight in; the first Peninsula fight has no Hazmat Worker and only the starting powers. Continue still brings back what that campaign had opened, and Multiplayer keeps everything. Fixed 2026-12-08: a phone with no campaign saved skipped New Game and came in with everything opened for good. Reproduced and fixed headless. (Misc8)
 
 #### 7. Peninsula fights (Peninsula 1 first)
 - [ ] **Kaiju counter**: always there in a Kaiju fight, right of the menu button, in the notice's green letters; stays put as health changes; the notice still runs too. (iPad1 I8)
