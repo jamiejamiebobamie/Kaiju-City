@@ -73,7 +73,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **README screenshots** (Jamie, 2026-12-07, from the README's "TO CLAUDE" notes; the two text questions are answered and fixed):
   - Landing: retake later, with the Kaiju roaring; no intro sparks on the logo and no receding pin-hole at the bottom edge; mind the walking Kaiju's place in the logo. Several takes for Jamie to choose from.
-  - Power picker: hover "Wildfire" so the side screen shows its active and passive info, not the Agent's line.
+  - [x] Power picker: hover "Wildfire" so the side screen shows its active and passive info, not the Agent's line. (Done 2026-12-07.)
   - Desktop vs phone: two pictures of the same Peninsula Kaiju fight under "Desktop and phone", the same height. The phone one shows the touch HUD; the desktop one the apartment and its HUDs. Stretch: the same game state in both (tiles, places, health, passives).
   - Rooftop: retake "The Rooftop fight, with ghost rings" as the zoomed-out first-phase ring, the ghosts round the player and team on the right building.
 

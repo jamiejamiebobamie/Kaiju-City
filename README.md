@@ -38,7 +38,7 @@ Pick 3 of 11 powers. Each has an active ability that places a tile status onto t
 
 Powers leave **statuses on the hex tiles**: fire, ice, water, poison ivy, ghosts, shields, portals. Statuses interact and take each other over, heal or hurt a player, or teleport them across the board, so fights play out differently every time.
 
-![The power picker, with Stompy the virtual pet on the side screen](docs/readme/power-picker.jpg)
+![The power picker, the side screen showing Wildfire's active and passive](docs/readme/power-picker.jpg)
 
 ### A campaign told through radio calls, scenes and choices
 The campaign spans 19 sections:
