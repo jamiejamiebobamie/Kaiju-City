@@ -1,6 +1,8 @@
-# Kaiju City
+# <img src="public/icon-192.png" alt="" width="44" height="44" align="center"> Kaiju City
 
 **A story-driven tactics-action game for the browser, played on a 90s monitor in a pixel-art apartment at midnight.**
+
+**[▶ Play it in your browser](https://kaiju-city.netlify.app/)** (desktop or phone)
 
 Designed, written and directed by Jamie McCrory, and programmed by Jamie with Claude Code as a pair programmer.
 
@@ -146,6 +148,8 @@ Jamie started Kaiju City in 2021 and built the first versions solo: a top-down h
 
 ## Run it
 
+To play, open **[kaiju-city.netlify.app](https://kaiju-city.netlify.app/)**. To run it yourself:
+
 1. Install [Node.js](https://nodejs.org/) (npm comes with it).
 2. Clone the repo, then in its folder run:
    ```
@@ -158,7 +162,7 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the production version into `dist/` |
+| `npm run build` | Builds the production version into `build/` |
 | `npm run phone` | Builds and serves the game on your network, to play on a phone or tablet on the same Wi-Fi |
 | `npm test` | Runs the tests (Vitest) |
 | `npm run typecheck` | Type-checks the project |

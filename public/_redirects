@@ -1,0 +1,2 @@
+# every address (/game, /settings, multiplayer join links) opens the game; it reads the address itself (src/Home.jsx)
+/*  /index.html  200
