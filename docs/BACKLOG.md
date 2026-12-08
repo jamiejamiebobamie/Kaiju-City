@@ -68,6 +68,9 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
 
 - **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
+  - [x] First cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-before-after-ai.mp4`, 23 s, 1920x1080, silent. "Before AI" (lower left): the `before-claude` tag (2026-08-15), New Game, Ice/Fire/Lightning, the first fight, 9 s. "After AI": today's master, a Peninsula fight with the whole team, 14 s. Both recorded headless with random moves and powers.
+  - [ ] Jamie: watch it; pick the captions; decide on music and whether to screen-record the After part yourself (the headless take runs at about 17 fps).
+  - [ ] Jamie uploads it to YouTube (and LinkedIn); then link it in the README.
 
 - **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
