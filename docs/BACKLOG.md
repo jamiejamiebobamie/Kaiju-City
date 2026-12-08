@@ -71,6 +71,10 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
+- Turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
+
+- Try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.
+
 ---
 
 ## Review checklist
