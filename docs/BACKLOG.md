@@ -3,7 +3,7 @@
 A shared list between Jamie and Claude. Claude reads it at the start of each session and keeps it up to date.
 
 **How to use it**
-- Every built item waiting on Jamie's look is in the **Review checklist**: Desktop first, then Mobile, each by screen in the order a playthrough reaches them. Tick a box once you've reviewed it: `- [x]`.
+- Every built item waiting on Jamie's look is in the **Review checklist**: Desktop first, then Mobile, then iPad, each by screen in the order a playthrough reaches them. Tick a box once you've reviewed it: `- [x]`.
 - To comment, reply or ask, write an indented line under the item, starting with your name:
   - `> Jamie: ...` for Jamie's notes.
   - `> Claude: ...` for Claude's answers.
@@ -12,8 +12,8 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 
 **The file's order (Claude keeps it as items are added)**
 1. Tools (dev only).
-2. Backlog: HIGH, MEDIUM, LOW, STRETCH, END OF PROJECT, then SHELVED.
-3. Review checklist: Desktop, then Mobile. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
+2. End of Project Items (since 2026-12-07: the HIGH to SHELVED sections are gone; shelved items went to DONE.md, marked shelved).
+3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
 Last updated: 2026-12-07.
@@ -32,11 +32,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Music review | `/music` | Hear every theme in each style (8-bit, not 8-bit, 80s synthwave, Noir); mark each, and pick the style the game uses ("Use"). | Synthwave listen, the title's Noir take and the radar's dance take |
 | Sound review | `/sounds` | Hear every sound effect (the recordings too); mark each Approve, Redo (with a note) or Cut. Verdicts save to soundReview.json. | The recorded sounds (Kaiju roars and death, screams, siren, sonar, the crossing bell) |
 | Dialogue viewer | `/dialogue` | Every line of the story in play order. Read, edit and tag lines; edits save to the dialogue file. | Review the dialogue polish (Other open lists); the Hazmat crew lines and "No point in going there..." |
-| Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad test (MEDIUM 1) |
-| Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile checklist, iPad test (MEDIUM 1) |
-| Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad test (MEDIUM 1) |
+| Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
+| Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile checklist, iPad checks |
+| Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
-| Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room, the window's little monitor (LOW 6) |
+| Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room, the window's little monitor (End of Project) |
 | Icon tool | `/icon` | Make the browser tab and app icons, and save them into the game. | Tab icon, waiting on your tick |
 | Level editor | `/level-editor` | Lay out a level's tiles, links and scene pieces. Pick a level, paint or erase tiles, save into the game's files. | (none open) |
 | Class review | `/classes` | Name each power combo's class: cycle the combos, pick from the name options, confirm; progress saves. | (none open) |
@@ -44,37 +44,19 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ---
 
-## Backlog
+## End of Project Items
 
-### HIGH
-1. **Desktop playtest 50** (Jamie, 2026-12-07): built, and nearly all checked; the last few are in the Review checklist, Desktop, tagged `50.n` and `50 F`.
-2. **iPad playtest 1** (Jamie, 2026-12-07; 18 items, I1-I18): built 70c2d74 on feature/ipad-playtest-1; checks in the Review checklist, tagged `iPad1` (iPad section, plus Desktop and Mobile for the shared ones).
-3. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
-4. **The live site** (Jamie, 2026-12-07): https://kaiju-city.netlify.app/. The README links it, with the icon by the title (master 1459a22). Direct visits to `/game` and multiplayer join links work now (`public/_redirects`, master 13b9a2f; checked live).
-   - [ ] **Multiplayer over the live site**: a join link opened on another device joins the match.
-5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
+- A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
    - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
-6. Match the window picture's little monitor to the game's main monitor.
+
+- Match the window picture's little monitor to the game's main monitor.
    > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
    > Claude: not yet placed in Jamie's order.
    > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
    > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
    > Jamie: Ok, sounds great.
-7. **Open from the playtests:** M83 (and M68): the crash as the night map walk to the Lab loads, on the iPhone. No cause found yet (see the notes at the bottom).
 
-### MEDIUM
-1. **Report Issue** (feature; Jamie, 2026-12-07: tomorrow, if credits and time allow): players report a bug from inside the game. Probably needs the site live on Netlify (for example Netlify Forms, or a link that opens a prefilled email or GitHub issue).
-(none)
-
-### LOW (Jamie's order, before merging to master)
-1. Make the before-AI / after-AI video and upload it to YouTube.
-
-### STRETCH
-(none: moved to SHELVED, Jamie, 2026-12-07)
-
-### END OF PROJECT
-- **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
-- **Report Issue** (Jamie, 2026-12-03). A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
+- **Report Issue** (feature; Jamie, 2026-12-03, and 2026-12-07: if credits and time allow): players report a bug from inside the game. A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
   - **Decided (2026-12-03):**
     - **Host:** the game goes on Netlify.
     - **Sending:** Submit goes to a small Netlify Function. The function sends the report on to the email service (Netlify Forms, or another free one), so it arrives in Jamie's email and stays private.
@@ -85,34 +67,24 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - **Size cap:** on the text.
   - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
 
-### SHELVED
-- The trained NPC AI.
-- Ghost Girl's ghostly comeback.
-- The settings and ability editor.
-- Editor links.
-- A chunkier monitor stand and border.
-- The ability picker's yellow circuit background.
-- Refresh the dialogue viewer summaries.
-- M53 (from mobile playtest 4; on hold since 2026-12-06): at most 3 active on a team (the player, the teammate and 1 recruit); the other recruits wait, in the order recruited, and the next spawns in when an active one dies; the player's control moves down the list if their avatar dies; round recruit badges top left.
-- A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
-  > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
-- Player hand and drink obstacle (desktop only):
-  - The hand drums on the desk; every 2–5 minutes of game time it sips coffee for 5–7 s, blocking part of the view.
-  - It only happens while Pause is enabled (fights), and pausing beats it: the sip runs on real time, so it finishes while the game is paused.
-  - With a warning before it starts, partial cover, never in the hardest moments, and an off option.
-  > Claude: open question: if the player pauses during the warning, does the sip still happen during the pause, or is it skipped?
-  > Jamie: yes, sip / hand movement is not main monitor "game content." It cannot be paused by pausing the game on the main monitor. If game content transitions to an unpausible section (like during cutscene, dialogue, or walking scene)... delay transition(?) until sip is complete (do not show "Paused" or anything, just stall the game until sip no longer blocks screen...) user should not notice due to screen being blocked.
-  > Claude: got it, noted for the build: the sip is apartment content, so pausing never stops it; a sip that starts always finishes. If the game reaches a part that can't pause (a cutscene, dialogue, a walking scene) during a sip, the game quietly holds just before it, with no "Paused" shown, until the mug is down and the screen is clear.
+- Make the before-AI / after-AI video and upload it to YouTube.
+
+- **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
 ---
 
 ## Review checklist
 
-Everything built and waiting on your look. **Desktop** first, then **Mobile**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
+Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2 (MEDIUM 1), `Saves` the saves (LOW 1), `Mus 1` the proposed music themes (LOW 2), `Snd` the sound system's checks (LOW 2).
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `Live` the live site.
 
 ### Desktop
+
+#### 0. Whole lists and the live site
+- [ ] **Desktop playtest 50** (2026-12-07): built and nearly all checked; the last few are below, tagged `50.n` and `50 F`. (50)
+- [ ] **iPad playtest 1's shared checks** (2026-12-07, I1-I18, 70c2d74): the all-platform ones below, tagged `iPad1`; the touch ones under Mobile, the iPad's own under iPad. (iPad1)
+- [ ] **The live site**: https://kaiju-city.netlify.app/ opens the game; the README links it with the icon by the title (master 1459a22); direct visits to `/game` and join links work (`public/_redirects`, master 13b9a2f). (Live)
 
 #### 3. Start screen
 - [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
@@ -124,16 +96,18 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **A lost fight's Quit** (eg. lose Peninsula 1): back to the menu, not the landing. The bezel's Quit with the menu open still goes to the landing. (iPad1 I17)
 - [ ] **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
 
-#### 9. Progress codes (after each milestone)
+#### 9. Map walks (the progress code after each milestone)
 - [ ] **The progress code screen**, against your mock-ups: "Progress code:" larger, the code larger, more room between, the pair a little above the middle. A long code (5 words) shrinks to fit. Not seen in a headless run: please check. (iPad1 I3)
+
+#### 11. The recruit choice
+- [ ] **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
 
 #### 12. Training and sparring (the map's battlegrounds)
 - [ ] **Ghost Girl's training**: in the cutscene before it she faces down, toward you. Before her recruit fight she still faces up. (iPad1 I4)
 - [ ] **No objective notice on a walking battleground** (the Rooftop before Ghost Girl's training; the Subway's and the Aquarium's too): no title in the middle, no two-note sound. The walking Peninsula and the walking Lab still show theirs; fights unchanged. Desktop and phone alike. (MP7 M100)
 - [ ] **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
 
-#### 13. Recruit or terminate (every recruit fight)
-- [ ] **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
+#### 13. Rooftop
 - [ ] **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
 
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
@@ -149,9 +123,13 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **The unlock code**: on one line as before, a little lower, off the monitor's top border. (50.4)
 
 #### 21. Multiplayer
+- [ ] **Multiplayer over the live site**: a join link opened on another device joins the match. (Live)
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
 
 ### Mobile
+
+#### 0. Whole lists and open issues
+- [ ] **Mobile playtest 7** (2026-12-07, iPhone, M99-M104): built, awaiting your look; checks below tagged `MP7`, the list in the notes at the bottom. (MP7)
 
 #### 3. Start screen
 - [ ] **Held upright**: the turn-sideways prompt (phone, and now tablet). (iPad1 I11)
@@ -166,6 +144,9 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 8. Street
 - [ ] **The Agent's talk**: the camera pulls out to the whole street for his first three lines ("...made a mess!", the Kaiju parts), and back in at "Speaking of which". (iPad1 I12)
+
+#### 9. Map walks
+- [ ] **M83 (and M68), still open**: the crash on the iPhone as the night map walk to the Lab loads. No cause found yet (see the notes at the bottom). Does it still happen? (MP6 M83)
 
 #### 14. Aquarium
 - [ ] **Speed** (again): the NPCs' flee search no longer walks the whole board each time, the chase path isn't searched twice, and NPC cast sounds are spaced. (iPad1 I18)

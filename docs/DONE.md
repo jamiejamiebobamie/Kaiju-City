@@ -6,6 +6,26 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ---
 
+## Shelved (not built)
+(taken off the backlog unbuilt, Jamie, 2026-12-07: the old SHELVED and STRETCH items. Kept here in case they come back)
+- (Shelved, not built; 2026-12-07) The trained NPC AI.
+- (Shelved, not built; 2026-12-07) Ghost Girl's ghostly comeback.
+- (Shelved, not built; 2026-12-07) The settings and ability editor.
+- (Shelved, not built; 2026-12-07) Editor links.
+- (Shelved, not built; 2026-12-07) A chunkier monitor stand and border.
+- (Shelved, not built; 2026-12-07) The ability picker's yellow circuit background.
+- (Shelved, not built; 2026-12-07) Refresh the dialogue viewer summaries.
+- (Shelved, not built; 2026-12-07) M53 (from mobile playtest 4; on hold since 2026-12-06): at most 3 active on a team (the player, the teammate and 1 recruit); the other recruits wait, in the order recruited, and the next spawns in when an active one dies; the player's control moves down the list if their avatar dies; round recruit badges top left.
+- (Shelved, not built; 2026-12-07) A photorealistic landing page (Jamie, 2026-11-28; its own branch). Redo the landing in a photorealistic style, keeping the current scene layout (the Peninsula, the water, the Kaiju, the city lights, the moon).
+  > Claude: the scene is code-drawn pixel art in layers now. A photoreal version would most likely be made images (generated or painted) set into the same layers, with the code-driven parts (traffic, lights, buoys, the sea Kaiju) restyled to match. A test of one layer would show what it takes before the rest.
+- (Shelved, not built; 2026-12-07) Player hand and drink obstacle (desktop only):
+  - The hand drums on the desk; every 2–5 minutes of game time it sips coffee for 5–7 s, blocking part of the view.
+  - It only happens while Pause is enabled (fights), and pausing beats it: the sip runs on real time, so it finishes while the game is paused.
+  - With a warning before it starts, partial cover, never in the hardest moments, and an off option.
+  > Claude: open question: if the player pauses during the warning, does the sip still happen during the pause, or is it skipped?
+  > Jamie: yes, sip / hand movement is not main monitor "game content." It cannot be paused by pausing the game on the main monitor. If game content transitions to an unpausible section (like during cutscene, dialogue, or walking scene)... delay transition(?) until sip is complete (do not show "Paused" or anything, just stall the game until sip no longer blocks screen...) user should not notice due to screen being blocked.
+  > Claude: got it, noted for the build: the sip is apartment content, so pausing never stops it; a sip that starts always finishes. If the game reaches a part that can't pause (a cutscene, dialogue, a walking scene) during a sip, the game quietly holds just before it, with no "Paused" shown, until the mug is down and the screen is clear.
+
 ## Apartment, monitor and camera
 (the room behind the monitor, the monitor casing, the camera and cursor)
 - (2026-12-07, Desktop, The room and the monitor (seen from the start screen on)) **Quit during play**: the monitor switches off where it is and comes back on there to the start screen. No black window, no slide in from the side, and the room stays in the shot throughout. (49.4, 50.5)
