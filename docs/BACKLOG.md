@@ -48,7 +48,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### HIGH
 1. **Desktop playtest 50** (Jamie, 2026-12-07): built, and nearly all checked; the last few are in the Review checklist, Desktop, tagged `50.n` and `50 F`.
-2. **iPad playtest 1** (Jamie, 2026-12-07; 18 items, I1-I18): the list is in the notes at the bottom; its checks go in the Review checklist's iPad section once built.
+2. **iPad playtest 1** (Jamie, 2026-12-07; 18 items, I1-I18): built 70c2d74 on feature/ipad-playtest-1; checks in the Review checklist, tagged `iPad1` (iPad section, plus Desktop and Mobile for the shared ones).
 3. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
 4. **The live site** (Jamie, 2026-12-07): https://kaiju-city.netlify.app/. The README links it, with the icon by the title (master 1459a22). Direct visits to `/game` and multiplayer join links work now (`public/_redirects`, master 13b9a2f; checked live).
    - [ ] **Multiplayer over the live site**: a join link opened on another device joins the match.
@@ -117,12 +117,32 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 #### 3. Start screen
 - [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
 
+#### 5. Character setup (the ability picker)
+- [ ] **Three powers with no attack** (eg. Bubble, Metal, Glass): the Agent's line asks you to reconsider, with a pacifist joke. Draft lines in `pickerLines.ts`; change them as you like. Any attack (Ice counts) brings his usual line back. (iPad1 I7)
+
+#### 7. Peninsula fights (Peninsula 1 first)
+- [ ] **A lost fight's Quit** (eg. lose Peninsula 1): back to the menu, not the landing. The bezel's Quit with the menu open still goes to the landing. (iPad1 I17)
+- [ ] **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
+
+#### 9. Progress codes (after each milestone)
+- [ ] **The progress code screen**, against your mock-ups: "Progress code:" larger, the code larger, more room between, the pair a little above the middle. A long code (5 words) shrinks to fit. Not seen in a headless run: please check. (iPad1 I3)
+
 #### 12. Training and sparring (the map's battlegrounds)
+- [ ] **Ghost Girl's training**: in the cutscene before it she faces down, toward you. Before her recruit fight she still faces up. (iPad1 I4)
 - [ ] **No objective notice on a walking battleground** (the Rooftop before Ghost Girl's training; the Subway's and the Aquarium's too): no title in the middle, no two-note sound. The walking Peninsula and the walking Lab still show theirs; fights unchanged. Desktop and phone alike. (MP7 M100)
 - [ ] **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
 
+#### 13. Recruit or terminate (every recruit fight)
+- [ ] **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
+- [ ] **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
+
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
+- [ ] **The Lab picker before the trap**: no attack picked gives the pacifist line too. (iPad1 I7)
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
+
+#### 19. Final battle and the final dialogue
+- [ ] **Teammates turned Kaiju**: the red flash over the turn is longer (in 0.35 s, held 1.2 s, out 1 s): the sprite swap is hidden. (iPad1 I15)
+- [ ] **Won only when every turned Kaiju is down**, the teammate and each recruit, not the teammate alone. (iPad1 I16)
 
 #### 20. Finale and credits
 - [ ] **The credits** (final pass): fonts now credited (Early GameBoy by LDEJRuff, CC BY-SA 3.0; Green Fuz by Ray Larabie; Metro by Alexey Maslov and Jovanny Lemonad), the sea icons' authors (Lorc and Delapouite), music and sound design, and the libraries. The roll is longer (34 s) to keep the same reading speed. (Credits)
@@ -133,12 +153,22 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Mobile
 
+#### 3. Start screen
+- [ ] **Held upright**: the turn-sideways prompt (phone, and now tablet). (iPad1 I11)
+- [ ] **HUD layout 5** is the default in the built app (`npm run build` or the live site); the dev and phone builds still remember your pick. (iPad1 I10)
+
 #### 7. Peninsula fights (Peninsula 1 first)
+- [ ] **Kaiju counter**: always there in a Kaiju fight, right of the menu button, in the notice's green letters; stays put as health changes; the notice still runs too. (iPad1 I8)
+- [ ] **Hit**: the whole screen's edges flash red for 1 s after each hit. (iPad1 I13)
 - [ ] **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
 - [ ] **Speed** in the Kaiju fights, and the music through any slowdown: no louder, dragging notes. (MP7 M104)
 - [ ] **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
 
+#### 8. Street
+- [ ] **The Agent's talk**: the camera pulls out to the whole street for his first three lines ("...made a mess!", the Kaiju parts), and back in at "Speaking of which". (iPad1 I12)
+
 #### 14. Aquarium
+- [ ] **Speed** (again): the NPCs' flee search no longer walks the whole board each time, the chase path isn't searched twice, and NPC cast sounds are spaced. (iPad1 I18)
 - [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67; MP7 M104: the path searches made quicker)
 - [ ] **The Mermaid upstairs**: "Attack the invaders, my beauties!" whole, never cut off by the top edge. (MP7 M103)
 
@@ -156,7 +186,20 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; the iPad's own checks are in the iPad section below)
 
 ### iPad
-(Checks for the iPad only, unless an item says otherwise. iPad playtest 1's go here once built.)
+(Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)
+
+#### 5. Character setup (the ability picker)
+- [ ] **The ability counter**: in frame, at the top left; its gap to the top about twice its gap to the left. (iPad1 I1)
+
+#### 7. Peninsula fights, and every fight
+- [ ] **The HUD**: the stick, the passives and the power buttons at 70%, about half an inch lower, each as far from its side as before. The menu, health and counter unchanged. (iPad1 I2)
+- [ ] **Camera**: tablets now start at a phone's framing (tiles at least 60 px, was 30): the Lab fight, the Aquarium recruit fight and every Peninsula fight should look as close as on the phone. Adjust in Place HUD's Zoom if needed. (iPad1 I6)
+
+#### 15. The walking Lab before the trap
+- [ ] **The Lab picker**: your teammate speaks in the panel, with their picture and name, and says the Agent's lines. Only before the trap. (iPad1 I5)
+
+#### 18. Lab fight
+- [ ] **Speed**: the worst one. In a headless run (iPad size, CPU 4x slower) the flee search is gone from the profile and path searches were halved; the closer camera also draws less. (iPad1 I18)
 
 ---
 
@@ -164,7 +207,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
 
-### iPad playtest 1 (2026-12-07, iPad playthrough): iPad only unless an item says otherwise
+### iPad playtest 1 (2026-12-07, iPad playthrough): iPad only unless an item says otherwise. Built 70c2d74 on feature/ipad-playtest-1, awaiting checks (tagged `iPad1`)
+Built notes: I2 shrinks the stick, passives and powers (not the menu or health). I6: the tablet's tiles were a phone's 30 px on a screen twice as tall; now 60. I7's lines are drafts (`pickerLines.ts`). I12 is touch only (on desktop the Street is seen whole). I14 not seen on a device. I18: the profile showed the flee search (whole board each time) and the chase path searched twice per tick; both fixed, plus NPC cast sounds spaced 200 ms on touch.
 Jamie's screenshots: `Downloads/12-07-26-ipad-playtest-kaiju-city` (IMG_0029-0037). Progress code mock-ups: `OneDrive/Documents/AffinityFiles/KaijuCity/ProgressCodeScreenAlignmentTouch/EXPORTS`.
 - I1 (0029). The selected-ability counter: right and slightly up, into the frame; its gap to the window's top twice its gap to the window's left (2:1).
 - I2 (0030). The HUD: down by about half an inch and shrunk to 70%, the joystick and the power buttons kept at the same distance from the screen's left and right edges (not drawn inward; placed for thumbs).
