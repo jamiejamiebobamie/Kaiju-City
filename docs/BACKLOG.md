@@ -69,7 +69,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
   - [x] First cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-before-after-ai.mp4`, 23 s, 1920x1080, silent. "Before AI" (lower left): the `before-claude` tag (2026-08-15), New Game, Ice/Fire/Lightning, the first fight, 9 s. "After AI": today's master, a Peninsula fight with the whole team, 14 s. Both recorded headless with random moves and powers.
-  - [ ] Jamie: watch it; pick the captions; decide on music and whether to screen-record the After part yourself (the headless take runs at about 17 fps).
+  - [x] Second cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-me-solo-vs-me-plus-claude-code.mp4`, 2:01, 1920x1080, silent. Top left "Me, solo" / "Me + Claude Code"; bottom "<feature> — Desktop/Mobile" (Jamie approved the captions). Before: master before the Claude work (tag `before-claude-master`, 2f0d0ee): splash, title, ability picker, pre-battle intro, Peninsula fight. After: landing, apartment, monitor boot, character and power select, Peninsula, Street, map, Subway (with the Recruit/Terminate choice), Rooftop ring, Aquarium flood, Lab, Sewers, Lab fight, final battle, phone touch HUD, and a live two-player match.
+  - [ ] Jamie: watch the second cut; say if it should be shorter for LinkedIn, and whether to add music.
   - [ ] Jamie uploads it to YouTube (and LinkedIn); then link it in the README.
 
 - **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
