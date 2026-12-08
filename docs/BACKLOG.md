@@ -46,17 +46,17 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## End of Project Items
 
-- A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
-   - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
+- **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up.
+   - [ ] **All ten power keys**: the image shows all ten number keys (1–9 and 0) as power keys. (49.15)
 
-- Match the window picture's little monitor to the game's main monitor.
+- **Window monitor match**: match the window picture's little monitor to the game's main monitor.
    > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
    > Claude: not yet placed in Jamie's order.
    > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
    > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
    > Jamie: Ok, sounds great.
 
-- **Report Issue** (feature; Jamie, 2026-12-03, and 2026-12-07: if credits and time allow): players report a bug from inside the game. A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
+- **Report Issue button** (feature; Jamie, 2026-12-03, and 2026-12-07: if credits and time allow): players report a bug from inside the game. A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
   - **Decided (2026-12-03):**
     - **Host:** the game goes on Netlify.
     - **Sending:** Submit goes to a small Netlify Function. The function sends the report on to the email service (Netlify Forms, or another free one), so it arrives in Jamie's email and stays private.
@@ -67,13 +67,13 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - **Size cap:** on the text.
   - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
 
-- Make the before-AI / after-AI video and upload it to YouTube.
+- **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
 
-- **Remove the dev tools no longer needed** (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
+- **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
-- Turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
+- **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
 
-- Try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.
+- **Fable pattern review**: try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.
 
 ---
 
