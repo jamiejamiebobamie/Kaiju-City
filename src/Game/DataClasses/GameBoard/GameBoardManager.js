@@ -50,6 +50,7 @@ export class GameBoardManager {
         this.moveSpeedScale = level.moveSpeedScale;
         this.walkableTiles = level.walkableTiles;
         this.walkableRevision = 0;
+        this.linkRevision = 0; // (bumped as links come and go: the reachable regions' cache, getReachableTiles)
         this.closedTileKeys = new Set(); // tiles taken away for now, eg. the tracks while a train is due
         this.walkableTileKeys = new Set(level.walkableTiles.map(({ i, j }) => `${i} ${j}`));
         this.linkedTiles = new Map(level.tileLinks.flatMap(([a, b]) => [[`${a.i} ${a.j}`, b], [`${b.i} ${b.j}`, a]]));
@@ -64,6 +65,7 @@ export class GameBoardManager {
         if ([from, to].some(end => (this.reservedTiles.get(getKey(end)) || 0) > accTime)) return;
         this.linkedTiles.set(getKey(from), to);
         this.linkedTiles.set(getKey(to), from);
+        this.linkRevision += 1;
         this.wormholes.push({ from, to, startsAt: accTime, endsAt: accTime + durationMs, ownerIndex });
     }
 
@@ -77,6 +79,7 @@ export class GameBoardManager {
         const wormhole = this.wormholes.find(({ from, to, endsAt }) => endsAt < Infinity && [from, to].some(end => getKey(end) == getKey(tile)));
         if (!wormhole) return;
         [wormhole.from, wormhole.to].forEach(end => this.linkedTiles.delete(getKey(end)));
+        this.linkRevision += 1;
         wormhole.endsAt = Math.min(wormhole.endsAt, accTime + WORMHOLE_USED_MS);
     }
 
@@ -85,6 +88,7 @@ export class GameBoardManager {
         const getIsOpen = ({ from, to, endsAt }) => endsAt > accTime && this.getIsInBounds(from) && this.getIsInBounds(to);
         const [open, closed] = [this.wormholes.filter(getIsOpen), this.wormholes.filter(wormhole => !getIsOpen(wormhole))];
         closed.forEach(({ from, to }) => [from, to].forEach(({ i, j }) => this.linkedTiles.delete(`${i} ${j}`)));
+        if (closed.length) this.linkRevision += 1;
         this.wormholes = open;
     }
 
@@ -532,7 +536,31 @@ export class GameBoardManager {
         return (open.length ? open : reachable).reduce((closest, tile) => getDistance(tile) < getDistance(closest) ? tile : closest);
     }
 
+    /*
+        The tiles a piece can walk to from a tile (Jamie, iPad playtest 1, I18: the Lab and Aquarium fights stuttered; the
+        fleeing NPCs' safe-tile search walked the whole board this way, each time each of them planned). Every step goes both
+        ways (neighbours, links), so from any open tile it's the same region: worked out once, kept until the walkable tiles
+        or the links change. A start on a closed tile (stepping off the tracks) can cross closed tiles, so it's worked out
+        afresh, as is one off the walkable tiles. A copy each time: callers add to it.
+    */
     getReachableTiles(fromTile) {
+        const startKey = `${fromTile.i} ${fromTile.j}`;
+        if (this.getIsClosedTile(fromTile) || !this.getIsInBounds(fromTile)) return this.findReachableTiles(fromTile);
+        const revision = `${this.walkableRevision}|${this.linkRevision}`;
+        if (this.regionRevision !== revision) {
+            this.regionByKey = new Map();
+            this.regionRevision = revision;
+        }
+        let region = this.regionByKey.get(startKey);
+        if (!region) {
+            region = this.findReachableTiles(fromTile);
+            region.forEach(({ i, j }) => { if (!this.closedTileKeys.has(`${i} ${j}`)) this.regionByKey.set(`${i} ${j}`, region); });
+            this.regionByKey.set(startKey, region);
+        }
+        return region.map(({ i, j }) => ({ i, j }));
+    }
+
+    findReachableTiles(fromTile) {
         const seen = new Set([`${fromTile.i} ${fromTile.j}`]);
         const reachable = [fromTile];
         const getNextTiles = this.getPathStepsFrom(fromTile);

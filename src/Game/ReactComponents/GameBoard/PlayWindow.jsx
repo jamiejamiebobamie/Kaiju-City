@@ -887,6 +887,28 @@ const SirenEdge = styled.div`
   animation: ${sirenPulse} 1.1s ease-in-out infinite;
 `;
 
+/*
+  The player hit (Jamie, iPad playtest 1, I13): the alarm's red edge, once, for a second after each hit (a hit a second
+  keeps it going). No sound. 'HitEdge' on the monitor's screen; 'TouchHitEdge' round a phone's or tablet's whole screen.
+*/
+export const HIT_FLASH_MS = 1000;
+const hitFlash = keyframes`
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  55% { opacity: 0.85; }
+  100% { opacity: 0; }
+`;
+const HitEdge = styled(SirenEdge)`
+  animation: ${hitFlash} ${HIT_FLASH_MS}ms ease-out forwards;
+`;
+export const TouchHitEdge = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  pointer-events: none;
+  box-shadow: inset 0 0 6vmin 1.4vmin rgba(255, 20, 50, 0.85), inset 0 0 1vmin 0.5vmin #ff2a4d;
+  animation: ${hitFlash} ${HIT_FLASH_MS}ms ease-out forwards;
+`;
 
 // the game's buttons, set into the top of the casing like a TV's own buttons (back at the top: Jamie, 2026-11-25, after
 // trying them along the bottom)
@@ -1162,7 +1184,7 @@ const getHandleSpot = fraction => `calc(${fraction * 100}% - ${fraction * WINDOW
 // old TV's. 'isClipped': the picture kept inside the glass (the screens before the game: they slide about in it)
 // 'isBare' (the touch layout, Jamie 2026-11-28): no casing, glass or bezel round it, its own shape kept (the dialogue panel
 // pushes it over)
-export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isBare = false, isCut = false, buttons = null, isSiren = false, isPoweredOn = true, isClipped = false, hasGlare = false, children }) => {
+export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isBare = false, isCut = false, buttons = null, isSiren = false, hitKey = 0, isPoweredOn = true, isClipped = false, hasGlare = false, children }) => {
   const windowRef = useRef(null);
   const { left, top, right, bottom } = isOpen ? FULL_WINDOW : playWindow;
   const isCased = !isOpen && !isBare;
@@ -1210,6 +1232,7 @@ export const PlayWindow = ({ playWindow, setPlayWindow, isAdjusting, isOpen, isB
       <CrtScreen isOn={isPoweredOn} isClipped={isClipped} hasGlare={hasGlare} isUnderCasing={isCased}>{children}</CrtScreen>
       {isCased && <VolumeDisplay />}
       {isSiren && isCased && <SirenEdge />}
+      {hitKey > 0 && isCased && <HitEdge key={hitKey} />}
       {!isBare && <ScreenGlass><RollingBar /></ScreenGlass>}
       {isCased && (
         <>

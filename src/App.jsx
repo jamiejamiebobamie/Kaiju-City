@@ -98,8 +98,8 @@ const App = () => {
     <div className="App" data-touch={device.isTouch ? "" : undefined}>
       <CloudTransition isPlaying={shouldPlayAnim} />
       {appContent}
-      {/* (a phone plays sideways only: Jamie, 2026-11-28) */}
-      {device.kind == "phone" && device.isPortrait && <RotatePrompt />}
+      {/* (a phone plays sideways only: Jamie, 2026-11-28; a tablet too: Jamie, iPad playtest 1, I11) */}
+      {device.isTouch && device.isPortrait && <RotatePrompt kind={device.kind} />}
     </div>
   );
 };

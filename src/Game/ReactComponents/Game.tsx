@@ -8,6 +8,7 @@ import { Credits, CREDITS_TIMING } from './Credits';
 import { createPortal } from "react-dom";
 import { LabTerminal } from "./LabTerminal";
 import { AGENT_CALL_LINE, AVATAR_BIOS, onAgentShown, RECRUIT_BIOS, useAgentPanelSignals } from "./AvatarBio";
+import { getIsPacifistPick, PACIFIST_LINES } from "../DataClasses/pickerLines";
 import { BEATEN_CODE } from "../DataClasses/UnlockCodes";
 import styled, { css, keyframes } from "styled-components";
 import { useSnapshot } from "valtio";
@@ -15,7 +16,7 @@ import { GlobalSettingsContext } from "Home";
 import { GameBoard } from "./GameBoard/GameBoard";
 import { setTrafficHeld } from "./GameBoard/TrafficLights";
 import { getScreenPicture, CRT } from "Components/CrtPower";
-import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow } from "./GameBoard/PlayWindow";
+import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow, TouchHitEdge } from "./GameBoard/PlayWindow";
 import { UI } from "./UI/UI";
 import { RadioCall } from "./RadioCall";
 import { IrradiationVat } from "./IrradiationVat";
@@ -523,12 +524,26 @@ const ProgressCodeScreen = styled.div`
   background: black;
   pointer-events: auto; /* (nothing under it to be clicked while it shows) */
 `;
+// (Jamie's mock-ups, iPad playtest 1, I3: a larger label, a larger code, room between them, the two a little above the
+// middle. Sizes from the mock-ups: the label 3.2cqw a letter, the code 2.9cqw, smaller when a long code would not fit)
+const PROGRESS_CODE_LOOK = { labelCqw: 3.2, codeCqw: 2.9, fitCqw: 90, gapCqw: 3.4, middle: "47%" };
 const ProgressCodeLine = styled(EndSubtitle)`
-  top: 50%;
+  top: ${PROGRESS_CODE_LOOK.middle};
   translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${PROGRESS_CODE_LOOK.gapCqw}cqw;
+  line-height: 1;
   pointer-events: none;
   animation: ${progressCodeInOut} ${PROGRESS_CODE.ms}ms linear both;
 `;
+const ProgressCodeText = ({ code }: { code: string }) => (
+  <>
+    <span style={{ fontSize: `${PROGRESS_CODE_LOOK.labelCqw}cqw` }}>Progress code:</span>
+    <span style={{ fontSize: `min(${PROGRESS_CODE_LOOK.codeCqw}cqw, ${(PROGRESS_CODE_LOOK.fitCqw / Math.max(1, code.length)).toFixed(2)}cqw)`, whiteSpace: "nowrap" }}>{code}</span>
+  </>
+);
 // an unlock's card: at the top right of the screen (Jamie)
 // a new objective's title: in the screen's upper part, a while, then gone
 const OBJECTIVE_NOTICE_MS = 2600;
@@ -1029,6 +1044,9 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false })
 const FINALE_SUBTITLE_MS = 2500;
 
 // 'handleShiftHome': back to the landing with the view's shift, not the clouds (the end of the game)
+// the recruit choice's tracks, one picked at random for each choice (Jamie, iPad playtest 1, I9)
+const CHOICE_TRACKS = { recruit: ["recruitedTake3", "recruitedTake5", "recruitedTake7"], terminate: ["terminatedTake3", "terminatedTake4", "terminatedTake5"] };
+
 // Quit in a game: the start screen the remounted game's monitor boots to (Game's quitToStart)
 // ('isInPlace': a Quit's restart, the monitor already in its spot in the room: no slide in. Jamie, playtest 50)
 export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean, isInPlace?: boolean } = { startAt: undefined, isMultiplayerUnveil: false, isInPlace: false };
@@ -1124,6 +1142,23 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const [isMouseLook, setIsMouseLook] = useState(true);
   const [isEnemyZoom, setIsEnemyZoom] = useState(true);
   const [isTeamColors, setIsTeamColors] = useState(true); // a playtest: statuses in their side's color
+  /*
+    The recruit choice's music (Jamie, iPad playtest 1, I9): each choice a random track of the ones Jamie picked, none
+    heard twice in a playthrough (in memory only: a Continue later may repeat one). New Game makes them all new again.
+    The same track for as long as that choice's screen is up.
+  */
+  const usedChoiceTracks = useRef<Set<string>>(new Set());
+  const choiceTrack = useRef<{ scene: any; choice: string; id: string } | undefined>(undefined);
+  const getChoiceTrack = (scene, choice: string) => {
+    if (choiceTrack.current && choiceTrack.current.scene === scene && choiceTrack.current.choice == choice) return choiceTrack.current.id;
+    const all = CHOICE_TRACKS[choice == "recruit" ? "recruit" : "terminate"];
+    const left = all.filter(id => !usedChoiceTracks.current.has(id));
+    const pool = left.length ? left : all; // (more choices than tracks: they come round again)
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    usedChoiceTracks.current.add(id);
+    choiceTrack.current = { scene, choice, id };
+    return id;
+  };
   // who is recruited this playthrough (Jamie: React state, not saved). The dev panel switches each on or off.
   const [recruitedAvatars, setRecruitedAvatars] = useState<Array<string>>([]);
   const toggleRecruited = avatar => setRecruitedAvatars(list => list.includes(avatar) ? list.filter(id => id != avatar) : [...list, avatar]);
@@ -1402,7 +1437,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // (the recruit choice made: RECRUITED or TERMINATED gets its own music, under the word and the unlock cards. Jamie,
     // mobile playtest 3, M48; Jamie's picks of the 11-second takes, 2026-12-06, M59: Recruited 3, circuits coming together,
     // and Terminated 5, drum and bass, each played once through, as long as the screen)
-    if (recruitScene && recruitChoice) return playMusic(recruitChoice == "recruit" ? "recruitedTake3" : "terminatedTake5", { fadeSeconds: 0.4 });
+    // (iPad playtest 1, I9: a random one of Jamie's picks for each choice, not heard twice in a playthrough: getChoiceTrack)
+    if (recruitScene && recruitChoice) return playMusic(getChoiceTrack(recruitScene, recruitChoice), { fadeSeconds: 0.4 });
     // (Jamie, playtest 42: a fight's music plays on under its win and its retry screen, every fight's)
     if (!musicId) return stopMusic(1.5);
     playMusic(musicId, { isLight: musicLight, intensity: musicIntensity });
@@ -1722,6 +1758,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   // a training's reward plays out back in the battleground (Jamie): the card at once, and the HUDs up while they glow
   const isRewarding = players.some(({ isRewardPulse }) => isRewardPulse);
+  /*
+    The player hit: the screen's edge flashes red a second (Jamie, iPad playtest 1, I13). Counted by the player's piece
+    (hitCount); a new match's count starts again, and isn't a hit.
+  */
+  const playerHits = players.length ? players[0].hitCount || 0 : 0;
+  const lastHits = useRef({ hits: 0, match: -1 });
+  const [hitFlashKey, setHitFlashKey] = useState(0);
+  useEffect(() => {
+    const last = lastHits.current;
+    if (last.match == matchCount && playerHits > last.hits) setHitFlashKey(key => key + 1);
+    lastHits.current = { hits: playerHits, match: matchCount };
+  }, [playerHits, matchCount]);
   useEffect(() => {
     if (!isPlayingGame || isCutscene || !rewardText.current) return;
     const { text, power } = rewardText.current;
@@ -1819,6 +1867,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
   // New Game: the campaign from its start (a saved one's left until the new one's first section saves over it)
   const startNewGame = () => {
+    usedChoiceTracks.current = new Set(); // (every choice's track can play again: I9)
     // nothing opened in the new playthrough, whatever the unlock codes opened for Multiplayer (Jamie, playtest 49)
     startCampaignUnlocks([]);
     updateMapWalkSites(getWonBattlegrounds());
@@ -1828,6 +1877,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   const startNewPlaythrough = () => {
+    usedChoiceTracks.current = new Set();
     hasHeardLabTalk.current = false;
     lastCodeShown.current = 0;
     setRecruitedAvatars([]);
@@ -2377,13 +2427,13 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     const subtitle = [`Unlock code: ${BEATEN_CODE}`];
     if (isFinale) return { title: isDestroyed ? "You destroyed the city!" : "You have saved the city!", subtitle, buttons: [], isFinale: true };
     if (campaignIndex === null) {
-      return { title, buttons: [{ text: "Play again", onClick: () => fadeOutThen(resetMatch) }, { text: "Quit", onClick: () => leaveByZoom() } /* (the way back out, as the bezel's Leave: Jamie) */] };
+      return { title, buttons: [{ text: "Play again", onClick: () => fadeOutThen(resetMatch) }, { text: "Quit", onClick: () => quitGame() } /* (back to the start screen, as the bezel's Quit in a game; only the start screen's own Quit goes out to the landing. Jamie, iPad playtest 1, I17) */] };
     }
     if (!isWon) {
-      return { title, buttons: [{ text: "Try again", onClick: () => fadeOutThen(() => retrySection(campaignIndex)) }, { text: "Quit", onClick: () => leaveByZoom() } /* (the way back out, as the bezel's Leave: Jamie) */] };
+      return { title, buttons: [{ text: "Try again", onClick: () => fadeOutThen(() => retrySection(campaignIndex)) }, { text: "Quit", onClick: () => quitGame() } /* (back to the start screen, as the bezel's Quit in a game; only the start screen's own Quit goes out to the landing. Jamie, iPad playtest 1, I17) */] };
     }
     if (getIsLastSection(campaignIndex)) {
-      return { title: "You have saved the city!", buttons: [{ text: "Play again", onClick: () => { setCampaignIndex(0); fadeOutThen(resetMatch); } }, { text: "Quit", onClick: () => leaveByZoom() } /* (the way back out, as the bezel's Leave: Jamie) */] };
+      return { title: "You have saved the city!", buttons: [{ text: "Play again", onClick: () => { setCampaignIndex(0); fadeOutThen(resetMatch); } }, { text: "Quit", onClick: () => quitGame() } /* (back to the start screen, as the bezel's Quit in a game; only the start screen's own Quit goes out to the landing. Jamie, iPad playtest 1, I17) */] };
     }
     // the first fight to the Street: in on the city, then the map swirls away (Jamie)
     if (campaignIndex === 0) return { title, buttons: [{ text: "Continue", onClick: () => swirlToSection(campaignIndex + 1) }] };
@@ -3104,9 +3154,17 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // (the Agent's words: "Pick three abilities." while fewer are picked, as Jamie asked, written out as on the other
   // screens: playtest 46; the other is Claude's, to check)
   // (Jamie, playtest 43: the Lab's, before and after a change; the first picker's ready line his too)
-  const touchPickerLine = isLabPicker
+  // (three picked with no attack among them: the speaker asks the player to think again. Jamie, iPad playtest 1, I7)
+  const isPacifistPick = isPickedThree && getIsPacifistPick(pickedAbilities);
+  // (the walking Lab before the trap: the Agent is missing, so the teammate speaks, the same lines. I5)
+  const isTeammatePickerVoice = isLabPicker && level.id == "labBeforeTrap";
+  const touchPickerLine = isPacifistPick && (!isLabPicker || isLabPicksChanged)
+    ? PACIFIST_LINES[isTeammatePickerVoice ? "teammate" : "agent"]
+    : isLabPicker
     ? (isLabPicksChanged && isPickedThree ? "You're ready to go." : "Choose new abilities or keep the ones you have.")
     : (isPickedThree ? "You're ready to go." : "Pick three abilities.");
+  const teammateBio = AVATAR_BIOS[selectedTeammate] || AVATAR_BIOS.girl;
+  const touchPickerSpeaker = isTeammatePickerVoice ? { name: showNames(teammateBio.name), avatar: selectedTeammate || "girl" } : undefined;
   /*
     A phone's avatar select (Jamie, mobile playtest 3, M37): the Agent in the picker's panel (his picture and words had
     been tiny on a screen between the tanks): "Welcome, recruit. Who are you?", or the file of the one tapped. The one
@@ -3119,7 +3177,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const selectBio = selectBioOf && AVATAR_BIOS[selectBioOf];
   const touchPanel = isTouchSelect
     ? { text: selectBio ? showNames(selectBio.bio) : AGENT_CALL_LINE, speaker: selectBio ? { name: showNames(selectBio.name), avatar: selectBioOf } : undefined }
-    : { text: touchPickerLine, button: touchPickerButton };
+    : { text: touchPickerLine, button: touchPickerButton, speaker: touchPickerSpeaker };
   const preGameMonitor = (
     <GameArea style={pullStyle}>
       {IS_LINKED_ENTRY && <LinkFadeIn />}
@@ -3483,7 +3541,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             </PhaseToggles>
           )}
           <GameFrame data-game-frame $shift={monitorShift == 'out' ? 'out' : undefined} style={!isTouch ? undefined : labScreen == "colors" ? getTouchVatFrameStyle() : getTouchFrameStyle()}>
-            <PlayWindow isPoweredOn={isMonitorOn} playWindow={isTouch ? touchWindow : gameWindow} isBare={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={isAdjustingWindow} isOpen={isTouch ? false : isWindowOpen} isCut={!!recruitScene} isSiren={!!level.kaijuEntry && winner === null && !isPaused} buttons={!isEditingTiles && !isTouch && getBezelButtons({
+            <PlayWindow isPoweredOn={isMonitorOn} playWindow={isTouch ? touchWindow : gameWindow} isBare={isTouch} setPlayWindow={updatePlayWindow} isAdjusting={isAdjustingWindow} isOpen={isTouch ? false : isWindowOpen} isCut={!!recruitScene} isSiren={!!level.kaijuEntry && winner === null && !isPaused} hitKey={hitFlashKey} buttons={!isEditingTiles && !isTouch && getBezelButtons({
               isPauseOff: winner !== null || !!multiplayer || isUnpausableWalk, // (no pause in the walking Lab: Jamie, playtest 39; but the trap's chase: playtest 45)
               // the objective's display: always there (Jamie), running the objective, or the Kaiju count
               ticker: !isWindowOpen && (gameManager.current && gameManager.current.getMultiplayerScore
@@ -3561,7 +3619,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               })()}
               {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
               {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
-              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode} style={{ whiteSpace: "pre-line" }}>{`Progress code:\n${progressCode}` /* (the code under its label on the desktop too: Jamie, playtest 50) */}</ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
+              {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode}>{/* (the code under its label on the desktop too: Jamie, playtest 50) */}<ProgressCodeText code={progressCode} /></ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
               {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {
@@ -3641,11 +3699,15 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 objective={gameManager.current && gameManager.current.getMultiplayerScore
                   ? (score => `YOU ${score.mine} - THEM ${score.theirs} OF ${score.toWin}`)(gameManager.current.getMultiplayerScore())
                   : isObjectiveKaijuCount ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : (objectiveText || "").toUpperCase()}
+                // (the count, always there in a Kaiju fight, right of the menu button. Jamie, iPad playtest 1, I8)
+                kaijuCount={isObjectiveKaijuCount && !(gameManager.current && gameManager.current.getMultiplayerScore) ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : undefined}
                 onDir={moveByStick}
                 onPower={pressPowerByTouch}
                 menu={{ ...touchMenu, onPlaceStart: () => { setIsTouchMenuOpen(false); setIsTouchPlacing(true); }, onPlaceEnd: () => { setIsTouchPlacing(false); closeTouchMenu(); } }}
               />
             )}
+            {/* (the player hit: round the whole screen on a phone or tablet. Jamie, iPad playtest 1, I13) */}
+            {isTouch && hitFlashKey > 0 && createPortal(<TouchHitEdge key={hitFlashKey} />, document.body)}
             <div data-mock="huds" style={{ display: "contents" }}>
             {!isTouch && !isEditingTiles && !isLogClosing && <UI
               players={players}

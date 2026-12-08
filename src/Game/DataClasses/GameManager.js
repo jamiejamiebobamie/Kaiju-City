@@ -336,6 +336,8 @@ export class GameManager {
         this.isGhostScreaming = false; // from the blow that brings her to zero until the new ring has formed
         this.isGhostScreamPending = false;
         this.ghostFlashCount = 0; // each scream's red flash
+        // a turn into a Kaiju's flash: it stays full red longer, over the change of sprite sheets (Jamie, iPad playtest 1, I15)
+        this.isGhostFlashLong = false;
         // the Aquarium (AquariumFlood.ts): one shatter, then the flood
         this.isShattered = false;
         this.isShatterPending = false;
@@ -520,7 +522,14 @@ export class GameManager {
     // the camera starts its move back in before the game resumes
     getIsWideShot = () => {
         // an Agent coming in doesn't pull the camera out (everything gets too small): its caret's badge shows it instead
-        return !!this.cutscene || !!this.recruitScene || this.isEditingTiles || this.wideShotMs > WIDE_SHOT.pullMs || this.liveWideShotMs > 0 || this.getIsApartByTrain();
+        return !!this.cutscene || !!this.recruitScene || this.isEditingTiles || this.wideShotMs > WIDE_SHOT.pullMs || this.liveWideShotMs > 0 || this.getIsApartByTrain() || this.getIsTalkWideShot();
+    }
+
+    // a talk's first lines seen with the whole scene, on a touch screen (the Street's Agent on the mess: Jamie, iPad playtest 1,
+    // I12): its 'wideLines' first lines; back to the usual camera with the next ("Speaking of which...")
+    getIsTalkWideShot() {
+        if (!getIsTouchLayout() || !this.talks) return false;
+        return this.talks.some(({ wideLines, index, isActive }) => wideLines > 0 && index > 0 && index <= wideLines && isActive());
     }
 
     holdFor(ms) {
@@ -1486,7 +1495,7 @@ export class GameManager {
             ...introLines,
             ...lines,
             ...recruitSteps,
-            { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.ghostFlashCount += 1; } },
+            { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.ghostFlashCount += 1; } },
             { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnAll },
             // (the speech is worked out once the player's Kaiju stands: a function, as the reunion's)
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
@@ -1649,7 +1658,7 @@ export class GameManager {
             { shot: closeOn(player), ms: CUTSCENE.outcomePullMs },
             ...lines,
             ...this.getTurningRecruitSteps(recruits, closeOn),
-            { shot: closeOn(player), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.ghostFlashCount += 1; } },
+            { shot: closeOn(player), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.ghostFlashCount += 1; } },
             { shot: closeOn(player), ms: FINAL_TURN.playerKaijuHoldMs, onStart: () => { this.turnRecruitsKaiju(recruits, { isStill: true }); this.turnPlayerKaiju(player); } },
             { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'destroyed'; } }
         ]);
@@ -2954,7 +2963,7 @@ export class GameManager {
     // a scene's speech elements go to the log, while their phase is on (and before their 'hidePhase')
     addSceneTalks() {
         // back in a scene from one of its screens (the Lab's power picker), what was said on the way in isn't said again
-        this.level.sceneElements.filter(({ type, phase }) => type == 'speech' && !((this.returnSpot || this.isRevisit) && !phase)).forEach(({ name = 'Agent', lines, phase, hidePhase, dialogue, lookSpot }) => {
+        this.level.sceneElements.filter(({ type, phase }) => type == 'speech' && !((this.returnSpot || this.isRevisit) && !phase)).forEach(({ name = 'Agent', lines, phase, hidePhase, dialogue, lookSpot, wideLines = 0 }) => {
             // a scene that opens with a call waits for the team to come over
             const isActive = () => !this.cutscene && (!this.level.greeting || this.isGreetingAnswered) && (!phase || this.activePhases.has(phase)) && !(hidePhase && this.activePhases.has(hidePhase));
             // from the dialogue file, each line by whoever says it; otherwise all of them by the element's speaker
@@ -2962,14 +2971,14 @@ export class GameManager {
             this.addTalk(spoken.map(({ speaker, text }) => {
                 const { name: speakerName, avatar, piece } = this.getLineSpeaker(speaker);
                 return { name: speakerName, text, avatar, speakerIndex: piece && piece.pieceIndex };
-            }), isActive, !!phase || !!hidePhase, lookSpot);
+            }), isActive, !!phase || !!hidePhase, lookSpot, wideLines);
         });
     }
 
     // talk outside of cutscenes, for the log: a scene's words (the Street Agent), and the teammate over the downed bystander.
     // one talk at a time, each line once. with Click through, each line waits for a key or a click.
-    addTalk(lines, isActive = () => true, isPhased = false, lookSpot = undefined) {
-        this.talks.push({ lines, index: 0, msLeft: 0, isWaiting: false, isActive, isPhased, lookSpot });
+    addTalk(lines, isActive = () => true, isPhased = false, lookSpot = undefined, wideLines = 0) {
+        this.talks.push({ lines, index: 0, msLeft: 0, isWaiting: false, isActive, isPhased, lookSpot, wideLines });
     }
 
     // a talk going on that the walking scene's camera looks along: its spot (the camera between it and the player)
@@ -4561,7 +4570,10 @@ export class GameManager {
             if (this.finalTurnState == 'destroyed' || this.finalTurnState == 'saved') return GameResult.PlayerWon; // the player turned, or fell before the end
             if (this.finalTurnState == 'fighting') {
                 if (this.playerKaiju && this.playerKaiju.isDead) return GameResult.PlayerLost; // the player's Kaiju down (Jamie, 2026-11-24)
-                return this.teammateKaiju.isDead ? GameResult.PlayerWon : null;
+                // (and every recruit turned Kaiju with them: the teammate down with theirs still walking about was a win.
+                // Jamie, iPad playtest 1, I16)
+                const isTeamKaijuDown = this.teammateKaiju.isDead && (this.recruitKaiju || []).every(kaiju => kaiju.isDead);
+                return isTeamKaijuDown ? GameResult.PlayerWon : null;
             }
             if (this.score >= this.getKillsToWin() || this.getIsStraightTurn()) return null;
         }

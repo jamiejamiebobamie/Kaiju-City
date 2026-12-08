@@ -1,3 +1,4 @@
+import { getIsTuning } from "Utils/device";
 /*
   The touch HUD's layouts (Jamie, 2026-11-28): Jamie's three mock-ups (TouchMockup_view1-3 / blockout1-3, OneDrive
   KaijuCity/TouchMockup/EXPORTS) and Claude's own, to play each and pick. Switch in the touch menu (dev).
@@ -84,9 +85,12 @@ export const TOUCH_LAYOUTS = {
 
 export const TOUCH_LAYOUT_IDS = Object.keys(TOUCH_LAYOUTS);
 const LAYOUT_KEY = "kaiju-touch-layout";
+// (Jamie, iPad playtest 1, I10: #5 the touch HUD for phones and tablets. Another one picked in the touch menu only
+// while tuning, where the picker shows: a choice saved then doesn't follow the player into the real game)
+export const DEFAULT_TOUCH_LAYOUT_ID = "5";
 export const getTouchLayoutId = () => {
-  const saved = typeof window != "undefined" && window.localStorage.getItem(LAYOUT_KEY);
-  return saved && TOUCH_LAYOUTS[saved] ? saved : "4";
+  const saved = typeof window != "undefined" && getIsTuning() && window.localStorage.getItem(LAYOUT_KEY);
+  return saved && TOUCH_LAYOUTS[saved] ? saved : DEFAULT_TOUCH_LAYOUT_ID;
 };
 export const saveTouchLayoutId = id => window.localStorage.setItem(LAYOUT_KEY, id);
 

@@ -1,4 +1,5 @@
 import { playSfx } from "Utils/sfx";
+import { getIsTouchLayout } from "Utils/device";
 
 // each power's cast and passive sounds (Jamie, 2026-11-26: Utils/sfx.js); the player's loudest, everyone else's quieter
 const CAST_SFX = { ice: "cast-ice", fire: "cast-fire", water: "cast-water", wood: "cast-wood", lightning: "cast-lightning", death: "cast-death", bubble: "cast-bubble", metal: "cast-metal", glass: "cast-glass", love: "cast-love", wink: "cast-love", heal: "cast-heal" };
@@ -6,6 +7,10 @@ const CAST_SFX = { ice: "cast-ice", fire: "cast-fire", water: "cast-water", wood
 // Utils/sfx.js: 'true' here brings them back
 export const IS_PASSIVE_SFX_ON = false;
 const getSfxGain = piece => (!piece || !piece.isNpc ? 1 : piece.avatar == "kaiju" ? 0.35 : 0.55);
+// (an NPC's cast no sooner again than this on a phone or tablet: each sound is built anew, and a busy fight's casts were
+// as much work as all the path finding. The player's own always sound. Jamie, iPad playtest 1, I18)
+const NPC_CAST_GAP_MS_TOUCH = 200;
+const getCastGap = piece => piece && piece.isNpc && getIsTouchLayout() ? { minGapMs: NPC_CAST_GAP_MS_TOUCH } : {};
 
 // the extra wait before an NPC can use an ability again, in milliseconds
 // the passives Clean Slate leaves be: the ones that cost (Lichdom's health, Inclement Weather's speed)
@@ -37,7 +42,7 @@ export class GameBoardPieceAbility {
         this.accTime = accTime;
         this.lastCastAt = accTime;
         const element = this.gameBoardPieceAbilityData.element;
-        if (CAST_SFX[element]) playSfx(CAST_SFX[element], { gain: getSfxGain(piece) });
+        if (CAST_SFX[element]) playSfx(CAST_SFX[element], { gain: getSfxGain(piece), ...getCastGap(piece) });
         const { buffedCastBonus, isPassiveRefreshed, castStack, isCleanSlate } = this.gameBoardPieceAbilityData;
         // cast again while the passive is on, a stacking power builds up, to a cap
         this.stacks = castStack && this.isPassiveApplied ? Math.min((this.stacks || 0) + 1, castStack.maxStacks) : 0;
