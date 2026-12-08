@@ -80,12 +80,12 @@ On a phone, the game has its own layout: a touch HUD and joystick, the dialogue 
 
 | | |
 |---|---|
-| ![A Kaiju fight on the Peninsula, at night](docs/readme/peninsula-fight.jpg) **The Peninsula.** Kaiju waves come up from the bay. The count to beat is on the monitor's display. | ![The Street, with hazmat workers and a Kaiju part](docs/readme/street.jpg) **The Street.** A walking scene with Agent Smith, his hazmat crew, and the first glowing part. |
+| ![A Kaiju fight on the Peninsula, at night](docs/readme/peninsula-fight.jpg) **The Peninsula.** Kaiju waves come from the bay and ocean. The count to beat is on the monitor's display. | ![The Street, with hazmat workers and a Kaiju part](docs/readme/street.jpg) **The Street.** A walking scene with Agent Smith, his hazmat crew, and radioactive, severed Kaiju parts! |
 | ![The map walk across the Peninsula](docs/readme/map-walk.jpg) **Map walks.** The team walks the map from one site to the next. | ![Spike meets the Kaiju eye in the Subway](docs/readme/subway-intro.jpg) **The Subway.** Spike finds a Kaiju eye on the platform. |
-| ![The Subway fight, with trains through the station](docs/readme/subway-fight.jpg) **Trains.** Trains run through the fight, and they hit hard. | ![Recruit or terminate Spike](docs/readme/recruit-choice.jpg) **The choice.** Recruit or terminate. Both change what comes later. |
+| ![The Subway fight, with trains through the station](docs/readme/subway-fight.jpg) **Trains.** Trains run through the fight, and they hit hard. | ![Recruit or terminate Spike](docs/readme/recruit-choice.jpg) **The choice.** Recruit or terminate. Your choice determines how your power grows. |
 | ![Zora on the Rooftop cemetery](docs/readme/rooftop-intro.jpg) **The Rooftop.** Zora hears the dead Kaiju's roar. | ![The Rooftop pulled out wide: a ring of ghosts round the team on the roof, Zora on the crane building](docs/readme/rooftop-ghosts.jpg) **Ghost rings.** Zora screams, and a ring of ghosts closes in on the team. |
 | ![Summer at the Aquarium](docs/readme/aquarium-intro.jpg) **The Aquarium.** "I'm a mermaid!!" | ![The flooded Aquarium fight](docs/readme/aquarium-flood.jpg) **The flood.** The tanks break, and the sea comes out. |
-| ![The walking Lab](docs/readme/lab-walk.jpg) **The Lab.** Change powers, change colors, read Agent Smith's computer. | ![The Sewers](docs/readme/sewers.jpg) **The Sewers.** The story's low point, and the way back. |
+| ![The walking Lab](docs/readme/lab-walk.jpg) **The Lab.** Change powers, change radiation-glow color, read Agent Smith's computer. | ![The Sewers](docs/readme/sewers.jpg) **The Sewers.** The story's low point, and the way back. |
 | ![The Lab fight against Agent Smith's clones](docs/readme/lab-fight.jpg) **The Lab fight.** Agent Smith and his clones. | ![The final battle on the Peninsula](docs/readme/final-battle.jpg) **The final battle.** No spoilers. |
 
 ### In motion
