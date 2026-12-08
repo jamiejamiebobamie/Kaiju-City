@@ -48,10 +48,10 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ### HIGH
 1. **Desktop playtest 50** (Jamie, 2026-12-07): built, and nearly all checked; the last few are in the Review checklist, Desktop, tagged `50.n` and `50 F`.
-2. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
-3. **The live site** (Jamie, 2026-12-07): https://kaiju-city.netlify.app/. The README links it, with the icon by the title (master 1459a22). Direct visits to `/game` and multiplayer join links work now (`public/_redirects`, master 13b9a2f; checked live).
+2. **iPad playtest 1** (Jamie, 2026-12-07; 18 items, I1-I18): the list is in the notes at the bottom; its checks go in the Review checklist's iPad section once built.
+3. **Mobile playtest 7** (Jamie, 2026-12-07, iPhone): built (M99-M104), awaiting your look; checks in the Review checklist tagged `MP7`, the list in the notes at the bottom.
+4. **The live site** (Jamie, 2026-12-07): https://kaiju-city.netlify.app/. The README links it, with the icon by the title (master 1459a22). Direct visits to `/game` and multiplayer join links work now (`public/_redirects`, master 13b9a2f; checked live).
    - [ ] **Multiplayer over the live site**: a join link opened on another device joins the match.
-4. **Test the site on an iPad** (Jamie, 2026-12-01). The iPad needs its own zoom, scale and wrapper aspect ratio (noted earlier); check the touch layout, the HUDs, the dialogue panel and the radar's buttons there.
 5. A controls info modal with an image, for mobile and desktop, replacing the current pop-up.
    - [ ] The image shows all ten number keys (1–9 and 0) as power keys. (49.15)
 6. Match the window picture's little monitor to the game's main monitor.
@@ -153,13 +153,37 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Ragdolls**: every fallen body whole (head, arms, legs, the right figure), in every fight and in the recruit choice's spotlight. (MP7 M102)
 
 #### 23. Device sizes, Place HUD and the iPad
-- [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; see MEDIUM 1, the iPad test)
+- [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; the iPad's own checks are in the iPad section below)
+
+### iPad
+(Checks for the iPad only, unless an item says otherwise. iPad playtest 1's go here once built.)
 
 ---
 
 ## Notes from the playtests (not checks)
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
+
+### iPad playtest 1 (2026-12-07, iPad playthrough): iPad only unless an item says otherwise
+Jamie's screenshots: `Downloads/12-07-26-ipad-playtest-kaiju-city` (IMG_0029-0037). Progress code mock-ups: `OneDrive/Documents/AffinityFiles/KaijuCity/ProgressCodeScreenAlignmentTouch/EXPORTS`.
+- I1 (0029). The selected-ability counter: right and slightly up, into the frame; its gap to the window's top twice its gap to the window's left (2:1).
+- I2 (0030). The HUD: down by about half an inch and shrunk to 70%, the joystick and the power buttons kept at the same distance from the screen's left and right edges (not drawn inward; placed for thumbs).
+- I3 (0031, 0036). All platforms: the progress code screen as in the two mock-ups (short and long codes): "Progress code:" larger, the code larger, room between them, the whole a little higher.
+- I4 (0032). All platforms: Ghost Girl faces down (toward the camera) in the cutscene before her training fight. Before her recruit fight she still faces up.
+- I5 (0033). All platforms: the Lab picker in the walking Lab before the Lab trap only: the teammate speaks in the dialogue panel (their picture and name), with the same lines the Agent has. Agent Smith is missing there.
+- I6 (0035). Mobile and iPad: check the camera in the Lab fight, the Aquarium recruit fight and every Peninsula fight; it seems too far out. Fine if it's only the extra teammates in shot. Desktop feels right.
+- I7 (0037). All platforms: the ability picker (character setup and the walking Lab): with no offensive power picked, the panel's speaker asks the player to reconsider; maybe a joke about being a pacifist.
+- I8. Mobile and iPad: a permanent Kaiju counter right of the menu button, left of the health bars, styled as the Kaiju counter notice (which stays too); fixed in place relative to the menu button and the screen as the health bars change, with room on both sides.
+- I9. All platforms: the recruited and terminated music: each choice plays a random track, not repeated within a playthrough (Terminated 3, 4, 5; Recruited 3, 5, 7). In React state only; New Game makes them all available again.
+- I10. Touch: HUD selection #5 the default for phones and tablets, in the built app.
+- I11. Touch (iPad and phone): the portrait-orientation warning shows on the iPad too.
+- I12. Touch: the Street: zoom out to the whole street during the Agent's talk (above all "you made a mess"), back in to the usual zoom and focus when he starts "Speaking of which...".
+- I13. All platforms: the player hit: the Kaiju alert's border flash (as on the radio alerts) for 1 s after each hit, so continuous while hit every second; no alert sound. Desktop: on the main monitor's edges; touch: on the whole screen's edges.
+- I14. iPad (maybe phone): Ghost Girl's ragdoll in her recruit fight wasn't ghostly white.
+- I15. iPad and phone (maybe desktop): the red flash over the teammates' Kaiju turn is too short: the sprite swap shows. Longer.
+- I16. All platforms: the final battle against the teammates turned Kaiju: won when all of them are dead, not just the teammate.
+- I17. All platforms: Quit on a lost fight's screen goes back to the menu, not the landing (seen after losing Peninsula 1). Only the Quit on the monitor border, with the menu open, goes to the landing.
+- I18. Touch: the Lab fight (worst) and the Aquarium fights still slow and stutter. Maybe a bug in pathing to NPCs that can't be reached.
 
 ### Mobile playtest 7 (2026-12-07, iPhone playthrough; all high): built on feature/mobile-playtest-7, awaiting checks (tagged `MP7`)
 Jamie's screenshots: `OneDrive/Pictures/Screenshots/kaiju-city-mobile-playtest-12-06-26`.

@@ -396,6 +396,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-07) **Test the site on an iPad**: Jamie's iPad playthrough; its findings are iPad playtest 1 in BACKLOG.
 - (2026-12-07) README: final version (brochure, campaign tour with screenshots and clips taken from the game, the tools and what each solved, tech stack, engineering notes, before-AI tags and commits, credits), an MIT LICENSE, the old draft deleted (feature/readme-credits)
 - (2026-12-07) In-game credits, final pass: every outside asset checked against its source; fonts, the sea icons' authors, music and sound design and the libraries added; the unused fonts (Bangers, Minotaur) removed (feature/readme-credits)
 - (2026-12-07) PNG compression: every in-game PNG compressed as TinyPNG does (Jamie reviewed them all): 179 pictures, 42.7 MB to 14.1 MB (39fa1fc)
