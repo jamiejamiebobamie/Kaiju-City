@@ -93,7 +93,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10 except T1, T5 and T10, which wait on Jamie), `Live` the live site.
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 waits on Jamie's pick), `Live` the live site.
 
 ### Desktop
 
@@ -140,13 +140,13 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile
 
 #### 0. Whole lists and open issues
-- [ ] **The iPad and phone playthroughs of 2026-12-09** (T1-T20): not built yet; your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
+- [ ] **The iPad and phone playthroughs of 2026-12-09** (T1-T20): built 2026-12-10 (7c32fa0) but T5; your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
 
 #### 4. Avatar select
 - [ ] **The whole vat is the button** for its character (phone and iPad): its cap and sides too, not just the glass. (T16)
 
 #### 7. Peninsula fights (Peninsula 1 first)
-- [ ] **The fight zoom** (not reproduced; Jamie to say more): the Peninsula fight after the Aquarium looked zoomed out. Measured 1.19 on Peninsula 2 and 4 at phone size; with three recruits the team framing pulls out on purpose. (T1)
+- [x] **The fight zoom** (closed: Jamie, 2026-12-10, "may have been nothing"): the Peninsula fight after the Aquarium looked zoomed out. Measured 1.19 on Peninsula 2 and 4 at phone size; with three recruits the team framing pulls out on purpose. (T1)
 - [ ] **Tap anywhere to continue** on "Kaiju Terminated" and the other end titles with only Continue, a second after they come up. The button says "Tap to continue" (phone and iPad). (T13)
 - [ ] **No Kaiju count notice**: the counter by the menu blinks and grows 10% for a moment as a Kaiju goes down, then back. (T15)
 - [ ] **One-line notices** where they fit: "You Lost" on one line, and "You have saved the city!" on one line, sized to fit. "Kaiju Terminated" stays on two lines (M95). (T6)
@@ -164,7 +164,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Speed when the Agents drop in**: the HUD no longer measures the screen on every render (the worst single cost). The chase start's worst frame went from 369 to 259 ms at 4x slower. (T4)
 
 #### 17. Sewers
-- [ ] **Sewers 2's walks** (profiled; not changed yet): the code is light here, most of the time is the browser drawing the scene (the glowing animated parts while the camera moves). Cutting that changes the look: Jamie to say. (T5)
+- [ ] **Sewers 2's walks** (profiled; not changed yet): the code is light here, most of the time is the browser drawing the scene (the six glowing parts, each a picture plus a pulsing glow copy, while the camera moves). Options sent 2026-12-10: Jamie to pick. (T5)
 - [ ] **The Kaiju flash** when the team turns: it now runs on the game's clock (a phone's stall can't eat it: full red for 1.2 s whatever happens), and the Kaiju sheets are loaded during the talk before it. (T8)
 
 #### 18. Lab fight
@@ -185,7 +185,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 8. Street, and 9. Map walks
 - [ ] **"Go to the Transit Station"** on the Street once you have control (a notice that cut it off no longer cancels it), and again as you enter the walking Peninsula (each level shows its objective afresh, with no hidden wait). Touch shows objectives only while you have control, one notice at a time. (T11)
-- [ ] **No "Kaiju perimeter" flash** (not built: Jamie to say what it looks like; the siren border isn't drawn on touch). (T10)
+- [ ] **No red hurt flash on entering a scene** (phone and iPad): from the ability picker into the walking Lab or a fight, and into the walking Peninsula after the radio call, the screen's edge doesn't flash red. A real hit still flashes it. (T10)
 
 ---
 

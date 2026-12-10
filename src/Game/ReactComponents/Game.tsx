@@ -1795,13 +1795,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     (hitCount); a new match's count starts again, and isn't a hit.
   */
   const playerHits = players.length ? players[0].hitCount || 0 : 0;
-  const lastHits = useRef({ hits: 0, match: -1 });
+  /*
+    Only a rise within one scene is a hit: the piece's count carries between levels, and a screen with no player
+    (the ability picker) reads 0, so a scene's start isn't a hit (Jamie, touch playthroughs T10).
+  */
+  const hitScene = players.length ? `${matchCount} ${level.id}` : null;
+  const lastHits = useRef({ hits: 0, scene: null });
   const [hitFlashKey, setHitFlashKey] = useState(0);
   useEffect(() => {
     const last = lastHits.current;
-    if (last.match == matchCount && playerHits > last.hits) setHitFlashKey(key => key + 1);
-    lastHits.current = { hits: playerHits, match: matchCount };
-  }, [playerHits, matchCount]);
+    if (hitScene && last.scene == hitScene && playerHits > last.hits) setHitFlashKey(key => key + 1);
+    lastHits.current = { hits: playerHits, scene: hitScene };
+  }, [playerHits, hitScene]);
   useEffect(() => {
     if (!isPlayingGame || isCutscene || !rewardText.current) return;
     const { text, power } = rewardText.current;
