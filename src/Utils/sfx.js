@@ -9,7 +9,7 @@
 
 import { AUDIO_LEVEL, getAudio, getAudioNodes, setAudioVolume } from "./audio";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
-import { playRecordedInto, preloadSamples } from "./sampleSfx";
+import { RECORDED, playRecordedInto, preloadSamples } from "./sampleSfx";
 import { getIsTouchLayout } from "./device";
 import SOUND_REVIEW_FILE from "../Game/ReactComponents/SoundReview/soundReview.json";
 
@@ -965,6 +965,16 @@ const playStyled = (id, style, ctx, dest, clip = undefined) => {
 // (a single take, one of the loops' events, plays in the style of the sound it was taken from)
 export const playSfxInto = (id, ctx, dest, style = getSfxStyle(getReviewedId(id) || id)) => playStyled(id, style, ctx, dest);
 
+// the ambience's events (a Lab clank every few seconds, the vat's bubbles, fire's crackles): into its loop, from rendered
+// takes on a phone or tablet, as playSfx's (RENDERED_SFX). The clank every 1.5 to 4 s, built anew each time, was the Lab
+// fight's stall "every 3 seconds or so": Jamie, 2026-12-09, T7
+export const playAmbienceEvent = (id, ctx, dest) => {
+  const style = getSfxStyle(getReviewedId(id) || id);
+  if (!getIsTouchLayout() || RECORDED[id]) return playStyled(id, style, ctx, dest);
+  if (!playRenderedSfx(id, style, ctx, dest)) playStyled(id, style, ctx, dest);
+  renderSfxTake(id, style, ctx.sampleRate);
+};
+
 /*
   A sound, now ('gain': this time's loudness, 1 as reviewed). The same sound again within 'minGapMs' is skipped, so a
   burst of events (ten hits in one frame, every tile catching fire) isn't ten sounds on top of each other; and never
@@ -995,6 +1005,55 @@ export const getSoundName = id => (SOUNDS.find(sound => sound.id == id) || { nam
 export { getReviewedId };
 const lastPlayedAt = {};
 let voices = [];
+
+/*
+  A phone's or tablet's made sounds, played from a recording of themselves (Jamie, 2026-12-09, T7): each made sound is
+  built from many nodes (filters, gains, a reverb hall in the synthwave style), all made on the spot, and in the final
+  battle and the Lab fight, with many casting, making them was most of the long stalls in a profile at a 4x slowed CPU.
+  So the first few plays of each also render it, off to the side (an OfflineAudioContext), into a buffer; from then on
+  it plays one of those, one node. A few takes of each, so the random in them (noise, pitch) still varies.
+  (Not the recorded ones: they're buffers already.)
+*/
+const RENDERED_SFX = { takes: 3, seconds: 3, silence: 0.0005 };
+const renderedSfx = new Map(); // 'id|style' -> { takes: [AudioBuffer], pending: number }
+const renderSfxTake = (id, style, sampleRate) => {
+  const key = `${id}|${style}`;
+  const entry = renderedSfx.get(key) || { takes: [], pending: 0 };
+  renderedSfx.set(key, entry);
+  if (entry.takes.length + entry.pending >= RENDERED_SFX.takes || typeof OfflineAudioContext == "undefined") return;
+  entry.pending += 1;
+  try {
+    const offline = new OfflineAudioContext(2, Math.ceil(sampleRate * RENDERED_SFX.seconds), sampleRate);
+    playStyled(id, style, offline, offline.destination);
+    offline.startRendering().then(buffer => {
+      // (cut where it falls silent for good)
+      let end = 0;
+      for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+        const data = buffer.getChannelData(channel);
+        for (let k = data.length - 1; k > end; k--) if (Math.abs(data[k]) > RENDERED_SFX.silence) { end = k; break; }
+      }
+      const length = Math.max(1, Math.min(buffer.length, end + Math.ceil(sampleRate * 0.05)));
+      const trimmed = new AudioBuffer({ numberOfChannels: buffer.numberOfChannels, length, sampleRate });
+      for (let channel = 0; channel < buffer.numberOfChannels; channel++) trimmed.copyToChannel(buffer.getChannelData(channel).subarray(0, length), channel);
+      entry.takes.push(trimmed);
+    }).catch(() => {}).finally(() => { entry.pending -= 1; });
+  } catch {
+    entry.pending -= 1;
+    entry.takes.length = RENDERED_SFX.takes; // (it won't render: played as it is, made each time)
+    entry.takes.fill(undefined);
+  }
+};
+// true if it played from a rendered take
+const playRenderedSfx = (id, style, ctx, dest) => {
+  const entry = renderedSfx.get(`${id}|${style}`);
+  const takes = entry ? entry.takes.filter(Boolean) : [];
+  if (!takes.length) return false;
+  const source = ctx.createBufferSource();
+  source.buffer = takes[Math.floor(Math.random() * takes.length)];
+  source.connect(dest);
+  source.start();
+  return true;
+};
 // ('style': this time's, as /sounds plays each; else the one it's set to: getSfxStyle)
 // ('clip': which of a recorded sound's clips, from 0; else one at random)
 // ('isPriority': past the cap on sounds at once: the buttons' clicks, never lost under the dialogue's blips. Jamie, mobile
@@ -1021,7 +1080,11 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = 
     const level = ctx.createGain();
     level.gain.value = gain * getSoundVolume(key);
     level.connect(nodes.sfx);
-    playStyled(id, style || getSfxStyle(getReviewedId(id) || id), ctx, level, clip);
+    const played = style || getSfxStyle(getReviewedId(id) || id);
+    // (a phone's or tablet's made sounds from their rendered takes: RENDERED_SFX)
+    const isRenderable = getIsTouchLayout() && clip === undefined && !RECORDED[id];
+    if (!(isRenderable && playRenderedSfx(id, played, ctx, level))) playStyled(id, played, ctx, level, clip);
+    if (isRenderable) renderSfxTake(id, played, ctx.sampleRate);
     setTimeout(() => level.disconnect(), 6000);
   } catch { /* (no sound) */ }
 };

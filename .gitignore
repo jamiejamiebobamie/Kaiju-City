@@ -33,3 +33,6 @@ __pycache__/
 
 # phase 1 (cqw wrapper): every view before the change, to compare against (not in git)
 .layout-baseline/
+
+# npm run before-ai: the before-AI version (2f0d0ee), copied out of git and built (not in git)
+.before-ai/

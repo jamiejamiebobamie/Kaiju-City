@@ -7,6 +7,7 @@ import { enterUnlockCode } from "Game/DataClasses/UnlockCodes";
 import { DesignBox } from "./GameBoard/PlayWindow";
 import { stepScreenLook } from "Utils/camera";
 import { TILE_STATUSES_AND_ABILITY_DATA } from "Utils/gameState";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   The Lab monitor (Jamie, 2026-11-24, a first mock-up): a computer on a desk in the walking Lab, seen on the player's
@@ -287,6 +288,7 @@ const Text = styled.div`
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
   padding-bottom: 3.8cqw;
+  ${() => getIsTouchLayout() && css`padding-bottom: 7.5cqw;`} /* (a phone's: room for its buttons, TouchBar) */
 `;
 // the keys for what's on the screen, at its bottom right (Jamie, 2026-11-24)
 const Legend = styled.div`
@@ -300,6 +302,48 @@ const Legend = styled.div`
   background: ${DIM};
   cursor: pointer;
   pointer-events: auto; /* (its ESC is a button too: a phone has no Esc key. Jamie, playtest 43) */
+`;
+/*
+  A phone or tablet has no keys (Jamie, 2026-12-09, T14: the screens could only be left by reloading): a row of buttons
+  along the glass's foot, in the DOS look, each pressing the key it names; and, where a code or password is typed, a box
+  that brings up the phone's keyboard.
+*/
+const TouchBar = styled.div`
+  position: absolute;
+  left: 1.4cqw;
+  right: 1.4cqw;
+  bottom: 1.1cqw;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1.4cqw;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 2.6cqw;
+`;
+const TouchKey = styled.button`
+  padding: 0.7cqw 1.8cqw;
+  font: inherit;
+  color: black;
+  background: ${props => props.$isRed ? RED : TEXT};
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  &:active { background: ${BRIGHT}; }
+`;
+const TouchInput = styled.input`
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.7cqw 1.2cqw;
+  font: inherit;
+  color: ${BRIGHT};
+  background: #111;
+  border: 0.2cqw solid ${DIM};
+  border-radius: 0;
+  outline: none;
+  text-transform: uppercase;
+  pointer-events: auto;
 `;
 const Line = styled.div`
   min-height: 1.28em;
@@ -624,7 +668,7 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
     if (view == "codes") return [
       `${context == "lab" ? "C:\\AGENT>" : "C:\\SETTINGS>"} UNLOCK.EXE`,
       { text: "UNLOCK.EXE  v1.0", isBright: true },
-      { text: "Type a code and press ENTER.  ESC back.", isDim: true },
+      { text: getIsTouchLayout() ? "Type a code below and tap ENTER." : "Type a code and press ENTER.  ESC back.", isDim: true },
       "",
       ...codeResults,
       { code: true }
@@ -633,7 +677,7 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
     if (view == "planLock") return [
       "C:\\AGENT> CD MASTPLAN",
       { text: "MASTPLAN is password protected.", isBright: true },
-      { text: "Type the password and press ENTER.  ESC back.", isDim: true },
+      { text: getIsTouchLayout() ? "Type the password below and tap ENTER." : "Type the password and press ENTER.  ESC back.", isDim: true },
       "",
       ...codeResults,
       { code: true, label: "PASSWORD", isMasked: true }
@@ -649,7 +693,7 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
         "Unlocks, Multiplayer and the campaign to Continue",
         "will be gone. This can't be undone.",
         "",
-        { text: "Press Y to erase, N or ESC to keep it.", isDim: true }
+        { text: getIsTouchLayout() ? "YES to erase, NO to keep it." : "Press Y to erase, N or ESC to keep it.", isDim: true }
       ])
     ];
     if (view == "plan") return ["C:\\AGENT\\MASTPLAN> TYPE PLAN.TXT", "", ...MASTER_PLAN, "", { text: "ESC back.", isDim: true }];
@@ -758,6 +802,8 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
   useEffect(() => {
     const handle = event => {
       event.stopImmediatePropagation();
+      // (the touch box types for itself: only its Enter and Esc go to the terminal)
+      if (event.target && event.target.dataset && event.target.dataset.terminalInput !== undefined && event.key != "Enter" && event.key != "Escape") return;
       event.preventDefault();
       if (event.type == "keydown" && !event.repeat) onKey.current(event);
     };
@@ -803,6 +849,25 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
   };
   const rendered = getLines(isDone).map(renderLine);
 
+  // a phone's or tablet's buttons for this screen (TouchBar), each as its key
+  const isTouch = getIsTouchLayout();
+  const press = key => event => {
+    event.stopPropagation();
+    onKey.current({ key });
+  };
+  const typeCode = event => {
+    const isPassword = view == "planLock";
+    const typed = String(event.target.value).replace(isPassword ? /[^a-z0-9]/gi : /[^a-z0-9 -]/gi, "").slice(0, isPassword ? 16 : 40);
+    setShown(total);
+    setCode(isPassword ? typed : typed.toUpperCase());
+  };
+  const fileCount = view == "photos" ? VACATION.length : view == "bios" ? files.length : 0;
+  const touchKeys = view == "menu" ? [["QUIT", "Escape"]]
+    : view == "reset" ? (codeResults.length ? [["BACK", "Escape"]] : [["YES, ERASE", "y", true], ["NO", "n"]])
+    : view == "codes" || view == "planLock" ? [["ENTER", "Enter"], ["BACK", "Escape"]]
+    : fileCount > 1 ? [["< PREV", "ArrowLeft"], ["NEXT >", "ArrowRight"], ["BACK", "Escape"]]
+    : [["BACK", "Escape"]];
+
   return (
     <Root data-lab-terminal onClick={() => !isDone && setShown(total)}>
       <TerminalBox>
@@ -820,7 +885,13 @@ export const LabTerminal = ({ context = "lab", files = [], onClose, isNight = co
                 {rendered}
                 {isDone && view == "menu" && <Line>{context == "lab" ? "C:\\AGENT>" : "C:\\SETTINGS>"} <Cursor /></Line>}
               </Text>
-              {getLegend(view, context) && <Legend title="Back (Esc)" onClick={event => { event.stopPropagation(); if (view == "menu") leave(); else back(); }}>{getLegend(view, context)}</Legend>}
+              {!isTouch && getLegend(view, context) && <Legend title="Back (Esc)" onClick={event => { event.stopPropagation(); if (view == "menu") leave(); else back(); }}>{getLegend(view, context)}</Legend>}
+              {isTouch && !cards && (
+                <TouchBar onClick={event => event.stopPropagation()}>
+                  {(view == "codes" || view == "planLock") && <TouchInput data-terminal-input value={code} onChange={typeCode} type={view == "planLock" ? "password" : "text"} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" placeholder={view == "planLock" ? "PASSWORD" : "CODE"} aria-label={view == "planLock" ? "Password" : "Code"} />}
+                  {touchKeys.map(([label, key, isRed]) => <TouchKey key={label} $isRed={!!isRed} onClick={press(key)}>{label}</TouchKey>)}
+                </TouchBar>
+              )}
             </Glass>
             <Badge>LAB-TERM 84</Badge>
             {/* (no post-it: the plan's password is the player's to guess, an easter egg. Jamie, 2026-11-25) */}

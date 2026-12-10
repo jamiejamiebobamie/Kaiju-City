@@ -788,9 +788,12 @@ const STREET_SCENE = {
       id: 'agentSpeech', type: 'speech' as const, x: 335, y: 372, width: 0, height: 0, sortY: ABOVE_CHARACTERS,
       lines: STREET_LINES,
       dialogue: 'street.talk', // who says each line, from the dialogue file
-      // (on a touch screen, the whole street while he's on the mess and the Kaiju parts; back in at "Speaking of which".
-      // Jamie, iPad playtest 1, I12)
-      wideLines: 3
+      // (on a touch screen, a "looksy" as he nods at the mess: the shot as it was, then a slow pan over toward the Kaiju
+      // parts behind him, he and the team still about in the shot, and back once on to his "toxic" line. Jamie, 2026-12-09,
+      // T17; it had been the whole street for three lines: iPad playtest 1, I12)
+      // ('lines': for his first this many lines; 'spot': what it glances at; 'share': how far over, from the player
+      // toward it; 'panMs': the pan's length)
+      looksy: { lines: 1, spot: { x: 980, y: 420 }, share: 0.55, panMs: 3500 }
     },
     streetGlow('hand', 586, 0, 168, 129, 4.7, 0),
     streetGlow('tail', 571, 126, 348, 266, 6.3, 1.4),

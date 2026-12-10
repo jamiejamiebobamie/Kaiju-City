@@ -313,7 +313,14 @@ const ClearUnlockStack = ({ style = undefined, children }) => {
   return <UnlockStack ref={clear.ref} style={{ ...style, ...clear.style }}>{children}</UnlockStack>;
 };
 // (Jamie, playtest 42) the unlock cards at the bottom right, as the Aquarium choice's; on the Rooftop, the bottom left
-const getUnlockCardSide = (levelId: string) => String(levelId).includes("rooftop") ? { left: "4cqw", right: "auto", alignItems: "flex-start" } : undefined;
+// (a phone's or tablet's: as big against the game as a desktop's, whose screen is ~58% of the frame the cards are sized
+// by: 1.7x. And at the top right, under the health, clear of the stick and the power buttons: the Rooftop's Haunt card
+// sat on the left, under the stick. Jamie, 2026-12-09, T2, T3)
+const TOUCH_CARD_SCALE = 1.7;
+const TOUCH_CARD_SIDE = { left: "auto", right: "3cqw", bottom: "auto", top: "17%", alignItems: "flex-end", maxWidth: "55%", scale: String(TOUCH_CARD_SCALE), transformOrigin: "right top" } as React.CSSProperties;
+const getUnlockCardSide = (levelId: string, isTouch = false) => isTouch ? TOUCH_CARD_SIDE : String(levelId).includes("rooftop") ? { left: "4cqw", right: "auto", alignItems: "flex-start" } : undefined;
+// (the cards over a fade to black: the same size up on touch, where they are, at the bottom right)
+const TOUCH_FADE_CARDS = { maxWidth: "55%", scale: String(TOUCH_CARD_SCALE), transformOrigin: "right bottom" } as React.CSSProperties;
 const getPausedNoticeStyle = isPaused => isPaused ? { visibility: "hidden" as const, animationPlayState: "paused" } : undefined;
 
 // a notice that comes and goes on its own, in the style of the speech bubbles
@@ -374,6 +381,12 @@ const EndScreen = styled(DesignBox)`
   container-type: inline-size;
 `;
 
+const EndTapLayer = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2147483644;
+`;
+
 const titleArrive = keyframes`
   from { opacity: 0; transform: scale(1.25); }
   to { opacity: 1; transform: scale(1); }
@@ -429,6 +442,9 @@ const getEndTitleFit = (title: string) => {
   const longest = Math.max(...String(title).split("\n").map(line => line.length));
   return longest > 9 ? { fontSize: `min(7.4cqw, calc(var(--safe-w) * 0.07163), ${(62 / longest).toFixed(2)}cqw)` } : undefined;
 };
+// (a phone's or tablet's title short enough for one line at its big size stays on one: "You Lost". Jamie, 2026-12-09, T6;
+// the longer ones still break, "Kaiju" over "Terminated": M95. TOUCH_END.title's 8.4cqw, the line no wider than 90cqw)
+const getIsTouchOneLineTitle = (title: string) => !/\n/.test(String(title)) && String(title).length * END_TITLE_ONE_LINE.emPerChar * 8.4 <= 90;
 // ('isAlwaysBroken': a phone's, on two lines and so larger: "Kaiju" over "Terminated". Jamie, mobile playtest 6, M95)
 const breakTitle = (title: string, isAlwaysBroken = false) => {
   if (String(title).includes("\n")) return title; // (broken where it says: Jamie's "Other player / disconnected")
@@ -459,6 +475,8 @@ const HintBracket = styled.span`
   line-height: 0;
 `;
 const EnterKeyHint = () => <EnterHint><HintBracket>[</HintBracket>ENTER<HintBracket>]</HintBracket></EnterHint>;
+
+const END_TAP_ARM_MS = 1000; // (a phone's or tablet's tap anywhere on an end with only Continue: after this long. T13)
 
 const EndButtons = styled.div`
   display: flex;
@@ -1027,7 +1045,8 @@ const RECRUIT_CARDS = {
   A phone's (Jamie, mobile playtest 6, M91): the title starting 2/5 down the screen, the unlock code 4/5 down, larger
   than the desktop's, its letters half the title's height; and the code under its label (M88)
 */
-const TOUCH_FINALE = { titleTop: "40%", codeTop: "80%", titleSize: "min(11dvh, 6cqw)", codeSize: "min(5.5dvh, 3cqw)" };
+// (the title on one line, "You have saved the city!", smaller to fit: Jamie, 2026-12-09, T6)
+const TOUCH_FINALE = { titleTop: "40%", codeTop: "80%", titleMaxDvh: 11, titleMaxCqw: 6, codeSize: "min(5.5dvh, 3cqw)" };
 const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false }) => {
   const [isRolling, setIsRolling] = useState(false);
   useEffect(() => {
@@ -1038,7 +1057,7 @@ const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false })
   if (isRolling) return createPortal(<Credits onDone={onDone} />, getScreenPicture());
   if (isTouch) return (
     <>
-      <EndTitle style={{ position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", fontSize: TOUCH_FINALE.titleSize }}>{title}</EndTitle>
+      <EndTitle style={{ position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }}>{title}</EndTitle>
       {(subtitle || []).map(line => <EndSubtitle key={line} style={{ top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }}>{line.replace(": ", ":\n")}</EndSubtitle>)}
     </>
   );
@@ -1378,6 +1397,16 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     return startSampleLoop(sirenId, { gain: 0.7, volume: (choice.edits && choice.edits[sirenId] && choice.edits[sirenId].volume) || 0 });
   }, [isRadioAlarm, !!radioLines]);
   const [matchEnd, setMatchEnd] = useState(undefined); // the title over the board once a match is decided
+  // (on a phone or tablet, an end with only Continue: a tap anywhere goes on, once the title's had a moment, so a tap meant
+  // for the fight doesn't skip it. "Tap to continue" on its button. Jamie, 2026-12-09, T13)
+  // (timed from when the end first comes up: not restarted each time its object is replaced)
+  const endTapArmsAt = useRef(Infinity);
+  const endTapUsed = useRef(false);
+  const isMatchEnded = !!matchEnd;
+  useEffect(() => {
+    endTapUsed.current = false;
+    endTapArmsAt.current = isMatchEnded ? Date.now() + END_TAP_ARM_MS : Infinity;
+  }, [isMatchEnded]);
   const [recruitChoice, setRecruitChoice] = useState(undefined);
   const [leavingFor, setLeavingFor] = useState(undefined); // the Lab screen the scene is sliding away for
   const [isSlidingBack, setIsSlidingBack] = useState(false); // coming back from it: the slide in reverse
@@ -3597,12 +3626,25 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 onHotspot={openLabScreen}
               />
               </SlideAway></SlideClip>
-              {matchEnd && (
-                <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch)}</EndTitle>}
-                  {(!level.rival || level.isTraining || winner !== GameResult.PlayerWon) && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={onClick}>{text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
+              {matchEnd && (() => {
+                const isEndButtonsShown = !level.rival || level.isTraining || winner !== GameResult.PlayerWon;
+                const isTapAnywhere = isTouch && !matchEnd.isFinale && isEndButtonsShown && matchEnd.buttons.length == 1 && matchEnd.buttons[0].text == "Continue";
+                const tapOn = () => {
+                  if (Date.now() < endTapArmsAt.current || endTapUsed.current) return;
+                  endTapUsed.current = true;
+                  matchEnd.buttons[0].onClick();
+                };
+                return (
+                <>
+                {/* (the whole screen: the end's own box is only the design's width, a narrow middle on a phone) */}
+                {isTapAnywhere && <EndTapLayer onClick={tapOn} />}
+                <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch && !getIsTouchOneLineTitle(showNames(matchEnd.title)))}</EndTitle>}
+                  {isEndButtonsShown && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={isTapAnywhere ? undefined /* (the screen's tap takes it) */ : onClick}>{isTapAnywhere ? "Tap to continue" : text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
-              )}
+                </>
+                );
+              })()}
               {isWiping && <ScreenClip><BlackWipe /></ScreenClip>}
               {screenFade == 'in' && <ScreenBlack $isIn />}
               {/* inside the Kaiju-Vision screen itself (Jamie), not over the casing */}
@@ -3622,12 +3664,12 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {rewardNotice && !rewardNotice.power && !matchEnd && createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? TOUCH_REWARD.style : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</Notice>; })(), getScreenPicture())}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
-                return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
+                return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id, isTouch), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;
               })()}
-              {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
+              {unlockMessage && <ClearUnlockStack style={getUnlockCardSide(level.id, isTouch)}><UnlockCard style={{ position: "static" }}><UnlockPortrait src={unlockImage} />{showNames(unlockMessage)}</UnlockCard></ClearUnlockStack>}
               {/* (over the scene's fade to black, which hid it: Jamie, playtest 49) */}
               {progressCode && <OnMonitor zIndex={2147483647}><ProgressCodeScreen><ProgressCodeLine key={progressCode}>{/* (the code under its label on the desktop too: Jamie, playtest 50) */}<ProgressCodeText code={progressCode} /></ProgressCodeLine></ProgressCodeScreen></OnMonitor>}
-              {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack>{fadeCards.map(({ label, image, power }, index) => (
+              {fadeCards && <FadeToBlack style={recruitChoice == "terminate" ? { background: "transparent" } : undefined /* (already dark, and TERMINATED goes on over it: Jamie, playtest 46) */}><CardStack style={isTouch ? TOUCH_FADE_CARDS : undefined}>{fadeCards.map(({ label, image, power }, index) => (
                 <Toast key={label} style={{ animationDelay: `${0.4 + index * 0.45}s` }}>
                   {power ? (() => {
                     const look = getPowerLook(power);
@@ -3697,15 +3739,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 // (only while the player is in control: none over dialogue, cutscenes, the choice, the Lab's screens or the
                 // end. Jamie, mobile playtest 1. Held, not blanked, so it shows once per objective, not again each time control
                 // comes back: Jamie, playtest 44; and one notice at a time, in order: the outcome, the unlock cards, then it)
-                isObjectiveHeld={!isTouchInControl || isCutscene || !!matchEnd || !!fadeCards || !!unlockMessage || !!rewardNotice || !!takeOverNotice || !!objectiveNotice || (!level.isWalkingLevel && winner !== null) /* (and none over a notice or the fight's end title: Jamie, mobile playtest 2, M30) */}
+                isObjectiveHeld={!isTouchInControl || isCutscene || !!matchEnd || !!fadeCards || !!unlockMessage || !!rewardNotice || !!takeOverNotice || (!!objectiveNotice && objectiveNotice.text != objectiveText) /* (the desktop's title for this same objective isn't drawn on touch: no wait for it. T11) */ || (!level.isWalkingLevel && winner !== null) /* (and none over a notice or the fight's end title: Jamie, mobile playtest 2, M30) */}
                 // (again every 20 s only on the map walks and in the walking Lab)
                 isObjectiveRepeating={!!level.isMapWalk || ["labIntro", "labBeforeTrap"].includes(String(level.id))}
-                sceneKey={matchCount}
+                // (each level afresh, the same words or not: "Go to the Transit Station" again on entering the walking
+                // Peninsula from the Street. Jamie, 2026-12-09, T11)
+                sceneKey={`${matchCount} ${level.id}`}
                 // (the walking Lab: between the menu button and the Lab's click labels, not over them. Jamie, mobile playtest 6, M96)
                 objectiveTop={["labIntro", "labBeforeTrap"].includes(String(level.id)) ? 0.155 : undefined}
                 objective={gameManager.current && gameManager.current.getMultiplayerScore
                   ? (score => `YOU ${score.mine} - THEM ${score.theirs} OF ${score.toWin}`)(gameManager.current.getMultiplayerScore())
-                  : isObjectiveKaijuCount ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : (objectiveText || "").toUpperCase()}
+                  // (no count run across the top in a Kaiju fight: the counter by the menu blinks instead. Jamie, 2026-12-09, T15)
+                  : isObjectiveKaijuCount ? "" : (objectiveText || "").toUpperCase()}
                 // (the count, always there in a Kaiju fight, right of the menu button. Jamie, iPad playtest 1, I8)
                 kaijuCount={isObjectiveKaijuCount && !(gameManager.current && gameManager.current.getMultiplayerScore) ? `KAIJU ${String(kaijuKillCount).padStart(2, "0")}/${kaijuToWin}` : undefined}
                 onDir={moveByStick}

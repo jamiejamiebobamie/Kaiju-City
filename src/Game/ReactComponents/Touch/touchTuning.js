@@ -17,10 +17,10 @@ export const DEVICE_PRESETS = [
   // needs, so it starts smaller: 'hudScale', under any tuning)
   // ('thumbScale', 'thumbDropPx': the stick and the power buttons smaller again and lower, each kept as far from its side
   // of the screen as it was, where the thumbs are: getThumbAnchoredLayout. Jamie, iPad playtest 1, I2: 70%, half an inch
-  // down; an iPad's CSS inch is about 132 px)
+  // down; an iPad's CSS inch is about 132 px. Then 90%: Jamie, 2026-12-09, T12, "back to original size, then 90%")
   // ('defaults': its own starting tuning. A tablet's tiles at least 60 px, not a phone's 30: its screen is twice as tall,
   // so the fights showed about the whole level. Jamie, iPad playtest 1, I6)
-  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6, thumbScale: 0.7, thumbDropPx: 66, defaults: { minTilePx: 60 } }
+  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6, thumbScale: 0.9, thumbDropPx: 66, defaults: { minTilePx: 60 } }
 ];
 
 const PRESET_KEY = "kaiju-touch-preset";
@@ -32,15 +32,27 @@ export const getShortSidePx = () => {
   if (getIsDeviceForced()) return Math.min(window.innerWidth, window.innerHeight);
   return Math.min(window.screen.width, window.screen.height);
 };
+/*
+  Worked out once, and again only when the window's size or the override changes (Jamie, 2026-12-09, T4: read on every
+  render of the game and the touch HUD, the window's size, read just after the board's changes, made the browser lay the
+  page out again each time: in the Lab trap's chase, a profile's biggest single cost)
+*/
+let cachedPresetId;
+let cachedWindowSize;
+if (typeof window != "undefined") ["resize", "orientationchange"].forEach(type => window.addEventListener(type, () => { cachedPresetId = undefined; cachedWindowSize = undefined; }));
+// the window's size, read once a resize (the touch HUD's every render: as above)
+export const getWindowSize = () => cachedWindowSize ??= typeof window != "undefined" ? { width: window.innerWidth, height: window.innerHeight } : { width: 1422, height: 800 };
 export const getDevicePresetId = () => {
+  if (cachedPresetId) return cachedPresetId;
   const forced = typeof window != "undefined" && window.localStorage.getItem(PRESET_KEY);
-  if (DEVICE_PRESETS.some(({ id }) => id == forced)) return forced;
+  if (DEVICE_PRESETS.some(({ id }) => id == forced)) return (cachedPresetId = forced);
   const short = getShortSidePx();
-  return DEVICE_PRESETS.find(({ maxShortPx }) => short < maxShortPx).id;
+  return (cachedPresetId = DEVICE_PRESETS.find(({ maxShortPx }) => short < maxShortPx).id);
 };
 export const getDevicePreset = () => DEVICE_PRESETS.find(({ id }) => id == getDevicePresetId());
 // (the tuning menu's: see each preset on this screen, or "auto")
 export const setDevicePresetOverride = id => {
+  cachedPresetId = undefined;
   if (DEVICE_PRESETS.some(preset => preset.id == id)) window.localStorage.setItem(PRESET_KEY, id);
   else window.localStorage.removeItem(PRESET_KEY);
   notify();
@@ -136,7 +148,10 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     if (!layout[group] || (!hudTuning[group] && baseScale == 1)) return;
     const { dx = 0, dy = 0 } = change;
     const scale = (change.scale ?? 1) * baseScale;
-    const middle = getGroupMiddle(layout, group);
+    // (the health row shrinks toward its right end, so it stays against the screen's right side: on a tablet's smaller
+    // HUD it drew in from the edge. Jamie, 2026-12-09, T9)
+    const groupMiddle = getGroupMiddle(layout, group);
+    const middle = group == "health" && layout.health.right !== undefined ? { ...groupMiddle, x: layout.health.right } : groupMiddle;
     const moveX = x => middle.x + (x - middle.x) * scale + dx;
     const moveY = y => middle.y + (y - middle.y) * scale + dy;
     const spot = layout[group];

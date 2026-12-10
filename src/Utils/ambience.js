@@ -4,7 +4,7 @@
   Street's cars) and the tiles' (fire, water, electricity, ghosts), each faded to the level asked of it by setAmbience.
 */
 import { getAudio, getAudioNodes } from "./audio";
-import { getNoiseBuffer, playSfxInto } from "./sfx";
+import { getNoiseBuffer, playAmbienceEvent } from "./sfx";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
 import { preloadSamples } from "./sampleSfx";
 
@@ -159,7 +159,7 @@ export const setAmbience = (levels, source = "scene") => {
     loop.level = level;
     const events = LOOPS[name].events;
     if (events && now >= loop.nextEventAt) {
-      playSfxInto(events.id, ctx, loop.gain);
+      playAmbienceEvent(events.id, ctx, loop.gain);
       loop.nextEventAt = now + random(...events.everyMs);
     }
   });

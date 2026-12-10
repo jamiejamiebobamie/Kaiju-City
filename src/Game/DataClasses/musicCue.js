@@ -55,7 +55,9 @@ export const getMusicCue = gm => {
     if (gm.recruitScene) return isSubway && gm.isMusicFightOn ? cue(battle) : between;
     const isFighting = !gm.cutscene && !(gm.wideShotMs > 0);
     if (level.isTraining) { // (sparring too: Jamie, 2026-11-26)
-      if (isFighting) gm.isMusicFightOn = true;
+      // (Spike's: from the moment it opens, you and him in the station, not after his balloon. Jamie, 2026-12-09, T20; the
+      // talk before you pick training is the walking Subway's, silent as before)
+      if (isFighting || isSubway) gm.isMusicFightOn = true;
       return gm.isMusicFightOn ? cue(battle, { isLight: true }) : cue(undefined);
     }
     const touch = level.rival && level.rival.touchPhase;

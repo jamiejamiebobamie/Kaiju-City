@@ -113,12 +113,33 @@ const screamFlash = keyframes`
   fades. The sheets change at its peak, and on a phone or an iPad the new one could still be coming in as the short
   flash faded, the swap seen (Jamie, iPad playtest 1, I15)
 */
+/*
+  (Jamie, iPad and phone playthroughs, T8) it runs on the game's clock (GameManager's longFlashMs), not the screen's: a
+  phone's stall at the swap froze the game but not a CSS animation, and only the flash's last moment was seen
+*/
 const LONG_FLASH = { inSeconds: 0.35, holdSeconds: 1.2, outSeconds: 1 };
-const longFlash = keyframes`
-  0% { opacity: 0; }
-  ${(100 * LONG_FLASH.inSeconds / (LONG_FLASH.inSeconds + LONG_FLASH.holdSeconds + LONG_FLASH.outSeconds)).toFixed(1)}% { opacity: 1; }
-  ${(100 * (LONG_FLASH.inSeconds + LONG_FLASH.holdSeconds) / (LONG_FLASH.inSeconds + LONG_FLASH.holdSeconds + LONG_FLASH.outSeconds)).toFixed(1)}% { opacity: 1; }
-  100% { opacity: 0; }
+export const getLongFlashOpacity = ms => {
+  const { inSeconds, holdSeconds, outSeconds } = LONG_FLASH;
+  const seconds = ms / 1000;
+  if (seconds < inSeconds) return seconds / inSeconds;
+  if (seconds < inSeconds + holdSeconds) return 1;
+  const out = (seconds - inSeconds - holdSeconds) / outSeconds;
+  return out >= 1 ? 0 : 1 - (1 - (1 - out) * (1 - out)); // (ease-out, as the CSS one was)
+};
+/*
+  (T8) the Kaiju sheets, decoded on the turn's words: in the last fight no Kaiju has stood yet, and a phone decoded both
+  big sheets at the flash's peak, as they all turned. Each drawn tiny and all but clear, so the browser decodes it now
+*/
+const WARM_SHEETS = ["spritesheet/kaiju_sprite2.png", "spritesheet/kaiju_sprite_FIRE1.png", "spritesheet/burning_kaiju_sprite.png"];
+const WarmSheet = styled.div`
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  opacity: 0.01;
+  pointer-events: none;
+  background-size: 4px 4px;
 `;
 const ScreamFlash = styled.div`
   position: absolute;
@@ -128,7 +149,7 @@ const ScreamFlash = styled.div`
   pointer-events: none;
   opacity: 0;
   background: ${SCREAM_FLASH.color};
-  animation: ${props => props.$isLong ? longFlash : screamFlash} ${props => props.$isLong ? LONG_FLASH.inSeconds + LONG_FLASH.holdSeconds + LONG_FLASH.outSeconds : SCREAM_FLASH.seconds}s ease-out forwards;
+  ${props => !props.$isLong && css`animation: ${screamFlash} ${SCREAM_FLASH.seconds}s ease-out forwards;`}
 `;
 
 const LevelLayer = styled.img`
@@ -1672,7 +1693,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       {splitCameras && <ViewPane style={{ left: "50%", width: "50%" }}>{renderWorld(false)}</ViewPane>}
       {splitCameras && <SplitBar />}
       </SceneShake>
-      {gameManager.ghostFlashCount > 0 && createPortal(<ScreamFlash key={gameManager.ghostFlashCount} $isLong={!!gameManager.isGhostFlashLong} style={{ background: (level && level.rival && level.rival.screamFlashColor) || SCREAM_FLASH.color }} />, getScreenPicture())}
+      {gameManager.finalTurnState == 'turning' && WARM_SHEETS.map(src => <WarmSheet key={src} style={{ backgroundImage: `url(${src})` }} />)}
+      {gameManager.ghostFlashCount > 0 && createPortal(<ScreamFlash key={gameManager.ghostFlashCount} $isLong={!!gameManager.isGhostFlashLong} style={{ background: (level && level.rival && level.rival.screamFlashColor) || SCREAM_FLASH.color, ...(gameManager.isGhostFlashLong ? { opacity: getLongFlashOpacity(gameManager.longFlashMs) } : {}) }} />, getScreenPicture())}
       {recruitScene && recruitChoice && <ChoiceConfirm choice={recruitChoice} from={choiceFrom.current} board={boardRef.current} isCardsUp={isCardsUp} />}
       {recruitScene && recruitChoice && (
         <SpotlitBody worldRef={worldRef} world={world} at={{ x: recruitScene.body.x, y: recruitScene.body.y - grid.rowStep * grid.scale * 0.3 }} rowPx={grid.rowStep * grid.scale}>

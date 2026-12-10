@@ -35,10 +35,12 @@ const PARTS = {
   torso: { box: [0.21, 0.19, 0.81, 0.61], joint: [0.51, 0.40] },
   head: { box: [0.27, 0, 0.75, 0.21], joint: [0.51, 0.21] },
   // (in two since playtest 34: the upper arm and the forearm, from the elbow; the thigh and the shin, from the knee)
-  armLeft: { box: [0, 0.21, 0.3, 0.45], joint: [0.24, 0.24] },
-  forearmLeft: { box: [0, 0.43, 0.3, 0.67], joint: [0.14, 0.44] },
-  armRight: { box: [0.7, 0.21, 1, 0.45], joint: [0.78, 0.24] },
-  forearmRight: { box: [0.7, 0.43, 1, 0.67], joint: [0.86, 0.44] },
+  // (the arms' boxes kept off the torso's sides: they reached into it, and a strip of the jacket's side and hip swung out
+  // with each forearm, like a coat's belt. Jamie, 2026-12-09, T19)
+  armLeft: { box: [0, 0.21, 0.25, 0.45], joint: [0.24, 0.24] },
+  forearmLeft: { box: [0, 0.43, 0.2, 0.67], joint: [0.14, 0.44] },
+  armRight: { box: [0.75, 0.21, 1, 0.45], joint: [0.78, 0.24] },
+  forearmRight: { box: [0.8, 0.43, 1, 0.67], joint: [0.86, 0.44] },
   legLeft: { box: [0.21, 0.58, 0.52, 0.81], joint: [0.37, 0.59] },
   shinLeft: { box: [0.21, 0.79, 0.52, 1], joint: [0.36, 0.8] },
   legRight: { box: [0.49, 0.58, 0.81, 0.81], joint: [0.65, 0.59] },

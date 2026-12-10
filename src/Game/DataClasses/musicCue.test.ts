@@ -26,6 +26,8 @@ describe('music cues', () => {
     expect(cueOf(LEVELS['train-rapidTransit'])).toEqual({ musicId: 'punk', musicLight: true, musicIntensity: 0 });
     // (silent through their talk: Jamie, 2026-12-04)
     expect(cueOf(LEVELS['train-rooftop'], { cutscene: {} }).musicId).toBe(undefined);
+    // (but Spike's from the moment it opens, through his balloon: Jamie, 2026-12-09, T20)
+    expect(cueOf(LEVELS['train-rapidTransit'], { cutscene: {} }).musicId).toBe('punk');
   });
 
   it('the Street, the Lab, the Sewers, the Peninsula and the final fight', () => {

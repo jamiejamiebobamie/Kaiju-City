@@ -28,6 +28,9 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Apartment, monitor and camera
 (the room behind the monitor, the monitor casing, the camera and cursor)
+- (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
+- (2026-12-09, Mobile, Street) **The Agent's talk**: the camera pulls out to the whole street for his first three lines ("...made a mess!", the Kaiju parts), and back in at "Speaking of which". (iPad1 I12)
+- (2026-12-09, iPad, Peninsula fights, and every fight) **Camera**: tablets now start at a phone's framing (tiles at least 60 px, was 30): the Lab fight, the Aquarium recruit fight and every Peninsula fight should look as close as on the phone. Adjust in Place HUD's Zoom if needed. (iPad1 I6)
 - (2026-12-07, Desktop, The room and the monitor (seen from the start screen on)) **Quit during play**: the monitor switches off where it is and comes back on there to the start screen. No black window, no slide in from the side, and the room stays in the shot throughout. (49.4, 50.5)
 - (2026-12-07, Desktop, The room and the monitor (seen from the start screen on)) **Continue**: the room and the monitor stay up, the screen blank, until the first scene comes on. The whole window never goes black. (49.9, 50.6) > Claude (2026-12-07): if the monitor still jumps from the middle to the side as the radio call starts, tell me: the call has the monitor aside for its panel, and the two are separate screens, so it cuts across rather than slides.
 - (2026-12-07, Mobile, Landing and the intro) **Landing**: the zoom into the room, several times: no "a problem repeatedly occurred", and the city, window and room still blend as they did. (MP6 M76)
@@ -52,6 +55,21 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Screens and UI
 (the landing and start screen, avatar select and picker, side monitor and console, HUDs, notices and titles)
+- (2026-12-09, Desktop, Character setup (the ability picker)) **Three powers with no attack** (eg. Bubble, Metal, Glass): the Agent's line asks you to reconsider, with a pacifist joke. Draft lines in `pickerLines.ts`; change them as you like. Any attack (Ice counts) brings his usual line back. (iPad1 I7)
+- (2026-12-09, Desktop, Peninsula fights (Peninsula 1 first)) **The end title alone** ("Kaiju Terminated", "Target Subdued" and the rest, in every fight): no other notice over it, no "Now playing as", count, phase or objective notice. (Misc10)
+- (2026-12-09, Desktop, Peninsula fights (Peninsula 1 first)) **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
+- (2026-12-09, Desktop, Map walks (the progress code after each milestone)) **The progress code screen**, against your mock-ups: "Progress code:" larger, the code larger, more room between, the pair a little above the middle. A long code (5 words) shrinks to fit. Not seen in a headless run: please check. (iPad1 I3)
+- (2026-12-09, Desktop, The walking Lab (the Agent, his computer, the Lab picker, the color vat)) **The Lab picker before the trap**: no attack picked gives the pacifist line too. (iPad1 I7)
+- (2026-12-09, Mobile, Start screen) **Held upright**: the turn-sideways prompt (phone, and now tablet). (iPad1 I11)
+- (2026-12-09, Mobile, Start screen) **HUD layout 5** is the default in the built app (`npm run build` or the live site); the dev and phone builds still remember your pick. (iPad1 I10)
+- (2026-12-09, Mobile, Start screen) **New campaign starts locked on a phone**: after beating the game (the save gone), Play goes straight in; the first Peninsula fight has no Hazmat Worker and only the starting powers. Continue still brings back what that campaign had opened, and Multiplayer keeps everything. Fixed 2026-12-08: a phone with no campaign saved skipped New Game and came in with everything opened for good. Reproduced and fixed headless. (Misc8)
+- (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Kaiju counter**: always there in a Kaiju fight, right of the menu button, in the notice's green letters; stays put as health changes; the notice still runs too. (iPad1 I8) > Claude (2026-12-08): now centered between the menu button and the health row (equal room both sides, checked on a phone-sized shot).
+- (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Hit**: the whole screen's edges flash red for 1 s after each hit. (iPad1 I13)
+- (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
+- (2026-12-09, Mobile, Device sizes, Place HUD and the iPad) **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; the iPad's own checks are in the iPad section below)
+- (2026-12-09, iPad, Character setup (the ability picker)) **The ability counter**: in frame, at the top left; its gap to the top about twice its gap to the left. (iPad1 I1)
+- (2026-12-09, iPad, Peninsula fights, and every fight) **The HUD**: the stick, the passives and the power buttons at 70%, about half an inch lower, each as far from its side as before. The menu, health and counter unchanged. (iPad1 I2)
+- (2026-12-09, iPad, The walking Lab before the trap) **The Lab picker**: your teammate speaks in the panel, with their picture and name, and says the Agent's lines. Only before the trap. (iPad1 I5)
 - (2026-12-07, Desktop, Radio calls and the progress code) **The progress code** (after a Peninsula fight): "Progress code:" with the code on the line under it. (50 F)
 - (2026-12-07, Mobile, Start screen) **New Game and Continue**: no hover look, only the press. (MP6 M84)
 - (2026-12-07, Mobile, Start screen) **With a campaign saved**, a phone shows a full-screen Continue / New Game (not on the monitor); with none, straight on as before. (Saves)
@@ -132,6 +150,20 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Levels and gameplay
 (the Peninsula, Lab, Sewers, Aquarium, Rooftop, final fight; Kaiju, recruits, powers)
+- (2026-12-09, Desktop, Training and sparring (the map's battlegrounds)) **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
+- (2026-12-09, Desktop, Rooftop) **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
+- (2026-12-09, Desktop, Final battle and the final dialogue) **Teammates turned Kaiju**: the red flash over the turn is longer (in 0.35 s, held 1.2 s, out 1 s): the sprite swap is hidden. (iPad1 I15)
+- (2026-12-09, Desktop, Final battle and the final dialogue) **Won only when every turned Kaiju is down**, the teammate and each recruit, not the teammate alone. (iPad1 I16)
+- (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Speed** in the Kaiju fights, and the music through any slowdown: no louder, dragging notes. (MP7 M104)
+- (2026-12-09, Mobile, Map walks) **M83 (and M68), still open**: the crash on the iPhone as the night map walk to the Lab loads. No cause found yet (see the notes at the bottom). Does it still happen? (MP6 M83)
+- (2026-12-09, Mobile, Aquarium) **Speed** (again): the NPCs' flee search no longer walks the whole board each time, the chase path isn't searched twice, and NPC cast sounds are spaced. (iPad1 I18)
+- (2026-12-09, Mobile, Aquarium) **Aquarium fight and flood**: playable, smooth. (MP5 M67; MP7 M104: the path searches made quicker)
+- (2026-12-09, Mobile, Aquarium) **The Mermaid upstairs**: "Attack the invaders, my beauties!" whole, never cut off by the top edge. (MP7 M103)
+- (2026-12-09, Mobile, Lab fight) **Speed**: does it still slow? (MP6 M87; MP7 M104)
+- (2026-12-09, Mobile, Final battle and the final dialogue) **Speed with many recruits.** (MP7 M104)
+- (2026-12-09, Mobile, Final battle and the final dialogue) **Final battle with teammates as Kaiju**: heals go to your own side. (MP5 M71)
+- (2026-12-09, Mobile, On many screens) **Ragdolls**: every fallen body whole (head, arms, legs, the right figure), in every fight and in the recruit choice's spotlight. (MP7 M102)
+- (2026-12-09, iPad, Lab fight) **Speed**: the worst one. In a headless run (iPad size, CPU 4x slower) the flee search is gone from the profile and path searches were halved; the closer camera also draws less. (iPad1 I18)
 - (2026-12-07, Desktop, Peninsula fights (and any fight)) **Charmed**: the charmed character's own HUD (yours or a teammate's) shows "?" for its powers and passives, and its smoke goes the same lilac. Only that HUD, no one else's. (50.7)
 - (2026-12-07, Desktop, Peninsula fights (and any fight)) **A Teleport** (anyone's): no nova, the ring and sparks where it lands. An enemy's near you still slows the fight a moment. (50.3)
 - (2026-12-07, Desktop, Subway) **Spike's Overgrowth**: no Healthy passive, so no +1 health when he casts it. Your hits on him land. (50.2)
@@ -357,6 +389,8 @@ A short note of context goes with an item where it helps (what it was, a commit)
 - (2026-11-25) Sewers: no pan-out before "What's that glow?"; the glow lights on that line
 
 ## Story and dialogue
+- (2026-12-09, Desktop, Finale and credits) **The credits** (final pass): fonts now credited (Early GameBoy by LDEJRuff, CC BY-SA 3.0; Green Fuz by Ray Larabie; Metro by Alexey Maslov and Jovanny Lemonad), the sea icons' authors (Lorc and Delapouite), music and sound design, and the libraries. The roll is longer (34 s) to keep the same reading speed. (Credits)
+- (2026-12-09, Desktop, Finale and credits) **The unlock code**: on one line as before, a little lower, off the monitor's top border. (50.4)
 - (2026-12-04) Finale and credits: "Unlock code: KAIJU" at the top centre, and lower than it was (39/40, 46.20)
 - (2026-12-04) Finale and credits: Game beaten: the campaign's cleared (no Continue), what's opened is kept, KAIJU as before (Saves)
 - (2026-12-04) Finale and credits: Credits: play the medley of the character themes (#19) (Mus 19, Mus 5, Snd)
@@ -381,6 +415,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Music and sound
 (the themes, the sound effects and their review)
+- (2026-12-09, Desktop, The recruit choice) **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
 - (2026-12-07, Desktop, Subway) **After the fight**: his fight music plays on through his talk and the recruit choice. Silent before the fight, as now. (50.8)
 - (2026-12-07, Mobile, Recruit choice and Terminated) **Recruit or Terminate** (any recruit): the new music comes in with RECRUITED or TERMINATED. Terminated's riff lands about 11 s in, by when the cards may already be up. Listen to both whole at /music (Screens): Approve, Redo (with a note) or Cut. (MP3 M48)
 - (2026-12-07, Mobile, Recruit choice and Terminated) **/music, Screens**: Terminated 2 (guitar solo) and Recruited 2 (trance): Approve, Redo (with a note) or Cut; the game plays take 1 until you pick. (MP4 M55)
@@ -416,6 +451,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-09, Mobile, Whole lists and open issues) **Mobile playtest 7** (2026-12-07, iPhone, M99-M104): built, awaiting your look; checks below tagged `MP7`, the list in the notes at the bottom. (MP7)
 - (2026-12-07) **Test the site on an iPad**: Jamie's iPad playthrough; its findings are iPad playtest 1 in BACKLOG.
 - (2026-12-07) README: final version (brochure, campaign tour with screenshots and clips taken from the game, the tools and what each solved, tech stack, engineering notes, before-AI tags and commits, credits), an MIT LICENSE, the old draft deleted (feature/readme-credits)
 - (2026-12-07) In-game credits, final pass: every outside asset checked against its source; fonts, the sea icons' authors, music and sound design and the libraries added; the unused fonts (Bangers, Minotaur) removed (feature/readme-credits)

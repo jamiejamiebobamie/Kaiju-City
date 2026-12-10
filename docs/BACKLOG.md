@@ -16,7 +16,7 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-09.
 
 ---
 
@@ -93,7 +93,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `Live` the live site.
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10 except T1, T5 and T10, which wait on Jamie), `Live` the live site.
 
 ### Desktop
 
@@ -110,111 +110,117 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 #### 5. Character setup (the ability picker)
 - [ ] **The Agent's "Pick three abilities." on the first visit**: the smaller size (as on later visits), not the larger one crowding the balloon's right side. Fixed 2026-12-09: the balloon measured its words before their font had loaded. (Misc12)
-- [ ] **Three powers with no attack** (eg. Bubble, Metal, Glass): the Agent's line asks you to reconsider, with a pacifist joke. Draft lines in `pickerLines.ts`; change them as you like. Any attack (Ice counts) brings his usual line back. (iPad1 I7)
 
 #### 7. Peninsula fights (Peninsula 1 first)
-- [ ] **The end title alone** ("Kaiju Terminated", "Target Subdued" and the rest, in every fight): no other notice over it, no "Now playing as", count, phase or objective notice. (Misc10)
 - [ ] **A lost fight's Quit** (eg. lose Peninsula 1): back to the menu, not the landing. The bezel's Quit with the menu open still goes to the landing. (iPad1 I17)
-- [ ] **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
 
 #### 9. Map walks (the progress code after each milestone)
 - [ ] **A long progress code on desktop** (eg. HAZMAT-MOHAWK-WRAITH-CHARM-CLONE): breaks after a dash onto a second line, inside the monitor; the size unchanged. Phone and iPad: still on one line. (Misc11)
-- [ ] **The progress code screen**, against your mock-ups: "Progress code:" larger, the code larger, more room between, the pair a little above the middle. A long code (5 words) shrinks to fit. Not seen in a headless run: please check. (iPad1 I3)
-
-#### 11. The recruit choice
-- [ ] **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
 
 #### 12. Training and sparring (the map's battlegrounds)
 - [ ] **Ghost Girl's training**: in the cutscene before it she faces down, toward you. Before her recruit fight she still faces up. (iPad1 I4)
+- [ ] **Spike's training music** starts the moment the training opens (you and Spike in the station together), not after his balloon, and not during the talk before you pick training. (T20)
 - [ ] **No objective notice on a walking battleground** (the Rooftop before Ghost Girl's training; the Subway's and the Aquarium's too): no title in the middle, no two-note sound. The walking Peninsula and the walking Lab still show theirs; fights unchanged. Desktop and phone alike. (MP7 M100)
-- [ ] **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
-
-#### 13. Rooftop
-- [ ] **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
 
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
 - [ ] **Stompy's hello on the Lab picker's first visit**: he waits for the side screen to switch on, then "Hi, I'm Stompy!", then "Pick three abilities". It had been said on the screen while it was still dark. (Misc13)
-- [ ] **The Lab picker before the trap**: no attack picked gives the pacifist line too. (iPad1 I7)
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
 
 #### 18. Lab fight
 - [ ] **The camera with a Haunt ghost cast from far off** (eg. at the far left, the team down, the catwalk Agent casting): the view leans toward the ghost but keeps you in the shot; no jump to the right with you off screen (playthrough 39:16, 39:26). (Misc14)
 
-#### 19. Final battle and the final dialogue
-- [ ] **Teammates turned Kaiju**: the red flash over the turn is longer (in 0.35 s, held 1.2 s, out 1 s): the sprite swap is hidden. (iPad1 I15)
-- [ ] **Won only when every turned Kaiju is down**, the teammate and each recruit, not the teammate alone. (iPad1 I16)
-
-#### 20. Finale and credits
-- [ ] **The credits** (final pass): fonts now credited (Early GameBoy by LDEJRuff, CC BY-SA 3.0; Green Fuz by Ray Larabie; Metro by Alexey Maslov and Jovanny Lemonad), the sea icons' authors (Lorc and Delapouite), music and sound design, and the libraries. The roll is longer (34 s) to keep the same reading speed. (Credits)
-- [ ] **The unlock code**: on one line as before, a little lower, off the monitor's top border. (50.4)
-
 #### 21. Multiplayer
 - [ ] **Multiplayer over the live site**: a join link opened on another device joins the match. (Live)
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
 
+#### 22. On many screens
+- [ ] **No close zoom for a Haunt ghost**: a ghost (the Haunt tile status) targeting you, on any level, doesn't zoom the camera. The Rooftop's ghost-phase ring ghosts still zoom. (T18)
+- [ ] **Ragdolls without "threads"**: no strips of the sheet trailing from the fallen bodies (the arms' boxes no longer reach into the torso), every platform. (T19)
+
 ### Mobile
 
 #### 0. Whole lists and open issues
-- [ ] **Mobile playtest 7** (2026-12-07, iPhone, M99-M104): built, awaiting your look; checks below tagged `MP7`, the list in the notes at the bottom. (MP7)
+- [ ] **The iPad and phone playthroughs of 2026-12-09** (T1-T20): not built yet; your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
 
-#### 3. Start screen
-- [ ] **Held upright**: the turn-sideways prompt (phone, and now tablet). (iPad1 I11)
-- [ ] **HUD layout 5** is the default in the built app (`npm run build` or the live site); the dev and phone builds still remember your pick. (iPad1 I10)
-- [ ] **New campaign starts locked on a phone**: after beating the game (the save gone), Play goes straight in; the first Peninsula fight has no Hazmat Worker and only the starting powers. Continue still brings back what that campaign had opened, and Multiplayer keeps everything. Fixed 2026-12-08: a phone with no campaign saved skipped New Game and came in with everything opened for good. Reproduced and fixed headless. (Misc8)
+#### 4. Avatar select
+- [ ] **The whole vat is the button** for its character (phone and iPad): its cap and sides too, not just the glass. (T16)
 
 #### 7. Peninsula fights (Peninsula 1 first)
-- [ ] **Kaiju counter**: always there in a Kaiju fight, right of the menu button, in the notice's green letters; stays put as health changes; the notice still runs too. (iPad1 I8)
-  > Claude (2026-12-08): now centered between the menu button and the health row (equal room both sides, checked on a phone-sized shot).
-- [ ] **Hit**: the whole screen's edges flash red for 1 s after each hit. (iPad1 I13)
-- [ ] **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
-- [ ] **Speed** in the Kaiju fights, and the music through any slowdown: no louder, dragging notes. (MP7 M104)
-- [ ] **Temporary health notice**: 1 s longer, fades over 0.5 s, then the dialogue (no squeezed, wrapped notice). (MP5 M65)
+- [ ] **The fight zoom** (not reproduced; Jamie to say more): the Peninsula fight after the Aquarium looked zoomed out. Measured 1.19 on Peninsula 2 and 4 at phone size; with three recruits the team framing pulls out on purpose. (T1)
+- [ ] **Tap anywhere to continue** on "Kaiju Terminated" and the other end titles with only Continue, a second after they come up. The button says "Tap to continue" (phone and iPad). (T13)
+- [ ] **No Kaiju count notice**: the counter by the menu blinks and grows 10% for a moment as a Kaiju goes down, then back. (T15)
+- [ ] **One-line notices** where they fit: "You Lost" on one line, and "You have saved the city!" on one line, sized to fit. "Kaiju Terminated" stays on two lines (M95). (T6)
 
 #### 8. Street
-- [ ] **The Agent's talk**: the camera pulls out to the whole street for his first three lines ("...made a mess!", the Kaiju parts), and back in at "Speaking of which". (iPad1 I12)
+- [ ] **The Agent's look-about** on the Street: no pull-out; as he says "made a mess!" the camera pans slowly (3.5 s) toward the scene behind him, and pans back as you tap on to "They are toxic". (T17)
 
-#### 9. Map walks
-- [ ] **M83 (and M68), still open**: the crash on the iPhone as the night map walk to the Lab loads. No cause found yet (see the notes at the bottom). Does it still happen? (MP6 M83)
+#### 13. Rooftop
+- [ ] **Unlock cards on the right**, under the health, on phone and iPad (the Haunt card after the training fight was on the left, under the stick). (T3)
 
-#### 14. Aquarium
-- [ ] **Speed** (again): the NPCs' flee search no longer walks the whole board each time, the chase path isn't searched twice, and NPC cast sounds are spaced. (iPad1 I18)
-- [ ] **Aquarium fight and flood**: playable, smooth. (MP5 M67; MP7 M104: the path searches made quicker)
-- [ ] **The Mermaid upstairs**: "Attack the invaders, my beauties!" whole, never cut off by the top edge. (MP7 M103)
+#### 15. The walking Lab (the Agent, his computer)
+- [ ] **The terminal's screens on touch** (iPad's Settings): QUIT on the menu, a code box with ENTER and BACK in UNLOCK.EXE, YES, ERASE and NO in RESET.EXE, < PREV, NEXT > and BACK in the file folders. (T14)
+
+#### 16. Lab trap
+- [ ] **Speed when the Agents drop in**: the HUD no longer measures the screen on every render (the worst single cost). The chase start's worst frame went from 369 to 259 ms at 4x slower. (T4)
+
+#### 17. Sewers
+- [ ] **Sewers 2's walks** (profiled; not changed yet): the code is light here, most of the time is the browser drawing the scene (the glowing animated parts while the camera moves). Cutting that changes the look: Jamie to say. (T5)
+- [ ] **The Kaiju flash** when the team turns: it now runs on the game's clock (a phone's stall can't eat it: full red for 1.2 s whatever happens), and the Kaiju sheets are loaded during the talk before it. (T8)
 
 #### 18. Lab fight
-- [ ] **Speed**: does it still slow? (MP6 M87; MP7 M104)
+- [ ] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
 
-#### 19. Final battle and the final dialogue
-- [ ] **Speed with many recruits.** (MP7 M104)
-- [ ] **Final battle with teammates as Kaiju**: heals go to your own side. (MP5 M71)
+#### 19. Final battle
+- [ ] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
 
 #### 22. On many screens
-- [ ] **Ragdolls**: every fallen body whole (head, arms, legs, the right figure), in every fight and in the recruit choice's spotlight. (MP7 M102)
-
-#### 23. Device sizes, Place HUD and the iPad
-- [ ] **Tablets** start with the HUD at 0.6x. On a 4:3 iPad the camera can show past the Peninsula map's bottom-left corner: worth raising the tablet's Zoom in Place HUD. (Mob 3; the iPad's own checks are in the iPad section below)
+- [ ] **Unlock cards larger** on the phone: 1.7 times the size, about as big against the game as on desktop. (T2)
 
 ### iPad
 (Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)
 
-#### 5. Character setup (the ability picker)
-- [ ] **The ability counter**: in frame, at the top left; its gap to the top about twice its gap to the left. (iPad1 I1)
-
 #### 7. Peninsula fights, and every fight
-- [ ] **The HUD**: the stick, the passives and the power buttons at 70%, about half an inch lower, each as far from its side as before. The menu, health and counter unchanged. (iPad1 I2)
-- [ ] **Camera**: tablets now start at a phone's framing (tiles at least 60 px, was 30): the Lab fight, the Aquarium recruit fight and every Peninsula fight should look as close as on the phone. Adjust in Place HUD's Zoom if needed. (iPad1 I6)
+- [ ] **Health bars to the right**: they grow toward the screen's right edge, which stays put. (T9)
+- [ ] **The HUD's buttons and stick at 90%** of their original size (were 70%). (T12)
 
-#### 15. The walking Lab before the trap
-- [ ] **The Lab picker**: your teammate speaks in the panel, with their picture and name, and says the Agent's lines. Only before the trap. (iPad1 I5)
-
-#### 18. Lab fight
-- [ ] **Speed**: the worst one. In a headless run (iPad size, CPU 4x slower) the flee search is gone from the profile and path searches were halved; the closer camera also draws less. (iPad1 I18)
+#### 8. Street, and 9. Map walks
+- [ ] **"Go to the Transit Station"** on the Street once you have control (a notice that cut it off no longer cancels it), and again as you enter the walking Peninsula (each level shows its objective afresh, with no hidden wait). Touch shows objectives only while you have control, one notice at a time. (T11)
+- [ ] **No "Kaiju perimeter" flash** (not built: Jamie to say what it looks like; the siren border isn't drawn on touch). (T10)
 
 ---
 
 ## Notes from the playtests (not checks)
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
+
+### iPad and phone playthroughs (2026-12-09): not built yet (tagged `T1`-`T20`)
+All "NEED". Phone:
+- T1. The Peninsula fight after the Aquarium was zoomed out: make sure every fight uses the right zoom.
+- T2. Unlock cards too small on the phone: the same size, against the game area, as on desktop.
+- T3. The Haunt unlock card on the Rooftop, after the recruit's training fight, sat on the left under the stick: put unlock cards on the right.
+- T4. The Lab trap still slows badly, seemingly as the Agents drop in to chase.
+- T5. Sewers 2 slows while the player and teammate walk to their talk places (and again to their touch places): profile it.
+- T6. "You Lost" could be on one line on the phone (maybe iPad); find the other notices that could ("You have saved the city!").
+- T7. The Lab fight and the final battle still slow: smooth at times, then a spike about every 3 s. Profile on an 8x slower machine, with less memory.
+- T8. The Kaiju flash on the phone slowed, then lasted only a split second: profile it.
+
+iPad:
+- T9. The health bars top right: not at the right edge (too much padding?); anchor them to the right, with a little padding.
+- T10. The "Kaiju perimeter" flash: ~0.5 s of it on entering the walking Peninsula after the pre-battle radio call (seen after the Aquarium's Peninsula fight), and on going from the ability picker into fights.
+- T11. "Go to the train station" on the Street once control returns, and again entering the walking Peninsula from the Street. Check where notices show on iPad and phone; some may have been removed where they should be.
+- T12. The HUD's buttons and stick: back to the original size, then 90% of it.
+
+iPad and phone:
+- T13. Tap anywhere to advance once "Continue" shows after the Peninsula fights' "Kaiju Terminated"; on the iPad show "tap to continue".
+- T14. The Lab computer's screens: BACK/ESC buttons, and choice buttons on each (eg. the reset screen's Yes and No). Now the only way out is reloading the site.
+- T15. Remove the Kaiju count notice; the permanent counter at the top flashes and scales up 10%, then back.
+- T16. The avatar select: the whole vats are the select buttons, not just the figures.
+- T17. The Street (iPad1 I12, checked and good): a pan-over instead: the shot as before, a slow pan keeping the Agent and team roughly in shot and taking in more of the scene behind, back when the player taps to the line with "toxic" in it. A "looksy", as if glancing over with the Agent's nod to the scene behind him.
+
+All platforms:
+- T18. Remove the close zoom for the Haunt power's ghost tile status targeting the player, on any level. Keep the Rooftop's ghost-phase ring zoom as it is now.
+- T19. The ragdolls have "threads" of the sprite sheet trailing behind them (like a coat's belt): find why and remove them.
+- T20. Spike's training: the battle music starts the moment the training opens (the player and Spike in the station together), not after the speech balloon; not during the talk before training is chosen.
 
 ### iPad playtest 1 (2026-12-07, iPad playthrough): iPad only unless an item says otherwise. Built 70c2d74 on feature/ipad-playtest-1, awaiting checks (tagged `iPad1`)
 Built notes: I2 shrinks the stick, passives and powers (not the menu or health). I6: the tablet's tiles were a phone's 30 px on a screen twice as tall; now 60. I7's lines are drafts (`pickerLines.ts`). I12 is touch only (on desktop the Street is seen whole). I14 not seen on a device. I18: the profile showed the flee search (whole board each time) and the chase path searched twice per tick; both fixed, plus NPC cast sounds spaced 200 ms on touch.

@@ -338,6 +338,9 @@ export class GameManager {
         this.ghostFlashCount = 0; // each scream's red flash
         // a turn into a Kaiju's flash: it stays full red longer, over the change of sprite sheets (Jamie, iPad playtest 1, I15)
         this.isGhostFlashLong = false;
+        // its time on the game's clock (Jamie, iPad and phone playthroughs, T8): it held on the screen's own clock, and a
+        // phone's stall at the swap ate it, only its tail seen. The game's clock stops through a stall, and the flash with it
+        this.longFlashMs = 0;
         // the Aquarium (AquariumFlood.ts): one shatter, then the flood
         this.isShattered = false;
         this.isShatterPending = false;
@@ -522,14 +525,23 @@ export class GameManager {
     // the camera starts its move back in before the game resumes
     getIsWideShot = () => {
         // an Agent coming in doesn't pull the camera out (everything gets too small): its caret's badge shows it instead
-        return !!this.cutscene || !!this.recruitScene || this.isEditingTiles || this.wideShotMs > WIDE_SHOT.pullMs || this.liveWideShotMs > 0 || this.getIsApartByTrain() || this.getIsTalkWideShot();
+        return !!this.cutscene || !!this.recruitScene || this.isEditingTiles || this.wideShotMs > WIDE_SHOT.pullMs || this.liveWideShotMs > 0 || this.getIsApartByTrain();
     }
 
-    // a talk's first lines seen with the whole scene, on a touch screen (the Street's Agent on the mess: Jamie, iPad playtest 1,
-    // I12): its 'wideLines' first lines; back to the usual camera with the next ("Speaking of which...")
-    getIsTalkWideShot() {
-        if (!getIsTouchLayout() || !this.talks) return false;
-        return this.talks.some(({ wideLines, index, isActive }) => wideLines > 0 && index > 0 && index <= wideLines && isActive());
+    // a talk's "looksy", on a touch screen (the Street's Agent nodding at the mess: Jamie, 2026-12-09, T17): over its first
+    // 'looksy.lines' lines, a slow pan at the scene's own zoom (isCover) from the player toward 'looksy.spot', 'share' of the way; back
+    // with the next line. (One shot kept while it lasts: the camera starts a pan when the shot changes)
+    getTalkLooksyShot() {
+        if (!getIsTouchLayout() || !this.talks) return undefined;
+        const talk = this.talks.find(({ looksy, index, isActive }) => looksy && index > 0 && index <= looksy.lines && isActive());
+        const player = talk && this.getFocusPiece && this.getFocusPiece();
+        if (!talk || !player || !player.charLocation) return (this.looksyShot = undefined);
+        if (!this.looksyShot || this.looksyShot.talk != talk) {
+            const { spot, share, panMs } = talk.looksy;
+            const from = player.charLocation;
+            this.looksyShot = { talk, point: { x: from.x + (spot.x - from.x) * share, y: from.y + (spot.y - from.y) * share }, isCover: true, zoomScale: 1, panMs, ease: 'ease-in-out' };
+        }
+        return this.looksyShot;
     }
 
     holdFor(ms) {
@@ -1080,8 +1092,10 @@ export class GameManager {
             // ring's): Jamie, 2026-11-25
             // (on the Rooftop, only the ring's ghosts, the phase ghosts: a Haunt's there is followed at the usual zoom. Jamie,
             // 2026-12-04: "remove extreme zoom on rooftop for ghosts that are not 'phase ghosts'")
+            // (and nowhere now: a Haunt's ghost is followed as any other chasing cast, with no zoom in. Only the Rooftop's
+            // ring ghosts keep theirs. Jamie, 2026-12-09, T18)
             const isRooftop = String(this.level.id).replace(/^(visit|train|spar)-/, '') == 'rooftop';
-            const isTense = ['isSeaGhost', 'isPhaseGhost'].includes(status.getAppliedStatus()) || (status.getAppliedStatus() == 'isGhosted' && !isRooftop);
+            const isTense = ['isSeaGhost', 'isPhaseGhost'].includes(status.getAppliedStatus());
             if (!byCast.has(key) || distance < byCast.get(key).distance) byCast.set(key, { key, charLocation, distance, isTense, tenseZoom: isRooftop ? GHOST_TENSE_ZOOM : undefined });
         });
         threats.push(...[...byCast.values()].map(({ key, charLocation, isTense, tenseZoom }) => ({ key, charLocation, isChasing: true, isTense, tenseZoom })));
@@ -1495,7 +1509,7 @@ export class GameManager {
             ...introLines,
             ...lines,
             ...recruitSteps,
-            { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.ghostFlashCount += 1; } },
+            { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.longFlashMs = 0; this.ghostFlashCount += 1; } },
             { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnAll },
             // (the speech is worked out once the player's Kaiju stands: a function, as the reunion's)
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
@@ -1658,7 +1672,7 @@ export class GameManager {
             { shot: closeOn(player), ms: CUTSCENE.outcomePullMs },
             ...lines,
             ...this.getTurningRecruitSteps(recruits, closeOn),
-            { shot: closeOn(player), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.ghostFlashCount += 1; } },
+            { shot: closeOn(player), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.longFlashMs = 0; this.ghostFlashCount += 1; } },
             { shot: closeOn(player), ms: FINAL_TURN.playerKaijuHoldMs, onStart: () => { this.turnRecruitsKaiju(recruits, { isStill: true }); this.turnPlayerKaiju(player); } },
             { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'destroyed'; } }
         ]);
@@ -2631,7 +2645,7 @@ export class GameManager {
     getCameraShot() {
         if (this.recruitScene) return this.recruitScene.shot;
         if (this.cutscene) return this.cutscene.steps[this.cutscene.index].shot;
-        return this.outcomeShot || this.knockShot || this.portalShot || (this.getControlledPiece() && this.getControlledPiece().portalShot) || this.getGhostRingShot(); // the player knocked down by the train: in close on them
+        return this.outcomeShot || this.knockShot || this.portalShot || (this.getControlledPiece() && this.getControlledPiece().portalShot) || this.getGhostRingShot() || this.getTalkLooksyShot(); // the player knocked down by the train: in close on them
     }
 
     /*
@@ -2963,7 +2977,7 @@ export class GameManager {
     // a scene's speech elements go to the log, while their phase is on (and before their 'hidePhase')
     addSceneTalks() {
         // back in a scene from one of its screens (the Lab's power picker), what was said on the way in isn't said again
-        this.level.sceneElements.filter(({ type, phase }) => type == 'speech' && !((this.returnSpot || this.isRevisit) && !phase)).forEach(({ name = 'Agent', lines, phase, hidePhase, dialogue, lookSpot, wideLines = 0 }) => {
+        this.level.sceneElements.filter(({ type, phase }) => type == 'speech' && !((this.returnSpot || this.isRevisit) && !phase)).forEach(({ name = 'Agent', lines, phase, hidePhase, dialogue, lookSpot, looksy }) => {
             // a scene that opens with a call waits for the team to come over
             const isActive = () => !this.cutscene && (!this.level.greeting || this.isGreetingAnswered) && (!phase || this.activePhases.has(phase)) && !(hidePhase && this.activePhases.has(hidePhase));
             // from the dialogue file, each line by whoever says it; otherwise all of them by the element's speaker
@@ -2971,14 +2985,14 @@ export class GameManager {
             this.addTalk(spoken.map(({ speaker, text }) => {
                 const { name: speakerName, avatar, piece } = this.getLineSpeaker(speaker);
                 return { name: speakerName, text, avatar, speakerIndex: piece && piece.pieceIndex };
-            }), isActive, !!phase || !!hidePhase, lookSpot, wideLines);
+            }), isActive, !!phase || !!hidePhase, lookSpot, looksy);
         });
     }
 
     // talk outside of cutscenes, for the log: a scene's words (the Street Agent), and the teammate over the downed bystander.
     // one talk at a time, each line once. with Click through, each line waits for a key or a click.
-    addTalk(lines, isActive = () => true, isPhased = false, lookSpot = undefined, wideLines = 0) {
-        this.talks.push({ lines, index: 0, msLeft: 0, isWaiting: false, isActive, isPhased, lookSpot, wideLines });
+    addTalk(lines, isActive = () => true, isPhased = false, lookSpot = undefined, looksy = undefined) {
+        this.talks.push({ lines, index: 0, msLeft: 0, isWaiting: false, isActive, isPhased, lookSpot, looksy });
     }
 
     // a talk going on that the walking scene's camera looks along: its spot (the camera between it and the player)
@@ -4500,6 +4514,7 @@ export class GameManager {
 
     stepPieces() {
         if (this.isPaused || this.isEditingTiles) return;
+        if (this.isGhostFlashLong) this.longFlashMs += GAME_TICK.pieceMs;
         this.updateLivePortals();
         this.updateObjective();
         this.updateTakeOver();

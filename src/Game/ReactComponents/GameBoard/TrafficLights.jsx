@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   Cars on the Peninsula's roads, seen from the Lab's window (Jamie, 2026-11-18): tiny lights moving along the highways
@@ -14,7 +15,10 @@ const TRAFFIC = {
   head: "255, 246, 214",
   tail: "255, 70, 50",
   farAlpha: 0.3,
-  apart: 2.5 // px: no two cars drawn closer than this (no clumps where a road's outline folds back)
+  apart: 2.5, // px: no two cars drawn closer than this (no clumps where a road's outline folds back)
+  // (a phone's or tablet's: drawn 15 times a second, not every frame. Distant lights move a pixel or two at a time;
+  // every frame, this was the Lab fight's biggest single cost in a profile at an 8x slowed CPU: Jamie, 2026-12-09, T7)
+  touchFrameMs: 1000 / 15
 };
 const between = ([low, high]) => low + Math.random() * (high - low);
 
@@ -111,8 +115,13 @@ export const TrafficLights = ({ paths, glints = [], width, height, zIndex, near 
     const sparkles = glints.map(([x, y, distance]) => ({ x, y, distance, period: between(GLINT.seconds), phase: Math.random() }));
     let frameId;
     let last = performance.now();
+    const frameMs = getIsTouchLayout() ? TRAFFIC.touchFrameMs : 0;
     const run = () => {
       const now = performance.now();
+      if (now - last < frameMs) {
+        frameId = requestAnimationFrame(run);
+        return;
+      }
       const seconds = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (isHeld) {

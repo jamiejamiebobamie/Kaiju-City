@@ -6,7 +6,7 @@ import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
 import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getIsTuning } from "Utils/device";
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getThumbAnchoredLayout, getTunedLayout, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -435,7 +435,9 @@ const getJitter = (seed, k, salt) => {
 // 'isRepeating': again every TICKER.everyMs (the map walks, the walking Lab); 'isHeld': another notice is up, so it waits;
 // 'sceneKey': a new scene shows it afresh, the same words or not
 // 'top': its own height down the screen, in place of TICKER.center's (the walking Lab's: above its click labels, M96)
-const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined, top = undefined }) => {
+const TICKER_REOWED_WAIT_MS = 800;
+// 'isEnded': the fight is over (a showing cut off then is not owed again)
+const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined, top = undefined, isEnded = false }) => {
   const [run, setRun] = useState(0);
   const [isShowing, setIsShowing] = useState(false);
   const isDue = useRef(false); // (a showing owed: new words, or the repeat's time come round, waiting for the way to be clear)
@@ -443,9 +445,11 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   const showMs = TICKER.condenseMs + holdMs + TICKER.fadeMs;
   const isHeldRef = useRef(isHeld);
   isHeldRef.current = isHeld || isPaused;
+  const isCutOff = useRef(false); // (the owed showing is one a notice cut off)
   const start = () => {
     if (isHeldRef.current) return;
     isDue.current = false;
+    isCutOff.current = false;
     setRun(count => count + 1);
     setIsShowing(true);
   };
@@ -453,16 +457,28 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   useEffect(() => {
     if (!text) return;
     isDue.current = true;
+    isCutOff.current = false;
     start();
     if (!isRepeating) return;
     const interval = setInterval(() => { isDue.current = true; start(); }, Math.max(TICKER.everyMs, showMs + 500));
     return () => clearInterval(interval);
   }, [text, showMs, isRepeating, sceneKey]);
-  // the way clear again: a showing owed goes now
-  useEffect(() => { if (!isHeld && !isPaused && isDue.current && text) start(); }, [isHeld, isPaused]);
-  // (a notice come up while it shows: it goes at once, and isn't owed again. Jamie, mobile playtest 2, M30: the count
-  // ran across "Kaiju Terminated")
-  useEffect(() => { if (isHeld && isShowing) setIsShowing(false); }, [isHeld]);
+  // the way clear again: a showing owed goes now (one cut off, a moment later: new words may be coming with the control
+  // back, and they go instead, not the old ones for an instant first)
+  useEffect(() => {
+    if (isHeld || isPaused || !isDue.current || !text) return;
+    if (!isCutOff.current) return start();
+    const timer = setTimeout(() => { if (isDue.current) start(); }, TICKER_REOWED_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [isHeld, isPaused]);
+  // (a notice come up while it shows: it goes at once. Jamie, mobile playtest 2, M30: the count ran across "Kaiju
+  // Terminated"). Owed again once the way is clear, unless the fight is over (Jamie, 2026-12-09, T11: the Street's "Go to
+  // the Transit Station" was cut off by the Agent's card and never came back)
+  useEffect(() => {
+    if (!isHeld || !isShowing) return;
+    setIsShowing(false);
+    if (!isEnded) { isDue.current = true; isCutOff.current = true; }
+  }, [isHeld]);
   useEffect(() => {
     if (!isShowing) return;
     const timer = setTimeout(() => setIsShowing(false), showMs + 200);
@@ -505,7 +521,7 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
 };
 
 // ---- the Kaiju count, always there in a Kaiju fight (Jamie, iPad playtest 1, I8): right of the menu button, in the
-// notice's green letters (the notice stays too). Placed from the menu, not the health, so it stays put as health changes ----
+// notice's green letters (the count's notice went: T15). Placed from the menu, not the health, so it stays put as health changes ----
 const KAIJU_COUNTER = { gapH: 0.025, sizeH: 0.04 }; // its gap from the menu button, its letters' size (screen heights)
 const CounterLine = styled(SmokeLetter)`
   position: absolute;
@@ -516,15 +532,40 @@ const CounterLine = styled(SmokeLetter)`
   pointer-events: none;
   z-index: 40;
 `;
+// (a Kaiju down: no notice now; the counter blinks and grows 10% for a moment, then back. Jamie, 2026-12-09, T15)
+const COUNT_PULSE_MS = 900;
+const countPulse = keyframes`
+  0% { scale: 1; opacity: 1; }
+  15% { scale: 1.1; opacity: 0.25; }
+  30% { scale: 1.1; opacity: 1; }
+  45% { scale: 1.1; opacity: 0.25; }
+  60% { scale: 1.1; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+`;
+const CountText = styled.span`
+  display: inline-block;
+  ${props => props.$isPulsing && css`animation: ${countPulse} ${COUNT_PULSE_MS}ms ease-out;`}
+`;
+const useCountPulse = text => {
+  const [pulseKey, setPulseKey] = useState(0);
+  const last = useRef(text);
+  useEffect(() => {
+    if (last.current !== undefined && text != last.current) setPulseKey(key => key + 1);
+    last.current = text;
+  }, [text]);
+  return pulseKey;
+};
 // (centered in the room between the menu button and the health row, when the health is up beside it: Jamie, 2026-12-08.
 // The health row's own slot, not its capsules, so it holds still as health changes. Otherwise, just right of the menu)
 const KaijuCountLine = ({ menuSpot, healthSpot, text }) => {
+  const pulseKey = useCountPulse(text);
   const menuRight = `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2) * 100}cqh)`;
   const isBeside = !!healthSpot && Math.abs(healthSpot.y - menuSpot.y) < 0.08;
   const common = { top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100}cqh`, lineHeight: 1 };
+  const shown = <CountText key={pulseKey} $isPulsing={pulseKey > 0}>{text}</CountText>;
   return isBeside
-    ? <CounterLine style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{text}</CounterLine>
-    : <CounterLine style={{ ...common, left: `calc(${menuRight} + ${KAIJU_COUNTER.gapH * 100}cqh)` }}>{text}</CounterLine>;
+    ? <CounterLine style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{shown}</CounterLine>
+    : <CounterLine style={{ ...common, left: `calc(${menuRight} + ${KAIJU_COUNTER.gapH * 100}cqh)` }}>{shown}</CounterLine>;
 };
 
 // ---- the menu: one button, a glass sheet with Resume, Controls, the volume and Quit ----
@@ -806,11 +847,11 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   const { tuning, preset } = useTouchTuning();
   const tunedLayout = getTunedLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], tuning.hud[layoutId], preset.hudScale || 1);
   // (a tablet's: the stick and the powers smaller and lower, as far from the sides as before. Jamie, iPad playtest 1, I2)
-  const screenHeight = typeof window != "undefined" ? window.innerHeight : 800;
+  const screen = getWindowSize(); // (read once a resize: touchTuning's getWindowSize)
   const layout = getThumbAnchoredLayout(tunedLayout, {
     scale: preset.thumbScale || 1,
-    dropShare: (preset.thumbDropPx || 0) / screenHeight,
-    aspect: typeof window != "undefined" ? window.innerWidth / window.innerHeight : 16 / 9
+    dropShare: (preset.thumbDropPx || 0) / screen.height,
+    aspect: screen.width / screen.height
   });
   const [isPlacing, setIsPlacing] = useState(false);
   const abilities = (pd && pd.abilities) || [];
@@ -823,7 +864,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
     <Layer data-touch-hud>
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
       {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
-      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} />
+      <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} isEnded={isEnded} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>

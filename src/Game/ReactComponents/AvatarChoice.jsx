@@ -58,7 +58,18 @@ const Row = styled.div`
   gap: 160px;
 `;
 
+// (a phone or tablet: the whole vat is the button, its cap and its sides too, not just the figure in it. Jamie,
+// 2026-12-09, T16. In this 640 design's pixels: the vat's cap reaches ~75 above the figure's box)
+const VAT_HIT = { top: 80, side: 24, bottom: 10 };
 const Choice = styled.button`
+  position: relative;
+  ${() => getIsTouchLayout() && css`
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -${VAT_HIT.top}px -${VAT_HIT.side}px -${VAT_HIT.bottom}px;
+    }
+  `}
   display: flex;
   flex-direction: column;
   align-items: center;
