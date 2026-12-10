@@ -102,17 +102,23 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **iPad playtest 1's shared checks** (2026-12-07, I1-I18, 70c2d74): the all-platform ones below, tagged `iPad1`; the touch ones under Mobile, the iPad's own under iPad. (iPad1)
 - [ ] **The live site**: https://kaiju-city.netlify.app/ opens the game; the README links it with the icon by the title (master 1459a22); direct visits to `/game` and join links work (`public/_redirects`, master 13b9a2f). (Live)
 
+#### 1. Landing
+- [ ] **Quit back to the landing**: the zoom back out of the apartment goes straight on out of the city's close-up, no ~0.7 s hold on it (playthrough 42:57). Fixed 2026-12-09: the skyline's zoom out is now an even pull. (Misc9)
+
 #### 3. Start screen
 - [ ] **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
 
 #### 5. Character setup (the ability picker)
+- [ ] **The Agent's "Pick three abilities." on the first visit**: the smaller size (as on later visits), not the larger one crowding the balloon's right side. Fixed 2026-12-09: the balloon measured its words before their font had loaded. (Misc12)
 - [ ] **Three powers with no attack** (eg. Bubble, Metal, Glass): the Agent's line asks you to reconsider, with a pacifist joke. Draft lines in `pickerLines.ts`; change them as you like. Any attack (Ice counts) brings his usual line back. (iPad1 I7)
 
 #### 7. Peninsula fights (Peninsula 1 first)
+- [ ] **The end title alone** ("Kaiju Terminated", "Target Subdued" and the rest, in every fight): no other notice over it, no "Now playing as", count, phase or objective notice. (Misc10)
 - [ ] **A lost fight's Quit** (eg. lose Peninsula 1): back to the menu, not the landing. The bezel's Quit with the menu open still goes to the landing. (iPad1 I17)
 - [ ] **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
 
 #### 9. Map walks (the progress code after each milestone)
+- [ ] **A long progress code on desktop** (eg. HAZMAT-MOHAWK-WRAITH-CHARM-CLONE): breaks after a dash onto a second line, inside the monitor; the size unchanged. Phone and iPad: still on one line. (Misc11)
 - [ ] **The progress code screen**, against your mock-ups: "Progress code:" larger, the code larger, more room between, the pair a little above the middle. A long code (5 words) shrinks to fit. Not seen in a headless run: please check. (iPad1 I3)
 
 #### 11. The recruit choice
@@ -127,8 +133,12 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
 
 #### 15. The walking Lab (the Agent, his computer, the Lab picker, the color vat)
+- [ ] **Stompy's hello on the Lab picker's first visit**: he waits for the side screen to switch on, then "Hi, I'm Stompy!", then "Pick three abilities". It had been said on the screen while it was still dark. (Misc13)
 - [ ] **The Lab picker before the trap**: no attack picked gives the pacifist line too. (iPad1 I7)
 - [ ] **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
+
+#### 18. Lab fight
+- [ ] **The camera with a Haunt ghost cast from far off** (eg. at the far left, the team down, the catwalk Agent casting): the view leans toward the ghost but keeps you in the shot; no jump to the right with you off screen (playthrough 39:16, 39:26). (Misc14)
 
 #### 19. Final battle and the final dialogue
 - [ ] **Teammates turned Kaiju**: the red flash over the turn is longer (in 0.35 s, held 1.2 s, out 1 s): the sprite swap is hidden. (iPad1 I15)

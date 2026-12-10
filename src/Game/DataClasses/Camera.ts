@@ -16,6 +16,8 @@ export const CAMERA = {
   lookZoomStart: 0.7, // how far from the middle of the view the mouse gets before the camera eases out, from 0 to 1
   lookZoomOut: 0.2, // with the mouse at the edge of the view, how much of the zoom is given up
   maxLean: 0.38, // how far from the player the view can shift in all, as a fraction of the view
+  chaseMaxLean: 0.3, // a ghost or a sea creature after the player: the view's middle no further than this from the player
+  // (a fraction of the view), so the player stays in the shot however far off it was cast
   maxZoomStep: 0.03, // the most the zoom changes in one update, as a fraction of the zoom, so it glides
   // the camera eases out to keep the closest enemy in view
   enemyZoomOut: 0.82, // it stops at this fraction of the level's zoom. past that, the enemy's caret takes over.
@@ -226,7 +228,12 @@ export class Camera {
     };
     const lift = this.isTouch ? CAMERA.touch.lift * this.viewHeight : 0; // (the view a little below the player: they sit higher)
     const margin = isClose ? CAMERA.tense.edgeMargin : this.isTouch ? CAMERA.touch.edgeMargin : CAMERA.edgeMargin;
-    if (isChased && enemy) this.follow({ x: (player.x + enemy.x) / 2, y: (player.y + enemy.y) / 2 + lift }, margin);
+    // (the view between the two, but never so far from the player that they leave the shot: Jamie, 2026-12-09, the Lab
+    // fight, the catwalk Agent's Haunt cast from far off: the view jumped to halfway, the player off its left side)
+    if (isChased && enemy) {
+      const toward = (axis: 'x' | 'y', viewSize: number) => Math.max(Math.min((enemy[axis] - player[axis]) / 2, viewSize * CAMERA.chaseMaxLean), -viewSize * CAMERA.chaseMaxLean);
+      this.follow({ x: player.x + toward('x', this.viewWidth), y: player.y + toward('y', this.viewHeight) + lift }, margin);
+    }
     else this.follow({ x: player.x + getLean('x', this.viewWidth), y: player.y + lift + getLean('y', this.viewHeight) }, margin);
     // then slid, if need be, to take the team in too, when they fit (the player stays in: they're one of them)
     if (near.length) {

@@ -121,10 +121,17 @@ const layerSlide = (distance, isOn) => isOn && css`animation: ${slideAway(distan
 */
 const CITY_ZOOM = { ms: PRESS_KEY.leaveMs, scale: 18, spot: { x: 0.692, y: 0.413 } };
 // the way back (Leave: Jamie): the skyline zooms back out of the city, from where the zoom went in, as the city fades
+// (Jamie, 2026-12-09: it seemed to hold ~0.7 s on the city's close-up. A scale tweened straight from 18 to 1 barely
+// changes the picture at first (18 to 12 is a small step in how close it looks), so it's stepped as its log: an even
+// pull, quick at first, carrying on the room's pull back, easing to a stop. Run with a linear timing)
+const ZOOM_OUT_STEPS = 16;
 const zoomOutOfCity = keyframes`
-  from { transform: scale(${18}); filter: blur(1.5px); }
-  30% { filter: blur(0); }
-  to { transform: scale(1); filter: blur(0); }
+  ${[...Array(ZOOM_OUT_STEPS + 1).keys()].map(k => {
+    const p = k / ZOOM_OUT_STEPS;
+    const scale = Math.exp(Math.log(18) * Math.pow(1 - p, 2));
+    const blur = Math.max(0, 1.5 * (1 - p / 0.3));
+    return `${(p * 100).toFixed(2)}% { transform: scale(${scale.toFixed(4)}); filter: blur(${blur.toFixed(2)}px); }`;
+  }).join("\n  ")}
 `;
 
 const zoomIntoCity = keyframes`
@@ -191,7 +198,7 @@ const getLogoScale = () => LOGO_SIZE.scale * getSafeArea().height / LOGO_SIZE.wi
 // the Peninsula behind the logo (LandingScene) zooms with the skyline, about the same spot: its vanishing point
 const getSceneZoom = (isLeaving, isZoomingBack) => isLeaving
   ? css`animation: ${zoomIntoCity} ${CITY_ZOOM.ms}ms cubic-bezier(0.6, 0, 0.9, 0.35) forwards;`
-  : isZoomingBack ? css`animation: ${zoomOutOfCity} ${CITY_ZOOM.ms}ms cubic-bezier(0.1, 0.65, 0.4, 1) ${getZoomBackMs() - 450}ms both;` : undefined;
+  : isZoomingBack ? css`animation: ${zoomOutOfCity} ${CITY_ZOOM.ms}ms linear ${getZoomBackMs() - 450}ms both;` : undefined;
 
 // the sheen's sweep, then its rest before the next (Jamie: 2.5 s between)
 const CITY_SHEEN = { sweepMs: 1100, restMs: 2500 };
@@ -251,7 +258,7 @@ const SceneSlide = styled.div`
   `} }
   & img, & [data-spotlights], & [data-base-joiner] { ${props => props.$isZoomingBack && !props.$isLeaving && css`
     transform-origin: ${CITY_ZOOM.spot.x * 100}% ${CITY_ZOOM.spot.y * 100}%;
-    animation: ${zoomOutOfCity} ${CITY_ZOOM.ms}ms cubic-bezier(0.1, 0.65, 0.4, 1) ${getZoomBackMs() - 450}ms both;
+    animation: ${zoomOutOfCity} ${CITY_ZOOM.ms}ms linear ${getZoomBackMs() - 450}ms both;
   `} }
   /* the skyline's buildings rimmed by the moon, as the far land masses are (Jamie, round 6: up and right, the moon's side) */
   & img[data-landing-logo] { filter: drop-shadow(1px -1px 0 rgba(140, 160, 215, 0.5)); }

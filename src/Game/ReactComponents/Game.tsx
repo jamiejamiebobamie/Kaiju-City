@@ -541,7 +541,10 @@ const ProgressCodeLine = styled(EndSubtitle)`
 const ProgressCodeText = ({ code }: { code: string }) => (
   <>
     <span style={{ fontSize: `${PROGRESS_CODE_LOOK.labelCqw}cqw` }}>Progress code:</span>
-    <span style={{ fontSize: `min(${PROGRESS_CODE_LOOK.codeCqw}cqw, ${(PROGRESS_CODE_LOOK.fitCqw / Math.max(1, code.length)).toFixed(2)}cqw)`, whiteSpace: "nowrap" }}>{code}</span>
+    {/* (Jamie, 2026-12-09: on a desktop, cqw is the page's and not the monitor's, so the code ran past the monitor's
+        sides: it breaks onto another line after a dash where it must, within the monitor. A phone's and an iPad's code
+        fits on one line, as before) */}
+    <span style={{ fontSize: `min(${PROGRESS_CODE_LOOK.codeCqw}cqw, ${(PROGRESS_CODE_LOOK.fitCqw / Math.max(1, code.length)).toFixed(2)}cqw)`, maxWidth: "94%", lineHeight: 1.35, whiteSpace: "normal", overflowWrap: "normal", wordBreak: "keep-all" }}>{code.split("-").map((part, k, parts) => <React.Fragment key={k}><span style={{ whiteSpace: "nowrap" }}>{part}{k < parts.length - 1 ? "-" : ""}</span>{k < parts.length - 1 && <wbr />}</React.Fragment>)}</span>
   </>
 );
 // an unlock's card: at the top right of the screen (Jamie)
@@ -3612,10 +3615,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 return text ? createPortal(<NetNotice>{text}</NetNotice>, getScreenPicture()) : null;
               })()}
               {/* (touch: the objective's the smoke words instead, TouchHud's: Jamie, playtest 44; a match's countdown still shows here) */}
-              {objectiveNotice && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, getScreenPicture())}
-              {takeOverNotice && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getScreenPicture())}
+              {/* (none of the notices over the fight's end title, "Kaiju Terminated", "Target Subdued": no take-over, count, phase or objective. Jamie, 2026-12-09) */}
+              {objectiveNotice && !matchEnd && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...getOneLineNoticeStyle(showNames(objectiveNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, getScreenPicture())}
+              {takeOverNotice && !matchEnd && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getOneLineNoticeStyle(showNames(takeOverNotice.text)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getScreenPicture())}
               {/* (the unlock code's size, 2.4, as the KAIJU code was: Jamie, 2026-12-04) */}
-              {rewardNotice && !rewardNotice.power && createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? TOUCH_REWARD.style : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</Notice>; })(), getScreenPicture())}
+              {rewardNotice && !rewardNotice.power && !matchEnd && createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={rewardNotice.key} style={{ ...getOneLineNoticeStyle(rewardNotice.text, 2.4), ...(isTouch ? TOUCH_REWARD.style : {}), ...getPausedNoticeStyle(isPaused) }}>{showNames(rewardNotice.text)}</Notice>; })(), getScreenPicture())}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...getUnlockCardSide(level.id), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;

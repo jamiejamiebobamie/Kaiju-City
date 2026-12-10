@@ -433,10 +433,15 @@ const AgentCall = ({ startDelayMs = 0, line = AGENT_CALL.line, isIntro = true })
       if (Math.abs(next - fitRef.current) > 0.005) { fitRef.current = next; setFit(next); }
     };
     update();
+    // (the words' own width too: their font loading in after the first measure, or another line. Jamie, 2026-12-09: the
+    // first picker's "Pick three abilities." came up too large, crowding the balloon's right side; later visits fit)
     const observer = new ResizeObserver(update);
     observer.observe(balloon);
-    return () => observer.disconnect();
-  }, [isBalloonUp]);
+    observer.observe(measure);
+    let isLive = true;
+    if (document.fonts) document.fonts.ready.then(() => { if (isLive) update(); });
+    return () => { isLive = false; observer.disconnect(); };
+  }, [isBalloonUp, longestLine]);
   const fitRef = useRef(1);
   // (another line: each time it changes, the one shown is erased letter by letter, then the new one typed in letter by
   // letter. Jamie, playtest 46)

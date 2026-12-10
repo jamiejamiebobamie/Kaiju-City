@@ -1807,11 +1807,18 @@ export const SideMonitor = ({ isPickerShowing, screen: givenScreen = undefined, 
     return () => clearTimeout(timeout);
   }, []);
   const bioOf = isAgentHeld ? undefined : hoveredBio;
+  // (and till the screen has first switched on, SideFrame's 'onAtMs', and its picture is up: Jamie, 2026-12-09, the
+  // Lab's picker the first time in: his "Hi, I'm Stompy!" went by on the dark screen, the first line seen "Pick three")
+  const [isScreenUp, setIsScreenUp] = useState(false);
+  useEffect(() => {
+    const timeout = setTimeout(() => setIsScreenUp(true), MINI_TIMING.onAtMs + SCREEN_POWER_ON_MS);
+    return () => clearTimeout(timeout);
+  }, []);
   // Stompy waits while his screen is switching or not showing him: he carries on once he can be seen (Jamie, playtest 34)
   useEffect(() => {
-    holdTamagotchi(screen != "picker" || isSwitching || isPoweredOff, "side screen");
+    holdTamagotchi(screen != "picker" || isSwitching || isPoweredOff || !isScreenUp, "side screen");
     return () => holdTamagotchi(false, "side screen");
-  }, [screen, isSwitching, isPoweredOff]);
+  }, [screen, isSwitching, isPoweredOff, isScreenUp]);
   return (
   <SideFrame
     isPoweredOff={isPoweredOff}
