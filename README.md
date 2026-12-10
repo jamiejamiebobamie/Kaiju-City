@@ -34,7 +34,7 @@ The game opens on a city skyline, then zooms through a window into a small apart
 ![Choosing your character on the monitor, with the side screen's bio](docs/readme/avatar-select.jpg)
 
 ### 11 powers, 165 classes
-Pick 3 of 11 powers. Each has an active ability that places a tile status onto the hex board when triggered, and a passive ability that kicks in when active power is on cooldown. Each unique combination of 3 powers (165 combinations in all) has an associated class name and description that provide a sci-fi "flavoring" to your choice of abilities.
+Pick 3 of 11 powers. Each has an active ability that places a tile status onto the hex board when triggered, and a passive ability that kicks in when the active power is on cooldown. Each unique combination of 3 powers (165 combinations in all) has an associated class name and description that provide a sci-fi "flavoring" to your choice of abilities.
 
 Powers leave **statuses on the hex tiles**: fire, ice, water, poison ivy, ghosts, shields, portals. Statuses interact and take each other over, heal or hurt a player, or teleport them across the board, so fights play out differently every time.
 
