@@ -524,6 +524,7 @@ const ROOFTOP_SCENE = {
     abilities: ['death', 'glass', 'metal'], touchPhase: 'headTouched', spot: { x: 733, y: 542 }, recruitSpot: { x: 712, y: 345 }, isStandingBeside: true, pronoun: 'her',
     startFacing: 'up',
     introSortY: 600, // stands in front of the head
+    phoneChoiceZoom: 3.2, // (the choice, on a phone: in close on the group, centered on them. Jamie, 2026-12-10)
     intro: {
       focus: { x: 733, y: 410 }, // (higher, more of the graves above her in the shot: Jamie, 2026-11-24; was 470)
       zoomScale: 1.5,
@@ -739,6 +740,7 @@ const SEWER2_WALK_IN = {
 
 const SEWER2_SCENE = {
   tileTone: 'faint' as const,
+  mergesPartGlowsOnTouch: true, // (the parts' glows one half-size layer on a touch screen, held still during walks: T5)
   walkIn: SEWER2_WALK_IN,
   phases: [{ id: 'blinding', label: 'Blinding light' }],
   sceneElements: [
@@ -793,7 +795,8 @@ const STREET_SCENE = {
       // T17; it had been the whole street for three lines: iPad playtest 1, I12)
       // ('lines': for his first this many lines; 'spot': what it glances at; 'share': how far over, from the player
       // toward it; 'panMs': the pan's length)
-      looksy: { lines: 1, spot: { x: 980, y: 420 }, share: 0.55, panMs: 3500 }
+      // ('keepSpot': kept in the shot, the Agent himself; 'returnMs': the slow glide back, a glance back to him. Jamie, 2026-12-10)
+      looksy: { lines: 1, spot: { x: 980, y: 420 }, share: 0.55, panMs: 3500, keepSpot: { x: 335, y: 682 }, returnMs: 2000 }
     },
     streetGlow('hand', 586, 0, 168, 129, 4.7, 0),
     streetGlow('tail', 571, 126, 348, 266, 6.3, 1.4),

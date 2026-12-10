@@ -140,13 +140,21 @@ export const TrafficLights = ({ paths, glints = [], width, height, zIndex, near 
       });
       // (Jamie, 2026-11-19: cars bunched at a junction, where a road's traced outline folds back on itself in a small
       // space: a car is not drawn on top of one already drawn this frame, within 'apart' px of the picture)
+      // (numbered cells and squared distances, not text keys and Math.hypot: it was the Lab trap's biggest single cost on a
+      // phone, 2026-12-10)
       const drawn = new Map();
       const cell = TRAFFIC.apart;
+      const cellSquared = cell * cell;
+      const getCellKey = (cx, cy) => cx * 65536 + cy;
       const isCrowded = (x, y) => {
         const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-          const others = drawn.get(`${cx + i},${cy + j}`);
-          if (others && others.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < cell)) return true;
+          const others = drawn.get(getCellKey(cx + i, cy + j));
+          if (!others) continue;
+          for (let n = 0; n < others.length; n += 2) {
+            const dx = others[n] - x, dy = others[n + 1] - y;
+            if (dx * dx + dy * dy < cellSquared) return true;
+          }
         }
         return false;
       };
@@ -163,8 +171,10 @@ export const TrafficLights = ({ paths, glints = [], width, height, zIndex, near 
         const distance = d1 + (d2 - d1) * share;
         const size = Math.max(sizing.least, Math.min(sizing.most, sizing.near / distance));
         if (isCrowded(x, y)) return;
-        const key = `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
-        drawn.set(key, [...(drawn.get(key) || []), [x, y]]);
+        const key = getCellKey(Math.floor(x / cell), Math.floor(y / cell));
+        const spots = drawn.get(key);
+        if (spots) spots.push(x, y);
+        else drawn.set(key, [x, y]);
         const isComing = car.speed > 0 ? y2 > y1 : y2 < y1; // down the picture: toward the window
         const color = isComing ? TRAFFIC.head : TRAFFIC.tail;
         // the far ones fainter, so the tip's crowd of them glows rather than glitters

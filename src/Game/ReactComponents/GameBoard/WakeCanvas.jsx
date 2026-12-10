@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import styled from "styled-components";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   Wakes behind pieces walking through shallow water.
@@ -37,12 +38,18 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
   // (a level's 'wakes' too, as the flood's water but never slowing anyone: Sewer 2. Jamie, playtest 45)
   const { world, grid } = level;
   const flood = level.flood || level.wakes;
+  /*
+    (a touch screen, Jamie, 2026-12-10: Sewer 2 stuttered as they walked) the canvas is the whole scene: its size no longer
+    follows the camera's zoom there (each zoom step, as the camera moved, made it anew), and a frame with no ripples
+    left over draws nothing, so an empty canvas isn't redrawn and sent to the screen again every frame
+  */
+  const sizeZoom = getIsTouchLayout() ? 1 : zoom;
 
   useEffect(() => {
     if (!isActive) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    const pixelRatio = Math.min((window.devicePixelRatio || 1) * zoom, WAKE_LOOK.maxPixelRatio);
+    const pixelRatio = getIsTouchLayout() ? 1 : Math.min((window.devicePixelRatio || 1) * sizeZoom, WAKE_LOOK.maxPixelRatio); // (a touch screen: 1, less than half the pixels to send each frame)
     canvas.width = world.width * pixelRatio;
     canvas.height = world.height * pixelRatio;
     ctx.scale(pixelRatio, pixelRatio);
@@ -53,6 +60,7 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
     const stillSpots = new Map(); // (where each was last frame: standing still, or not)
     let wakes = [];
     let frameRef;
+    let isDrawn = false; // (something on the canvas from the last frame, to clear)
 
     const addWakes = nowMs => {
       gameManager.getPieces().forEach(piece => {
@@ -99,7 +107,12 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
     const draw = nowMs => {
       addWakes(nowMs);
       wakes = wakes.filter(({ startMs, isStill }) => nowMs - startMs < (isStill ? WAKE_LOOK.still.lifeMs : WAKE_LOOK.lifeMs));
+      if (!wakes.length && !isDrawn) {
+        frameRef = requestAnimationFrame(draw);
+        return;
+      }
       ctx.clearRect(0, 0, world.width, world.height);
+      isDrawn = wakes.length > 0;
       ctx.strokeStyle = WAKE_LOOK.color;
       ctx.lineWidth = WAKE_LOOK.lineWidth;
       ctx.lineCap = "round";
@@ -154,7 +167,7 @@ export const WakeCanvas = ({ gameManager, level, isActive, zoom }) => {
       cancelAnimationFrame(frameRef);
       ctx.clearRect(0, 0, world.width, world.height);
     };
-  }, [gameManager, level, isActive, zoom]);
+  }, [gameManager, level, isActive, sizeZoom]);
 
   if (!flood) return null; // (the flood's, or a 'wakes' level's)
   return <StyledCanvas ref={canvasRef} style={{ width: `${world.width}px`, height: `${world.height}px` }} />;

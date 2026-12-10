@@ -1016,6 +1016,7 @@ let voices = [];
 */
 const RENDERED_SFX = { takes: 3, seconds: 3, silence: 0.0005 };
 const renderedSfx = new Map(); // 'id|style' -> { takes: [AudioBuffer], pending: number }
+const whenIdle = work => (typeof requestIdleCallback == "function" ? requestIdleCallback(work, { timeout: 3000 }) : setTimeout(work, 300));
 const renderSfxTake = (id, style, sampleRate) => {
   const key = `${id}|${style}`;
   const entry = renderedSfx.get(key) || { takes: [], pending: 0 };
@@ -1084,7 +1085,8 @@ export const playSfx = (id, { gain = 1, minGapMs = SFX_LIMITS.minGapMs, style = 
     // (a phone's or tablet's made sounds from their rendered takes: RENDERED_SFX)
     const isRenderable = getIsTouchLayout() && clip === undefined && !RECORDED[id];
     if (!(isRenderable && playRenderedSfx(id, played, ctx, level))) playStyled(id, played, ctx, level, clip);
-    if (isRenderable) renderSfxTake(id, played, ctx.sampleRate);
+    // (its takes made when the page is idle, not in the busy frame that played it: the Lab trap's chase, 2026-12-10)
+    if (isRenderable) whenIdle(() => renderSfxTake(id, played, ctx.sampleRate));
     setTimeout(() => level.disconnect(), 6000);
   } catch { /* (no sound) */ }
 };

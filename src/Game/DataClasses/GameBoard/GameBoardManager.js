@@ -13,6 +13,7 @@ import { getRandomIntInRange, getDistanceToFrom, getNormVecFromDestAndOrigin } f
 import { GameBoardTile } from 'Game/DataClasses/GameBoard/Tile/GameBoardTile'
 import { findPath } from 'Game/DataClasses/GameBoard/findPath'
 import { getIsTouchLayout } from 'Utils/device'
+import { getIsMetering, meterPath } from 'Utils/frameMeter'
 import { getCharXAndY, getTileCenter, getTileIndexAtLocation, getTileXAndY } from 'Game/DataClasses/GameBoard/hexGrid'
 
 // a chasing power goes straight at its target within this many tile widths (no soft turn: it circled them)
@@ -606,7 +607,16 @@ export class GameBoardManager {
     // 'crowdPieceIndex': an NPC's path, which goes round tiles others stand on or are headed for, where there is room (A*'s weights)
     noPathMemo = new Map();
 
-    findPathFromTo = (startIndex, goalIndex, /* and (optionally) avoid: */ enemyTiles = undefined, isAlwaysAvoid = false, crowdPieceIndex = undefined) => {
+    // (timed for the frame meter, when it's on: Utils/frameMeter)
+    findPathFromTo = (...args) => {
+        if (!getIsMetering()) return this.findPathFromToUntimed(...args);
+        const startMs = performance.now();
+        const path = this.findPathFromToUntimed(...args);
+        meterPath(performance.now() - startMs);
+        return path;
+    }
+
+    findPathFromToUntimed = (startIndex, goalIndex, /* and (optionally) avoid: */ enemyTiles = undefined, isAlwaysAvoid = false, crowdPieceIndex = undefined) => {
         const crowdCosts = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getCrowdCosts(crowdPieceIndex);
         const getCrowdCost = tile => (crowdCosts && crowdCosts.get(`${tile.i} ${tile.j}`)) || 0;
         // (lookups made once for the search, the same answers quicker: Jamie, mobile playtest 2, M27. "Next to an enemy" is
@@ -648,7 +658,7 @@ export class GameBoardManager {
         if (!!avoidedPath.length || !enemyTiles || isAlwaysAvoid) return avoidedPath;
 
         // boxed-in by enemies: going through them beats not moving (still the piece's own: its resting stairways, its ground)
-        return this.findPathFromTo(startIndex, goalIndex, undefined, false, crowdPieceIndex);
+        return this.findPathFromToUntimed(startIndex, goalIndex, undefined, false, crowdPieceIndex);
     };
 
     getTileXAndYFromTileIndex(tileIndex) {

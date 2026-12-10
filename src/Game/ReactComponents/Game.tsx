@@ -50,6 +50,8 @@ import { useKeyPress } from "Utils/utils";
 import { ABILITY_KEY_CODES, ABILITY_KEY_MAPPINGS, GAME_TICK, PIECES_INFO, TILE_STATUSES_AND_ABILITY_DATA } from "Utils/gameState";
 import { getIsTouchLayout, TOUCH_INTRO, useDevice } from "Utils/device";
 import { TouchHud } from "./Touch/TouchHud";
+import { FrameMeter } from "./Touch/FrameMeter";
+import { meterSteps, meterUi, setMeterContext, startFrameMeter } from "Utils/frameMeter";
 import { getTouchLayoutId, saveTouchLayoutId, TOUCH_DIALOGUE, TOUCH_VAT } from "./Touch/touchLayouts";
 import { AgentPanel } from "./Touch/TouchPreGame";
 import { useTouchTuning } from "./Touch/touchTuning";
@@ -445,6 +447,11 @@ const getEndTitleFit = (title: string) => {
 // (a phone's or tablet's title short enough for one line at its big size stays on one: "You Lost". Jamie, 2026-12-09, T6;
 // the longer ones still break, "Kaiju" over "Terminated": M95. TOUCH_END.title's 8.4cqw, the line no wider than 90cqw)
 const getIsTouchOneLineTitle = (title: string) => !/\n/.test(String(title)) && String(title).length * END_TITLE_ONE_LINE.emPerChar * 8.4 <= 90;
+// (one line, as big as fits across, up to the two-line titles' height cap: "You Lost" was held to "Terminated"'s size.
+// Jamie, 2026-12-10)
+const getTouchEndTitleStyle = (title: string): React.CSSProperties => getIsTouchOneLineTitle(title)
+  ? { ...TOUCH_END.title, fontSize: `min(16dvh, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }
+  : TOUCH_END.title;
 // ('isAlwaysBroken': a phone's, on two lines and so larger: "Kaiju" over "Terminated". Jamie, mobile playtest 6, M95)
 const breakTitle = (title: string, isAlwaysBroken = false) => {
   if (String(title).includes("\n")) return title; // (broken where it says: Jamie's "Other player / disconnected")
@@ -1651,11 +1658,25 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 (gm as any).updateOutcomeShot();
               }
             } }] : [
-        { everyMs: GAME_TICK.pieceMs, run: () => gm.stepPieces() },
-        { everyMs: GAME_TICK.tileMs, run: () => gm.stepTiles() }
+        // (each timed for the frame meter, on a phone's playtest build: Utils/frameMeter)
+        { everyMs: GAME_TICK.pieceMs, run: () => { const startMs = performance.now(); gm.stepPieces(); meterSteps(performance.now() - startMs); } },
+        { everyMs: GAME_TICK.tileMs, run: () => { const startMs = performance.now(); gm.stepTiles(); meterSteps(performance.now() - startMs); } }
       ],
       maxCatchUpMs: GAME_TICK.maxCatchUpMs,
       onAdvanced: () => {
+        const uiStartMs = performance.now();
+        try { onAdvancedWork(); } finally { meterUi(performance.now() - uiStartMs); }
+      }
+    });
+    // (the frame meter: what was going on at a slow frame)
+    startFrameMeter();
+    setMeterContext(() => ({
+      scene: gm.level.id,
+      step: (gm as any).cutscene ? (gm as any).cutscene.index : "",
+      extra: [gm.getPieces().filter((piece: any) => !piece.isDead && piece.isOnTiles).length + " on tiles", gm.getPieces().some((piece: any) => piece.isChaser) ? "chase" : ""].filter(Boolean).join(", ")
+    }));
+    function onAdvancedWork() {
+      {
         gm.notifyBoard();
         publishGameUi(gm.getUiState());
         // the host: what changed, to the guest
@@ -1686,7 +1707,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           if (changes) mp.current.link.send({ t: 'tick', changes });
         }
       }
-    });
+    }
     gameLoop.current.start();
     isLeavingScene.current = false;
     setIsFadingOut(false);
@@ -3644,7 +3665,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 {/* (the whole screen: the end's own box is only the design's width, a narrow middle on a phone) */}
                 {isTapAnywhere && <EndTapLayer onClick={tapOn} />}
                 <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? TOUCH_END.title : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch && !getIsTouchOneLineTitle(showNames(matchEnd.title)))}</EndTitle>}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? getTouchEndTitleStyle(showNames(matchEnd.title)) : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch &&!getIsTouchOneLineTitle(showNames(matchEnd.title)))}</EndTitle>}
                   {isEndButtonsShown && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={isTapAnywhere ? undefined /* (the screen's tap takes it) */ : onClick}>{isTapAnywhere ? "Tap to continue" : text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
                 </>
@@ -3765,6 +3786,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             )}
             {/* (the player hit: round the whole screen on a phone or tablet. Jamie, iPad playtest 1, I13) */}
             {isTouch && hitFlashKey > 0 && createPortal(<TouchHitEdge key={hitFlashKey} />, document.body)}
+            {isTouch && <FrameMeter />}
             <div data-mock="huds" style={{ display: "contents" }}>
             {!isTouch && !isEditingTiles && !isLogClosing && <UI
               players={players}

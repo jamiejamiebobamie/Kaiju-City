@@ -6,6 +6,10 @@ import { getIsTouchLayout } from 'Utils/device';
 
 // (Jamie, mobile playtest 4: M52) on a phone, an NPC standing still thinks again about 8 times a second, not every frame
 const STANDING_THINK_MS = 125;
+// (on a touch screen, a piece walking a path keeps it this long before searching anew at its next tile: the searches
+// were a tenth of the Lab trap's chase and the Lab fight, every recruit and Agent searching at every tile. Jamie, 2026-12-10)
+const WALKING_THINK_MS = 250;
+const FLEE_THINK_MS = 400; // (a touch screen: a way to safety from a tile kept this long. Jamie, 2026-12-10)
 
 // an NPC through a portal or a tile link rests from them this long (Jamie)
 export const PORTAL_REST_MS = 5000;
@@ -275,8 +279,8 @@ export class GameBoardPieceBase {
             // DETERMINE DESIRED MOVEMENT LOGIC
             // only re-path between tiles. a new path each tick is wasted while walking to the next tile.
             // (standing still on a phone: only every STANDING_THINK_MS)
-            const isStandingRest = this.isThere && !this.moveToTiles.length && getIsTouchLayout()
-                && accTime - (this.lastThoughtAt ?? -Infinity) < STANDING_THINK_MS;
+            const isStandingRest = this.isThere && getIsTouchLayout()
+                && accTime - (this.lastThoughtAt ?? -Infinity) < (this.moveToTiles.length ? WALKING_THINK_MS : STANDING_THINK_MS);
             if (this.isThere && !isStandingRest) {
                 this.lastThoughtAt = accTime;
                 // the Rooftop's guardian (no Dispel with the player): stays with the player, whoever is about
@@ -872,9 +876,16 @@ export class GameBoardPieceBase {
             this.setMoveToTilesGivenIdealDistanceFromEnemy(moveToTilesToEnemy, isOutOfReach ? Math.min(idealDistance, attackReach) : idealDistance);
         } else if (isEnemyTooClose) {
             // move closer to safe tile, away from enemy
-            const moveToTilesToSafety = this.isDoAvoidEnemy ?
+            // (on a touch screen, a way to safety found from this tile is kept FLEE_THINK_MS: with the Lab's Agents close,
+            // the recruits searched for one, round the Agents, every 125 ms, often to find nowhere further to go. Jamie,
+            // 2026-12-10: half the path searching in the Lab trap's chase)
+            const { i, j } = this.tileIndex || {};
+            const memo = this.fleeMemo;
+            const isKept = getIsTouchLayout() && memo && memo.i == i && memo.j == j && this.lastThoughtAt !== undefined && this.lastThoughtAt - memo.at < FLEE_THINK_MS;
+            const moveToTilesToSafety = isKept ? memo.path : this.isDoAvoidEnemy ?
                 this.gameManagerProxy.getPathToSafeTileAndAvoidEnemies(this.pieceIndex)
                 : this.gameManagerProxy.getPathToSafeTile(this.pieceIndex);
+            if (!isKept) this.fleeMemo = { i, j, at: this.lastThoughtAt ?? 0, path: moveToTilesToSafety };
             this.setMoveToTilesGivenIdealDistanceFromEnemy(moveToTilesToSafety, idealDistance);
         }
     }

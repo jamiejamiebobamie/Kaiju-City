@@ -533,18 +533,26 @@ const CounterLine = styled(SmokeLetter)`
   z-index: 40;
 `;
 // (a Kaiju down: no notice now; the counter blinks and grows 10% for a moment, then back. Jamie, 2026-12-09, T15)
-const COUNT_PULSE_MS = 900;
+// (showier, a mobile game's "buzz": it pops up big with a bounce, flashes white-hot in a bright glow, holds, flickers,
+// then eases back down. Jamie, 2026-12-10)
+const COUNT_PULSE_MS = 1900;
+const COUNT_GLOW = "0 0 0.25em #fff, 0 0 0.6em #eaff6a, 0 0 1.2em #4dff88, 0 0 2em #4dff88";
 const countPulse = keyframes`
-  0% { scale: 1; opacity: 1; }
-  15% { scale: 1.1; opacity: 0.25; }
-  30% { scale: 1.1; opacity: 1; }
-  45% { scale: 1.1; opacity: 0.25; }
-  60% { scale: 1.1; opacity: 1; }
-  100% { scale: 1; opacity: 1; }
+  0% { scale: 1; }
+  7% { scale: 1.95; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.8); }
+  13% { scale: 1.55; }
+  19% { scale: 1.75; color: #fff; }
+  26% { scale: 1.65; color: #fff6a8; filter: brightness(1.4); }
+  33% { scale: 1.7; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.8); }
+  40% { color: #fff6a8; filter: brightness(1.3); }
+  47% { color: #fff; filter: brightness(1.8); }
+  62% { scale: 1.65; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.6); }
+  100% { scale: 1; }
 `;
 const CountText = styled.span`
   display: inline-block;
-  ${props => props.$isPulsing && css`animation: ${countPulse} ${COUNT_PULSE_MS}ms ease-out;`}
+  transform-origin: center;
+  ${props => props.$isPulsing && css`animation: ${countPulse} ${COUNT_PULSE_MS}ms ease-out; position: relative; z-index: 1;`}
 `;
 const useCountPulse = text => {
   const [pulseKey, setPulseKey] = useState(0);

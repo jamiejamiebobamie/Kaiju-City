@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
@@ -308,7 +308,7 @@ const SequenceCanvas = ({ element, isActive, isPaused, style }) => {
 */
 // 'isSettled': drawn fresh partway through the fight (the split screen's second view): a part already touched is just gone, with no flash
 // 'isCopy': a piece of it drawn over a foreground layer (overFront): the screen flashes once, for the part itself
-const KaijuPart = ({ element, activePhases, style, isSettled = false, isCopy = false }) => {
+const KaijuPart = ({ element, activePhases, style, isSettled = false, isCopy = false, isGlowMerged = false }) => {
   const { src, width, height, seconds, delaySeconds = 0, touchPhase, brightPhase, flashColor, glowColor } = element;
   const isTouched = !!touchPhase && activePhases.includes(touchPhase);
   const isBright = !!brightPhase && activePhases.includes(brightPhase);
@@ -328,13 +328,13 @@ const KaijuPart = ({ element, activePhases, style, isSettled = false, isCopy = f
     if (isTouched) return <PartTransforming style={layerStyle} onAnimationEnd={e => e.animationName == transformSwell.getName() && setIsGone(true)} />;
     return <>
       <PartLayer style={layerStyle} />
-      <PartGlow style={{
+      {!isGlowMerged && <PartGlow style={{
         ...layerStyle,
         backgroundPositionX: `${-width}px`,
         animationDuration: `${seconds}s`,
         animationDelay: `${delaySeconds}s`,
         animationPlayState: style.animationPlayState
-      }} />
+      }} />}
     </>;
   };
 
@@ -354,6 +354,73 @@ const KaijuPart = ({ element, activePhases, style, isSettled = false, isCopy = f
       {isTouched && !isSettled && !isCopy && !!flashColor && createPortal(<ScreenFlash style={{ background: flashColor }} />, getScreenPicture())}
     </>
   );
+};
+
+/*
+  Sewer 2 on a touch screen (T5): its six parts' glows drawn into one picture, at half size, pulsing as one layer, not six
+  big copies over the parts (each its own layer to redraw as the camera moves). While someone walks it holds at half
+  glow; once it has pulsed, a later walk holds it where it is, so it never jumps.
+*/
+const MERGED_GLOW = { scale: 0.5, heldOpacity: 0.5 };
+
+const MergedGlowCanvas = styled.canvas`
+  position: absolute;
+  pointer-events: none;
+  animation-name: ${lightPulse};
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  --low-opacity: 0;
+  --high-opacity: 1;
+  transform: translateZ(0);
+`;
+
+const getMergedGlowBox = parts => {
+  const left = Math.min(...parts.map(({ x }) => x));
+  const top = Math.min(...parts.map(({ y }) => y));
+  const right = Math.max(...parts.map(({ x, width }) => x + width));
+  const bottom = Math.max(...parts.map(({ y, height }) => y + height));
+  return { left, top, width: right - left, height: bottom - top };
+};
+
+const MergedPartGlow = ({ parts, isHeld, isPaused, zIndex }) => {
+  const canvasRef = useRef(null);
+  const hasPulsed = useRef(false);
+  const box = getMergedGlowBox(parts);
+  useEffect(() => {
+    let isCancelled = false;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext("2d");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    // each part's glow is its sheet's second frame; the sheet is drawn at the part's size, so its frames are 'width' wide
+    parts.forEach(({ src, x, y, width, height }) => {
+      const image = new Image();
+      image.onload = () => {
+        if (isCancelled) return;
+        const ratio = image.naturalHeight / height;
+        context.drawImage(image, width * ratio, 0, width * ratio, height * ratio,
+          (x - box.left) * MERGED_GLOW.scale, (y - box.top) * MERGED_GLOW.scale, width * MERGED_GLOW.scale, height * MERGED_GLOW.scale);
+      };
+      image.src = src;
+    });
+    return () => { isCancelled = true; };
+  }, [parts]);
+
+  const seconds = parts[0].seconds;
+  const isStill = isHeld && !hasPulsed.current;
+  if (!isHeld) hasPulsed.current = true;
+  return <MergedGlowCanvas ref={canvasRef} width={Math.ceil(box.width * MERGED_GLOW.scale)} height={Math.ceil(box.height * MERGED_GLOW.scale)} style={{
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    zIndex,
+    // (from the still half glow, the pulse picks up at half glow too: a quarter of the way through its beat)
+    animationName: isStill ? "none" : undefined,
+    opacity: isPaused ? 0 : isStill ? MERGED_GLOW.heldOpacity : undefined,
+    animationDuration: `${seconds}s`,
+    animationDelay: `${-seconds / 4}s`,
+    animationPlayState: isHeld || isPaused ? "paused" : "running"
+  }} />;
 };
 
 // a sweeper swaps between the broom's two poses, to one side and then the other
@@ -910,8 +977,24 @@ const IDLE_ICON_LOOK = {
 };
 
 // 'lockedSites': co-op's guest, the map's places not open to them (their icons, glows and mist: grey. Jamie)
-export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [] }) => (
+// the same parts, the same array: so the merged glow draws its picture once, not on every render
+const useMemoParts = parts => useMemo(() => parts, [parts ? parts.map(({ id }) => id).join() : "", parts && parts[0]]);
+
+// (Sewer 2's parts, on a touch screen: their glows merged into one layer, T5)
+const getMergedGlowParts = (level, activePhases) => {
+  if (!level.mergesPartGlowsOnTouch || !getIsTouchLayout()) return null;
+  const parts = level.sceneElements.filter(({ type, phase }) => type == "part" && (!phase || activePhases.includes(phase)));
+  // (the finale: each part its own crescendo, as before)
+  if (!parts.length || parts.some(({ brightPhase }) => brightPhase && activePhases.includes(brightPhase))) return null;
+  return parts;
+};
+
+export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [], isGlowHeld = false }) => {
+  const mergedGlowParts = getMergedGlowParts(level, activePhases);
+  const mergedParts = useMemoParts(mergedGlowParts);
+  return (
   <>
+    {mergedParts && <MergedPartGlow parts={mergedParts} isHeld={isGlowHeld} isPaused={isPaused} zIndex={mergedParts[0].zIndex} />}
     {level.sceneElements.map(element => {
       const {
         id, type, src, phase, x, y, width, height, zIndex, fps, frames, firstFrame = 0, sheetFrames,
@@ -1029,7 +1112,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
       }
       if (type == "speech") return isDialogueLog ? null : <SpeechBubble key={id} element={element} style={style} />;
       if (type == "part") {
-        const part = <KaijuPart key={id} element={element} activePhases={activePhases} style={style} isSettled={isSettled} />;
+        const part = <KaijuPart key={id} element={element} activePhases={activePhases} style={style} isSettled={isSettled} isGlowMerged={!!mergedParts} />;
         if (!element.overFront) return part;
         // where the part overlaps a foreground layer, a copy of that piece of it is drawn over the layer (one or several)
         const fronts = Array.isArray(element.overFront) ? element.overFront : [element.overFront];
@@ -1096,4 +1179,5 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
       return <ImageElement key={id} src={src} style={style} />;
     })}
   </>
-);
+  );
+};

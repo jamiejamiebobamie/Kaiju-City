@@ -33,7 +33,7 @@ import { getTorsoSpot, startRagdoll, stepRagdoll } from './Ragdoll';
 import { DIALOGUE, getIsClickThrough, getIsDialogueLog } from './DialogueLog';
 import { getIsSpacing } from './SpacingTest';
 import { getMusicCue } from './musicCue';
-import { getIsTouchLayout } from 'Utils/device';
+import { getDeviceKind, getIsTouchLayout } from 'Utils/device';
 import { playSfx } from 'Utils/sfx';
 import { playMusicSting } from 'Utils/music';
 
@@ -216,6 +216,7 @@ export const CUTSCENE = {
   exitLookMs: 1600, // the camera holds on a way out that has just opened
   exitLookFarRows: 6, // further than this from the Agent, it shows the whole scene instead
   choiceShotLiftRows: 1.5,
+  phoneChoiceLiftPx: 40, // (a phone's close choice shot: its middle this far above the group's, so their heads have room; as in the mock-up)
   besideColumns: 2.5, // standing beside the bystander, this far either side
   besideBodyRows: 0.6, // and the bystander lies this far down from their spot, on the first row of tiles
   besideBodyDropRows: 0.5, // drawn this much lower, so the body lies on the tiles rather than over the graves behind // the Recruit or Terminate shot sits this much higher, so the team stands lower in it // the Lab trap: the camera holds on the clones, stepped out of their tanks
@@ -233,6 +234,9 @@ export const CUTSCENE = {
   recruitShotRows: 3, // how far north of the bystander the camera looks
   recruitButtonRows: 3.6 // how far above the player the buttons sit
 };
+
+// the Lab trap's run on a touch screen: tiles of room round the two runners and the exit (Jamie, 2026-12-10: 3)
+const CHASE_SHOT = { padTiles: 3 };
 
 // a playtest: damaging tile statuses take the color of the side that cast them.
 // the player's side (recruits too) uses the player's own color: blue for Guy, yellow for Girl.
@@ -537,9 +541,9 @@ export class GameManager {
         const player = talk && this.getFocusPiece && this.getFocusPiece();
         if (!talk || !player || !player.charLocation) return (this.looksyShot = undefined);
         if (!this.looksyShot || this.looksyShot.talk != talk) {
-            const { spot, share, panMs } = talk.looksy;
+            const { spot, share, panMs, keepSpot, returnMs } = talk.looksy;
             const from = player.charLocation;
-            this.looksyShot = { talk, point: { x: from.x + (spot.x - from.x) * share, y: from.y + (spot.y - from.y) * share }, isCover: true, zoomScale: 1, panMs, ease: 'ease-in-out' };
+            this.looksyShot = { talk, point: { x: from.x + (spot.x - from.x) * share, y: from.y + (spot.y - from.y) * share }, isCover: true, zoomScale: 1, panMs, ease: 'ease-in-out', keepInView: keepSpot, returnMs };
         }
         return this.looksyShot;
     }
@@ -2642,10 +2646,37 @@ export class GameManager {
         });
     }
 
+    /*
+        The Lab trap's run for the exit, on a touch screen (Jamie, 2026-12-10): the shot on the two of them, the player and
+        the teammate, and the way out, CHASE_SHOT.padTiles round them; not pulled out over the whole Lab to take in the
+        recruits and the Agents. One shot object, moved as they do (GameBoard eases it as it follows play).
+    */
+    getChaseShot() {
+        if (!getIsTouchLayout() || !this.level.trap || !this.getPieces().some(piece => piece.isChaser && !piece.isDead)) return (this.chaseShot = undefined);
+        const runners = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex())
+            .filter(piece => !piece.isDead && !this.followers.includes(piece) && piece.charLocation);
+        const exit = this.level.sceneElements.find(({ id }) => id == 'exit');
+        const spots = [...runners.map(({ charLocation }) => charLocation), ...(exit ? [{ x: exit.x, y: exit.y }] : [])];
+        if (!spots.length) return (this.chaseShot = undefined);
+        const center = getTileCenter(this.level.grid, { i: 0, j: 0 });
+        const padX = CHASE_SHOT.padTiles * Math.abs(getTileCenter(this.level.grid, { i: 2, j: 0 }).x - center.x) / 2;
+        const padY = CHASE_SHOT.padTiles * Math.abs(getTileCenter(this.level.grid, { i: 0, j: 1 }).y - center.y);
+        const xs = spots.map(({ x }) => x), ys = spots.map(({ y }) => y);
+        this.chaseShot = this.chaseShot || { isLive: true, box: {} };
+        Object.assign(this.chaseShot.box, { left: Math.min(...xs) - padX, right: Math.max(...xs) + padX, top: Math.min(...ys) - padY, bottom: Math.max(...ys) + padY });
+        return this.chaseShot;
+    }
+
+    // a cutscene's walk: someone on their way to a spot (Sewer 2's glows hold still meanwhile, on touch: T5)
+    getIsWalkStep() {
+        const step = this.cutscene && this.cutscene.steps[this.cutscene.index];
+        return !!step && !!step.arrivals;
+    }
+
     getCameraShot() {
         if (this.recruitScene) return this.recruitScene.shot;
         if (this.cutscene) return this.cutscene.steps[this.cutscene.index].shot;
-        return this.outcomeShot || this.knockShot || this.portalShot || (this.getControlledPiece() && this.getControlledPiece().portalShot) || this.getGhostRingShot() || this.getTalkLooksyShot(); // the player knocked down by the train: in close on them
+        return this.outcomeShot || this.knockShot || this.portalShot || (this.getControlledPiece() && this.getControlledPiece().portalShot) || this.getGhostRingShot() || this.getTalkLooksyShot() || this.getChaseShot(); // the player knocked down by the train: in close on them
     }
 
     /*
@@ -4149,7 +4180,17 @@ export class GameManager {
             isFlipped: true
         } : null;
         // with the log, the buttons are on it: the shot moves in close on the team over the bystander
-        const shot = getIsDialogueLog()
+        // (a level's 'phoneChoiceZoom', on a phone: in close, centered on the group and the bystander, a little above their
+        // feet. Jamie, 2026-12-10: the Rooftop's)
+        const phoneChoiceZoom = getDeviceKind() == 'phone' && getIsDialogueLog() ? this.level.rival.phoneChoiceZoom : undefined;
+        const getGroupMiddle = () => {
+            const spots = [...team, ...recruits].filter(piece => !piece.isDead && piece.isVisible !== false && piece.charLocation).map(({ charLocation }) => charLocation).concat({ x, y });
+            const xs = spots.map(spot => spot.x), ys = spots.map(spot => spot.y);
+            return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 - CUTSCENE.phoneChoiceLiftPx };
+        };
+        const shot = phoneChoiceZoom
+            ? { point: getGroupMiddle(), zoomScale: phoneChoiceZoom, isCover: true, isCut: true }
+            : getIsDialogueLog()
             ? { point: { x, y: y - (CUTSCENE.recruitStandRows / 2 + CUTSCENE.choiceShotLiftRows) * rowStep * scale }, zoomScale: DIALOGUE.choiceZoomScale, isCover: true, isCut: true }
             : { point: { x, y: y - CUTSCENE.recruitShotRows * rowStep * scale }, zoomScale, isCut: true };
         this.recruitScene = {

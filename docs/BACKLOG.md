@@ -93,7 +93,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 waits on Jamie's pick), `Live` the live site.
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `Live` the live site.
 
 ### Desktop
 
@@ -140,41 +140,49 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 ### Mobile
 
 #### 0. Whole lists and open issues
-- [ ] **The iPad and phone playthroughs of 2026-12-09** (T1-T20): built 2026-12-10 (7c32fa0) but T5; your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
+- [ ] **The iPad and phone playthroughs of 2026-12-09** (T1-T20): built 2026-12-10 (7c32fa0, T10 1654d6b, T5 after); your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
 
 #### 4. Avatar select
-- [ ] **The whole vat is the button** for its character (phone and iPad): its cap and sides too, not just the glass. (T16)
+- [x] **The whole vat is the button** for its character (phone and iPad): its cap and sides too, not just the glass. (T16)
 
 #### 7. Peninsula fights (Peninsula 1 first)
 - [x] **The fight zoom** (closed: Jamie, 2026-12-10, "may have been nothing"): the Peninsula fight after the Aquarium looked zoomed out. Measured 1.19 on Peninsula 2 and 4 at phone size; with three recruits the team framing pulls out on purpose. (T1)
-- [ ] **Tap anywhere to continue** on "Kaiju Terminated" and the other end titles with only Continue, a second after they come up. The button says "Tap to continue" (phone and iPad). (T13)
-- [ ] **No Kaiju count notice**: the counter by the menu blinks and grows 10% for a moment as a Kaiju goes down, then back. (T15)
-- [ ] **One-line notices** where they fit: "You Lost" on one line, and "You have saved the city!" on one line, sized to fit. "Kaiju Terminated" stays on two lines (M95). (T6)
+- [x] **Tap anywhere to continue** on "Kaiju Terminated" and the other end titles with only Continue, a second after they come up. The button says "Tap to continue" (phone and iPad). (T13)
+- [x] **No Kaiju count notice**: the counter by the menu blinks and grows 10% for a moment as a Kaiju goes down, then back. (T15)
+- [x] **One-line notices** where they fit: "You Lost" on one line, and "You have saved the city!" on one line, sized to fit. "Kaiju Terminated" stays on two lines (M95). (T6)
 
 #### 8. Street
-- [ ] **The Agent's look-about** on the Street: no pull-out; as he says "made a mess!" the camera pans slowly (3.5 s) toward the scene behind him, and pans back as you tap on to "They are toxic". (T17)
+- [x] **The Agent's look-about** on the Street: no pull-out; as he says "made a mess!" the camera pans slowly (3.5 s) toward the scene behind him, and pans back as you tap on to "They are toxic". (T17)
 
 #### 13. Rooftop
-- [ ] **Unlock cards on the right**, under the health, on phone and iPad (the Haunt card after the training fight was on the left, under the stick). (T3)
+- [x] **Unlock cards on the right**, under the health, on phone and iPad (the Haunt card after the training fight was on the left, under the stick). (T3)
 
 #### 15. The walking Lab (the Agent, his computer)
 - [ ] **The terminal's screens on touch** (iPad's Settings): QUIT on the menu, a code box with ENTER and BACK in UNLOCK.EXE, YES, ERASE and NO in RESET.EXE, < PREV, NEXT > and BACK in the file folders. (T14)
 
 #### 16. Lab trap
-- [ ] **Speed when the Agents drop in**: the HUD no longer measures the screen on every render (the worst single cost). The chase start's worst frame went from 369 to 259 ms at 4x slower. (T4)
+- [x] **Speed when the Agents drop in**: the HUD no longer measures the screen on every render (the worst single cost). The chase start's worst frame went from 369 to 259 ms at 4x slower. (T4)
 
 #### 17. Sewers
-- [ ] **Sewers 2's walks** (profiled; not changed yet): the code is light here, most of the time is the browser drawing the scene (the six glowing parts, each a picture plus a pulsing glow copy, while the camera moves). Options sent 2026-12-10: Jamie to pick. (T5)
-- [ ] **The Kaiju flash** when the team turns: it now runs on the game's clock (a phone's stall can't eat it: full red for 1.2 s whatever happens), and the Kaiju sheets are loaded during the talk before it. (T8)
+- [x] **Sewer 2's glowing parts** (phone and iPad): the six parts' glows pulse together as one, slightly softer (drawn at half size). While the player and teammate walk in, they hold at a steady half glow and pick up again when the talk starts, with no jump. They still line up on each part, and the finale's blinding light is as before. The walk in should be smoother. (T5)
+- [ ] **Sewer 2's walk, the ripples** (phone and iPad): the water ripples (walking V's and the rings under anyone standing) no longer rebuild their drawing surface as the camera zooms, draw nothing when there are none, and draw at 1x density (lines a little softer). The walk in should no longer stutter. (T5 F)
+- [ ] **The Kaiju counter's pulse** (phone and iPad): when the count goes up, the number pops up to nearly twice its size with a bounce, flashes white-hot in a bright green-yellow glow, flickers, holds, then eases back (about 1.9 s). (T15 F)
+- [ ] **"You Lost" bigger on the phone**: one line, as big as fits across (it had been held to "Terminated"'s size). "Kaiju Terminated" unchanged, two lines. (T6 F)
+- [ ] **The Street look-about** (phone and iPad): the Agent stays in the shot as it pans toward the mess, and on "They are toxic" the camera glides back over about 2 s (eased, like turning back to him), not a quick cut. (T17 F)
+- [ ] **Rooftop choice, phone only**: the Recruit/Terminate shot in close on the group (zoom 3.2, Jamie's pick B), centered on them. iPad and desktop unchanged. If too tight, A (2.6). (Roof)
+- [ ] **Lab trap run, phone and iPad**: once you have control, the shot holds Brett, Kate and the Escape! card, with about 3 tiles of room round them, following as you run; not pulled out over the whole Lab. Headless at 4x slower: about 55% more frames than without it (340 vs 215 in 25 s). (Trap)
+- [ ] **NPC path searches, phone and iPad** (all NPCs): a walking NPC keeps its path 250 ms before searching again; a recruit fleeing an Agent keeps its way to safety 400 ms on the same tile (those searches roughly halved). Fights should look the same. (Paths)
+- [ ] **Frame meter** (phone and iPad, npm run phone build only, not the live site): a small "fps · slow" badge at the bottom middle; tap it for the log of slow frames (over 50 ms) with the scene, step and where the time went; Copy, or select the text, or screenshot it. Play the Lab trap and the final battle with it and send the log. (Meter)
+- [x] **The Kaiju flash** when the team turns: it now runs on the game's clock (a phone's stall can't eat it: full red for 1.2 s whatever happens), and the Kaiju sheets are loaded during the talk before it. (T8)
 
 #### 18. Lab fight
-- [ ] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
+- [x] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
 
 #### 19. Final battle
-- [ ] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
+- [x] **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
 
 #### 22. On many screens
-- [ ] **Unlock cards larger** on the phone: 1.7 times the size, about as big against the game as on desktop. (T2)
+- [x] **Unlock cards larger** on the phone: 1.7 times the size, about as big against the game as on desktop. (T2)
 
 ### iPad
 (Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)

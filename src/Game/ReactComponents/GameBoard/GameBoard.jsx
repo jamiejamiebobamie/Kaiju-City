@@ -1002,11 +1002,17 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   // with words on screen, the shot looks between the spot and the balloon, and pulls out until both fit
   const speechRef = useRef(speech);
   speechRef.current = speech; // the camera's loop is set up once, and reads the words from here
-  const getShotFraming = ({ point, zoomScale, isCover, isPeninsulaSized = false, isPlayZoom = false, isPlayZoomOnTouch = false }) => {
+  const getShotFraming = ({ point, zoomScale, isCover, isPeninsulaSized = false, isPlayZoom = false, isPlayZoomOnTouch = false, box: fitBox = undefined }) => {
     // 'isPlayZoom': the zoom the fight is played at (the portal walk's pan between its two ends)
     // 'isPlayZoomOnTouch': the same, on a touch screen only (the first fight's arrival: on a phone the play camera sits closer
     // than the scene's own zoom, so the arrival looked further out than the fight. Jamie, mobile playtest 7, M99)
     if (isPlayZoom || (isPlayZoomOnTouch && getIsTouchScreen())) return { zoom: closeCamera.zoom, center: point };
+    // 'box': a shot that fits a box (the Lab trap's chase on a touch screen: the player, the teammate and the exit), no
+    // closer than play
+    if (fitBox) {
+      const boxZoom = Math.min(shotView.viewWidth / Math.max(fitBox.right - fitBox.left, 1), shotView.viewHeight / Math.max(fitBox.bottom - fitBox.top, 1));
+      return { zoom: Math.min(boxZoom, closeCamera.zoom), center: { x: (fitBox.left + fitBox.right) / 2, y: (fitBox.top + fitBox.bottom) / 2 } };
+    }
     // 'isPeninsulaSized': the zoom that makes people as big on screen as this shot would at the Peninsula
     const fitZoom = isPeninsulaSized
       ? getFitZoom({ ...shotView, worldWidth: PENINSULA.world.width, worldHeight: PENINSULA.world.height }) * PENINSULA.pieceScale / level.pieceScale
@@ -1034,11 +1040,20 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
     return { zoom, center };
   };
 
+  const SHOT_KEEP_MARGIN = 0.15; // (a 'keepInView' spot: this share of the view's width in from its side)
   const getShotCamera = shot => {
     const { zoom, center } = getShotFraming(shot);
     const shotCamera = new Camera({ ...fullFrameSizes, zoom });
     const lean = shot.isFollowingMouse ? shotView.viewWidth / shotCamera.zoom * RECRUIT_LOOK_LEAN : 0;
-    shotCamera.centerOn({ x: center.x + mouseAim.current.x * lean, y: center.y + mouseAim.current.y * lean });
+    let x = center.x + mouseAim.current.x * lean;
+    // 'keepInView': a spot kept inside the shot, a margin in from its sides (the Street's Agent, as the look-about pans
+    // away from him: he was cut in half by the left edge. Jamie, 2026-12-10)
+    if (shot.keepInView) {
+      const viewWidth = shotView.viewWidth / shotCamera.zoom;
+      const margin = viewWidth * SHOT_KEEP_MARGIN;
+      x = Math.min(Math.max(x, shot.keepInView.x - viewWidth / 2 + margin), shot.keepInView.x + viewWidth / 2 - margin);
+    }
+    shotCamera.centerOn({ x, y: center.y + mouseAim.current.y * lean });
     return shotCamera;
   };
 
@@ -1088,7 +1103,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       (TOUCH_FOLLOW.tauMs). Cutscene shots and the wide shot keep their own glides.
     */
     const isSmoothed = getIsTouchScreen() && !viewHexes;
-    const smooth = { shown: undefined, target: undefined, frame: undefined, lastMs: undefined };
+    const smooth = { shown: undefined, target: undefined, frame: undefined, lastMs: undefined, glide: undefined };
     const writeShown = () => {
       const { x, y, zoom } = smooth.shown;
       worldRef.current.style.transform = `scale(${zoom}) translate(${-x}px, ${-y}px)`;
@@ -1099,11 +1114,19 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       const ms = Math.min(smooth.lastMs === undefined ? 16 : nowMs - smooth.lastMs, 50);
       smooth.lastMs = nowMs;
       const share = 1 - Math.exp(-ms / TOUCH_FOLLOW.tauMs);
-      const { shown, target } = smooth;
-      shown.x += (target.x - shown.x) * share;
-      shown.y += (target.y - shown.y) * share;
-      shown.zoom += (target.zoom - shown.zoom) * share;
-      const isThere = Math.abs(target.x - shown.x) < 0.05 && Math.abs(target.y - shown.y) < 0.05 && Math.abs(target.zoom - shown.zoom) < 0.0005;
+      const { shown, target, glide } = smooth;
+      if (glide) {
+        // (a slow glide back, eased in and out, toward where the camera would be now: a glance back to the speaker)
+        const t = Math.min((nowMs - glide.startMs) / glide.ms, 1);
+        const eased = t * t * (3 - 2 * t);
+        ["x", "y", "zoom"].forEach(key => { shown[key] = glide.from[key] + (target[key] - glide.from[key]) * eased; });
+        if (t >= 1) smooth.glide = undefined;
+      } else {
+        shown.x += (target.x - shown.x) * share;
+        shown.y += (target.y - shown.y) * share;
+        shown.zoom += (target.zoom - shown.zoom) * share;
+      }
+      const isThere = !smooth.glide && Math.abs(target.x - shown.x) < 0.05 && Math.abs(target.y - shown.y) < 0.05 && Math.abs(target.zoom - shown.zoom) < 0.0005;
       if (isThere) Object.assign(shown, target);
       writeShown();
       if (!isThere) smooth.frame = requestAnimationFrame(stepSmooth);
@@ -1135,6 +1158,15 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       const nowMs = performance.now();
       if (isWide != wasWideShot || shot != lastShot) {
         if (lastShot && !shot) closeCamera.centerOn(getWorldLocation(player.charLocation));
+        // a shot with 'returnMs' ends (the Street's look-about, on a touch screen): from where the view is now, even part
+        // way through the pan out, a slow glide back, not the follow's quick catch-up (it read as a cut: Jamie, 2026-12-10)
+        if (lastShot && !shot && lastShot.returnMs && isSmoothed && worldRef.current) {
+          const matrix = new DOMMatrixReadOnly(getComputedStyle(worldRef.current).transform);
+          if (matrix.a > 0) {
+            smooth.shown = { zoom: matrix.a, x: -matrix.e / matrix.a, y: -matrix.f / matrix.a };
+            smooth.glide = { from: { ...smooth.shown }, startMs: nowMs, ms: lastShot.returnMs };
+          }
+        }
         wasWideShot = isWide;
         lastShot = shot;
         pullMs = shot && shot.panMs || WIDE_SHOT.pullMs;
@@ -1154,6 +1186,11 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       }
       if (shot && !shot.isWide) {
         const shotCamera = getShotCamera(shot);
+        // ('isLive': a shot that moves with play, eased as the touch screen's follow is, not a pan to a still spot)
+        if (shot.isLive && isSmoothed) {
+          followSmoothly(shotCamera);
+          return;
+        }
         leaveSmooth(shotCamera);
         worldRef.current.style.transform = shotCamera.getTransform();
         return;
@@ -1640,6 +1677,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
         {level.windowTraffic && <TrafficLights paths={level.windowTraffic.paths} glints={level.windowTraffic.glints} width={world.width} height={world.height} zIndex={level.windowTraffic.zIndex} opacity={level.windowTraffic.opacity} />}
         {foregroundLayers}
         <SceneElements level={level} activePhases={activePhases} isPaused={isPaused} onHotspot={onHotspot} isDialogueLog={getIsDialogueLog()} isSettled={!isMain || !!gameManager.isRetry}
+          isGlowHeld={getIsTouchLayout() && gameManager.getIsWalkStep()}
           lockedSites={gameManager.isCoopGuest ? (level.sites || []).filter(site => getIsSiteLocked(site, gameManager.coopWaitShown)).map(site => site.icon) : []} />
         {isSlowMotion && !recruitScene && <WinDimmer />}
         {recruitScene && renderRecruitBody()}
