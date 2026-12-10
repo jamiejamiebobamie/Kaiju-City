@@ -1662,7 +1662,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         { everyMs: GAME_TICK.pieceMs, run: () => { const startMs = performance.now(); gm.stepPieces(); meterSteps(performance.now() - startMs); } },
         { everyMs: GAME_TICK.tileMs, run: () => { const startMs = performance.now(); gm.stepTiles(); meterSteps(performance.now() - startMs); } }
       ],
-      maxCatchUpMs: GAME_TICK.maxCatchUpMs,
+      maxCatchUpMs: () => (gm.level && gm.level.isBusyFight && getIsTouchLayout() ? GAME_TICK.busyCatchUpMs : GAME_TICK.maxCatchUpMs),
       onAdvanced: () => {
         const uiStartMs = performance.now();
         try { onAdvancedWork(); } finally { meterUi(performance.now() - uiStartMs); }

@@ -591,6 +591,23 @@ export class GameBoardManager {
         };
     }
 
+    /*
+        getPathStepsFrom for the path search alone (Jamie, 2026-12-10: the Lab fight's searches): the tiles next door as kept
+        (getAdjacentTilesKept), not copied, and no new list where there is nothing to add (no closed tiles to cross, no link).
+        findPath only reads them, and copies the ones it puts in a path.
+    */
+    getSearchStepsFrom(startTile, isWithoutLinks = false, getIsLinkOpen = undefined) {
+        const isLeavingClosedTiles = this.getIsClosedTile(startTile);
+        const hasLinks = !isWithoutLinks && this.linkedTiles.size > 0;
+        return tile => {
+            const adjacent = this.getAdjacentTilesKept(tile);
+            const closedSteps = isLeavingClosedTiles ? this.getNeighborTiles(tile).filter(this.getIsClosedTile) : undefined;
+            const link = hasLinks && !(getIsLinkOpen && !getIsLinkOpen(tile)) ? this.getLinkedTile(tile) : undefined;
+            if (!link && !(closedSteps && closedSteps.length)) return adjacent;
+            return [...adjacent, ...(closedSteps || []), ...(link ? [link] : [])];
+        };
+    }
+
     getLinkedTile = ({ i, j }) => {
         return this.linkedTiles.get(`${i} ${j}`);
     }
@@ -618,14 +635,15 @@ export class GameBoardManager {
 
     findPathFromToUntimed = (startIndex, goalIndex, /* and (optionally) avoid: */ enemyTiles = undefined, isAlwaysAvoid = false, crowdPieceIndex = undefined) => {
         const crowdCosts = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getCrowdCosts(crowdPieceIndex);
-        const getCrowdCost = tile => (crowdCosts && crowdCosts.get(`${tile.i} ${tile.j}`)) || 0;
+        // (tiles keyed by number, i * 65536 + j, through the search: quicker than text. Jamie, 2026-12-10: the Lab fight)
+        const getCrowdCost = crowdCosts && crowdCosts.size ? tile => crowdCosts.get(tile.i * 65536 + tile.j) || 0 : () => 0;
         // (lookups made once for the search, the same answers quicker: Jamie, mobile playtest 2, M27. "Next to an enemy" is
         // within two tiles of one on the board, and the two-tile ring goes both ways, so it's marked out from each enemy)
-        const enemyKeys = enemyTiles ? new Set(enemyTiles.map(({ i, j }) => `${i} ${j}`)) : undefined;
-        const getIsEnemyTile = tile => !!enemyKeys && enemyKeys.has(`${tile.i} ${tile.j}`);
+        const enemyKeys = enemyTiles ? new Set(enemyTiles.map(({ i, j }) => i * 65536 + j)) : undefined;
+        const getIsEnemyTile = tile => !!enemyKeys && enemyKeys.has(tile.i * 65536 + tile.j);
         const nearEnemyKeys = new Set();
-        if (enemyTiles) enemyTiles.filter(this.getIsInBounds).forEach(enemy => this.getAdjacentAdjacentTileIndices(enemy, false).forEach(({ i, j }) => nearEnemyKeys.add(`${i} ${j}`)));
-        const getIsNextToEnemy = tile => nearEnemyKeys.has(`${tile.i} ${tile.j}`);
+        if (enemyTiles) enemyTiles.filter(this.getIsInBounds).forEach(enemy => this.getAdjacentAdjacentTileIndices(enemy, false).forEach(({ i, j }) => nearEnemyKeys.add(i * 65536 + j)));
+        const getIsNextToEnemy = nearEnemyKeys.size ? tile => nearEnemyKeys.has(tile.i * 65536 + tile.j) : () => false;
         // an NPC resting from portals plans without them
         const piece = crowdPieceIndex === undefined ? undefined : this.gameManagerProxy.getPiece(crowdPieceIndex);
         const isWithoutLinks = !!piece && !!piece.getIsPortalResting && piece.getIsPortalResting();
@@ -641,14 +659,14 @@ export class GameBoardManager {
         const noPathKey = piece && !enemyTiles && getIsTouchLayout() ? `${crowdPieceIndex}|${startIndex.i} ${startIndex.j}|${goalIndex.i} ${goalIndex.j}` : undefined;
         const now = noPathKey ? performance.now() : 0;
         if (noPathKey && now - (this.noPathMemo.get(noPathKey) ?? -Infinity) < NO_PATH_MEMO_MS) return [];
-        const getSteps = this.getPathStepsFrom(startIndex, isWithoutLinks, getIsLinkOpen);
+        const getSteps = this.getSearchStepsFrom(startIndex, isWithoutLinks, getIsLinkOpen);
         const getAllowedSteps = piece && piece.getIsAllowedTile ? tile => getSteps(tile).filter(next => piece.getIsAllowedTile(next)) : getSteps;
         const avoidedPath = findPath({
             start: startIndex,
             goal: goalIndex,
             getAdjacentTiles: getAllowedSteps,
             getLocation: this.getCharXAndYFromTileIndex,
-            getIsBlocked: tile => getIsEnemyTile(tile) || (isAlwaysAvoid && getIsNextToEnemy(tile)),
+            getIsBlocked: enemyKeys ? tile => getIsEnemyTile(tile) || (isAlwaysAvoid && getIsNextToEnemy(tile)) : undefined,
             getExtraCost: tile => (getIsNextToEnemy(tile) ? ENEMY_NEARBY_TILE_COST : 0) + getCrowdCost(tile)
         });
         if (noPathKey && !avoidedPath.length) {
@@ -690,17 +708,22 @@ export class GameBoardManager {
         M104). Copies are handed out, so a caller can't change the kept ones.
     */
     getAdjacentTileIndices(tileIndex) {
+        return this.getAdjacentTilesKept(tileIndex).map(({ i, j }) => ({ i, j }));
+    }
+
+    // the kept ones themselves: only for code that never changes them (the path search)
+    getAdjacentTilesKept(tileIndex) {
         if (!this.adjacentMemo || this.adjacentMemoRevision !== this.walkableRevision) {
             this.adjacentMemo = new Map();
             this.adjacentMemoRevision = this.walkableRevision;
         }
-        const key = `${tileIndex.i} ${tileIndex.j}`;
+        const key = tileIndex.i * 65536 + tileIndex.j;
         let tiles = this.adjacentMemo.get(key);
         if (!tiles) {
             tiles = this.getNeighborTiles(tileIndex).filter(this.getIsInBounds);
             this.adjacentMemo.set(key, tiles);
         }
-        return tiles.map(({ i, j }) => ({ i, j }));
+        return tiles;
     }
 
     getNeighborTiles(tileIndex) {

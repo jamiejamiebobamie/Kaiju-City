@@ -858,7 +858,11 @@ export const TILE_STATUS_RANKS = {
 export const GAME_TICK = {
   pieceMs: 110,
   tileMs: 160,
-  maxCatchUpMs: 500
+  maxCatchUpMs: 500,
+  // a crowded fight on a touch screen (level.isBusyFight): at most two piece ticks after a slow frame, not four or five,
+  // so one slow frame doesn't make the next slower still; a struggling phone plays it in brief slow motion instead
+  // (Jamie, 2026-12-10)
+  busyCatchUpMs: 230
 };
 
 export const TILE_STATUSES = ['isTeleportTile', 'isHealing', 'isBubble', 'isCharming', 'isGhosted', 'isElectrified', 'isCold', 'isShielded', 'isOnFire', 'isOnKaijuFire', 'isWet', 'isWooded', 'isPhaseGhost', 'isSeaGhost', 'isFlood'];

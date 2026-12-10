@@ -12,7 +12,8 @@ const pending: Partial<Record<AssetSet, Promise<void>>> = {};
 // the sprite sheets, decoded and kept so (Jamie, mobile playtest 1: the Street's avatars blurry at first on an iPhone,
 // which decodes a picture the first time it's shown). Only these: the level pictures are too big to keep decoded on a phone
 const keptSheets: Array<HTMLImageElement> = [];
-const KEPT_DECODED = ['/zoom-scene/3-room.png', '/zoom-scene/3-room-front.png'];
+// (and the Agents' falling frame: shown first mid-fight, as one drops from the Lab's catwalk. Jamie, 2026-12-10)
+const KEPT_DECODED = ['/zoom-scene/3-room.png', '/zoom-scene/3-room-front.png', '/levels/npcs/agentFalling.png'];
 const loadImage = (url: string) => new Promise<void>(resolve => {
   const image = new Image();
   // (and the apartment's room and what's in front of it: a phone showed the monitor on black for a moment as the

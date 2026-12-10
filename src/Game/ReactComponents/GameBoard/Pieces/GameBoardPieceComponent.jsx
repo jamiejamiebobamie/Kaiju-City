@@ -797,7 +797,10 @@ export const GameBoardPieceComponent = ({
         </StatusRow>
       )}
       <Character isDamaged={isDamaged && !isQuiet} isSpeaking={isSpeaking && isShaking} style={portalMask ? { clipPath: getPortalClip(portalMask, charLocation, pieceScale) } : undefined}>
-        {isFalling ? <FallingFrame src="/levels/npcs/agentFalling.png" /> : <RewardPulse $isOn={isRewardPulse}><Hologram $isOn={isHologram} style={isHologram ? { animationDelay: `${-((pieceIndex * 0.77) % HOLOGRAM.glitchSeconds)}s` } : undefined}><HoloLines $isOn={isHologram} style={isHologram ? { inset: HOLOGRAM.room } : undefined}><GhostForm $isGhost={isGhostForm}><SpriteSheet
+        {/* (an Agent's falling frame and its sprite both kept, the one not in use hidden: swapping one for the other
+            rebuilt the sprite's whole tree as it fell and again as it landed, mid-fight. Jamie, 2026-12-10) */}
+        {avatar == "agent" && <FallingFrame src="/levels/npcs/agentFalling.png" style={isFalling ? undefined : { visibility: "hidden" }} />}
+        {<RewardPulse $isOn={isRewardPulse} style={isFalling ? { visibility: "hidden" } : undefined}><Hologram $isOn={isHologram} style={isHologram ? { animationDelay: `${-((pieceIndex * 0.77) % HOLOGRAM.glitchSeconds)}s` } : undefined}><HoloLines $isOn={isHologram} style={isHologram ? { inset: HOLOGRAM.room } : undefined}><GhostForm $isGhost={isGhostForm}><SpriteSheet
           avatar={avatar}
           spriteSheetSrc={spriteSheetSrc}
           isGoingToSpewFire={isGoingToSpewFire} // Kaiju-only

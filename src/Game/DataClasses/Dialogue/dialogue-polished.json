@@ -339,13 +339,13 @@
       "lines": [
         {
           "speaker": "teammate",
-          "text": "That's the last of them... isn't it?",
+          "text": "But... that's the last of them. Isn't it?",
           "id": "peninsula.finalTurn.0",
           "note": "draft"
         },
         {
           "speaker": "player",
-          "text": "That's all of them. We did it. The city's safe.",
+          "text": "I think so. We did it. The city's safe.",
           "id": "peninsula.finalTurn.1",
           "note": "draft"
         },

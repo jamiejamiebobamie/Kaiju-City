@@ -2,7 +2,7 @@ type LoopStep = { everyMs: number; run: () => void };
 
 type LoopProps = {
   steps: Array<LoopStep>;
-  maxCatchUpMs: number;
+  maxCatchUpMs: number | (() => number); // (a function: read each frame, so it can change with the level)
   onAdvanced?: () => void; // called once per frame, after any steps have run
 };
 
@@ -12,7 +12,7 @@ type LoopProps = {
 */
 export class GameLoop {
   private steps: Array<LoopStep & { pendingMs: number }>;
-  private maxCatchUpMs: number;
+  private maxCatchUpMs: number | (() => number);
   private onAdvanced?: () => void;
   private frameRef: number | undefined = undefined;
   private lastFrameMs: number | undefined = undefined;
@@ -25,7 +25,8 @@ export class GameLoop {
 
   // clamped so a stalled or hidden tab pauses the game, rather than fast-forwarding it on return
   advance(elapsedMs: number) {
-    const clampedMs = Math.min(elapsedMs, this.maxCatchUpMs);
+    const maxMs = typeof this.maxCatchUpMs == 'function' ? this.maxCatchUpMs() : this.maxCatchUpMs;
+    const clampedMs = Math.min(elapsedMs, maxMs);
     let hasRun = false;
     this.steps.forEach(step => {
       step.pendingMs += clampedMs;

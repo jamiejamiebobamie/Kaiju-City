@@ -61,7 +61,8 @@ export class GameBoardPieceKaiju extends GameBoardPieceBase {
     */
     useOneAbility(accTime) {
         const sinceCast = accTime - (this.lastCastAt ?? -Infinity);
-        if (sinceCast >= this.castEveryMs) {
+        // (none in the fight's slow-motion opening: GameManager.startFinalOpening)
+        if (sinceCast >= this.castEveryMs && !this.gameManagerProxy.getIsPowersOff(this)) {
             // an enemy right on top of it (it walks into them) is in reach too: an empty path there isn't 'no one to fight'
             const enemy = this.gameManagerProxy.getClosestEnemy(this.pieceIndex);
             const numTilesToEnemy = !enemy ? 0 : Math.max(this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex).length, 1);

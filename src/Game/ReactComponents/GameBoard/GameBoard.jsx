@@ -1318,7 +1318,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
 
   // everything animated plays in slow motion once the match is won
   // once a fight is over, the game eases into slow motion: the animations follow its speed
-  const slowRate = isSlowMotion ? "outcome" : gameManager.isChaseSlowed ? CUTSCENE.chaseSlowSpeed : undefined;
+  const slowRate = isSlowMotion ? "outcome" : gameManager.isChaseSlowed ? (gameManager.chaseSlowFactor || CUTSCENE.chaseSlowSpeed) : undefined;
   useEffect(() => {
     if (!slowRate) return;
     const getRate = () => slowRate == "outcome" ? gameManager.getTimeScale() : slowRate;

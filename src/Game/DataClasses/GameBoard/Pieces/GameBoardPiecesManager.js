@@ -231,9 +231,13 @@ export class GameBoardPiecesManager {
         });
     }
 
+    // (the Lab trap's actors, 'isActor', only fight each other, and the real pieces only each other: GameManager's
+    // TRAP_ACTORS. Jamie, 2026-12-10)
     getOtherTeamsPieces = (pieceIndex) => {
-        const teamIndex = this.pieces[pieceIndex].teamIndex;
-        const otherTeamsPieces = this.pieces.filter(p => p.teamIndex != teamIndex);
+        const self = this.pieces[pieceIndex];
+        const teamIndex = self.teamIndex;
+        const isActor = !!self.isActor;
+        const otherTeamsPieces = this.pieces.filter(p => p.teamIndex != teamIndex && !!p.isActor == isActor);
         return otherTeamsPieces;
     }
 

@@ -33,6 +33,11 @@ export class GameManagerProxy {
         return this.props.getMostDmgedTeammate(pieceIndex);
     }
 
+    // a crowded fight on a touch screen (level.isBusyFight): the NPCs think less often
+    getIsBusyFight() {
+        return !!this.props.getIsBusyFight && this.props.getIsBusyFight();
+    }
+
     getIsPowersOff(piece = undefined) {
         return !!this.props.getIsPowersOff && this.props.getIsPowersOff(piece);
     }

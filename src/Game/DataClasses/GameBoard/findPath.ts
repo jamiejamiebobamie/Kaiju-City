@@ -96,7 +96,8 @@ export const findPath = ({
       const path: Array<TileIndex> = [];
       let step: TileIndex | undefined = currTile;
       while (step && getKey(step) !== startKey) {
-        path.push(step);
+        // (a copy: getAdjacentTiles may hand out tiles it keeps, which a caller must not get to change)
+        path.push({ i: step.i, j: step.j });
         step = cameFrom.get(getKey(step));
       }
       return path.reverse();
@@ -105,9 +106,11 @@ export const findPath = ({
     openSeq.delete(currKey);
     const currCost = costSoFar.get(currKey) as number;
 
-    getAdjacentTiles(currTile).forEach(tile => {
+    const nextTiles = getAdjacentTiles(currTile);
+    for (let n = 0; n < nextTiles.length; n += 1) {
+      const tile = nextTiles[n];
       const key = getKey(tile);
-      if (key !== goalKey && getIsBlocked(tile)) return;
+      if (key !== goalKey && getIsBlocked(tile)) continue;
       const cost = currCost + 1 + getExtraCost(tile);
       if (cost < (costSoFar.get(key) ?? Number.MAX_SAFE_INTEGER)) {
         cameFrom.set(key, currTile);
@@ -121,7 +124,7 @@ export const findPath = ({
         }
         push({ cost: estimate, seq, key, tile });
       }
-    });
+    }
   }
   return [];
 };

@@ -268,6 +268,13 @@ const PIECE_Z_BASE = 20001;
 // the Lab escape's Agents (Jamie, playtest 34): a new one drops in every 'everyMs' while fewer are up than wanted; one
 // more is wanted every 'growMs', up to 'max'
 const CHASE_REINFORCE = { everyMs: 1500, growMs: 5000, max: 9 };
+/*
+    The Lab trap's set dressing (Jamie, 2026-12-10): three of the Agents are real, and chase only the player and teammate;
+    the recruits and the other Agents are actors ('isActor', GameBoardPieceBase's ACTOR), fighting only each other. The
+    recruits can't be hurt (they hold on all through the escape); an actor Agent can, and another takes its place; none
+    of them touches the player or teammate. 'realChasers': the real ones; 'castEveryMs': how often an actor casts.
+*/
+export const TRAP_ACTORS = { realChasers: 3, castEveryMs: 2500 };
 
 // A*'s extra cost of a tile, in steps: someone standing on it, or someone headed for it
 const CROWD_COST = { standing: 3, headedFor: 1.5 };
@@ -445,8 +452,9 @@ export class GameManager {
     // so they take a free tile beside others rather than walking through or onto them. off with spacing off.
     getCrowdCosts = (pieceIndex) => {
         const costs = new Map();
+        // (keyed by number, i * 65536 + j, as the path search's own keys: quicker than text. Jamie, 2026-12-10)
         const add = ({ i, j }, cost) => {
-            const key = `${i} ${j}`;
+            const key = i * 65536 + j;
             costs.set(key, Math.max(costs.get(key) || 0, cost));
         };
         // (Punk Guy's own open portal and the tiles round it: costly, not closed, so he can still cross if it's his way out)
@@ -1517,7 +1525,7 @@ export class GameManager {
             { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnAll },
             // (the speech is worked out once the player's Kaiju stands: a function, as the reunion's)
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
-            { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; } }
+            { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; this.startFinalOpening(); } }
         ]);
     }
 
@@ -1595,7 +1603,8 @@ export class GameManager {
     // each a Kaiju on the teammate's side, their own powers kept, 1 health (Jamie, 2026-11-24). not a death: no permadeath
     // 'isStill': the city's end (the player turned alone): they stand with the player's Kaiju, as it does
     turnRecruitsKaiju(recruits, { isStill = false } = {}) {
-        const { coolDownMs, castEveryMs } = this.level.finalTurn;
+        // (Jamie, 2026-12-10: the lackeys, the appetizer before the teammate's Kaiju: more health than 1, quicker on their feet)
+        const { coolDownMs, castEveryMs, recruitCastEveryMs = castEveryMs, recruitLives = 1, recruitMoveSpeed = 2 } = this.level.finalTurn;
         this.recruitKaiju = recruits.map(recruit => {
             const tile = recruit.getTileIndex();
             const location = { ...recruit.charLocation };
@@ -1606,12 +1615,12 @@ export class GameManager {
             recruit.setIsDead(true);
             const kaiju = this.gameBoardPiecesManager.addPiece({
                 pieceClass: GameBoardPieceKaiju,
-                pieceInfo: { ...PIECES_INFO.kaiju, abilities: isStill ? [] : this.settingsManager.getAbilitiesFromElements(elements), spewFireCoolDown: isStill ? Infinity : coolDownMs, maxLives: 1, moveSpeed: isStill ? 0 : 2, isDoAvoidEnemy: false, color: recruit.color },
+                pieceInfo: { ...PIECES_INFO.kaiju, abilities: isStill ? [] : this.settingsManager.getAbilitiesFromElements(elements), spewFireCoolDown: isStill ? Infinity : coolDownMs, maxLives: recruitLives, moveSpeed: isStill ? 0 : recruitMoveSpeed, isDoAvoidEnemy: false, color: recruit.color },
                 teamIndex: 1
             });
             kaiju.initCharLocation(true, tile);
             kaiju.charLocation = location;
-            if (!isStill) kaiju.castEveryMs = castEveryMs;
+            if (!isStill) kaiju.castEveryMs = recruitCastEveryMs;
             if (isStill) kaiju.isUnhurtable = true;
             kaiju.isRecruitKaiju = true;
             return kaiju;
@@ -1714,6 +1723,7 @@ export class GameManager {
         this.turnRecruitsKaiju(recruits);
         this.turnPlayerKaijuFighter(player);
         this.finalTurnState = 'fighting';
+        this.startFinalOpening();
     }
 
     recordFinalTurnSpots(player, teammate, recruits) {
@@ -1736,7 +1746,8 @@ export class GameManager {
     }
 
     turnTeammateKaiju(teammate) {
-        const { kaijuLives, coolDownMs, castEveryMs } = this.level.finalTurn;
+        // (twice the player's Kaiju's health: Jamie, 2026-12-10, the win didn't feel earned)
+        const { kaijuLives, teammateLives = kaijuLives, coolDownMs, castEveryMs } = this.level.finalTurn;
         const tile = teammate.getTileIndex();
         // they are gone (not a death: nothing to count), and a Kaiju stands where they were
         teammate.isVisible = false;
@@ -1749,7 +1760,7 @@ export class GameManager {
                 ...PIECES_INFO.kaiju,
                 abilities: this.settingsManager.getAbilitiesFromElements(elements),
                 spewFireCoolDown: coolDownMs,
-                maxLives: kaijuLives,
+                maxLives: teammateLives,
                 moveSpeed: 2,
                 isDoAvoidEnemy: false,
                 color: teammate.color
@@ -2700,6 +2711,7 @@ export class GameManager {
         const tiles = Math.hypot(piece.charLocation.x - player.charLocation.x, piece.charLocation.y - player.charLocation.y) / tilePx;
         if (tiles <= Math.min(TELEPORT_ALERT.nearTiles, this.viewTileRadius || Infinity) && !this.isChaseSlowed && !this.isSlowMotion && !this.cutscene) {
             this.gameBoardManager.moveSpeedScale *= CUTSCENE.chaseSlowSpeed;
+            this.chaseSlowFactor = CUTSCENE.chaseSlowSpeed;
             this.isChaseSlowed = true;
             this.chaseSlowEndsAt = this.accTime + TELEPORT_ALERT.slowMs;
         }
@@ -3958,6 +3970,9 @@ export class GameManager {
             const elements = this.getRecruitAbilityElements(piece.avatar);
             piece.abilities = elements ? this.settingsManager.getAbilitiesFromElements(elements) : [];
             piece.isRecruit = true;
+            piece.isActor = true; // (set dressing: TRAP_ACTORS)
+            piece.isUnhurtable = true;
+            piece.abilityAccTimeInterval = TRAP_ACTORS.castEveryMs;
             piece.isShowHealthBarOnComponent = false; // on the player's side, with HUDs of their own: no bar over their heads (Jamie)
         });
         this.isRecruitsFighting = this.followers.length > 0;
@@ -3969,18 +3984,20 @@ export class GameManager {
         const clones = dropFrom ? this.level.sceneElements.filter(({ id }) => dropFrom.cloneIds.includes(id)) : [];
         const starts = clones.length ? clones.map(({ x }) => ({ x, y: dropFrom.y })) : xs.map(x => ({ x, y: startY }));
         if (clones.length) this.setPhase(dropFrom.phase, true);
-        starts.forEach(start => this.addChaser(start));
+        starts.forEach(start => this.addChaser(start, this.getLivingChasers(false).length >= TRAP_ACTORS.realChasers));
         // (Jamie, playtest 34: more keep dropping from the catwalk, one for each that falls and more as time goes on: a
         // force the team can't hold off, only run from)
         this.chaseStarts = starts;
         this.chaseStartedAt = this.accTime;
         this.nextChaserAt = this.accTime + CHASE_REINFORCE.everyMs;
         this.gameBoardManager.moveSpeedScale *= CUTSCENE.chaseSlowSpeed;
+        this.chaseSlowFactor = CUTSCENE.chaseSlowSpeed;
         this.isChaseSlowed = true;
         this.chaseSlowEndsAt = this.accTime + CUTSCENE.chaseSlowMs;
     }
 
-    addChaser(start) {
+    // 'isActor': set dressing, after the real ones (TRAP_ACTORS): it fights the recruits, and never touches the player or teammate
+    addChaser(start, isActor = false) {
         const { chasers: { landingY, moveSpeed, abilities } } = this.level.trap;
         const piece = this.gameBoardPiecesManager.addPiece({
             pieceClass: GameBoardPieceAgent,
@@ -3989,15 +4006,30 @@ export class GameManager {
         });
         piece.color = PIECES_INFO.kaiju.color; // a sinister purple glow, like the Kaiju's (Jamie)
         piece.startChase({ startLocation: start, landingTile: this.gameBoardManager.getClosestWalkableTileToLocation({ x: start.x, y: landingY }) });
+        if (isActor) {
+            piece.isActor = true;
+            piece.dealsContactDmg = false;
+            piece.abilityAccTimeInterval = TRAP_ACTORS.castEveryMs;
+        }
         return piece;
+    }
+
+    getLivingChasers(isActor) {
+        return this.getPieces().filter(piece => piece.isChaser && !piece.getIsDead() && !!piece.isActor == isActor);
     }
 
     // the chase going on: fallen chasers are replaced, and every so often one more comes, up to a cap
     updateChaseReinforcements() {
         if (!this.chaseStarts || this.cutscene || this.getGameResult() !== null || this.accTime < this.nextChaserAt) return;
-        const living = this.getPieces().filter(piece => piece.isChaser && !piece.getIsDead()).length;
         const wanted = Math.min(CHASE_REINFORCE.max, this.chaseStarts.length + Math.floor((this.accTime - this.chaseStartedAt) / CHASE_REINFORCE.growMs));
-        if (living < wanted) this.addChaser(this.chaseStarts[Math.floor(Math.random() * this.chaseStarts.length)]);
+        // the real ones kept at TRAP_ACTORS.realChasers; the rest, actors, only while there are recruits for them to fight,
+        // at most one for each
+        const real = this.getLivingChasers(false).length;
+        const actors = this.getLivingChasers(true).length;
+        const actorsWanted = Math.min(Math.max(wanted - TRAP_ACTORS.realChasers, 0), this.followers.filter(piece => !piece.getIsDead()).length);
+        const start = this.chaseStarts[Math.floor(Math.random() * this.chaseStarts.length)];
+        if (real < Math.min(wanted, TRAP_ACTORS.realChasers)) this.addChaser(start);
+        else if (actors < actorsWanted) this.addChaser(start, true);
         this.nextChaserAt = this.accTime + CHASE_REINFORCE.everyMs;
     }
 
@@ -4038,8 +4070,24 @@ export class GameManager {
 
     updateChaseSlowMotion() {
         if (this.accTime < this.chaseSlowEndsAt) return;
-        this.gameBoardManager.moveSpeedScale /= CUTSCENE.chaseSlowSpeed;
+        this.gameBoardManager.moveSpeedScale /= this.chaseSlowFactor || CUTSCENE.chaseSlowSpeed;
         this.isChaseSlowed = false;
+    }
+
+    /*
+        The last fight's start (Jamie, 2026-12-10: "give the player more breathing room"): level.finalTurn.opening's slow
+        motion, half speed, not the full slow-down (the chase's), for 'slowMs'; the other side casts nothing meanwhile (the
+        Agents' head start, enemyPowersAtMs). The player's powers work as ever. The objective's title shows over it.
+    */
+    startFinalOpening() {
+        const opening = this.level.finalTurn && this.level.finalTurn.opening;
+        if (!opening) return;
+        this.enemyPowersAtMs = this.accTime + opening.slowMs;
+        if (this.isChaseSlowed) return;
+        this.gameBoardManager.moveSpeedScale *= opening.speed;
+        this.chaseSlowFactor = opening.speed;
+        this.isChaseSlowed = true;
+        this.chaseSlowEndsAt = this.accTime + opening.slowMs;
     }
 
     getPlayerColor() {
@@ -4732,6 +4780,7 @@ export class GameManager {
             clearTileStatusUnderPiece: this.gameBoardManager.clearTileStatusUnderPiece,
             getHasAllyOnBoard: this.gameBoardPiecesManager.getHasAllyOnBoard,
             getPathToClosestEnemy: this.gameBoardManager.getPathToClosestEnemy,
+            getIsBusyFight: () => !!this.level.isBusyFight && getIsTouchLayout(),
             getClosestEnemy: this.gameBoardManager.getClosestEnemy,
             getCharXAndYFromTileIndex: this.gameBoardManager.getCharXAndYFromTileIndex,
             getRandomTileIndexOnBoard: this.gameBoardManager.getRandomTileIndexOnBoard,

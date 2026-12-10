@@ -74,7 +74,7 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.finalTurnState).toBe('fighting');
   });
 
-  it('its Kaiju beaten, the teammate turns into a Kaiju with every power and 10 health; beating it wins', () => {
+  it('its Kaiju beaten, the teammate turns into a Kaiju with every power and 20 health (Jamie, 2026-12-10); beating it wins', () => {
     const gm = makeLast();
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
     gm.score = 30;
@@ -85,13 +85,39 @@ describe('the last fight: the teammate turns', () => {
     expect(teammate.isVisible).toBe(false);
     const kaiju = gm.teammateKaiju as any;
     expect(kaiju.avatar).toBe('kaiju');
-    expect(kaiju.maxLives).toBe(10);
+    expect(kaiju.maxLives).toBe(20);
     expect(kaiju.abilities.length).toBeGreaterThanOrEqual(10);
     expect(kaiju.getTeamIndex()).not.toBe(player.getTeamIndex());
     expect(gm.getGameResult()).toBe(null);
     gm.accTime += 5000;
     kaiju.decrementHealth(gm.accTime, kaiju.maxLives);
     expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+  });
+
+  // (Jamie, 2026-12-10: breathing room) 3 s of half-speed slow motion to start the fight, no enemy powers in it
+  it('the fight opens in half-speed slow motion for 3 s, the teammate’s Kaiju casting nothing until it ends', () => {
+    const gm = makeLast();
+    gm.score = 30;
+    gm.stepPieces();
+    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
+    for (let k = 0; k < 600 && gm.cutscene; k += 1) gm.stepPieces();
+    const kaiju = gm.teammateKaiju as any;
+    const baseScale = gm.gameBoardManager.moveSpeedScale / 0.5;
+    expect(gm.isChaseSlowed).toBe(true);
+    expect(gm.chaseSlowFactor).toBe(0.5);
+    expect(gm.getIsPowersOff(kaiju)).toBe(true);
+    expect(gm.getIsPowersOff(gm.playerKaiju)).toBe(false);
+    const startAt = gm.accTime;
+    const mine = gm.playerKaiju as any;
+    placePiece(gm, kaiju, gm.gameBoardManager.getAdjacentTileIndices(mine.getTileIndex())[0]); // (in reach of every power)
+    while (gm.accTime - startAt < 2900) {
+      gm.stepPieces();
+      expect(kaiju.lastCastAt).toBeUndefined();
+    }
+    for (let k = 0; k < 5; k += 1) gm.stepPieces();
+    expect(gm.isChaseSlowed).toBe(false);
+    expect(gm.gameBoardManager.moveSpeedScale).toBeCloseTo(baseScale);
+    expect(gm.getIsPowersOff(kaiju)).toBe(false);
   });
 
   it('the player’s Kaiju downed by the teammate’s loses, though the 30 were beaten', () => {
@@ -107,7 +133,7 @@ describe('the last fight: the teammate turns', () => {
   });
 
   // (Jamie, 2026-11-24) the player turns too, mind intact: their Kaiju, played; their 3 powers on 1 to 3, the rest on 4 to 0
-  it('the player turns too: a Kaiju on their side, as much health as the teammate’s, their powers first, every power on 1 to 0', () => {
+  it('the player turns too: a Kaiju on their side, half the teammate’s health (10), their powers first, every power on 1 to 0', () => {
     const gm = makeLast();
     const [player] = gm.gameBoardPiecesManager.getTeamPieces(0);
     const chosen = player.abilities.map(ability => ability.gameBoardPieceAbilityData.element);
@@ -117,7 +143,8 @@ describe('the last fight: the teammate turns', () => {
     const mine = gm.playerKaiju as any;
     expect(mine.avatar).toBe('kaiju');
     expect(mine.getTeamIndex()).toBe(player.getTeamIndex());
-    expect(mine.maxLives).toBe(gm.teammateKaiju.maxLives);
+    expect(mine.maxLives).toBe(10);
+    expect(gm.teammateKaiju.maxLives).toBe(20);
     expect(gm.getControlledPiece()).toBe(mine);
     expect(mine.isNpc).toBe(false);
     expect(player.isVisible).toBe(false);
@@ -205,7 +232,7 @@ describe('the last fight: the teammate turns', () => {
     expect(mate).toBeTruthy();
   });
 
-  it('the recruits still standing turn with the teammate: each says a line, then a Kaiju on its side with their powers and 1 health', () => {
+  it('the recruits still standing turn with the teammate: each says a line, then a Kaiju on its side with their powers and 3 health, speed 4 (Jamie, 2026-12-10)', () => {
     const gm = makeLast({ recruits: ['punk', 'mermaid'], autoRecruits: ['punk', 'mermaid'] });
     for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
     const recruits = gm.getPieces().filter(piece => piece.isRecruit);
@@ -225,7 +252,8 @@ describe('the last fight: the teammate turns', () => {
     expect(turned.length).toBe(2);
     turned.forEach((kaiju, index) => {
       expect(kaiju.getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
-      expect(kaiju.maxLives).toBe(1);
+      expect(kaiju.maxLives).toBe(3);
+      expect(kaiju.moveSpeed).toBe(4);
       expect(kaiju.abilities.map(ability => ability.gameBoardPieceAbilityData.element)).toEqual(powers[index]);
     });
     expect(gm.getFallenRecruits()).toEqual([]); // turned, not fallen

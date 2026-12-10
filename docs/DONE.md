@@ -28,6 +28,13 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Apartment, monitor and camera
 (the room behind the monitor, the monitor casing, the camera and cursor)
+- (2026-12-10, Desktop, Lab fight) **The camera with a Haunt ghost cast from far off** (eg. at the far left, the team down, the catwalk Agent casting): the view leans toward the ghost but keeps you in the shot; no jump to the right with you off screen (playthrough 39:16, 39:26). (Misc14)
+- (2026-12-10, Desktop, On many screens) **No close zoom for a Haunt ghost**: a ghost (the Haunt tile status) targeting you, on any level, doesn't zoom the camera. The Rooftop's ghost-phase ring ghosts still zoom. (T18)
+- (2026-12-10, Mobile, Peninsula fights (Peninsula 1 first)) **The fight zoom** (closed: Jamie, 2026-12-10, "may have been nothing"): the Peninsula fight after the Aquarium looked zoomed out. Measured 1.19 on Peninsula 2 and 4 at phone size; with three recruits the team framing pulls out on purpose. (T1)
+- (2026-12-10, Mobile, Street) **The Agent's look-about** on the Street: no pull-out; as he says "made a mess!" the camera pans slowly (3.5 s) toward the scene behind him, and pans back as you tap on to "They are toxic". (T17)
+- (2026-12-10, Mobile, Sewers) **The Street look-about** (phone and iPad): the Agent stays in the shot as it pans toward the mess, and on "They are toxic" the camera glides back over about 2 s (eased, like turning back to him), not a quick cut. (T17 F)
+- (2026-12-10, Mobile, Sewers) **Rooftop choice, phone only**: the Recruit/Terminate shot in close on the group (zoom 3.2, Jamie's pick B), centered on them. iPad and desktop unchanged. If too tight, A (2.6). (Roof)
+- (2026-12-10, Mobile, Sewers) **Lab trap run, phone and iPad**: once you have control, the shot holds Brett, Kate and the Escape! card, with about 3 tiles of room round them, following as you run; not pulled out over the whole Lab. Headless at 4x slower: about 55% more frames than without it (340 vs 215 in 25 s). (Trap)
 - (2026-12-09, Mobile, Peninsula fights (Peninsula 1 first)) **Peninsula 1's opening**: the pull-in on you (as Kate runs up) ends at the fight's own zoom, the same as Peninsula 2's: no wider shot, then a zoom in as the controls arrive. (MP7 M99)
 - (2026-12-09, Mobile, Street) **The Agent's talk**: the camera pulls out to the whole street for his first three lines ("...made a mess!", the Kaiju parts), and back in at "Speaking of which". (iPad1 I12)
 - (2026-12-09, iPad, Peninsula fights, and every fight) **Camera**: tablets now start at a phone's framing (tiles at least 60 px, was 30): the Lab fight, the Aquarium recruit fight and every Peninsula fight should look as close as on the phone. Adjust in Place HUD's Zoom if needed. (iPad1 I6)
@@ -55,6 +62,27 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Screens and UI
 (the landing and start screen, avatar select and picker, side monitor and console, HUDs, notices and titles)
+- (2026-12-10, Desktop, Landing) **Quit back to the landing**: the zoom back out of the apartment goes straight on out of the city's close-up, no ~0.7 s hold on it (playthrough 42:57). Fixed 2026-12-09: the skyline's zoom out is now an even pull. (Misc9)
+- (2026-12-10, Desktop, Start screen) **With a save (Continue showing)**: the logo sits lower, its bottom edge about 5% of the screen above Continue (your line). (50 F)
+- (2026-12-10, Desktop, Character setup (the ability picker)) **The Agent's "Pick three abilities." on the first visit**: the smaller size (as on later visits), not the larger one crowding the balloon's right side. Fixed 2026-12-09: the balloon measured its words before their font had loaded. (Misc12)
+- (2026-12-10, Desktop, Peninsula fights (Peninsula 1 first)) **A lost fight's Quit** (eg. lose Peninsula 1): back to the menu, not the landing. The bezel's Quit with the menu open still goes to the landing. (iPad1 I17)
+- (2026-12-10, Desktop, Map walks (the progress code after each milestone)) **A long progress code on desktop** (eg. HAZMAT-MOHAWK-WRAITH-CHARM-CLONE): breaks after a dash onto a second line, inside the monitor; the size unchanged. Phone and iPad: still on one line. (Misc11)
+- (2026-12-10, Desktop, Training and sparring (the map's battlegrounds)) **No objective notice on a walking battleground** (the Rooftop before Ghost Girl's training; the Subway's and the Aquarium's too): no title in the middle, no two-note sound. The walking Peninsula and the walking Lab still show theirs; fights unchanged. Desktop and phone alike. (MP7 M100)
+- (2026-12-10, Desktop, The walking Lab (the Agent, his computer, the Lab picker, the color vat)) **Stompy's hello on the Lab picker's first visit**: he waits for the side screen to switch on, then "Hi, I'm Stompy!", then "Pick three abilities". It had been said on the screen while it was still dark. (Misc13)
+- (2026-12-10, Desktop, The walking Lab (the Agent, his computer, the Lab picker, the color vat)) **Lab picker, first visit**: Stompy shows on the side screen (not the class) and says "Hi, I'm Stompy!", then "Pick three abilities". Feed / Pet / Clean up are off until then. Later visits have no hello. (48.4, 49.7, 50.1)
+- (2026-12-10, Mobile, Avatar select) **The whole vat is the button** for its character (phone and iPad): its cap and sides too, not just the glass. (T16)
+- (2026-12-10, Mobile, Peninsula fights (Peninsula 1 first)) **Tap anywhere to continue** on "Kaiju Terminated" and the other end titles with only Continue, a second after they come up. The button says "Tap to continue" (phone and iPad). (T13)
+- (2026-12-10, Mobile, Peninsula fights (Peninsula 1 first)) **No Kaiju count notice**: the counter by the menu blinks and grows 10% for a moment as a Kaiju goes down, then back. (T15)
+- (2026-12-10, Mobile, Peninsula fights (Peninsula 1 first)) **One-line notices** where they fit: "You Lost" on one line, and "You have saved the city!" on one line, sized to fit. "Kaiju Terminated" stays on two lines (M95). (T6)
+- (2026-12-10, Mobile, Rooftop) **Unlock cards on the right**, under the health, on phone and iPad (the Haunt card after the training fight was on the left, under the stick). (T3)
+- (2026-12-10, Mobile, The walking Lab (the Agent, his computer)) **The terminal's screens on touch** (iPad's Settings): QUIT on the menu, a code box with ENTER and BACK in UNLOCK.EXE, YES, ERASE and NO in RESET.EXE, < PREV, NEXT > and BACK in the file folders. (T14)
+- (2026-12-10, Mobile, Sewers) **The Kaiju counter's pulse** (phone and iPad): when the count goes up, the number pops up to nearly twice its size with a bounce, flashes white-hot in a bright green-yellow glow, flickers, holds, then eases back (about 1.9 s). (T15 F)
+- (2026-12-10, Mobile, Sewers) **"You Lost" bigger on the phone**: one line, as big as fits across (it had been held to "Terminated"'s size). "Kaiju Terminated" unchanged, two lines. (T6 F)
+- (2026-12-10, Mobile, On many screens) **Unlock cards larger** on the phone: 1.7 times the size, about as big against the game as on desktop. (T2)
+- (2026-12-10, iPad, Peninsula fights, and every fight) **Health bars to the right**: they grow toward the screen's right edge, which stays put. (T9)
+- (2026-12-10, iPad, Peninsula fights, and every fight) **The HUD's buttons and stick at 90%** of their original size (were 70%). (T12)
+- (2026-12-10, iPad, Street, and 9. Map walks) **"Go to the Transit Station"** on the Street once you have control (a notice that cut it off no longer cancels it), and again as you enter the walking Peninsula (each level shows its objective afresh, with no hidden wait). Touch shows objectives only while you have control, one notice at a time. (T11)
+- (2026-12-10, iPad, Street, and 9. Map walks) **No red hurt flash on entering a scene** (phone and iPad): from the ability picker into the walking Lab or a fight, and into the walking Peninsula after the radio call, the screen's edge doesn't flash red. A real hit still flashes it. (T10)
 - (2026-12-09, Desktop, Character setup (the ability picker)) **Three powers with no attack** (eg. Bubble, Metal, Glass): the Agent's line asks you to reconsider, with a pacifist joke. Draft lines in `pickerLines.ts`; change them as you like. Any attack (Ice counts) brings his usual line back. (iPad1 I7)
 - (2026-12-09, Desktop, Peninsula fights (Peninsula 1 first)) **The end title alone** ("Kaiju Terminated", "Target Subdued" and the rest, in every fight): no other notice over it, no "Now playing as", count, phase or objective notice. (Misc10)
 - (2026-12-09, Desktop, Peninsula fights (Peninsula 1 first)) **Hit**: each hit on you flashes the monitor's edges red for 1 s (steady while you're hit every second); no sound. (iPad1 I13)
@@ -150,6 +178,21 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Levels and gameplay
 (the Peninsula, Lab, Sewers, Aquarium, Rooftop, final fight; Kaiju, recruits, powers)
+- (2026-12-10, Desktop, Training and sparring (the map's battlegrounds)) **Ghost Girl's training**: in the cutscene before it she faces down, toward you. Before her recruit fight she still faces up. (iPad1 I4)
+- (2026-12-10, Desktop, On many screens) **Ragdolls without "threads"**: no strips of the sheet trailing from the fallen bodies (the arms' boxes no longer reach into the torso), every platform. (T19)
+- (2026-12-10, Mobile, Lab trap) **Speed when the Agents drop in**: the HUD no longer measures the screen on every render (the worst single cost). The chase start's worst frame went from 369 to 259 ms at 4x slower. (T4)
+- (2026-12-10, Mobile, Sewers) **Sewer 2's glowing parts** (phone and iPad): the six parts' glows pulse together as one, slightly softer (drawn at half size). While the player and teammate walk in, they hold at a steady half glow and pick up again when the talk starts, with no jump. They still line up on each part, and the finale's blinding light is as before. The walk in should be smoother. (T5)
+- (2026-12-10, Mobile, Sewers) **Sewer 2's walk, the ripples** (phone and iPad): the water ripples (walking V's and the rings under anyone standing) no longer rebuild their drawing surface as the camera zooms, draw nothing when there are none, and draw at 1x density (lines a little softer). The walk in should no longer stutter. (T5 F)
+- (2026-12-10, Mobile, Sewers) **NPC path searches, phone and iPad** (all NPCs): a walking NPC keeps its path 250 ms before searching again; a recruit fleeing an Agent keeps its way to safety 400 ms on the same tile (those searches roughly halved). Fights should look the same. (Paths)
+- (2026-12-10, Mobile, Sewers) **Path searches quicker, every scene and device**: the same paths, found with less work (number keys, no copying). Nothing should look different anywhere. (Fast paths)
+- (2026-12-10, Mobile, Sewers) **Crowded fights think less, phone and iPad only** (Lab trap, Lab fight, final battle): NPCs re-think every 250 ms standing (was 125) and 400 ms walking (was 250). Agents and recruits may react a touch later; tell me if the fights feel dull. (Busy think)
+- (2026-12-10, Mobile, Sewers) **No pile-up after a slow frame, phone and iPad only** (same three scenes): a slow frame catches up at most two game ticks, not four or five. A struggling phone plays a moment in slight slow motion rather than jumping ahead. (Catch-up)
+- (2026-12-10, Mobile, Sewers) **Agent drop, Lab fight**: looks the same; its falling frame stays decoded, and the Agent's sprite is no longer rebuilt as it starts and stops falling. If it still stutters, open the frame meter right after a drop and send the log. (Drop)
+- (2026-12-10, Mobile, Sewers) **Lab trap actors, every device**: three real Agents chase only Brett and Kate. The recruits and any extra Agents are set dressing: they square off and fight only each other, the recruits can't be hurt, and the extra Agents never touch Brett or Kate (one extra Agent at most for each recruit). (Actors)
+- (2026-12-10, Mobile, Sewers) **Final battle opening**: as the fight starts, 3 s of half-speed slow motion with the green "Stop Kaiju <name>!" title; the teammate's Kaiju and the recruit Kaiju cast nothing in it; your powers work (at full speed). (Opening)
+- (2026-12-10, Mobile, Sewers) **Final battle balance**: the teammate's Kaiju has 20 health (yours stays 10) and casts a power every 2 s (was 1.2). The recruit Kaiju have 3 health (was 1), walk at speed 4 (was 2; the teammate's Kaiju 2, you 7) and still cast every 1.2 s: the appetizer. (Final balance)
+- (2026-12-10, Mobile, Sewers) **The Kaiju flash** when the team turns: it now runs on the game's clock (a phone's stall can't eat it: full red for 1.2 s whatever happens), and the Kaiju sheets are loaded during the talk before it. (T8)
+- (2026-12-10, Mobile, Lab fight) **Speed spikes**: the sounds are now pre-rendered on touch (each played as one recorded take, not built from oscillators each time), the Lab's clanks included; traffic lights draw 15 times a second. Final battle frames over 60 ms at 4x: 7 to 2. (T7)
 - (2026-12-09, Desktop, Training and sparring (the map's battlegrounds)) **"Do Training" sign, clicked or tapped**: starts that battleground's training (or sparring), from anywhere in the scene; walking onto it still works; "Back to map" still goes out. Desktop and phone alike. (MP7 M101)
 - (2026-12-09, Desktop, Rooftop) **Ghost Girl's ragdoll** in her recruit fight: ghostly white, all parts. (iPad1 I14)
 - (2026-12-09, Desktop, Final battle and the final dialogue) **Teammates turned Kaiju**: the red flash over the turn is longer (in 0.35 s, held 1.2 s, out 1 s): the sprite swap is hidden. (iPad1 I15)
@@ -402,6 +445,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Tools
 (dev tools: the apartment mock-up, the icon tool, the dialogue viewer, the tile editor)
+- (2026-12-10, Mobile, Sewers) **Frame meter** (phone and iPad, npm run phone build only, not the live site): a small "fps · slow" badge at the bottom middle; tap it for the log of slow frames (over 50 ms) with the scene, step and where the time went; Copy, or select the text, or screenshot it. Play the Lab trap and the final battle with it and send the log. (Meter)
 - (2026-12-04) Dev tools: /music: listen to each theme (MEDIUM 5)
 - (2026-12-04) Dev tools: /music: each theme loops (Snd)
 - (2026-12-04) Dev tools: More synth and staccato: the staccato lead and arps on the teammate, the Peninsula map, the Rooftop battle, the final battle and the menu theme (42 M8)
@@ -415,6 +459,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Music and sound
 (the themes, the sound effects and their review)
+- (2026-12-10, Desktop, Training and sparring (the map's battlegrounds)) **Spike's training music** starts the moment the training opens (you and Spike in the station together), not after his balloon, and not during the talk before you pick training. (T20)
 - (2026-12-09, Desktop, The recruit choice) **The choice's music**: each choice plays one of three tracks at random (Recruited 3, 5, 7; Terminated 3, 4, 5), never the same one twice in a playthrough; New Game makes all of them available again. (iPad1 I9)
 - (2026-12-07, Desktop, Subway) **After the fight**: his fight music plays on through his talk and the recruit choice. Silent before the fight, as now. (50.8)
 - (2026-12-07, Mobile, Recruit choice and Terminated) **Recruit or Terminate** (any recruit): the new music comes in with RECRUITED or TERMINATED. Terminated's riff lands about 11 s in, by when the cards may already be up. Listen to both whole at /music (Screens): Approve, Redo (with a note) or Cut. (MP3 M48)
@@ -451,6 +496,17 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-10, Desktop, Whole lists and the live site) **Desktop playtest 50** (2026-12-07): built and nearly all checked; the last few are below, tagged `50.n` and `50 F`. (50)
+- (2026-12-10, Desktop, Whole lists and the live site) **iPad playtest 1's shared checks** (2026-12-07, I1-I18, 70c2d74): the all-platform ones below, tagged `iPad1`; the touch ones under Mobile, the iPad's own under iPad. (iPad1)
+- (2026-12-10, Desktop, Whole lists and the live site) **The live site**: https://kaiju-city.netlify.app/ opens the game; the README links it with the icon by the title (master 1459a22); direct visits to `/game` and join links work (`public/_redirects`, master 13b9a2f). (Live)
+- (2026-12-10, Mobile, Whole lists and open issues) **The iPad and phone playthroughs of 2026-12-09** (T1-T20): built 2026-12-10 (7c32fa0, T10 1654d6b, T5 after); your list is in the notes at the bottom. The touch items are below, the all-platform ones under Desktop, the iPad's own under iPad. (T1)
+- (2026-12-10) **README screenshots** (Jamie, 2026-12-07, from the README's "TO CLAUDE" notes; the two text questions are answered and fixed): Taken off the backlog by Jamie (2026-12-10).
+  - [x] Landing (done 2026-12-07: Jamie's own shot used; the five takes removed): retake later, with the Kaiju roaring; no intro sparks on the logo and no receding pin-hole at the bottom edge; mind the walking Kaiju's place in the logo. Several takes for Jamie to choose from.
+    > Claude (2026-12-07): five takes in `docs/readme/landing-options/` (landing-take-1 to 5: the walking Kaiju over "KA", over "IJ", over "JU", beside the K, left of it). The README uses take 2 for now; tell me which you want and I'll swap it and delete the rest.
+  - [x] Power picker: hover "Wildfire" so the side screen shows its active and passive info, not the Agent's line. (Done 2026-12-07.)
+  - [x] Desktop vs phone (phone picture retaken 2026-12-08 with the counter centred; on one line at the same height, by matched % widths, 2026-12-08; done 2026-12-07: the same save and fight, Peninsula 2, side by side at the same height; not the same moment, the stretch goal): two pictures of the same Peninsula Kaiju fight under "Desktop and phone", the same height. The phone one shows the touch HUD; the desktop one the apartment and its HUDs. Stretch: the same game state in both (tiles, places, health, passives).
+  - [x] Rooftop (done 2026-12-08): the scream's full-scene pull-out at the first ring's start, the six ghosts round the team on the roof, Zora on the crane building: retake "The Rooftop fight, with ghost rings" as the zoomed-out first-phase ring, the ghosts round the player and team on the right building.
+    > Claude (2026-12-08): the ghosts did draw all along; the earlier shots were taken after the pull-out, at the close play zoom, where the ring is wider than the view. Taken in a burst from the ring's start; frame 5 (~1.2 s in) is the wide shot.
 - (2026-12-09, Mobile, Whole lists and open issues) **Mobile playtest 7** (2026-12-07, iPhone, M99-M104): built, awaiting your look; checks below tagged `MP7`, the list in the notes at the bottom. (MP7)
 - (2026-12-07) **Test the site on an iPad**: Jamie's iPad playthrough; its findings are iPad playtest 1 in BACKLOG.
 - (2026-12-07) README: final version (brochure, campaign tour with screenshots and clips taken from the game, the tools and what each solved, tech stack, engineering notes, before-AI tags and commits, credits), an MIT LICENSE, the old draft deleted (feature/readme-credits)

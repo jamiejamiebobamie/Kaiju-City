@@ -217,7 +217,13 @@ export type LevelConfig = {
   rival?: Rival;
   transformScene?: string; // after the fight is won, the teammate transforms (dialogue.json)
   finalSpread?: { teammate: TileIndex; teammateDir: string; player: TileIndex; playerDir: string; recruits: Array<TileIndex>; shot: { x: number; y: number } }; // the final turn's spread (Jamie, playtest 49)
-  finalTurn?: { scene: string; introScene?: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean }; // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
+  finalTurn?: {
+    scene: string; introScene?: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean;
+    teammateLives?: number; // the teammate's Kaiju (else kaijuLives, the player's Kaiju's)
+    recruitLives?: number; recruitCastEveryMs?: number; recruitMoveSpeed?: number; // the recruits turned Kaiju (else 1 health, castEveryMs, speed 2)
+    opening?: { slowMs: number; speed: number }; // the fight's start: slow motion this long, at this speed, no enemy powers
+  };
+  isBusyFight?: boolean; // a crowded fight: on a touch screen the NPCs think less often, the loop catches up less (LAB_SCENE) // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
   linkWalls?: Array<{ tile: TileIndex; point: { x: number; y: number }; behind: { x: number; y: number }; outDir: { x: number; y: number }; outTile?: TileIndex }>; // where a tile link's walk-through goes out of sight (and, maybe, the tile the walk out ends on)
   giantKaiju?: { // the final battle (GiantKaiju.ts): the teammate as a giant Kaiju, marching up the Peninsula
     route: Array<{ x: number; y: number }>; // from the foot of the Peninsula to the city, in the big map's pixels
@@ -850,6 +856,10 @@ const LAB_INTRO_SCENE = {
 const LAB_SHOWDOWN_SCRIPT = getDialogueScript('lab.showdown');
 
 const LAB_SCENE = {
+  // a crowded fight (the Lab fight and the Lab trap, which takes the Lab's settings): on a touch screen, the NPCs think
+  // less often and the game loop catches up less after a slow frame (GameBoardPieceBase's BUSY_THINK_MS, Game's
+  // GAME_TICK.busyCatchUpMs. Jamie, 2026-12-10: the Lab fight and trap stuttered on a phone)
+  isBusyFight: true,
   transformScene: 'lab.transformation', // the clones beaten, the teammate turns into the giant Kaiju (the final battle)
   showdown: { script: LAB_SHOWDOWN_SCRIPT, speechSpot: { x: 700, y: 365 }, lineUp: { y: 610, spacing: 80 } },
   extras: [standingAgent(700, 480)],
@@ -1285,12 +1295,22 @@ LEVELS.finalPeninsula = {
   id: 'finalPeninsula',
   name: 'Final battle (Peninsula)',
   kaijuEntry: undefined,
+  isBusyFight: true, // (as the Lab's: LAB_SCENE)
   // 'aloneScene': with no teammate left to turn, the player's own words before they turn (startPlayerTurn)
   // (the team at the top of the Peninsula, by the city, and spread over it as the teammate says "we'll be here": the
   // teammate to the left, facing out to sea, the recruits to the north-west, the player to the right edge. Jamie, playtest 49)
   spawnTiles: [{ i: 9, j: 10 }, { i: 8, j: 10 }],
   finalSpread: { teammate: { i: 3, j: 10 }, teammateDir: 'upLeft', player: { i: 15, j: 8 }, playerDir: 'upRight', recruits: [{ i: 4, j: 6 }, { i: 6, j: 5 }, { i: 5, j: 8 }, { i: 8, j: 7 }], shot: { x: 170, y: 160 } },
-  finalTurn: { scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone', kaijuLives: 10, coolDownMs: 6000, castEveryMs: 1200 } // each power waits coolDownMs; one of them every castEveryMs
+  // each power waits coolDownMs; one of them every castEveryMs. (Jamie, 2026-12-10: "very chaotic", the win didn't feel good.
+  // The teammate's Kaiju twice the player's Kaiju's health, a power every 2 s, not 1.2; the recruits turned Kaiju, the
+  // appetizer, 3 health, not 1, quicker on their feet, still a power every 1.2 s; 3 s of half-speed slow motion to start,
+  // no enemy powers in it)
+  finalTurn: {
+    scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone',
+    kaijuLives: 10, teammateLives: 20, coolDownMs: 6000, castEveryMs: 2000,
+    recruitLives: 3, recruitCastEveryMs: 1200, recruitMoveSpeed: 4,
+    opening: { slowMs: 3000, speed: 0.5 }
+  }
 };
 
 // the same last fight from the teammate's turn on (Jamie): what Retry plays after a loss to their Kaiju, and a dev jump.

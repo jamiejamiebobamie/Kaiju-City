@@ -9,7 +9,17 @@ const STANDING_THINK_MS = 125;
 // (on a touch screen, a piece walking a path keeps it this long before searching anew at its next tile: the searches
 // were a tenth of the Lab trap's chase and the Lab fight, every recruit and Agent searching at every tile. Jamie, 2026-12-10)
 const WALKING_THINK_MS = 250;
-const FLEE_THINK_MS = 400; // (a touch screen: a way to safety from a tile kept this long. Jamie, 2026-12-10)
+// in a crowded fight on a touch screen (level.isBusyFight: the Lab fight, the Lab trap, the final battle), each twice
+// as long, near enough: standing, walking, and a way to safety kept (Jamie, 2026-12-10)
+const BUSY_THINK_MS = { standing: 250, walking: 400, flee: 600 };
+const FLEE_THINK_MS = 400;
+/*
+    The Lab trap's set dressing (Jamie, 2026-12-10: "the Lab trap is just set dressing"): the recruits, holding the Agents
+    off, and the Agents beyond the three that chase the player and teammate are actors ('isActor', GameManager's
+    TRAP_ACTORS). They fight only each other, thinking every 'thinkMs', and step toward their opponent tile by tile, to
+    'nearTiles' off, without a path search (a straight line's way, round no one: it's a staged scrap, not a chase).
+*/
+export const ACTOR = { thinkMs: 600, steps: 3, nearTiles: 2, tooCloseTiles: 1 }; // (a touch screen: a way to safety from a tile kept this long. Jamie, 2026-12-10)
 
 // an NPC through a portal or a tile link rests from them this long (Jamie)
 export const PORTAL_REST_MS = 5000;
@@ -279,9 +289,17 @@ export class GameBoardPieceBase {
             // DETERMINE DESIRED MOVEMENT LOGIC
             // only re-path between tiles. a new path each tick is wasted while walking to the next tile.
             // (standing still on a phone: only every STANDING_THINK_MS)
+            const isBusy = this.gameManagerProxy.getIsBusyFight();
             const isStandingRest = this.isThere && getIsTouchLayout()
-                && accTime - (this.lastThoughtAt ?? -Infinity) < (this.moveToTiles.length ? WALKING_THINK_MS : STANDING_THINK_MS);
-            if (this.isThere && !isStandingRest) {
+                && accTime - (this.lastThoughtAt ?? -Infinity) < (this.moveToTiles.length
+                    ? (isBusy ? BUSY_THINK_MS.walking : WALKING_THINK_MS)
+                    : (isBusy ? BUSY_THINK_MS.standing : STANDING_THINK_MS));
+            if (this.isActor) {
+                if (this.isThere && accTime - (this.lastThoughtAt ?? -Infinity) >= ACTOR.thinkMs) {
+                    this.lastThoughtAt = accTime;
+                    this.moveAsActor(enemy);
+                }
+            } else if (this.isThere && !isStandingRest) {
                 this.lastThoughtAt = accTime;
                 // the Rooftop's guardian (no Dispel with the player): stays with the player, whoever is about
                 if (!enemy || this.isGuardian) {
@@ -786,9 +804,11 @@ export class GameBoardPieceBase {
         // (on a phone, kept STANDING_THINK_MS while the NPC stays on its tile)
         const getNumTilesToEnemy = () => {
             if (numTilesToEnemyFound !== undefined) return numTilesToEnemyFound;
+            if (this.isActor) return numTilesToEnemyFound = this.getActorTilesTo(this.gameManagerProxy.getClosestEnemy(this.pieceIndex));
             const memo = this.enemyDistanceMemo;
             const { i, j } = this.tileIndex || {};
-            if (getIsTouchLayout() && memo && memo.i == i && memo.j == j && accTime - memo.at < STANDING_THINK_MS) {
+            const keepMs = this.gameManagerProxy.getIsBusyFight() ? BUSY_THINK_MS.standing : STANDING_THINK_MS;
+            if (getIsTouchLayout() && memo && memo.i == i && memo.j == j && accTime - memo.at < keepMs) {
                 return numTilesToEnemyFound = memo.num;
             }
             numTilesToEnemyFound = this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex).length;
@@ -881,13 +901,56 @@ export class GameBoardPieceBase {
             // 2026-12-10: half the path searching in the Lab trap's chase)
             const { i, j } = this.tileIndex || {};
             const memo = this.fleeMemo;
-            const isKept = getIsTouchLayout() && memo && memo.i == i && memo.j == j && this.lastThoughtAt !== undefined && this.lastThoughtAt - memo.at < FLEE_THINK_MS;
+            const isKept = getIsTouchLayout() && memo && memo.i == i && memo.j == j && this.lastThoughtAt !== undefined && this.lastThoughtAt - memo.at < (this.gameManagerProxy.getIsBusyFight() ? BUSY_THINK_MS.flee : FLEE_THINK_MS);
             const moveToTilesToSafety = isKept ? memo.path : this.isDoAvoidEnemy ?
                 this.gameManagerProxy.getPathToSafeTileAndAvoidEnemies(this.pieceIndex)
                 : this.gameManagerProxy.getPathToSafeTile(this.pieceIndex);
             if (!isKept) this.fleeMemo = { i, j, at: this.lastThoughtAt ?? 0, path: moveToTilesToSafety };
             this.setMoveToTilesGivenIdealDistanceFromEnemy(moveToTilesToSafety, idealDistance);
         }
+    }
+
+    // roughly how many tiles off a piece is, as the crow flies (an actor's guess, no path search)
+    getActorTilesTo(piece) {
+        if (!piece || !piece.charLocation || !this.charLocation) return 0;
+        const here = this.gameManagerProxy.getCharXAndYFromTileIndex(this.tileIndex);
+        const [next] = this.gameManagerProxy.getTilesAround(this.tileIndex);
+        const tilePx = next ? Math.hypot(this.gameManagerProxy.getCharXAndYFromTileIndex(next).x - here.x, this.gameManagerProxy.getCharXAndYFromTileIndex(next).y - here.y) : 1;
+        return Math.max(1, Math.round(Math.hypot(piece.charLocation.x - here.x, piece.charLocation.y - here.y) / (tilePx || 1)));
+    }
+
+    // an actor's move (ACTOR): in toward its opponent, a step at a time to the tile next door nearest them, or a step
+    // back when right on top of them; none with no opponent
+    moveAsActor(enemy) {
+        if (!enemy || !enemy.charLocation || !this.tileIndex) {
+            this.moveToTiles = [];
+            return;
+        }
+        const tilesTo = this.getActorTilesTo(enemy);
+        const isNear = this.isChaser ? tilesTo <= 1 : tilesTo <= ACTOR.nearTiles && tilesTo > ACTOR.tooCloseTiles;
+        if (isNear) {
+            this.moveToTiles = [];
+            this.faceTowards && this.faceTowards(enemy.charLocation, true);
+            return;
+        }
+        const isBack = !this.isChaser && tilesTo <= ACTOR.tooCloseTiles;
+        const target = enemy.charLocation;
+        const getDistance = tile => {
+            const { x, y } = this.gameManagerProxy.getCharXAndYFromTileIndex(tile);
+            return Math.hypot(target.x - x, target.y - y);
+        };
+        const path = [];
+        let at = this.tileIndex;
+        for (let k = 0; k < (isBack ? 1 : ACTOR.steps); k += 1) {
+            const choices = this.gameManagerProxy.getTilesAround(at)
+                .filter(tile => !path.some(({ i, j }) => i == tile.i && j == tile.j) && !this.gameManagerProxy.getIsTileTakenForSpacing(this.pieceIndex, tile));
+            if (!choices.length) break;
+            const best = choices.reduce((a, b) => (isBack ? getDistance(b) > getDistance(a) : getDistance(b) < getDistance(a)) ? b : a);
+            if (!isBack && getDistance(best) >= getDistance(at)) break;
+            path.push(best);
+            at = best;
+        }
+        this.moveToTiles = path;
     }
 
     setMoveToTilesGivenIdealDistanceFromEnemy(moveToTiles, idealDistance) {
