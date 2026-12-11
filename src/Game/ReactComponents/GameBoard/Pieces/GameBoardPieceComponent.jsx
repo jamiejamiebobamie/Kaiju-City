@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getIsSamePiece } from "./pieceProps";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { getIsTouchLayout } from "Utils/device";
@@ -634,7 +635,7 @@ const FloatingNumber = ({ anchorRef, color, text, sizeScale = 1 }) => {
   );
 };
 
-export const GameBoardPieceComponent = ({
+const PieceView = ({
   zIndex,
   charLocation,
   avatar,
@@ -815,3 +816,6 @@ export const GameBoardPieceComponent = ({
   );
 };
 
+
+// each piece redraws only when what it shows changes (the board refactor: pieceProps.js)
+export const GameBoardPieceComponent = React.memo(PieceView, getIsSamePiece);

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getIsSamePiece } from "./pieceProps";
 import styled, { css, keyframes } from "styled-components";
 import { GAME_TICK } from "Utils/gameState";
 import { getTorsoSpot, LIMBS } from "Game/DataClasses/Ragdoll";
@@ -182,7 +183,7 @@ const RisingGhost = props => {
 };
 
 // 'ghost': "ghost" draws it as a ghost; "toBody": the ghost rises off the person, who lies there as themself
-export const DeadPlayer = ({
+const DeadPlayerView = ({
   charLocation,
   color,
   zIndex,
@@ -224,3 +225,6 @@ export const DeadPlayer = ({
     </Wrapper>
   );
 };
+
+// drawn again only when what it shows changes (the board refactor: pieceProps.js)
+export const DeadPlayer = React.memo(DeadPlayerView, getIsSamePiece);
