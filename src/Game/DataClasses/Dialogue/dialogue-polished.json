@@ -309,8 +309,7 @@
             "deaths": "one",
             "take": 1
           },
-          "id": "radio.deaths.one.1.0",
-          "original": ""
+          "id": "radio.deaths.one.1.0"
         },
         {
           "speaker": "agent",
@@ -319,8 +318,7 @@
             "deaths": "one",
             "take": 2
           },
-          "id": "radio.deaths.one.2.0",
-          "original": ""
+          "id": "radio.deaths.one.2.0"
         },
         {
           "speaker": "agent",
@@ -329,8 +327,7 @@
             "deaths": "several",
             "take": 1
           },
-          "id": "radio.deaths.several.1.0",
-          "original": ""
+          "id": "radio.deaths.several.1.0"
         },
         {
           "speaker": "agent",
@@ -339,18 +336,16 @@
             "deaths": "several",
             "take": 1
           },
-          "id": "radio.deaths.several.1.1",
-          "original": ""
+          "id": "radio.deaths.several.1.1"
         },
         {
           "speaker": "agent",
-          "text": "{fallen}: gone. The Lab only rebuilds what it paid for.",
+          "text": "{fallen}: gone. The Lab only rebuilds what it paid for...",
           "when": {
             "deaths": "several",
             "take": 2
           },
-          "id": "radio.deaths.several.2.0",
-          "original": ""
+          "id": "radio.deaths.several.2.0"
         },
         {
           "speaker": "agent",
@@ -359,18 +354,16 @@
             "deaths": "several",
             "take": 2
           },
-          "id": "radio.deaths.several.2.1",
-          "original": ""
+          "id": "radio.deaths.several.2.1"
         },
         {
           "speaker": "agent",
-          "text": "{fallen}... that was the last of them.",
+          "text": "{fallen}... that was all your recruits.",
           "when": {
             "deaths": "all",
             "take": 1
           },
-          "id": "radio.deaths.all.1.0",
-          "original": ""
+          "id": "radio.deaths.all.1.0"
         },
         {
           "speaker": "teammate",
@@ -379,28 +372,25 @@
             "deaths": "all",
             "take": 1
           },
-          "id": "radio.deaths.all.1.1",
-          "original": ""
+          "id": "radio.deaths.all.1.1"
         },
         {
           "speaker": "agent",
-          "text": "The recruits' bunks are empty. {fallen}, all of them.",
+          "text": "The recruits' bunks are empty. {fallen} fell in the last battle.",
           "when": {
             "deaths": "all",
             "take": 2
           },
-          "id": "radio.deaths.all.2.0",
-          "original": ""
+          "id": "radio.deaths.all.2.0"
         },
         {
           "speaker": "agent",
-          "text": "It's you two again. Don't make me fill out more of these forms.",
+          "text": "It's just you two again. Don't make me fill out more of these forms.",
           "when": {
             "deaths": "all",
             "take": 2
           },
-          "id": "radio.deaths.all.2.1",
-          "original": ""
+          "id": "radio.deaths.all.2.1"
         },
         {
           "speaker": "agent",
@@ -409,38 +399,34 @@
             "deaths": "player",
             "take": 1
           },
-          "id": "radio.deaths.player.1.0",
-          "original": ""
+          "id": "radio.deaths.player.1.0"
         },
         {
           "speaker": "agent",
-          "text": "New muscle, new skin, same memories. The techs say you won't notice the seams.",
+          "text": "New muscle, new skin, same memories. The techs mentioned they left a scalpel in you, but they said they'll get it next time.",
           "when": {
             "deaths": "player",
             "take": 1
           },
-          "id": "radio.deaths.player.1.1",
-          "original": ""
+          "id": "radio.deaths.player.1.1"
         },
         {
           "speaker": "agent",
-          "text": "Your body didn't make it. You did.",
+          "text": "You died out there. Welcome back to the world of the living, soldier!",
           "when": {
             "deaths": "player",
             "take": 2
           },
-          "id": "radio.deaths.player.2.0",
-          "original": ""
+          "id": "radio.deaths.player.2.0"
         },
         {
           "speaker": "agent",
-          "text": "The techs grew you a new one overnight. Don't ask what's under the skin.",
+          "text": "The techs grew you overnight. Don't ask what you're made of... I can't pronounce it.",
           "when": {
             "deaths": "player",
             "take": 2
           },
-          "id": "radio.deaths.player.2.1",
-          "original": ""
+          "id": "radio.deaths.player.2.1"
         },
         {
           "speaker": "teammate",
@@ -449,8 +435,7 @@
             "deaths": "teammate",
             "take": 1
           },
-          "id": "radio.deaths.teammate.1.0",
-          "original": ""
+          "id": "radio.deaths.teammate.1.0"
         },
         {
           "speaker": "agent",
@@ -459,8 +444,7 @@
             "deaths": "teammate",
             "take": 1
           },
-          "id": "radio.deaths.teammate.1.1",
-          "original": ""
+          "id": "radio.deaths.teammate.1.1"
         },
         {
           "speaker": "teammate",
@@ -469,8 +453,7 @@
             "deaths": "teammate",
             "take": 2
           },
-          "id": "radio.deaths.teammate.2.0",
-          "original": ""
+          "id": "radio.deaths.teammate.2.0"
         },
         {
           "speaker": "teammate",
@@ -479,8 +462,7 @@
             "deaths": "teammate",
             "take": 2
           },
-          "id": "radio.deaths.teammate.2.1",
-          "original": ""
+          "id": "radio.deaths.teammate.2.1"
         },
         {
           "speaker": "agent",
@@ -489,8 +471,7 @@
             "deaths": "both",
             "take": 1
           },
-          "id": "radio.deaths.both.1.0",
-          "original": ""
+          "id": "radio.deaths.both.1.0"
         },
         {
           "speaker": "teammate",
@@ -499,8 +480,7 @@
             "deaths": "both",
             "take": 1
           },
-          "id": "radio.deaths.both.1.1",
-          "original": ""
+          "id": "radio.deaths.both.1.1"
         },
         {
           "speaker": "agent",
@@ -509,8 +489,7 @@
             "deaths": "both",
             "take": 1
           },
-          "id": "radio.deaths.both.1.2",
-          "original": ""
+          "id": "radio.deaths.both.1.2"
         },
         {
           "speaker": "agent",
@@ -519,18 +498,16 @@
             "deaths": "both",
             "take": 2
           },
-          "id": "radio.deaths.both.2.0",
-          "original": ""
+          "id": "radio.deaths.both.2.0"
         },
         {
           "speaker": "agent",
-          "text": "The Lab says these are better than the originals. Try to keep them.",
+          "text": "Guys, do we need to have another meeting about this? No? Ok, then. Try harder to keep company property in tip-top shape.",
           "when": {
             "deaths": "both",
             "take": 2
           },
-          "id": "radio.deaths.both.2.1",
-          "original": ""
+          "id": "radio.deaths.both.2.1"
         }
       ]
     },
@@ -570,26 +547,22 @@
         {
           "speaker": "player",
           "text": "The Agent and his clones are gone. It's over.",
-          "id": "peninsula.finalTurnIntro.0",
-          "original": ""
+          "id": "peninsula.finalTurnIntro.0"
         },
         {
           "speaker": "teammate",
           "text": "No more Agents. No more Lab. No one left giving us orders.",
-          "id": "peninsula.finalTurnIntro.1",
-          "original": ""
+          "id": "peninsula.finalTurnIntro.1"
         },
         {
           "speaker": "player",
           "text": "Then the Peninsula's ours to look after now. We're its protectors.",
-          "id": "peninsula.finalTurnIntro.2",
-          "original": ""
+          "id": "peninsula.finalTurnIntro.2"
         },
         {
           "speaker": "teammate",
           "text": "Its protectors... I like that. Whatever comes out of that sea, we'll be here.",
-          "id": "peninsula.finalTurnIntro.3",
-          "original": ""
+          "id": "peninsula.finalTurnIntro.3"
         }
       ]
     },
@@ -683,8 +656,7 @@
         {
           "speaker": "player",
           "text": "Every power we ever fought... I can feel all of them in me now.",
-          "id": "peninsula.finalTurnAfter.3",
-          "original": ""
+          "id": "peninsula.finalTurnAfter.3"
         },
         {
           "speaker": "player",
@@ -694,8 +666,7 @@
         {
           "speaker": "player",
           "text": "Forgive me, {teammateName}.",
-          "id": "peninsula.finalTurnAfter.2",
-          "original": "Forgive me, teammate."
+          "id": "peninsula.finalTurnAfter.2"
         }
       ]
     },
@@ -1705,14 +1676,12 @@
           "speaker": "teammate",
           "text": "...And the Hazmat Worker, of course... Sorry, Hazmat Worker. Can't forget about you.",
           "note": "jamie",
-          "original": "",
           "id": "recruit.hazmatCrew.0"
         },
         {
           "speaker": "Hazmat Worker",
           "text": "No offense taken.",
           "note": "jamie",
-          "original": "",
           "id": "recruit.hazmatCrew.1"
         }
       ]
@@ -1724,7 +1693,6 @@
           "speaker": "teammate",
           "text": "No point in going there...",
           "note": "jamie",
-          "original": "",
           "id": "map.idleSite.0"
         }
       ]

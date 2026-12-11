@@ -14,9 +14,9 @@ describe('radio lines about deaths (U9)', () => {
     expect(getDialogueScene('radio.peninsula1').lines.some(line => line.insert)).toBe(false);
   });
 
-  it('each case has its lines, all new (awaiting Jamie)', () => {
+  it('each case has its lines (approved by Jamie, 2026-12-10)', () => {
     (['one', 'several', 'all', 'player', 'teammate', 'both'] as const).forEach(deathCase => expect(getDeathTakes('radio.deaths', deathCase)).toBeGreaterThan(0));
-    expect(getDialogueScene('radio.deaths').lines.every(line => line.original === '')).toBe(true);
+    expect(getDialogueScene('radio.deaths').lines.some(line => line.original !== undefined)).toBe(false);
   });
 
   it('nobody died, or not told: the call is as before, with no blank lines', () => {

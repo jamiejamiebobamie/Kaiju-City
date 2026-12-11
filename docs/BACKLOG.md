@@ -144,7 +144,7 @@ Each playtest's list as given, with what was built (newest first); their checks 
 Numbered as Claude's ordered list in chat (U1 was the commit of feature/fight-performance).
 - U2. The red hurt flash still showed going from the Lab picker back into the Lab, and into the Peninsula fight after the recruit fight and radio call (iPad, maybe phone).
 - U3. Desktop: the HUDs flew in at the top right and straight back out as the panel opened for the talk before the teammate's Kaiju turn. No HUDs until the fight needs them.
-- U4. Phone: the music cut out after Sewer 2's glow cutscene, just before the Lab fight; it didn't come back even after a refresh. Not on the iPad.
+- U4. Phone: the music cut out after Sewer 2's glow cutscene, just before the Lab fight; it didn't come back even after a refresh. Not on the iPad. (Jamie, 2026-12-10: all sound went out, not only the music; Safari wasn't closed. It seemed like the iPhone struggling (memory, loaded media). On hold: Jamie reports if it happens again. Claude's idea if it does: an audio watchdog that rebuilds a stuck sound engine on the next tap; closing the tab is the test.)
 - U5. Touch: pause the game while the "turn sideways" card shows.
 - U6. iPad HUD back to 100%; iPad stick where IMG 0042 has it (iPhone unchanged); phone end titles on one line (iPad unchanged); the Rooftop choice framing A on the phone; the Kaiju counter's flash with a readable inside.
 - U7. Touch: show that a scene card was tapped (the walking Lab's cards, exit cards, Do Training) by flashing it.
