@@ -2,7 +2,7 @@ import { getIsTouchLayout } from "Utils/device";
 import { TOUCH_HUD_COVER } from "Game/ReactComponents/Touch/touchTuning";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { DeadPlayer } from "./Pieces/DeadPlayerPiece";
@@ -901,6 +901,13 @@ const getCoverZoom = ({ viewWidth, viewHeight }, world) => {
   return Math.max(designWidth / world.width, viewHeight / world.height, viewWidth / world.width);
 };
 
+/*
+  The canvases draw themselves, on the game's own ticks (they subscribe to the board): the board's redraw each tick only
+  needs to reach them when their props change (board layers, 2026-12-10).
+*/
+const SteadyTileCanvas = React.memo(TileCanvas);
+const SteadyWakeCanvas = React.memo(WakeCanvas);
+
 // 'isPreview': the class battle's board (Jamie, playtest 29): no health bars, no status icons, no off-screen markers
 const WATER_REACH_PX = 4000;
 export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = false, isPreview = false, viewHexes = undefined, kaijuFade = undefined, isCurtained = false, controlMarker = "outline", speakingLineLength = 0, isSwirling = false, speakingPieceIndex = undefined, choiceFromRef = undefined, isWindowOpen = true, isPaused, gameManager, level, activePhases, isWholeScene, playWindow, isShowingWindowSize, isEditingTiles, isMouseLook, isEnemyZoom, isSlowMotion, isTeamColors, speech, recruitScene, recruitChoice, onChooseRecruit, onHotspot, isCardsUp = false }) => {
@@ -1664,15 +1671,31 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
       : <DeadPlayer key={key} avatar={avatar} pieceScale={pieceScale} charLocation={charLocation} body={body} spriteSheetSrc={death.spriteSheetSrc} color={color} zIndex={zIndex} ghost={death.isGhostForm ? "ghost" : undefined} bodyZ={getBodyZ(body || charLocation)} />;
   });
 
-  const foregroundLayers = level.foregroundLayers.map(({ src, x, y, width, height, sortY }) => (
+  /*
+    The parts of the world that hold still all scene (board layers, 2026-12-10): the sea round the picture, the picture's
+    layers, the window traffic and the foreground. Made once per level (and on pause), so each game tick's redraw of the
+    board skips them whole: before, every tick rebuilt them, and React compared each one again.
+  */
+  // (the scene's hotspot handler, one function all scene: the game hands a new one each render, and SceneElements,
+  // memoized, would redraw for it every tick. It calls whichever the game handed last)
+  const hotspotRef = useRef(onHotspot);
+  hotspotRef.current = onHotspot;
+  const onSteadyHotspot = useCallback(action => hotspotRef.current && hotspotRef.current(action), []);
+
+  const waterLayer = useMemo(() => level.waterTile && (
+    <div style={{ position: "absolute", left: -WATER_REACH_PX, top: -WATER_REACH_PX, width: world.width + 2 * WATER_REACH_PX, height: world.height + 2 * WATER_REACH_PX, zIndex: -6, pointerEvents: "none", backgroundImage: `url(${level.waterTile.src})` /* (smoothed as the map is, so zoomed out its specks blur as the map's do: Jamie, playtest 34) */, backgroundSize: `${level.waterTile.size * (world.width / level.waterTile.ofWidth)}px`, backgroundPosition: `${WATER_REACH_PX}px ${WATER_REACH_PX}px`, opacity: isPaused ? 0 : 1 }} />
+  ), [level, world, isPaused]);
+  const trafficLayer = useMemo(() => level.windowTraffic && <TrafficLights paths={level.windowTraffic.paths} glints={level.windowTraffic.glints} width={world.width} height={world.height} zIndex={level.windowTraffic.zIndex} opacity={level.windowTraffic.opacity} />, [level, world]);
+
+  const foregroundLayers = useMemo(() => level.foregroundLayers.map(({ src, x, y, width, height, sortY }) => (
     <LevelLayer
       key={src}
       src={src}
       style={{ left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`, zIndex: getSortZIndex(level, sortY), opacity: isPaused ? 0 : 1 }}
     />
-  ));
+  )), [level, isPaused]);
 
-  const levelLayers = level.layers.map(({ src, zIndex, box }) => {
+  const levelLayers = useMemo(() => level.layers.map(({ src, zIndex, box }) => {
     const k = box ? world.width / box.ofWidth : 1;
     return (
       <LevelLayer
@@ -1681,7 +1704,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
         style={{ zIndex, ...(box ? { left: `${box.x * k}px`, top: `${box.y * k}px`, width: `${box.width * k}px`, height: `${box.height * k}px` } : { width: `${world.width}px`, height: `${world.height}px` }), opacity: isPaused ? 0 : 1 }}
       />
     );
-  });
+  }), [level, world, isPaused]);
 
   // the beaten one, lying there (and over the Recruited or Terminated wash, spotlit: SpotlitBody)
   const renderRecruitBody = (isSpotlit = false) => (recruitScene.body.spriteSheetSrc ? (
@@ -1706,14 +1729,13 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
     <World ref={isMain ? worldRef : rightWorldRef} data-game-world={isMain ? "" : undefined} style={{ width: `${world.width}px`, height: `${world.height}px`, opacity: isPaused ? 0 : 1, transition: "opacity 0.3s", ...(!isMain && splitCameras ? { transform: splitCameras.right.getTransform() } : {}) }}>
         {/* the sea past the picture's edges (Jamie, playtest 32: the Peninsula's wide shot showed black at its sides):
             its water as a repeating tile, under the picture, far out round it, moving with the world */}
-        {level.waterTile && (
-          <div style={{ position: "absolute", left: -WATER_REACH_PX, top: -WATER_REACH_PX, width: world.width + 2 * WATER_REACH_PX, height: world.height + 2 * WATER_REACH_PX, zIndex: -6, pointerEvents: "none", backgroundImage: `url(${level.waterTile.src})` /* (smoothed as the map is, so zoomed out its specks blur as the map's do: Jamie, playtest 34) */, backgroundSize: `${level.waterTile.size * (world.width / level.waterTile.ofWidth)}px`, backgroundPosition: `${WATER_REACH_PX}px ${WATER_REACH_PX}px`, opacity: isPaused ? 0 : 1 }} />
-        )}
+        {waterLayer}
         {levelLayers}
-        {level.windowTraffic && <TrafficLights paths={level.windowTraffic.paths} glints={level.windowTraffic.glints} width={world.width} height={world.height} zIndex={level.windowTraffic.zIndex} opacity={level.windowTraffic.opacity} />}
+        {trafficLayer}
         {foregroundLayers}
-        <SceneElements level={level} activePhases={activePhases} isPaused={isPaused} onHotspot={onHotspot} isDialogueLog={getIsDialogueLog()} isSettled={!isMain || !!gameManager.isRetry}
+        <SceneElements level={level} activePhases={activePhases} isPaused={isPaused} onHotspot={onSteadyHotspot} isDialogueLog={getIsDialogueLog()} isSettled={!isMain || !!gameManager.isRetry}
           isGlowHeld={getIsTouchLayout() && gameManager.getIsWalkStep()}
+          isTouchLayout={getIsTouchLayout()} // (unused inside: it redraws if the device kind changes, as a dev switch does)
           lockedSites={gameManager.isCoopGuest ? (level.sites || []).filter(site => getIsSiteLocked(site, gameManager.coopWaitShown)).map(site => site.icon) : []} />
         {isSlowMotion && !recruitScene && <WinDimmer />}
         {recruitScene && renderRecruitBody()}
@@ -1743,8 +1765,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
           : <SpeechBalloon name={showNames(speech.name)} text={showNames(speech.text)} x={getSpeechX(speech)} y={getSpeechY(speech)} isFlipped={speech.isFlipped} zIndex={2147482000} scale={overlayScale} />)(getTouchFacedSpeech(speech))}
         <WorldContent style={{ left: `${contentOffset.x}px`, top: `${contentOffset.y}px` }}>
           {/* canvases are sized from the zoom, which means nothing until the frame has been measured */}
-          {isFrameMeasured && <TileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}
-          {isFrameMeasured && <WakeCanvas gameManager={gameManager} level={level} zoom={closeCamera.zoom} isActive={(!!level.flood && activePhases.includes(level.flood.phase)) || !!level.wakes} />}
+          {isFrameMeasured && <SteadyTileCanvas gameManager={gameManager} level={level} tone={getTileTone(level, activePhases)} isVisible={!isPaused && !isEditingTiles} zoom={closeCamera.zoom} isTeamColors={isTeamColors} isHologramFire={isPreview} />}
+          {isFrameMeasured && <SteadyWakeCanvas gameManager={gameManager} level={level} zoom={closeCamera.zoom} isActive={(!!level.flood && activePhases.includes(level.flood.phase)) || !!level.wakes} />}
           {piecesComponents}
           {deathPiecesComponents}
           <GiantKaijuLayer gameManager={gameManager} level={level} />

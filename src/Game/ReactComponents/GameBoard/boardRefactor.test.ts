@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getIsSamePiece, getIsSamePieceProp } from './Pieces/pieceProps';
+import { getIsSameSceneProps } from './sceneProps';
 
 // the board refactor (Jamie, 2026-12-10): a piece redraws only when what it shows changes
 describe('a piece redraws only when what it shows changes', () => {
@@ -24,5 +25,27 @@ describe('a piece redraws only when what it shows changes', () => {
     expect(getIsSamePieceProp('charLocation', undefined, { x: 1, y: 2 })).toBe(false);
     expect(getIsSamePieceProp('color', 'red', 'red')).toBe(true);
     expect(getIsSamePieceProp('onClick', () => 1, () => 1)).toBe(false);
+  });
+});
+
+// board layers (Jamie, 2026-12-10): the scene's signs, labels and Kaiju parts redraw only when what they show changes
+describe('the scene elements redraw only when their props change', () => {
+  const level = { id: 'lab' };
+  const phases = ['open'];
+  const onHotspot = () => 1;
+  const props = { level, activePhases: phases, isPaused: false, onHotspot, lockedSites: ['rooftop'], isGlowHeld: false };
+
+  it('the same values, and the locked sites as a new list of the same names: no redraw', () => {
+    expect(getIsSameSceneProps(props, { ...props, lockedSites: ['rooftop'] })).toBe(true);
+    expect(getIsSameSceneProps({ ...props, lockedSites: undefined }, { ...props, lockedSites: [] })).toBe(true);
+  });
+
+  it('anything else changed: a redraw', () => {
+    expect(getIsSameSceneProps(props, { ...props, lockedSites: ['rooftop', 'aquarium'] })).toBe(false);
+    expect(getIsSameSceneProps(props, { ...props, activePhases: ['open'] })).toBe(false); // (a new snapshot: a phase changed)
+    expect(getIsSameSceneProps(props, { ...props, isPaused: true })).toBe(false);
+    expect(getIsSameSceneProps(props, { ...props, level: { id: 'lab' } })).toBe(false); // (a level rebuilt)
+    expect(getIsSameSceneProps(props, { ...props, onHotspot: () => 1 })).toBe(false);
+    expect(getIsSameSceneProps(props, { ...props, isTouchLayout: true })).toBe(false);
   });
 });
