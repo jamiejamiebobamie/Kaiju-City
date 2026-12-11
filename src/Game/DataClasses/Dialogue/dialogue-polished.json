@@ -34,6 +34,10 @@
           "id": "radio.peninsula2.1"
         },
         {
+          "insert": "radio.deaths",
+          "id": "radio.peninsula2.deaths"
+        },
+        {
           "speaker": "agent",
           "text": "Sonar shows a second wave off the coast. Bigger than the first.",
           "isAlarm": true,
@@ -63,6 +67,10 @@
           "speaker": "agent",
           "text": "Well, you aren't slowing down either. Good use of your {power} power.",
           "id": "radio.mapRooftop.2"
+        },
+        {
+          "insert": "radio.deaths",
+          "id": "radio.mapRooftop.deaths"
         },
         {
           "choices": [
@@ -155,6 +163,10 @@
           "id": "radio.peninsula3.1"
         },
         {
+          "insert": "radio.deaths",
+          "id": "radio.peninsula3.deaths"
+        },
+        {
           "speaker": "agent",
           "text": "Woah! We've got Kaiju incoming!!",
           "isAlarm": true,
@@ -184,6 +196,10 @@
           "speaker": "agent",
           "text": "No, it doesn't. Keep that {power} power charged.",
           "id": "radio.mapAquarium.2"
+        },
+        {
+          "insert": "radio.deaths",
+          "id": "radio.mapAquarium.deaths"
         },
         {
           "choices": [
@@ -252,6 +268,10 @@
           "id": "radio.peninsula4.1"
         },
         {
+          "insert": "radio.deaths",
+          "id": "radio.peninsula4.deaths"
+        },
+        {
           "speaker": "agent",
           "text": "All units, all units: Kaiju on every approach.",
           "isAlarm": true,
@@ -268,10 +288,249 @@
       "label": "Map to Lab: radio call",
       "lines": [
         {
+          "insert": "radio.deaths",
+          "id": "radio.mapLab.deaths"
+        },
+        {
           "speaker": "agent",
           "text": "Soldier, report to the Lab, on the double. The brains have cooked up something special for you.",
           "note": "jamie",
           "id": "radio.mapLab.0"
+        }
+      ]
+    },
+    "radio.deaths": {
+      "label": "After a fight: who died (shared by the radio calls)",
+      "lines": [
+        {
+          "speaker": "agent",
+          "text": "{fallen} didn't make it back. The Lab can rebuild you two. Not the rest of them.",
+          "when": {
+            "deaths": "one",
+            "take": 1
+          },
+          "id": "radio.deaths.one.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "One name off the roster: {fallen}. Keep the others breathing.",
+          "when": {
+            "deaths": "one",
+            "take": 2
+          },
+          "id": "radio.deaths.one.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "{fallen}. All gone in one fight.",
+          "when": {
+            "deaths": "several",
+            "take": 1
+          },
+          "id": "radio.deaths.several.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "That leaves {left}. Don't lose them too.",
+          "when": {
+            "deaths": "several",
+            "take": 1
+          },
+          "id": "radio.deaths.several.1.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "{fallen}: gone. The Lab only rebuilds what it paid for.",
+          "when": {
+            "deaths": "several",
+            "take": 2
+          },
+          "id": "radio.deaths.several.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "{left} still answers roll call. Keep it that way.",
+          "when": {
+            "deaths": "several",
+            "take": 2
+          },
+          "id": "radio.deaths.several.2.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "{fallen}... that was the last of them.",
+          "when": {
+            "deaths": "all",
+            "take": 1
+          },
+          "id": "radio.deaths.all.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "Just the two of us again. Like at the start.",
+          "when": {
+            "deaths": "all",
+            "take": 1
+          },
+          "id": "radio.deaths.all.1.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "The recruits' bunks are empty. {fallen}, all of them.",
+          "when": {
+            "deaths": "all",
+            "take": 2
+          },
+          "id": "radio.deaths.all.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "It's you two again. Don't make me fill out more of these forms.",
+          "when": {
+            "deaths": "all",
+            "take": 2
+          },
+          "id": "radio.deaths.all.2.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "You went down out there. The Lab pulled what was left of you back to the vats.",
+          "when": {
+            "deaths": "player",
+            "take": 1
+          },
+          "id": "radio.deaths.player.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "New muscle, new skin, same memories. The techs say you won't notice the seams.",
+          "when": {
+            "deaths": "player",
+            "take": 1
+          },
+          "id": "radio.deaths.player.1.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "Your body didn't make it. You did.",
+          "when": {
+            "deaths": "player",
+            "take": 2
+          },
+          "id": "radio.deaths.player.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "The techs grew you a new one overnight. Don't ask what's under the skin.",
+          "when": {
+            "deaths": "player",
+            "take": 2
+          },
+          "id": "radio.deaths.player.2.1",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "Woke up in a vat again. New arms, new lungs. They even fixed my bad knee.",
+          "when": {
+            "deaths": "teammate",
+            "take": 1
+          },
+          "id": "radio.deaths.teammate.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "Don't get attached to it.",
+          "when": {
+            "deaths": "teammate",
+            "take": 1
+          },
+          "id": "radio.deaths.teammate.1.1",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "The Lab says I died out there.",
+          "when": {
+            "deaths": "teammate",
+            "take": 2
+          },
+          "id": "radio.deaths.teammate.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "It doesn't feel like it. That's the part that bugs me.",
+          "when": {
+            "deaths": "teammate",
+            "take": 2
+          },
+          "id": "radio.deaths.teammate.2.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "You both died out there. The Lab rebuilt you from the spine out: synthetic muscle, fresh skin, the same old memories.",
+          "when": {
+            "deaths": "both",
+            "take": 1
+          },
+          "id": "radio.deaths.both.1.0",
+          "original": ""
+        },
+        {
+          "speaker": "teammate",
+          "text": "Same memories... You ever wonder if we're still us?",
+          "when": {
+            "deaths": "both",
+            "take": 1
+          },
+          "id": "radio.deaths.both.1.1",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "That's above your pay grade.",
+          "when": {
+            "deaths": "both",
+            "take": 1
+          },
+          "id": "radio.deaths.both.1.2",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "Two bodies went into the vats tonight. Two new ones walked out.",
+          "when": {
+            "deaths": "both",
+            "take": 2
+          },
+          "id": "radio.deaths.both.2.0",
+          "original": ""
+        },
+        {
+          "speaker": "agent",
+          "text": "The Lab says these are better than the originals. Try to keep them.",
+          "when": {
+            "deaths": "both",
+            "take": 2
+          },
+          "id": "radio.deaths.both.2.1",
+          "original": ""
         }
       ]
     },

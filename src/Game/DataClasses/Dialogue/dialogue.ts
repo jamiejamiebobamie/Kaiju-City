@@ -9,9 +9,16 @@ import { CHARACTER_NAMES, showNames } from '../characterNames';
     'note': 'jamie' for Jamie's own words; anything else is a draft.
     'choices': in place of a line, what the player can say: each { text, reply: [lines] }.
   In a line's text, {power} is one of the player's powers.
+  'insert': in place of a line, another scene's lines go here (the radio calls' 'radio.deaths', U9): only the ones
+  'when.deaths' calls for, take 'when.take' of the case. {fallen} and {left} are the recruits lost and still on the team.
 */
 // 'recruit' and 'choice': said only if the player did this with that recruit. 'past': the recruit lines, by how the earlier choices went
-export type DialogueWhen = { recruit?: string; choice?: string; past?: string };
+export type DialogueWhen = { recruit?: string; choice?: string; past?: string; deaths?: DeathCase; take?: number };
+
+// who died in the fight before a radio call (U9): the recruits ('one', 'several', or 'all': none left) and the two of
+// them ('player', 'teammate', 'both')
+export type DeathCase = 'one' | 'several' | 'all' | 'player' | 'teammate' | 'both';
+export type RadioDeaths = { recruits?: 'one' | 'several' | 'all'; body?: 'player' | 'teammate' | 'both'; fallen?: string; left?: string; take?: number };
 
 export type DialogueLine = {
   id: string;
@@ -27,7 +34,7 @@ export type DialogueLine = {
 export type DialogueScene = { label: string; lines: Array<DialogueLine> };
 
 // what a scene's lines can depend on: the player's power, and what they did with each recruit
-export type DialogueContext = { powerName?: string; choices?: Record<string, string>; avatar?: string };
+export type DialogueContext = { powerName?: string; choices?: Record<string, string>; avatar?: string; deaths?: RadioDeaths };
 
 const SCENES = DIALOGUE.scenes as Record<string, DialogueScene>;
 
@@ -45,13 +52,43 @@ export const getDialogueScene = (sceneId: string): DialogueScene => {
   return NAMED_SCENES[sceneId] || (NAMED_SCENES[sceneId] = { ...scene, lines: scene.lines.map(withNames) });
 };
 
-const getIsSaid = ({ when }: DialogueLine, { choices = {} }: DialogueContext) => !when || !when.recruit || choices[when.recruit] == when.choice;
+// how many takes a death case has (each line's 'when.take'), so a call can pick one
+export const getDeathTakes = (sceneId: string, deathCase: DeathCase) => Math.max(0, ...getDialogueScene(sceneId).lines
+  .filter(({ when }) => when && when.deaths == deathCase).map(({ when }) => (when as DialogueWhen).take || 1));
 
-const fill = (text: string, { powerName = '', avatar }: DialogueContext) => fillPronouns(text.replace(/\{power\}/g, powerName), avatar);
+// a death line: said only when its case happened, in the take picked (the cases' takes counted apart)
+const getIsDeathSaid = (when: DialogueWhen, deaths?: RadioDeaths) => {
+  if (!deaths || (when.deaths != deaths.recruits && when.deaths != deaths.body)) return false;
+  const takes = getDeathTakes('radio.deaths', when.deaths as DeathCase) || 1;
+  return (when.take || 1) == ((deaths.take || 0) % takes) + 1;
+};
+
+// names in a line: "A", "A and B", "A, B and C"
+export const joinNames = (names: Array<string>) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+// what a radio call says about the fight before it (U9), from who died there: undefined when nobody did
+// 'fallen' and 'left': the recruits' names, lost there and still on the team; 'take': which take of each case
+export const getRadioDeaths = ({ fallen = [], left = [], isPlayerDead = false, isTeammateDead = false, take = 0 }:
+  { fallen?: Array<string>; left?: Array<string>; isPlayerDead?: boolean; isTeammateDead?: boolean; take?: number }): RadioDeaths | undefined => {
+  const recruits = !fallen.length ? undefined : !left.length ? 'all' : fallen.length == 1 ? 'one' : 'several';
+  const body = isPlayerDead && isTeammateDead ? 'both' : isPlayerDead ? 'player' : isTeammateDead ? 'teammate' : undefined;
+  if (!recruits && !body) return undefined;
+  return { ...(recruits ? { recruits, fallen: joinNames(fallen), left: joinNames(left) } : {}), ...(body ? { body } : {}), take } as RadioDeaths;
+};
+
+const getIsSaid = ({ when }: DialogueLine, { choices = {}, deaths }: DialogueContext) => !when
+  || (when.deaths ? getIsDeathSaid(when, deaths) : !when.recruit || choices[when.recruit] == when.choice);
+
+const fill = (text: string, { powerName = '', avatar, deaths = {} }: DialogueContext) => fillPronouns(text.replace(/\{power\}/g, powerName)
+  .replace(/\{fallen\}/g, deaths.fallen || '').replace(/\{left\}/g, deaths.left || ''), avatar);
 
 // a radio call's lines, for this player: only those their choices call for, with the blanks filled
 export const getRadioLines = (sceneId: string, context: DialogueContext) => {
-  const toRadio = (lines: Array<DialogueLine>) => lines.filter(line => getIsSaid(line, context)).map(line => line.choices
+  // (an 'insert': the other scene's lines in its place, the recruits' case before the two's)
+  const expand = (lines: Array<DialogueLine>): Array<DialogueLine> => lines.flatMap(line => !line.insert ? [line]
+    : context.deaths ? getDialogueScene(line.insert).lines.filter(({ when }) => when && when.deaths && ['one', 'several', 'all'].includes(when.deaths))
+      .concat(getDialogueScene(line.insert).lines.filter(({ when }) => when && when.deaths && ['player', 'teammate', 'both'].includes(when.deaths))) : []);
+  const toRadio = (lines: Array<DialogueLine>) => expand(lines).filter(line => getIsSaid(line, context)).map(line => line.choices
     // (the question with more to say first, 1 / Enter; the skip straight to the mission after it, 2. Jamie, playtest 45)
     ? { choices: [...line.choices].sort((a, b) => Number(!(a.reply || []).length) - Number(!(b.reply || []).length)).map(({ text, reply }) => ({ text: fill(text, context), reply: toRadio(reply) })) }
     : { speaker: line.speaker, text: fill(line.text || '', context), ...(line.isAlarm ? { isAlarm: true } : {}) });

@@ -30,6 +30,8 @@ import { BREAK_TOTAL_MS, SIMPLE_PANEL, DialogueLogPanel } from "./DialogueLogPan
 import { ChoiceButton } from "./GameBoard/GameBoard";
 import { DEFAULT_AGGRESSION } from "Game/DataClasses/npcBrain/brain";
 import { getKaijuSpeedMode, KaijuSpeedMode, setKaijuSpeedMode } from "../DataClasses/KaijuSpeedTest";
+import { ROSTER } from "../DataClasses/Avatars";
+import { getRadioDeaths } from "../DataClasses/Dialogue/dialogue";
 import { ALL_SKILL_ELEMENTS, getOpenSkills, setSharedOpenSkills, getAvatarColor, saveAvatarColor, saveTeamAvatars, unlockEverything, unlockRecruitSkill, unlockSkill, unlockTool } from "../DataClasses/Avatars";
 import { AbilityPicker, FLY_OFF, LAB_LIGHTS_DELAY_MS, MINI_TIMING, PlayConsole, SideMonitor } from "./AbilityPicker";
 import { holdTamagotchi } from "./Tamagotchi";
@@ -2042,13 +2044,31 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setIsPlayingGame(false);
   };
 
+  /*
+    Who died in the last fight won (U9, Jamie 2026-12-10): the radio call after it says so, the recruits lost (gone
+    for good: only with recruit permadeath) and the player or teammate the Lab rebuilt. Used once, by the next call;
+    each call with deaths moves on to the next take of the lines.
+  */
+  const lastFightDeaths = useRef<{ fallen: Array<string>; isPlayerDead: boolean; isTeammateDead: boolean } | undefined>(undefined);
+  const deathCallCount = useRef(0);
+  const getRecruitName = (avatar: string) => showNames((ROSTER.find(({ id }) => id == avatar) || { name: avatar }).name);
+  const takeRadioDeaths = () => {
+    const deaths = lastFightDeaths.current;
+    lastFightDeaths.current = undefined;
+    if (!deaths || !isPermadeath) return undefined;
+    const left = getCallableRecruits().filter(avatar => !deaths.fallen.includes(avatar));
+    const said = getRadioDeaths({ ...deaths, fallen: deaths.fallen.map(getRecruitName), left: left.map(getRecruitName), take: deathCallCount.current });
+    if (said) deathCallCount.current++;
+    return said;
+  };
   const getRadioContext = () => {
     settingsManager.initAbilityStatusData(); // the first call comes before any match has loaded the powers
     const [ability] = settingsManager.getPlayerChosenAbilities();
     return {
       powerName: ability ? ability.gameBoardPieceAbilityData.activeName : "powers",
       choices: getRecruitChoices(),
-      avatar: selectedAvatar
+      avatar: selectedAvatar,
+      deaths: takeRadioDeaths()
     };
   };
 
@@ -3017,6 +3037,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // kept before, so all were gone by the final fight though all lived through the retry)
     const fallen = isWon && isPermadeath && gameManager.current ? gameManager.current.getFallenRecruits() : [];
     if (fallen.length) setFallenRecruits(list => [...list, ...fallen.filter(avatar => !list.includes(avatar))]);
+    // (and for the radio call after: who died here, U9. A fight lost is fought again: only the one won counts)
+    if (isWon && gameManager.current && !level.isWalkingLevel && !level.isTraining && !level.trap) lastFightDeaths.current = { fallen, ...gameManager.current.getFallenTeam() };
     if (level.isWalkingLevel && isWon && gameManager.current && gameManager.current.isTrainingChosen) {
       const trainingLevelId = gameManager.current.trainingLevelId || level.training.levelId;
       swirlThenClouds(() => startTraining(trainingLevelId));

@@ -46,7 +46,8 @@ const LOOK = {
   dim: "#8b949e",
   accent: "#6dffa0",
   branch: "#d29922",
-  selected: "#1f6feb"
+  selected: "#1f6feb",
+  added: "#a371f7" // a line Claude added, awaiting Jamie's OK (U9: starred, its background tinted)
 };
 
 const Page = styled.div`
@@ -130,8 +131,9 @@ const LineRow = styled.div`
   padding: 5px 8px;
   border-radius: 4px;
   cursor: pointer;
-  background: ${props => props.$isSelected ? "rgba(31, 111, 235, 0.25)" : "none"};
+  background: ${props => props.$isSelected ? "rgba(31, 111, 235, 0.25)" : props.$isAdded ? "rgba(163, 113, 247, 0.16)" : "none"};
   outline: ${props => props.$isSelected ? `1px solid ${LOOK.selected}` : "none"};
+  box-shadow: ${props => props.$isAdded ? `inset 3px 0 0 ${LOOK.added}` : "none"};
   opacity: ${props => props.$isMatch === false ? 0.3 : 1};
 `;
 
@@ -369,9 +371,10 @@ const ReviewButtons = styled(ButtonRow)`
 
 // a line's look in the script
 // 'isCompact': in a branch's narrow version columns, the speaker sits over the words
+const getIsAdded = item => !!item.line && item.line.original === "";
 const LineView = ({ item, isSelected, isMatch, onSelect, refFor, isCompact = false }) => (
-  <LineRow ref={refFor(item.key)} $isSelected={isSelected} $isMatch={isMatch} $isCompact={isCompact} onClick={() => onSelect(item.key)}>
-    <Speaker $isCompact={isCompact}>{item.speakerName}</Speaker>
+  <LineRow ref={refFor(item.key)} $isSelected={isSelected} $isMatch={isMatch} $isCompact={isCompact} $isAdded={getIsAdded(item)} onClick={() => onSelect(item.key)}>
+    <Speaker $isCompact={isCompact}>{getIsAdded(item) && <span style={{ color: LOOK.added }} title="New: Claude added it">★ </span>}{item.speakerName}</Speaker>
     <div>
       {item.text}
       {item.tags.map(tag => <Tag key={tag} $color={tag == "Jamie" ? LOOK.accent : tag == "siren" ? "#ff6b6b" : undefined}>{tag}</Tag>)}

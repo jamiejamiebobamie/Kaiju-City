@@ -50,13 +50,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 - **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up.
    - [ ] **All ten power keys**: the image shows all ten number keys (1–9 and 0) as power keys. (49.15)
 
-- **Radio call lines about deaths** (Jamie, 2026-12-10, all platforms; on hold, U9): in the radio call after every fight (Peninsula or recruit fight), after the Agent's post-battle comment (eg. "The radar's quiet. The mayor sends his thanks...", or his words on the recruit you just fought) and before the next mission's lines or the ones about your dialogue choices:
-  - a recruit died in that fight: a short line on it;
-  - several died: a line for that, naming who's still on the team;
-  - you or the teammate died: the Lab rebuilt you. Lean into the cyborg side (the feel of Ghost in the Shell's opening: a body remade in the lab).
-  - Why: recruits die and the player doesn't notice; the player and teammate die but come back.
-  - Claude drafts the lines for Jamie's OK before wiring them in.
-
 - **Board refactor: redraw only what changed** (Jamie, 2026-12-10: on hold, to talk over first; U10): today the whole board (every piece, the tiles' layer, the HUD) is redrawn on every game tick, about 9 times a second, whether anything changed or not. In the Lab trap, the Lab fight and the final battle it's the biggest cost left on a phone (about a quarter of the time; the choice scene's version of the fix took Recruited from 61 to 12 ms a frame at 4x slower). The idea: each piece and HUD redraws only when its own state changes (moved, hit, cast, died), and the parts that never change in a scene aren't redrawn at all. A bigger job than the other fixes: its own branch, with before/after measurements on each heavy scene.
 
 - **Window monitor match**: match the window picture's little monitor to the game's main monitor.
@@ -98,6 +91,9 @@ Everything built and waiting on your look. **Desktop** first, then **Mobile**, t
 The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `U2` the desktop, phone and iPad playthroughs of 2026-12-10 (numbered as Claude's list in chat; built on feature/playthroughs-u), `Live` the live site.
 
 ### Desktop
+
+- [ ] **Radio call lines about deaths: read and approve them** (/dialogue): in Peninsula 2, Map to Rooftop, Peninsula 3, Map to Aquarium, Peninsula 4 and Map to Lab, two new branches marked ★ New (purple, starred lines): "recruits lost in the fight before" (one, several with some left, the last of them) and "you or the teammate died" (you, the teammate, both), two takes of each. Approve, edit or Revert each line; move the branches if a call's spot is wrong (they sit after the post-battle comment, before the alarm or the "What's the mission?" choice). (U9)
+- [ ] **Radio call lines about deaths in the game** (every device): with recruit permadeath on (the default), win a fight where a recruit dies, and the radio call after names them (several: names who's left; the last one: "the last of them"). Win one where you or the teammate died: the Lab-rebuilt lines. Nobody died: the call is as before. A fight lost and won on the retry: only the retry counts. The next call with deaths uses the other take. (U9)
 
 #### 15. The walking Lab
 - [ ] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
@@ -144,7 +140,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
 
-### Desktop, phone and iPad playthroughs (2026-12-10): U2-U8 and U10 built on feature/playthroughs-u; U9 on hold (End of Project Items); U11+ the existing backlog
+### Desktop, phone and iPad playthroughs (2026-12-10): U2-U8 and U10 built on feature/playthroughs-u; U9 built on feature/radio-deaths (lines await Jamie's OK); U11+ the existing backlog
 Numbered as Claude's ordered list in chat (U1 was the commit of feature/fight-performance).
 - U2. The red hurt flash still showed going from the Lab picker back into the Lab, and into the Peninsula fight after the recruit fight and radio call (iPad, maybe phone).
 - U3. Desktop: the HUDs flew in at the top right and straight back out as the panel opened for the talk before the teammate's Kaiju turn. No HUDs until the fight needs them.
@@ -153,7 +149,7 @@ Numbered as Claude's ordered list in chat (U1 was the commit of feature/fight-pe
 - U6. iPad HUD back to 100%; iPad stick where IMG 0042 has it (iPhone unchanged); phone end titles on one line (iPad unchanged); the Rooftop choice framing A on the phone; the Kaiju counter's flash with a readable inside.
 - U7. Touch: show that a scene card was tapped (the walking Lab's cards, exit cards, Do Training) by flashing it.
 - U8. Touch: discourage NPCs from the bottom-left and bottom-right corners in the Subway's recruit fight, training and sparring (the HUD is there; the bottom middle is fine). Then (Jamie): measure each device's HUD area (stick and power buttons) for it.
-- U9. (On hold: End of Project Items) Radio call lines about deaths.
+- U9. Radio call lines about deaths: built on feature/radio-deaths (2026-12-10). One shared scene, radio.deaths (23 new lines, two takes for each case: one recruit, several, the last of them, you, the teammate, both), placed by a marker line ('insert') in the six calls after a fight. Said only with recruit permadeath on, after a fight won (a wipe's retry is the one that counts). The recruits' lines come before the two's. Each call with deaths moves on to the next take. In /dialogue: ★ and a purple tint on lines Claude added (any 'original: ""' line).
 - U10. Phone: profile the Recruited and Terminated scenes (the music and the screen slow down); the Lab trap, Lab fight and final battle still slow (Sewer 2 fixed). The iPad's playthrough wasn't noticeably slow (IMG 0041).
 - Built:
   - U2: the touch edge (and the desktop's monitor edge) stayed in the page after a hit, so whenever the game's view was drawn afresh its flash played again. It's only there while it flashes now.

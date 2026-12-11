@@ -141,6 +141,32 @@ export const getSectionItems = (sectionIndex: number, path: StoryPath, scenes: R
         index++;
         continue;
       }
+      if (line.insert == 'radio.deaths' && scenes[line.insert]) {
+        // who died in the fight before (U9): what the Agent says about the recruits lost, then about the two of them.
+        // The path takes "Nobody died"; each case's takes are versions. (Its lines are radio.deaths', edited there)
+        const deathLines = scenes[line.insert].lines;
+        const toDeathLine = (l: DialogueLine, fills: Record<string, string>): StoryLine => ({ ...toLine(l), sceneId: line.insert, text: fillAvatar(fill(l.text || '', { ...values, ...fills }), path) });
+        const getVersions = (cases: Array<[string, string, Record<string, string>]>) => [{ label: 'Nobody died', items: [] as Array<StoryLine> }, ...cases.flatMap(([deathCase, label, fills]) => {
+          const takes = [...new Set(deathLines.filter(l => l.when && l.when.deaths == deathCase).map(l => l.when!.take || 1))];
+          return takes.map(take => ({
+            label: takes.length > 1 ? `${label} (take ${take})` : label,
+            items: deathLines.filter(l => l.when && l.when.deaths == deathCase && (l.when.take || 1) == take).map(l => toDeathLine(l, fills))
+          }));
+        })];
+        const [first, second, third] = ['hazmat', 'punk', 'black_female'].map(getName);
+        items.push({
+          kind: 'branch', key: `${line.id}@recruitDeaths`, sceneId, label: '★ New: recruits lost in the fight before (permadeath)',
+          versions: getVersions([['one', 'One recruit died', { fallen: first }], ['several', 'Several died, some left', { fallen: `${first} and ${second}`, left: third }], ['all', 'The last recruits died', { fallen: `${first} and ${second}` }]]),
+          taken: 0
+        });
+        items.push({
+          kind: 'branch', key: `${line.id}@bodyDeaths`, sceneId, label: '★ New: you or the teammate died in the fight before (the Lab rebuilt you)',
+          versions: getVersions([['player', 'You died', {}], ['teammate', 'The teammate died', {}], ['both', 'You both died', {}]]),
+          taken: 0
+        });
+        index++;
+        continue;
+      }
       if (line.ifRecruits) {
         items.push({
           kind: 'branch', key: `${line.id}@recruits`, sceneId,

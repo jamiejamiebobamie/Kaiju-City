@@ -4424,6 +4424,12 @@ export class GameManager {
         return this.getPieces().filter(piece => piece.isRecruit && piece.getIsDead() && !piece.isTurnedKaiju).map(({ avatar }) => avatar);
     }
 
+    // the player and the teammate, who died in this fight (U9: the Lab rebuilt them; the radio call after says so)
+    getFallenTeam() {
+        const team = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex()).filter(piece => !piece.isRecruit);
+        return { isPlayerDead: !!team[0] && team[0].getIsDead(), isTeammateDead: !!team[1] && team[1].getIsDead() };
+    }
+
     getTakeOverOrder() {
         const team = this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex());
         const recruits = team.filter(piece => piece.isRecruit);
