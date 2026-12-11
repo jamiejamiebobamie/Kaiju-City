@@ -379,6 +379,10 @@ const getHoloFireAlpha = (key, now) => {
   return random < HOLO_FIRE.dropChance ? HOLO_FIRE.dropTo : Math.min(1, HOLO_FIRE.opacity + HOLO_FIRE.swing * Math.sin(now / 170 + key.length * 1.7 + key.charCodeAt(0)));
 };
 
+// (how many frames were actually painted: the board refactor's measurements read it, window.__tileDraws in dev)
+export const DRAW_COUNT = { drawn: 0 };
+if (import.meta.env.DEV && typeof window != "undefined") window.__tileDraws = DRAW_COUNT;
+
 export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamColors = false, fadeSeconds = undefined, isHologramFire = false }) => {
   const canvasRef = useRef(null);
   const { grid, world, contentOffset } = level;
@@ -613,46 +617,34 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
       });
     };
 
-    const draw = () => {
+    /*
+      A frame is painted only when something on the tiles would look different (the board refactor, Jamie 2026-12-10):
+      the game asks for a draw after every tick, about 9 a second, and in a calm moment (a walk, a fight between casts)
+      nothing on the tiles has changed. What each tile shows is worked out first; if that, the player's light and the
+      rest match the last frame's, and nothing is animating on its own (portals, goal pulses, the boss's ghost ring, holo
+      fire, fades), the last frame stays. 'isForced': redraw anyway (the icon font or a sea icon's picture just loaded).
+    */
+    let lastSignature = undefined;
+    const draw = (isForced = false) => {
       if (drawnWalkableRevision != gameManager.getWalkableRevision()) {
         drawnWalkableRevision = gameManager.getWalkableRevision();
         drawEmptyTiles();
+        isForced = true;
       }
-      ctx.clearRect(0, 0, width, height);
-      ctx.globalAlpha = 1;
       // (a board with no size yet, as the class battle's before its box is measured: nothing to draw. Drawing a
       // 0-sized canvas threw and blanked the avatar select: Jamie, playtest 27)
-      if (!emptyTiles.width || !emptyTiles.height || !width || !height) return;
-      ctx.drawImage(emptyTiles, 0, 0, width, height);
+      if (!emptyTiles.width || !emptyTiles.height || !width || !height) {
+        ctx.clearRect(0, 0, width, height);
+        lastSignature = undefined;
+        return;
+      }
       const playerCenter = getPlayerCenter();
-      fadeGrid(playerCenter);
-      if (!level.hexRings) drawPerimeter(playerCenter);
-      level.tileLinks.flat().forEach(tileIndex => {
-        drawSprite(ctx, getSoftSprite(TILE_LOOK.linkColor, TILE_LOOK.linkTintOpacity), getTileCenter(grid, tileIndex), pixelRatio);
-      });
-      const accTime = gameManager.getAccTime();
-      const wormholePulse = (Math.sin((performance.now() / 1000 / TILE_LOOK.wormholePulseSeconds) * Math.PI * 2) + 1) / 2;
-      gameManager.getWormholes().forEach(({ from, to, endsAt }) => {
-        const closing = Math.min((endsAt - accTime) / TILE_LOOK.wormholeFadeMs, 1);
-        ctx.globalAlpha = Math.max(closing, 0) * (0.55 + 0.45 * wormholePulse);
-        [from, to].forEach(tileIndex => drawSprite(ctx, getStatusSprite(TILE_LOOK.wormholeColor), getTileCenter(grid, tileIndex), pixelRatio));
-      });
-      ctx.globalAlpha = 1;
       const colorLookup = gameManager.getPieceColorsLookup();
-
-      const pulse = (Math.sin((performance.now() / 1000 / TILE_LOOK.goalPulseSeconds) * Math.PI * 2) + 1) / 2;
-      ctx.globalAlpha = TILE_LOOK.goalMinOpacity + (1 - TILE_LOOK.goalMinOpacity) * pulse;
-      level.goalTiles.forEach(tileIndex => {
-        const center = getTileCenter(grid, tileIndex);
-        if (!level.goalColor) drawGoalBeam(ctx, center, radius);
-        drawSprite(ctx, getSoftSprite(level.goalColor || TILE_LOOK.goalColor, TILE_LOOK.statusTintOpacity), center, pixelRatio);
-      });
-      ctx.globalAlpha = 1;
-
       // a downed player has no path or hovered tile to show
       const isPlayerUp = !gameManager.getPieces()[0]?.isDead && !gameManager.recruitScene;
       const nextSmokeTiles = new Map();
       const nextIconTiles = new Map();
+      const tileDraws = [];
       gameManager.getActiveTiles().forEach(tile => {
         const key = `${tile.tileIndex.i} ${tile.tileIndex.j}`;
         const powerColor = tile.getColor();
@@ -665,22 +657,71 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
         const color = isSmoke ? getSmokeColor(tile, statusColor) : statusColor;
         // the icon keeps its power's color on a team-colored tile, so the power can always be told
         const iconColor = isHoloFire ? HOLO_FIRE.color : isSmoke ? getSmokeColor(tile, powerColor) : powerColor;
-        if (isSmoke) nextSmokeTiles.set(key, { center: getTileCenter(grid, tile.tileIndex), color });
-        const pieceColor = colorLookup[`${tile.tileIndex.i} ${tile.tileIndex.j}`];
+        const center = getTileCenter(grid, tile.tileIndex);
+        if (isSmoke) nextSmokeTiles.set(key, { center, color });
+        const pieceColor = colorLookup[key];
         const isHighlighted = TILE_LOOK.isPathShown && tile.getIsHighlighted() && isPlayerUp;
         if (!color && !isHighlighted && !pieceColor) return;
+        const icon = color ? { iconClass: tile.getActiveIcon(), rotation: tile.getRotation() } : undefined;
+        const isTeleport = !!tile.teleportTileStatus;
+        if (color && icon.iconClass && !isTeleport) nextIconTiles.set(key, { center, icon, color: iconColor });
+        const seaIcon = color ? tile.cast.seaIcon : undefined;
+        tileDraws.push({ key, center, color, iconColor, pieceColor, isHighlighted, isHoloFire, icon, isTeleport, seaIcon, seaColor: seaIcon && tile.cast.seaColor, seaPose: seaIcon && getSeaPose(seaIcon, tile.dirs) });
+      });
+      startFades(smokeTiles, nextSmokeTiles, smokeFades);
+      startFades(iconTiles, nextIconTiles, iconGhosts);
+      smokeTiles = nextSmokeTiles;
+      iconTiles = nextIconTiles;
+      const ghostTiles = gameManager.getPhaseGhostTiles ? gameManager.getPhaseGhostTiles() : [];
+      const wormholes = gameManager.getWormholes();
+      const isAnimated = !!level.hexRings || wormholes.length > 0 || level.goalTiles.length > 0 || ghostTiles.length > 0
+        || smokeFades.size > 0 || iconGhosts.size > 0 || tileDraws.some(({ isHoloFire }) => isHoloFire);
+      const hovered = gameManager.getHoveredTileIndex();
+      const signature = JSON.stringify([
+        Math.round(playerCenter.x * 2), Math.round(playerCenter.y * 2), hovered ? `${hovered.i} ${hovered.j}` : "",
+        !!level.exit && gameManager.getActivePhases().includes(EXIT_OPEN_PHASE), tone, isTeamColors, gameManager.getPlayerColor(),
+        tileDraws.map(({ key, color, iconColor, pieceColor, isHighlighted, icon, isTeleport, seaIcon, seaColor, seaPose }) =>
+          [key, color, iconColor, pieceColor, isHighlighted, icon && icon.iconClass, icon && icon.rotation, isTeleport, seaIcon, seaColor, seaPose && seaPose.rotation, seaPose && seaPose.isMirrored])
+      ]);
+      if (!isForced && !isAnimated && signature === lastSignature) return;
+      lastSignature = signature;
+      DRAW_COUNT.drawn++;
 
-        const center = getTileCenter(grid, tile.tileIndex);
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(emptyTiles, 0, 0, width, height);
+      fadeGrid(playerCenter);
+      if (!level.hexRings) drawPerimeter(playerCenter);
+      level.tileLinks.flat().forEach(tileIndex => {
+        drawSprite(ctx, getSoftSprite(TILE_LOOK.linkColor, TILE_LOOK.linkTintOpacity), getTileCenter(grid, tileIndex), pixelRatio);
+      });
+      const accTime = gameManager.getAccTime();
+      const wormholePulse = (Math.sin((performance.now() / 1000 / TILE_LOOK.wormholePulseSeconds) * Math.PI * 2) + 1) / 2;
+      wormholes.forEach(({ from, to, endsAt }) => {
+        const closing = Math.min((endsAt - accTime) / TILE_LOOK.wormholeFadeMs, 1);
+        ctx.globalAlpha = Math.max(closing, 0) * (0.55 + 0.45 * wormholePulse);
+        [from, to].forEach(tileIndex => drawSprite(ctx, getStatusSprite(TILE_LOOK.wormholeColor), getTileCenter(grid, tileIndex), pixelRatio));
+      });
+      ctx.globalAlpha = 1;
+
+      const pulse = (Math.sin((performance.now() / 1000 / TILE_LOOK.goalPulseSeconds) * Math.PI * 2) + 1) / 2;
+      ctx.globalAlpha = TILE_LOOK.goalMinOpacity + (1 - TILE_LOOK.goalMinOpacity) * pulse;
+      level.goalTiles.forEach(tileIndex => {
+        const center = getTileCenter(grid, tileIndex);
+        if (!level.goalColor) drawGoalBeam(ctx, center, radius);
+        drawSprite(ctx, getSoftSprite(level.goalColor || TILE_LOOK.goalColor, TILE_LOOK.statusTintOpacity), center, pixelRatio);
+      });
+      ctx.globalAlpha = 1;
+
+      tileDraws.forEach(({ key, center, color, iconColor, pieceColor, isHighlighted, isHoloFire, icon, isTeleport, seaIcon, seaColor, seaPose }) => {
         if (isHighlighted) drawSprite(ctx, getSoftSprite(getHighlightColor(gameManager.getPlayerColor()), TILE_LOOK.highlightTintOpacity), center, pixelRatio);
         else if (pieceColor && !color) drawSprite(ctx, getSoftSprite(pieceColor, TILE_LOOK.pieceTintOpacity), center, pixelRatio);
         if (color) {
           if (isHoloFire) ctx.globalAlpha = getHoloFireAlpha(key, performance.now());
           if (!isHighlighted) drawSprite(ctx, getStatusSprite(pieceColor || color), center, pixelRatio);
-          const icon = { iconClass: tile.getActiveIcon(), rotation: tile.getRotation() };
-          if (tile.cast.seaIcon) drawSeaIcon(ctx, tile.cast.seaIcon, tile.cast.seaColor, center, radius, lineScale, draw, getSeaPose(tile.cast.seaIcon, tile.dirs));
+          if (seaIcon) drawSeaIcon(ctx, seaIcon, seaColor, center, radius, lineScale, () => draw(true), seaPose);
           // (a Teleport's tile: its portal only, not the power's old icon too: Jamie, playtest 38)
-          else if (!tile.teleportTileStatus) drawIconSprite(icon, center, iconColor);
-          if (icon.iconClass && !tile.teleportTileStatus) nextIconTiles.set(key, { center, icon, color: iconColor });
+          else if (!isTeleport) drawIconSprite(icon, center, iconColor);
           if (isHoloFire) {
             // its scanlines: dark rows across the tile
             ctx.save();
@@ -696,13 +737,9 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
           }
         }
       });
-      startFades(smokeTiles, nextSmokeTiles, smokeFades);
-      startFades(iconTiles, nextIconTiles, iconGhosts);
-      smokeTiles = nextSmokeTiles;
-      iconTiles = nextIconTiles;
       drawFades();
       // the ghost boss's ring: its ghosts are on tiles, some where there are none to walk on (those show only while a ghost is there)
-      (gameManager.getPhaseGhostTiles ? gameManager.getPhaseGhostTiles() : []).forEach(({ tileIndex, isOffBoard, isShaking, fade, rotation = 0 }) => {
+      ghostTiles.forEach(({ tileIndex, isOffBoard, isShaking, fade, rotation = 0 }) => {
         const center = getTileCenter(grid, tileIndex);
         ctx.globalAlpha = fade;
         if (isOffBoard) {
@@ -721,7 +758,7 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
       ctx.globalAlpha = 1;
 
       // a Teleport's portals go over everything else on the tiles
-      gameManager.getWormholes().forEach(({ from, to, endsAt }) => {
+      wormholes.forEach(({ from, to, endsAt }) => {
         const closing = Math.max(Math.min((endsAt - accTime) / TILE_LOOK.wormholeFadeMs, 1), 0);
         [from, to].forEach(tileIndex => drawPortal(ctx, getTileCenter(grid, tileIndex), getHexRadius(grid), closing));
       });
@@ -747,12 +784,12 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
       }
     };
 
-    draw();
+    draw(true);
     let isCancelled = false;
     document.fonts.load("20px FontAwesome").then(() => {
       if (isCancelled) return;
       Object.keys(iconSprites).forEach(key => delete iconSprites[key]);
-      draw();
+      draw(true);
     });
     // one draw a frame at most, however many changes and fades ask for one (the fades used to draw a second time)
     const unsubscribe = gameManager.subscribeToBoard(requestDraw);

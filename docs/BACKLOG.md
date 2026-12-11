@@ -57,8 +57,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   - Why: recruits die and the player doesn't notice; the player and teammate die but come back.
   - Claude drafts the lines for Jamie's OK before wiring them in.
 
-- **Board refactor: redraw only what changed** (Jamie, 2026-12-10: on hold, to talk over first; U10): today the whole board (every piece, the tiles' layer, the HUD) is redrawn on every game tick, about 9 times a second, whether anything changed or not. In the Lab trap, the Lab fight and the final battle it's the biggest cost left on a phone (about a quarter of the time; the choice scene's version of the fix took Recruited from 61 to 12 ms a frame at 4x slower). The idea: each piece and HUD redraws only when its own state changes (moved, hit, cast, died), and the parts that never change in a scene aren't redrawn at all. A bigger job than the other fixes: its own branch, with before/after measurements on each heavy scene.
-
 - **Window monitor match**: match the window picture's little monitor to the game's main monitor.
    > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
    > Claude: not yet placed in Jamie's order.
@@ -99,6 +97,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### Desktop
 
+- [ ] **Board refactor: nothing left behind on the board** (every device, every scene; built on feature/board-refactor): a piece, a body and a Kaiju's death now redraw only when what they show changes, and the tiles repaint only when what's on them changes. Look for anything that freezes or lingers: a piece not walking, turning, flashing when hit, showing its status icons or "-1"/"Slowed!" words; a ragdoll not falling or not settling; a power's tiles not appearing, not clearing, or their smoke and icon fades not fading; the tint under a piece not following it; the light round the player not following them; portals, the ghost boss's ring and the class battle's rings still moving. (Board)
+
 #### 15. The walking Lab
 - [ ] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
 
@@ -110,6 +110,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
 
 ### Mobile
+
+- [ ] **Board refactor: smoother heavy fights on the phone** (feature/board-refactor): the Lab trap, the Lab fight, the Aquarium, Peninsula 4 and the final battle should feel smoother (headless at phone size, 4x slower: Lab fight median frame 64 to 38 ms, Lab trap 45 to 24, Aquarium 49 to 23, Peninsula 4 37 to 17, final battle 24 to 14). The light scenes are unchanged. And the same look checks as on desktop. (Board)
 
 #### 0. Any screen
 - [ ] **Held upright, the game holds** (phone and iPad): turn the device upright mid-fight, mid-walk, in a cutscene or in a radio call: under the "turn sideways" card nothing moves on, and turned back it goes on from the same moment. (Multiplayer doesn't pause.) (U5)
@@ -329,3 +331,10 @@ Built so far: M60-M63, M65, M66, M69-M72 (5fe766b); M64 Ghost Girl's ghost (filt
 - **Known, left as they are (mobile)**: cutscenes' whole-scene shots leave black at the sides on a phone (the scenes are drawn for 16:9).
 
 (Your ticked items from playtests 39 + 40 are in [DONE.md](DONE.md).)
+
+### Board refactor (2026-12-10, feature/board-refactor): measured in every section of the story
+- What changed: the pieces, bodies and Kaiju deaths are memoized (React.memo with a by-value test of their props, Pieces/pieceProps.js): the board still re-renders after each game tick (about 9 a second), but a piece whose props are the same isn't drawn again. A ragdoll's body is the same object once it lies still, so it stops redrawing. The tile canvas works out what each tile shows first and repaints only when that, the player's light, or anything animating (portals, the ghost ring, holo fire, fades, the class battle's rings) has changed.
+- How measured: headless Edge at phone size (844x390, touch), CPU 4x slower, the production build; each section loaded from a save, played into until play starts, everyone unhurtable, 8 s of frames. Fights are random, so the light scenes were run 2-3 times each; the heavy ones 2-3 times.
+- Median frame, before to after (ms): Peninsula 1 6-14 to 14-24 (noise: re-runs 14.4 vs 13.6); Street 6 to 6; Map to Subway 6 to 6; Subway 12-18 to 15-16 (one 54 outlier); Peninsula 2 12 to 17; Map to Rooftop 6 to 8; Rooftop 18 to 9; Peninsula 3 12-20 to 14-18; Map to Aquarium 6 to 11; Aquarium 49 to 23; Peninsula 4 37 to 17; Map to Lab 6 to 12; Lab walk 12 to 10; Lab trap 61/28 to 20/27 (frames over 50 ms 64/54 to 16/30); Sewer 1 12 to 8; Lab fight 85/51/55 to 42/33/40; final battle 24 to 14. (The walks' 6 to 8-12: the frame meter's rounding at 4x, frames at 6.1/12.1 ms; no frames over 50 ms either way.)
+- Not done: the board itself (its camera and layout work) still runs every tick, and in a busy fight the tiles change most ticks anyway (the tint under each moving piece), so the tile canvas still repaints often there. The scene elements weren't memoized (the level's element list is changed in place: a by-value test would be needed).
+

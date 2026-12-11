@@ -1,4 +1,5 @@
 import React from "react";
+import { getIsSamePiece } from "./pieceProps";
 import { HOLOGRAM, HOLOGRAM_FILTER, HOLOGRAM_LINES } from "./GameBoardPieceComponent";
 import styled from "styled-components";
 
@@ -105,7 +106,7 @@ const Character = styled.div`
 `;
 // 'isHologram': the class battle's (a holo-sim's Kaiju burning up: the same green as the live one, see-through, its
 // scanlines under the glow. Jamie, 2026-11-25)
-export const ExplodingKaiju = ({ zIndex, charLocation, color, isHologram = false }) => {
+const ExplodingKaijuView = ({ zIndex, charLocation, color, isHologram = false }) => {
   return (
     <Monster style={{ left: `${charLocation.x}px`, top: `${charLocation.y}px` }}>
       <Character>
@@ -118,3 +119,6 @@ export const ExplodingKaiju = ({ zIndex, charLocation, color, isHologram = false
     </Monster>
   );
 };
+
+// drawn again only when what it shows changes (the board refactor: pieceProps.js)
+export const ExplodingKaiju = React.memo(ExplodingKaijuView, getIsSamePiece);
