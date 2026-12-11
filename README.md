@@ -8,7 +8,9 @@ Designed, written and directed by Jamie McCrory, and programmed by Jamie with Cl
 
 ![The landing: Kaiju City at night, two Kaiju roaring purple fire over the Peninsula](docs/readme/landing.jpg)
 
-<!-- Trailer and before/after video links go here once they're made. -->
+**[▶ Watch: before and after Claude Code](https://youtu.be/0g7wBV7FJL8)** (2:31): the game as Jamie built it alone, then as it is now.
+
+<!-- The trailer's link goes here once it's made. -->
 
 **Contents:** [The game](#the-game) · [Features](#features) · [A tour of the campaign](#a-tour-of-the-campaign) · [The tools behind it](#the-tools-behind-it) · [How it's built](#how-its-built) · [Run it](#run-it) · [Before AI, after AI](#before-ai-after-ai) · [Credits](#credits)
 
@@ -73,7 +75,7 @@ Continue where you left off. Each milestone shows a progress code you can enter 
 ### Desktop and phone
 On a phone, the game has its own layout: a touch HUD and joystick, the dialogue in a side panel, and a camera that follows the player.
 
-<p><img src="docs/readme/compare-desktop.jpg" width="44.2%" alt="A Peninsula Kaiju fight on desktop: the monitor in the apartment, the team's HUDs beside it"> <img src="docs/readme/compare-phone.jpg" width="53.8%" alt="The same fight on a phone: the touch HUD, joystick and power buttons"></p>
+<p><img src="docs/readme/compare-desktop-labeled.jpg" width="44.2%" alt="A Peninsula Kaiju fight on desktop: the monitor in the apartment, the team's HUDs beside it"> <img src="docs/readme/compare-phone-labeled.jpg" width="53.8%" alt="The same fight on a phone: the touch HUD, joystick and power buttons"></p>
 
 
 ## A tour of the campaign
@@ -171,6 +173,8 @@ Other commands:
 | `npm run typecheck` | Type-checks the project |
 
 ## Before AI, after AI
+
+**[▶ The before/after video on YouTube](https://youtu.be/0g7wBV7FJL8)**: the game Jamie built alone (2026-12-10 recording), then the game today, on desktop and phone.
 
 The game as it was before AI-assisted development is kept under two tags:
 - [`before-claude-master`](https://github.com/jamiejamiebobamie/Kaiju-City/tree/before-claude-master) (2026-06-05, [commit 2f0d0ee](https://github.com/jamiejamiebobamie/Kaiju-City/commit/2f0d0ee6d16af7889ed7161c7d055852df5827c9)): the last playable version Jamie built alone.
