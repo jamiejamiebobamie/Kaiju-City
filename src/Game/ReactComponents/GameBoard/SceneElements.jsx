@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { getIsSameSceneProps } from "./sceneProps";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
@@ -1002,7 +1003,7 @@ const getMergedGlowParts = (level, activePhases) => {
   return parts;
 };
 
-export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [], isGlowHeld = false }) => {
+const SceneElementsView = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [], isGlowHeld = false }) => {
   const mergedGlowParts = getMergedGlowParts(level, activePhases);
   const mergedParts = useMemoParts(mergedGlowParts);
   // (the sign or label being blinked for a tap, and its action held till the blink's done: TAP_FLASH)
@@ -1208,3 +1209,10 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
   </>
   );
 };
+
+/*
+  Redrawn only when what it shows changes (board layers, 2026-12-10): the board redraws on every game tick, and this
+  rebuilt every sign, label and Kaiju part each time. 'lockedSites' is a new list each time, so it's compared by its
+  names; 'activePhases' is the store's snapshot, the same list until a phase changes.
+*/
+export const SceneElements = React.memo(SceneElementsView, getIsSameSceneProps);
