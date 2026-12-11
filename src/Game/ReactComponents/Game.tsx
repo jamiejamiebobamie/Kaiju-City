@@ -32,6 +32,7 @@ import { DEFAULT_AGGRESSION } from "Game/DataClasses/npcBrain/brain";
 import { getKaijuSpeedMode, KaijuSpeedMode, setKaijuSpeedMode } from "../DataClasses/KaijuSpeedTest";
 import { ROSTER } from "../DataClasses/Avatars";
 import { getRadioDeaths } from "../DataClasses/Dialogue/dialogue";
+import { getIsReportMock, setIsReportMock, setReportContext } from "Game/ReportIssue/reportClient";
 import { ALL_SKILL_ELEMENTS, getOpenSkills, setSharedOpenSkills, getAvatarColor, saveAvatarColor, saveTeamAvatars, unlockEverything, unlockRecruitSkill, unlockSkill, unlockTool } from "../DataClasses/Avatars";
 import { AbilityPicker, FLY_OFF, LAB_LIGHTS_DELAY_MS, MINI_TIMING, PlayConsole, SideMonitor } from "./AbilityPicker";
 import { holdTamagotchi } from "./Tamagotchi";
@@ -1120,6 +1121,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const startingLevelId = new URLSearchParams(window.location.search).get('level');
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingLevelId ? null : 0); // null: playing one level on its own
+  // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
+  useEffect(() => setReportContext({ scene: levelId, section: campaignIndex == null ? 'single level' : (CAMPAIGN_SECTIONS[campaignIndex] || {} as any).label }), [levelId, campaignIndex]);
+  const [isReportMock, setIsReportMockState] = useState(getIsReportMock);
   useEffect(() => setIsRadioAlarm(false), [campaignIndex]);
   // (a multiplayer match's battleground, its boss and hazards left out: drawn as it's played, not the level id's own)
   const [multiplayerLevel, setMultiplayerLevel] = useState<any>(undefined);
@@ -3641,6 +3645,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               </label>
               <label>
                 <input type="checkbox" checked={isPermadeath} onChange={() => setIsPermadeath(!isPermadeath)} /> Recruit permadeath{fallenRecruits.length ? ` (gone: ${fallenRecruits.length})` : ""}
+              </label>
+              {/* dev: Report Issue without Netlify: the button shows, Submit pretends ("fail" in the text: a failure) */}
+              <label>
+                <input type="checkbox" checked={isReportMock} onChange={() => { setIsReportMock(!isReportMock); setIsReportMockState(!isReportMock); }} /> Report Issue: mock
               </label>
               {/* dev: sparring's health (Jamie: to tweak): per win, the cap, and how much has been won this playthrough */}
               <label>

@@ -35,6 +35,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
 | Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile checklist, iPad checks |
 | Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
+| Report Issue (local) | `npx netlify-cli dev` (first run installs the Netlify CLI), then the address it prints | Runs the game with the Report Issue function and a local Blobs store, to try it end to end before deploying. Needs `RESEND_API_KEY` and `REPORT_TO_EMAIL` in a `.env` file (never committed) to actually send; without them the button stays hidden. The dev options' "Report Issue: mock" tries the form without any of this. | End of Project (Report Issue setup) |
 | Before-AI build | `npm run before-ai`, then `localhost:4180` (or the "Network" address it prints, on a phone) | The game as it was before the work with Claude (tag `before-claude-master`, 2f0d0ee), built and served like the phone build. The first run copies it out of git into `.before-ai/` and builds it; later runs reuse that. `npm run before-ai -- --rebuild` builds it afresh. | Before/after video (End of Project) |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
 | Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room, the window's little monitor (End of Project) |
@@ -59,16 +60,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
    > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
    > Jamie: Ok, sounds great.
 
-- **Report Issue button** (feature; Jamie, 2026-12-03, and 2026-12-07: if credits and time allow): players report a bug from inside the game. A Pause modal on desktop too, with a "Report Issue" button. It opens a form: a "Describe the issue" heading, a multi-line text box under it, and a right-aligned Submit button below. Reports come to Jamie's email, privately.
-  - **Decided (2026-12-03):**
-    - **Host:** the game goes on Netlify.
-    - **Sending:** Submit goes to a small Netlify Function. The function sends the report on to the email service (Netlify Forms, or another free one), so it arrives in Jamie's email and stays private.
-    - **Key:** any key lives in a Netlify environment variable, read only inside the function. Never prefix it `VITE_`: Vite would copy it into the game's code, where anyone can read it.
-    - **Daily limit, for everyone:** one report a day in total. The function keeps the count and refuses a second one, so editing the page or the button can't get round it.
-    - **Bad words:** the function checks the text before sending (a word list such as `obscenity`, or a moderation service).
-    - **The button:** the modal opens at once. The game asks the function whether the service is up and whether today's report is still free (the last 24 hours). The button pops in only if both are yes. The check runs once, the first time the modal opens.
-    - **Size cap:** on the text.
-  - **Not chosen:** a GitHub issue from Jamie's key in the page (anyone could read it), and a prefilled "new issue" link (it needs the player's GitHub account, and nothing can be filtered).
+- **Report Issue button: Jamie's setup, last** (Jamie, 2026-12-10: "will do last. please ask when ready"; built on feature/report-issue). Claude asks first. Then:
+  1. Make a free Resend account (resend.com) with the address reports should go to. Create an API key with **Sending access** only.
+  2. In Netlify (the kaiju-city site): Site configuration > Environment variables, scope Functions: `RESEND_API_KEY` = the key, `REPORT_TO_EMAIL` = that address. (Not `VITE_` anything.) Netlify Blobs needs no setup.
+  3. Deploy, then send one test report from the game; it should arrive within a minute, and the button should be gone for 24 hours.
+  - Until then the function answers "closed" and the button never shows (safe to deploy before the setup).
 
 - **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
   - [x] First cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-before-after-ai.mp4`, 23 s, 1920x1080, silent. "Before AI" (lower left): the `before-claude` tag (2026-08-15), New Game, Ice/Fire/Lightning, the first fight, 9 s. "After AI": today's master, a Peninsula fight with the whole team, 14 s. Both recorded headless with random moves and powers.
@@ -94,6 +90,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 - [ ] **Radio call lines about deaths: read and approve them** (/dialogue): in Peninsula 2, Map to Rooftop, Peninsula 3, Map to Aquarium, Peninsula 4 and Map to Lab, two new branches marked ★ New (purple, starred lines): "recruits lost in the fight before" (one, several with some left, the last of them) and "you or the teammate died" (you, the teammate, both), two takes of each. Approve, edit or Revert each line; move the branches if a call's spot is wrong (they sit after the post-battle comment, before the alarm or the "What's the mission?" choice). (U9)
 - [ ] **Radio call lines about deaths in the game** (every device): with recruit permadeath on (the default), win a fight where a recruit dies, and the radio call after names them (several: names who's left; the last one: "the last of them"). Win one where you or the teammate died: the Lab-rebuilt lines. Nobody died: the call is as before. A fight lost and won on the retry: only the retry counts. The next call with deaths uses the other take. (U9)
+- [ ] **Report Issue on desktop** (dev: tick "Report Issue: mock" in the dev options; live: after the setup in End of Project Items): pause a fight (Pause or Esc): under PAUSED, a REPORT ISSUE button. It opens "Describe the issue", the box (focused, 2000 characters), Cancel and a right-aligned Submit. Typing doesn't move the game; Esc in the box closes the form (the game stays paused). Submit: "Sent. Thank you!", the form closes, and the button is gone for the visit. With the mock, "fail" in the text tries the failure message. Not set up, or used today: no button at all. Also over a paused radio call. (Report)
 
 #### 15. The walking Lab
 - [ ] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
@@ -106,6 +103,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
 
 ### Mobile
+
+- [ ] **Report Issue in the touch menu** (phone and iPad; mock or live as on desktop): the menu (the three lines) has REPORT ISSUE under Quit, only when a report is open today. It opens the glass form in the menu's place; tapping the box brings up the keyboard without zooming the page; tapping outside the form goes back to the menu. Sent: the button's gone. (Report)
 
 #### 0. Any screen
 - [ ] **Held upright, the game holds** (phone and iPad): turn the device upright mid-fight, mid-walk, in a cutscene or in a radio call: under the "turn sideways" card nothing moves on, and turned back it goes on from the same moment. (Multiplayer doesn't pause.) (U5)
