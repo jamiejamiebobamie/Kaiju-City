@@ -18,7 +18,8 @@ import { getNoiseBuffer } from "./sfx";
 import { getSoundVolume, noteHeard, onSoundVolumes } from "./soundVolumes";
 import { THEMES, DRUMS } from "./musicThemes";
 import { getSampleBuffer, preloadSamples } from "./sampleSfx";
-import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
+import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
+import MUSIC_RECORDINGS from "./musicRecordings.json";
 
 /*
   'noir' (Jamie, playtest 46: the title theme in a genre of its own, the others as they were): a dark film score, Blade
@@ -1059,6 +1060,7 @@ const getRoom = (ctx, length, power) => {
   return made.get(key);
 };
 
+const DEV_PLAYERS = new Set(); // (dev: the themes scheduling now, for scripted checks)
 class ThemePlayer {
   constructor(id, { style = getThemeStyle(id), isLight = false, isLooping, bars, intensity = 0 } = {}) {
     const theme = THEMES[id];
@@ -1093,6 +1095,7 @@ class ThemePlayer {
     if (!ctx || !nodes) return false;
     this.connect(ctx, nodes.music, fadeSeconds);
     this.isRunning = true;
+    if (import.meta.env && import.meta.env.DEV) DEV_PLAYERS.add(this);
     this.timer = setInterval(() => this.schedule(), LOOK_AHEAD.everyMs);
     this.schedule();
     return true;
@@ -1526,6 +1529,7 @@ class ThemePlayer {
   }
 
   stop(fadeSeconds = 1.2, afterSeconds = 0) {
+    DEV_PLAYERS.delete(this);
     clearInterval(this.timer);
     this.timer = undefined;
     this.isRunning = false;
@@ -1549,6 +1553,132 @@ class ThemePlayer {
   }
 }
 
+/*
+  A once-through theme played from a recording (Jamie, 2026-12-10, U10: the Recruited and Terminated takes slowed with
+  the screen): the six takes are recorded once (rendered in a browser, recordMusic, then made MP3s:
+  public/sounds/music/, listed in musicRecordings.json with the style each was recorded in and the gain that undoes its
+  levelling) and played as one recording, as the touch sound effects are. A busy frame can't make it drag: no notes are
+  set down while it plays. Rendering them in the page instead took 5-12 s each and stalled the screen while their notes
+  were set down. A take whose style has since changed (the /music picks, the dev panel) plays live, as before.
+  The same calls as a ThemePlayer's: start, stop, setIntensity (nothing to change), its level and 'out'.
+*/
+const RECORD = { tailSeconds: 2.5, keep: 2 }; // (its echo and hall ringing out after the last note; how many kept)
+const recorded = new Map(); // key: AudioBuffer, or a Promise while it renders or loads
+const recordedGains = new Map(); // key: the gain that undoes a file's levelling
+class RecordedPlayer {
+  constructor(id, { style = getThemeStyle(id), isLight = false, intensity = 0 } = {}, buffer) {
+    this.id = id;
+    this.style = style;
+    this.isLight = isLight;
+    this.intensity = intensity;
+    this.buffer = buffer;
+    this.isLooping = false;
+    this.themeGain = getStyledTheme(THEMES[id], style).gain || 1;
+    this.level = (STYLE_LEVELS[style] || 1) * this.themeGain * getSoundVolume(`music:${id}`);
+    this.fileGain = recordedGains.get(getKey(id, { isLight, style })) || 1;
+  }
+
+  start(fadeSeconds = 1.2) {
+    const ctx = getAudio();
+    const nodes = getAudioNodes();
+    if (!ctx || !nodes) return false;
+    this.ctx = ctx;
+    this.fileOut = ctx.createGain();
+    this.fileOut.gain.value = this.fileGain;
+    this.out = ctx.createGain();
+    this.out.gain.setValueAtTime(0.0001, ctx.currentTime);
+    this.out.gain.exponentialRampToValueAtTime(Math.max(this.level, 0.0001), ctx.currentTime + Math.max(fadeSeconds, 0.02));
+    this.out.connect(nodes.music);
+    this.source = ctx.createBufferSource();
+    this.source.buffer = this.buffer;
+    this.source.connect(this.fileOut).connect(this.out);
+    this.source.start(ctx.currentTime + 0.02);
+    this.isRunning = true;
+    this.source.onended = () => { this.isRunning = false; };
+    return true;
+  }
+
+  setIntensity(intensity) {
+    this.intensity = intensity;
+  }
+
+  stop(fadeSeconds = 1.2) {
+    this.isRunning = false;
+    if (!this.ctx || !this.out) return;
+    const at = this.ctx.currentTime;
+    const { out, source } = this;
+    out.gain.cancelScheduledValues(at);
+    out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), at);
+    out.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(fadeSeconds, 0.02));
+    setTimeout(() => {
+      try { source.stop(); } catch { /* (already ended) */ }
+      out.disconnect();
+    }, fadeSeconds * 1000 + 100);
+  }
+}
+
+/*
+  Record a once-through theme ahead (RecordedPlayer). Its notes are set down all at once here, so call it when the screen
+  is quiet; the rendering itself runs off the main thread. Resolves once it's ready (or at once if it can't be: it then
+  plays live, as before).
+*/
+export const recordMusic = (id, options = {}) => {
+  const ctx = getAudio();
+  const Offline = typeof window != "undefined" && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+  if (!ctx || !Offline || !THEMES[id]) return Promise.resolve();
+  const key = getKey(id, options);
+  if (recorded.has(key)) return Promise.resolve(recorded.get(key));
+  const player = new ThemePlayer(id, { ...options, isLooping: false });
+  if (!getStyledTheme(THEMES[id], player.style).isOnce) return Promise.resolve(); // (only the once-through takes)
+  const seconds = player.sections.reduce((sum, { length, stepSeconds }) => sum + length * stepSeconds, 0) + RECORD.tailSeconds;
+  const offline = new Offline(2, Math.ceil(seconds * ctx.sampleRate), ctx.sampleRate);
+  player.level = 1; // (the volume is the RecordedPlayer's own, so the Sound panel's changes still reach it)
+  try {
+    player.renderInto(offline, offline.destination, seconds);
+  } catch {
+    return Promise.resolve();
+  }
+  const rendering = new Promise(resolve => {
+    offline.oncomplete = event => resolve(event.renderedBuffer);
+    const started = offline.startRendering();
+    if (started && started.then) started.then(resolve, () => resolve(undefined));
+  }).then(buffer => {
+    if (buffer) recorded.set(key, buffer);
+    else recorded.delete(key);
+    return buffer;
+  });
+  recorded.set(key, rendering);
+  // (only the newest few kept: a buffer is a few MB)
+  while (recorded.size > RECORD.keep) recorded.delete(recorded.keys().next().value);
+  return rendering;
+};
+
+/*
+  A take's recording loaded ahead (musicRecordings.json): fetched (the game's loader has most likely fetched it already)
+  and decoded, ready for playMusic. Nothing if there's no recording of it in the style it plays in now.
+*/
+export const loadRecordedMusic = id => {
+  const file = MUSIC_RECORDINGS[id];
+  const ctx = getAudio();
+  if (!file || !ctx || getThemeStyle(id) != file.style) return Promise.resolve();
+  const key = getKey(id);
+  if (recorded.has(key)) return Promise.resolve(recorded.get(key));
+  const loading = fetch(file.url)
+    .then(response => response.arrayBuffer())
+    .then(bytes => new Promise(resolve => ctx.decodeAudioData(bytes, resolve, () => resolve(undefined))))
+    .catch(() => undefined)
+    .then(buffer => {
+      if (buffer) {
+        recorded.set(key, buffer);
+        recordedGains.set(key, file.gain || 1);
+      } else recorded.delete(key);
+      return buffer;
+    });
+  recorded.set(key, loading);
+  while (recorded.size > RECORD.keep) recorded.delete(recorded.keys().next().value);
+  return loading;
+};
+
 // - - - what the game calls - - -
 
 let current; // { key, player }
@@ -1570,7 +1700,8 @@ export const playMusic = (id, options = {}) => {
     if (options.intensity !== undefined) current.player.setIntensity(options.intensity);
     return;
   }
-  const player = new ThemePlayer(id, options);
+  const ready = recorded.get(key);
+  const player = typeof AudioBuffer != "undefined" && ready instanceof AudioBuffer ? new RecordedPlayer(id, options, ready) : new ThemePlayer(id, options); // (recorded ahead: recordMusic)
   if (!player.start(options.fadeSeconds ?? 1.2)) return; // (no sound yet: it starts on the first press, below)
   if (current) current.player.stop(options.fadeSeconds ?? 1.2);
   current = { key, player, options };
@@ -1634,7 +1765,7 @@ onSoundVolumes(() => {
 });
 
 // (dev: what's playing, for scripted checks)
-if (import.meta.env && import.meta.env.DEV && typeof window != "undefined") window.__kaijuMusic = { getCurrentMusic, getWanted: () => wanted && wanted.id, getCurrentMusicInfo: () => getCurrentMusicInfo(), getNodes: () => getAudioNodes(), getLevel: () => AUDIO_LEVEL };
+if (import.meta.env && import.meta.env.DEV && typeof window != "undefined") window.__kaijuMusic = { getCurrentMusic, getWanted: () => wanted && wanted.id, getCurrentMusicInfo: () => getCurrentMusicInfo(), getNodes: () => getAudioNodes(), getLevel: () => AUDIO_LEVEL, recordPcm: async id => { const buffer = await recordMusic(id); if (!buffer) return undefined; const channels = [buffer.getChannelData(0), buffer.getChannelData(buffer.numberOfChannels > 1 ? 1 : 0)]; let peak = 0; channels.forEach(data => { for (let k = 0; k < data.length; k++) peak = Math.max(peak, Math.abs(data[k])); }); const scale = peak > 0.95 ? 0.95 / peak : 1; const pcm = new Int16Array(buffer.length * 2); for (let k = 0; k < buffer.length; k++) { pcm[k * 2] = Math.max(-1, Math.min(1, channels[0][k] * scale)) * 32767; pcm[k * 2 + 1] = Math.max(-1, Math.min(1, channels[1][k] * scale)) * 32767; } let text = ""; const bytes = new Uint8Array(pcm.buffer); for (let k = 0; k < bytes.length; k += 32768) text += String.fromCharCode(...bytes.subarray(k, k + 32768)); return { rate: buffer.sampleRate, style: getThemeStyle(id), gain: +(1 / scale).toFixed(4), data: btoa(text) }; }, record: async id => { const start = performance.now(); const buffer = await recordMusic(id); return { ms: Math.round(performance.now() - start), seconds: buffer && +buffer.duration.toFixed(1) }; }, getState: () => { const ctx = getAudio(); const nodes = getAudioNodes(); return { id: current && current.player.id, running: !!current && current.player.isRunning, wanted: wanted && wanted.id, ctx: ctx && ctx.state, time: ctx && +ctx.currentTime.toFixed(2), next: current && +(current.player.nextTime || 0).toFixed(2), duck: nodes && +nodes.music.gain.value.toFixed(2), bus: nodes && +nodes.musicLevel.gain.value.toFixed(2), out: current && current.player.out && +current.player.out.gain.value.toFixed(3), scheduling: [...DEV_PLAYERS].map(player => player.id), recorded: [...recorded.entries()].map(([key, value]) => `${key}: ${value instanceof Promise ? "rendering" : "ready"}`) }; } };
 
 onAudioUnlock(() => {
   if (wanted && !current) playMusic(wanted.id, wanted.options);

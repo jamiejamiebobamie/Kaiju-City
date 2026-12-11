@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import { createPortal } from "react-dom";
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import { getSortZIndex } from "Game/DataClasses/Levels/levels";
 import { getIsTouchLayout } from "Utils/device";
 import { getSpeechMs, SPEECH_TIMING } from "Game/DataClasses/speechTiming";
@@ -632,6 +632,17 @@ const doorPulse = keyframes`
   50% { box-shadow: 0 0 0 4px #101018, 0 0 30px white; }
 `;
 
+/*
+  A tap on a sign or a label, on a phone or tablet (Jamie, 2026-12-10, U7): it blinks twice, so the tap is seen to have
+  been taken, and what it does follows once the blink's done. Desktop: at once, as before.
+*/
+export const TAP_FLASH = { ms: 280, blinks: 2, lowOpacity: 0.25 };
+const tapFlash = keyframes`
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: ${TAP_FLASH.lowOpacity}; }
+`;
+const tapFlashCss = css`animation: ${tapFlash} ${TAP_FLASH.ms}ms linear;`;
+
 const DoorElement = styled.button`
   position: absolute;
   pointer-events: none;
@@ -648,6 +659,7 @@ const DoorElement = styled.button`
   color: #101018;
   background: ${SPEECH_LOOK.fillColor};
   animation: ${doorPulse} 1.6s ease-in-out infinite;
+  ${props => props.$isFlashing && css`animation: ${doorPulse} 1.6s ease-in-out infinite, ${tapFlash} ${TAP_FLASH.ms}ms linear;`}
 `;
 
 const DoorIcon = styled.i`
@@ -966,6 +978,7 @@ const HotspotLabel = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: 2px 2px 0 black;
   text-shadow: 2px 2px 0 black;
+  ${props => props.$isFlashing && tapFlashCss}
 `;
 
 // 'isDialogueLog': a scene's speech goes to the log beside the monitor instead
@@ -992,6 +1005,20 @@ const getMergedGlowParts = (level, activePhases) => {
 export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDialogueLog = false, isSettled = false, lockedSites = [], isGlowHeld = false }) => {
   const mergedGlowParts = getMergedGlowParts(level, activePhases);
   const mergedParts = useMemoParts(mergedGlowParts);
+  // (the sign or label being blinked for a tap, and its action held till the blink's done: TAP_FLASH)
+  const [flashingId, setFlashingId] = useState(undefined);
+  const tapTimer = useRef(undefined);
+  useEffect(() => () => clearTimeout(tapTimer.current), []);
+  const tapThen = (flashId, action) => {
+    if (!getIsTouchLayout()) return onHotspot(action);
+    if (tapTimer.current) return; // (one tap's blink at a time: a second tap doesn't do it twice)
+    setFlashingId(flashId);
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = undefined;
+      setFlashingId(undefined);
+      onHotspot(action);
+    }, TAP_FLASH.ms);
+  };
   return (
   <>
     {mergedParts && <MergedPartGlow parts={mergedParts} isHeld={isGlowHeld} isPaused={isPaused} zIndex={mergedParts[0].zIndex} />}
@@ -1088,7 +1115,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
             {element.outline && (element.outlineBox
               ? <CroppedOutline style={{ ...getCroppedOutlineStyle(element.outline, element.outlineBox), zIndex: HOTSPOT_OUTLINE_Z }} />
               : <HotspotOutline src={element.outline} style={{ zIndex: HOTSPOT_OUTLINE_Z }} />)}
-            <HotspotLabel data-scene-button onClick={() => onHotspot(element.action)} style={{ left: `${element.labelX || getLabelX(x + width / 2, element.label, level.world.width)}px`, top: `${element.labelY || y - 14}px`, zIndex: SIGN_Z }}>
+            <HotspotLabel data-scene-button $isFlashing={flashingId == id} onClick={() => tapThen(id, element.action)} style={{ left: `${element.labelX || getLabelX(x + width / 2, element.label, level.world.width)}px`, top: `${element.labelY || y - 14}px`, zIndex: SIGN_Z }}>
               <span><HotspotKey>{getActiveHotspots(level, activePhases).indexOf(element) + 1}</HotspotKey>{element.label}</span>
               {/* 'caretX': the label moved aside, its caret kept pointing at this spot (Jamie, playtest 38) */}
               <i className="fa fa-caret-down" style={element.caretX ? { transform: `translateX(${element.caretX - element.labelX}px)` } : undefined} />
@@ -1097,7 +1124,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
               data-scene-button
               aria-label={element.label}
               style={{ left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`, zIndex: style.zIndex, transform: `rotate(${element.rotate || 0}deg)` }}
-              onClick={() => onHotspot(element.action)}
+              onClick={() => tapThen(id, element.action)}
             />
           </React.Fragment>
         );
@@ -1108,7 +1135,7 @@ export const SceneElements = ({ level, activePhases, isPaused, onHotspot, isDial
         // a sign, and a button too: walking there or a click or tap on it takes the team out (Jamie, playtest 45)
         const signY = element.touchY !== undefined && getIsTouchLayout() ? y + element.touchY - element.y : y;
         // (the "Do Training" sign its own: it went out to the map, as "Back to map" does. Jamie, mobile playtest 7, M101)
-        return <DoorElement key={id} as="div" data-exit-sign data-scene-button role="button" onClick={() => onHotspot(id == "training" ? "trainingSign" : "exitSign")} style={{ left: `${x}px`, top: `${signY}px`, zIndex: SIGN_Z, pointerEvents: "auto", cursor: "pointer" }}><DoorIcon className="fa fa-sign-out" />{element.label}</DoorElement>;
+        return <DoorElement key={id} as="div" data-exit-sign data-scene-button role="button" $isFlashing={flashingId == id} onClick={() => tapThen(id, id == "training" ? "trainingSign" : "exitSign")} style={{ left: `${x}px`, top: `${signY}px`, zIndex: SIGN_Z, pointerEvents: "auto", cursor: "pointer" }}><DoorIcon className="fa fa-sign-out" />{element.label}</DoorElement>;
       }
       if (type == "speech") return isDialogueLog ? null : <SpeechBubble key={id} element={element} style={style} />;
       if (type == "part") {

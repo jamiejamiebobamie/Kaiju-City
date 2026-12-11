@@ -530,7 +530,7 @@ const ROOFTOP_SCENE = {
     abilities: ['death', 'glass', 'metal'], touchPhase: 'headTouched', spot: { x: 733, y: 542 }, recruitSpot: { x: 712, y: 345 }, isStandingBeside: true, pronoun: 'her',
     startFacing: 'up',
     introSortY: 600, // stands in front of the head
-    phoneChoiceZoom: 3.2, // (the choice, on a phone: in close on the group, centered on them. Jamie, 2026-12-10)
+    phoneChoiceZoom: 2.6, // (the choice, on a phone: in close on the group, centered on them. Jamie, 2026-12-10; framing A, B was tight: U6)
     intro: {
       focus: { x: 733, y: 410 }, // (higher, more of the graves above her in the shot: Jamie, 2026-11-24; was 470)
       zoomScale: 1.5,

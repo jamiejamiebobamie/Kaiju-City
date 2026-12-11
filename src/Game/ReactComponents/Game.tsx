@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
+import React, { startTransition, useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
 import { DEFAULT_SIREN, startSampleLoop } from "Utils/sampleSfx";
 import { CHARACTER_NAMES, setCharacterNames, showNames } from "Game/DataClasses/characterNames";
 import { GHOST_BOSS } from 'Game/DataClasses/GhostBoss';
@@ -16,7 +16,7 @@ import { GlobalSettingsContext } from "Home";
 import { GameBoard } from "./GameBoard/GameBoard";
 import { setTrafficHeld } from "./GameBoard/TrafficLights";
 import { getScreenPicture, CRT } from "Components/CrtPower";
-import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow, TouchHitEdge } from "./GameBoard/PlayWindow";
+import { BezelButton, ButtonTab, TickerTab, DesignBox, KaijuCounter, FULL_WINDOW, getTrialCameraShift, getTrialViewZoom, loadPlayWindow, ObjectiveTicker, PlayWindow, PORTRAIT_WINDOW, savePlayWindow, TouchHitEdge, HIT_FLASH_MS } from "./GameBoard/PlayWindow";
 import { UI } from "./UI/UI";
 import { RadioCall } from "./RadioCall";
 import { IrradiationVat } from "./IrradiationVat";
@@ -35,7 +35,7 @@ import { AbilityPicker, FLY_OFF, LAB_LIGHTS_DELAY_MS, MINI_TIMING, PlayConsole, 
 import { holdTamagotchi } from "./Tamagotchi";
 import { FOCUS_MOVE, getFocusTransform, HANDOVER_MS, MonitorLabBackdrop } from "./MonitorLabBackdrop";
 import { getHasBooted, MonitorBoot, resetBoot } from "./MonitorBoot";
-import { playMusic, setMusicIntensity, stopMusic } from "Utils/music";
+import { loadRecordedMusic, playMusic, setMusicIntensity, stopMusic } from "Utils/music";
 import { setMusicDuck, setSfxRoom } from "Utils/audio";
 import { setAmbience, stopAmbience } from "Utils/ambience";
 import { SOUND_REVIEW, playSfx } from "Utils/sfx";
@@ -446,10 +446,12 @@ const getEndTitleFit = (title: string) => {
 };
 // (a phone's or tablet's title short enough for one line at its big size stays on one: "You Lost". Jamie, 2026-12-09, T6;
 // the longer ones still break, "Kaiju" over "Terminated": M95. TOUCH_END.title's 8.4cqw, the line no wider than 90cqw)
-const getIsTouchOneLineTitle = (title: string) => !/\n/.test(String(title)) && String(title).length * END_TITLE_ONE_LINE.emPerChar * 8.4 <= 90;
+// (a phone: every title on one line, sized to fit across: "Kaiju Terminated", "Target Subdued". The iPad's as before.
+// Jamie, 2026-12-10, U6)
+const getIsTouchOneLineTitle = (title: string, isPhone = false) => !/\n/.test(String(title)) && (isPhone || String(title).length * END_TITLE_ONE_LINE.emPerChar * 8.4 <= 90);
 // (one line, as big as fits across, up to the two-line titles' height cap: "You Lost" was held to "Terminated"'s size.
 // Jamie, 2026-12-10)
-const getTouchEndTitleStyle = (title: string): React.CSSProperties => getIsTouchOneLineTitle(title)
+const getTouchEndTitleStyle = (title: string, isPhone = false): React.CSSProperties => getIsTouchOneLineTitle(title, isPhone)
   ? { ...TOUCH_END.title, fontSize: `min(16dvh, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }
   : TOUCH_END.title;
 // ('isAlwaysBroken': a phone's, on two lines and so larger: "Kaiju" over "Terminated". Jamie, mobile playtest 6, M95)
@@ -1177,15 +1179,22 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     The same track for as long as that choice's screen is up.
   */
   const usedChoiceTracks = useRef<Set<string>>(new Set());
-  const choiceTrack = useRef<{ scene: any; choice: string; id: string } | undefined>(undefined);
+  // (each choice's track picked as the scene starts, so both can be recorded ahead: only the one played counts as used)
+  const choiceTracks = useRef<{ scene: any; ids: Record<string, string> } | undefined>(undefined);
+  const pickChoiceTracks = scene => {
+    if (choiceTracks.current && choiceTracks.current.scene === scene) return choiceTracks.current.ids;
+    const pick = (choice: string) => {
+      const all = CHOICE_TRACKS[choice];
+      const left = all.filter(id => !usedChoiceTracks.current.has(id));
+      const pool = left.length ? left : all; // (more choices than tracks: they come round again)
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+    choiceTracks.current = { scene, ids: { recruit: pick("recruit"), terminate: pick("terminate") } };
+    return choiceTracks.current.ids;
+  };
   const getChoiceTrack = (scene, choice: string) => {
-    if (choiceTrack.current && choiceTrack.current.scene === scene && choiceTrack.current.choice == choice) return choiceTrack.current.id;
-    const all = CHOICE_TRACKS[choice == "recruit" ? "recruit" : "terminate"];
-    const left = all.filter(id => !usedChoiceTracks.current.has(id));
-    const pool = left.length ? left : all; // (more choices than tracks: they come round again)
-    const id = pool[Math.floor(Math.random() * pool.length)];
+    const id = pickChoiceTracks(scene)[choice == "recruit" ? "recruit" : "terminate"];
     usedChoiceTracks.current.add(id);
-    choiceTrack.current = { scene, choice, id };
     return id;
   };
   // who is recruited this playthrough (Jamie: React state, not saved). The dev panel switches each on or off.
@@ -1240,6 +1249,22 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const [matchCount, setMatchCount] = useState(0); // the board starts fresh with each match
   const [pickedAbilities, setPickedAbilities] = useState([]);
   const [isPlayingGame, setIsPlayingGame] = useState(false);
+  /*
+    Both tracks' recordings loaded and decoded while the talk before the choice is up (Jamie, 2026-12-10, U10: the
+    choice's music slowed with the screen; Utils/musicRecordings.json). A track not ready in time plays live, as before.
+  */
+  useEffect(() => {
+    if (!recruitScene || !isPlayingGame) return;
+    const ids = pickChoiceTracks(recruitScene);
+    let isGone = false;
+    const timer = setTimeout(async () => {
+      for (const id of [ids.recruit, ids.terminate]) {
+        if (isGone) return;
+        await loadRecordedMusic(id);
+      }
+    }, 800);
+    return () => { isGone = true; clearTimeout(timer); };
+  }, [recruitScene, isPlayingGame]);
   // the picker: the monitor stays in the middle while its things fade in, then eases aside as the mini-monitor flies in
   const [isPickerAside, setIsPickerAside] = useState(false);
   // into the game: the monitor's screen goes to black, and the new scene comes up from it
@@ -1415,11 +1440,38 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     endTapArmsAt.current = isMatchEnded ? Date.now() + END_TAP_ARM_MS : Infinity;
   }, [isMatchEnded]);
   const [recruitChoice, setRecruitChoice] = useState(undefined);
+  /*
+    The Recruit or Terminate choice made (Jamie, 2026-12-10, U10): the board has no tile statuses and no one moves, so it
+    isn't redrawn on every game tick till the scene goes (the word, the cards and the fade are their own). Not in
+    multiplayer, whose screens keep in step.
+  */
+  const isChoiceStill = useRef(false);
+  const isChosen = useRef(false); // (set at the click itself: handleChooseRecruit)
+  useEffect(() => { if (!recruitScene) isChosen.current = false; }, [recruitScene]);
   const [leavingFor, setLeavingFor] = useState(undefined); // the Lab screen the scene is sliding away for
   const [isSlidingBack, setIsSlidingBack] = useState(false); // coming back from it: the slide in reverse
   const [isResumingRadio, setIsResumingRadio] = useState(false);
   const [isRadioPaused, setIsRadioPaused] = useState(false); // the radar call paused from the bezel (Jamie, playtest 23)
   useEffect(() => setIsRadioPaused(false), [radioLines]);
+  /*
+    A phone or tablet held upright: the "turn sideways" card covers the game, so the game stands still under it (Jamie,
+    playthroughs 2026-12-10, U5): the game's clock holds (fights, walks, cutscenes) and a radio call pauses; both go on
+    as it's turned back. (Multiplayer never pauses: Jamie.)
+  */
+  const isRotateHeld = useRef(false);
+  isRotateHeld.current = device.isTouch && device.isPortrait && !multiplayer;
+  isChoiceStill.current = !!recruitScene && (!!recruitChoice || isChosen.current) && !multiplayer && !isCoopMatch();
+  const isRadioRotatePaused = useRef(false);
+  useEffect(() => {
+    if (!radioLines) return;
+    if (isRotateHeld.current && !isRadioPaused) {
+      setIsRadioPaused(true);
+      isRadioRotatePaused.current = true;
+    } else if (!isRotateHeld.current && isRadioRotatePaused.current) {
+      setIsRadioPaused(false);
+      isRadioRotatePaused.current = false;
+    }
+  }, [device.isPortrait, device.isTouch, radioLines]);
   const isOnLabDetour = useRef(false); // the Lab, or a battleground visited again, off a map walk
   const detourSpot = useRef(undefined); // where that site is on the map: the walk carries on from beside it
   const [labScreen, setLabScreen] = useState(undefined); // 'colors'
@@ -1663,6 +1715,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
         { everyMs: GAME_TICK.tileMs, run: () => { const startMs = performance.now(); gm.stepTiles(); meterSteps(performance.now() - startMs); } }
       ],
       maxCatchUpMs: () => (gm.level && gm.level.isBusyFight && getIsTouchLayout() ? GAME_TICK.busyCatchUpMs : GAME_TICK.maxCatchUpMs),
+      isHeld: () => isRotateHeld.current,
       onAdvanced: () => {
         const uiStartMs = performance.now();
         try { onAdvancedWork(); } finally { meterUi(performance.now() - uiStartMs); }
@@ -1677,8 +1730,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }));
     function onAdvancedWork() {
       {
-        gm.notifyBoard();
-        publishGameUi(gm.getUiState());
+        // (the choice made: nothing on the board changes from here, so it isn't redrawn each tick: U10)
+        if (!isChoiceStill.current) {
+          gm.notifyBoard();
+          publishGameUi(gm.getUiState());
+        }
         // the host: what changed, to the guest
         if ((multiplayerSetup || coopConfig) && mp.current.link && !isGuestMatch) {
           // (co-op: the host's words, objectives and cutscene camera, for the guest's screen)
@@ -1822,12 +1878,22 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   */
   const hitScene = players.length ? `${matchCount} ${level.id}` : null;
   const lastHits = useRef({ hits: 0, scene: null });
-  const [hitFlashKey, setHitFlashKey] = useState(0);
+  const [hitFlash, setHitFlash] = useState({ key: 0, isOn: false });
   useEffect(() => {
     const last = lastHits.current;
-    if (hitScene && last.scene == hitScene && playerHits > last.hits) setHitFlashKey(key => key + 1);
+    if (hitScene && last.scene == hitScene && playerHits > last.hits) setHitFlash(({ key }) => ({ key: key + 1, isOn: true }));
     lastHits.current = { hits: playerHits, scene: hitScene };
   }, [playerHits, hitScene]);
+  /*
+    The edge is only drawn while it flashes: one left mounted replayed its flash whenever the game's view was drawn
+    afresh (back from the Lab picker, into a fight after a radio call: Jamie, playthroughs 2026-12-10, U2).
+  */
+  useEffect(() => {
+    if (!hitFlash.isOn) return;
+    const timer = setTimeout(() => setHitFlash(({ key }) => ({ key, isOn: false })), HIT_FLASH_MS);
+    return () => clearTimeout(timer);
+  }, [hitFlash.key, hitFlash.isOn]);
+  const hitFlashKey = hitFlash.isOn ? hitFlash.key : 0;
   useEffect(() => {
     if (!isPlayingGame || isCutscene || !rewardText.current) return;
     const { text, power } = rewardText.current;
@@ -2654,20 +2720,36 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   // confirmed, then fade to black, then what the choice gave: a power, or someone to call in
+  /*
+    (Jamie, 2026-12-10, U10: one long frame as the choice started, a phone's stall over the word coming in.) The screen's
+    change is a transition: React draws the whole game with the choice's effects in pieces between frames, not all in
+    the click; the game's per-tick updates stop at the click (isChoiceStill), so nothing cuts in on that drawing, and
+    the choice's music starts in the click itself. The saving and unlocks follow just after the click, off its frame.
+    'isChosen': a second click before the drawing's done does nothing.
+  */
   const handleChooseRecruit = choice => {
-    if (recruitChoice) return;
+    if (recruitChoice || isChosen.current) return;
+    isChosen.current = true;
+    isChoiceStill.current = !multiplayer && !isCoopMatch();
+    playMusic(getChoiceTrack(recruitScene, choice), { fadeSeconds: 0.4 });
     const { avatar, label } = RECRUIT_CARDS[level.rival.avatar];
-    setRecruitChoice(choice);
-    saveRecruitChoice(level.rival.avatar, choice);
-    if (choice == "recruit") setRecruitedAvatars(list => list.includes(level.rival.avatar) ? list : [...list, level.rival.avatar]);
-    if (choice == "terminate") setTerminatedAvatars(list => list.includes(level.rival.avatar) ? list : [...list, level.rival.avatar]);
-    addUnlock(level.rival.avatar);
+    const rivalAvatar = level.rival.avatar;
+    const levelId = level.id;
+    startTransition(() => {
+      setRecruitChoice(choice);
+      if (choice == "recruit") setRecruitedAvatars(list => list.includes(rivalAvatar) ? list : [...list, rivalAvatar]);
+      if (choice == "terminate") setTerminatedAvatars(list => list.includes(rivalAvatar) ? list : [...list, rivalAvatar]);
+    });
     // Terminate: their power is yours. Recruit: they can be called into fights, and their power stays closed.
-    const skill = choice == "terminate" ? unlockRecruitSkill(level.rival.avatar) : undefined;
+    const skill = choice == "terminate" ? unlockRecruitSkill(rivalAvatar) : undefined;
     const choiceLabel = skill ? `${skill.name} power unlocked!` : `${label} recruited!`;
-    // the fight's battleground opens for versus, whichever way the player chose
-    addUnlock(getBattlegroundUnlockId(level.id));
-    updateMapWalkSites(getWonBattlegrounds());
+    setTimeout(() => {
+      saveRecruitChoice(rivalAvatar, choice);
+      addUnlock(rivalAvatar);
+      // the fight's battleground opens for versus, whichever way the player chose
+      addUnlock(getBattlegroundUnlockId(levelId));
+      updateMapWalkSites(getWonBattlegrounds());
+    }, 0);
     const portrait = `/levels/portraits/${avatar}.png`;
     // no card for the character: only the place, and what the choice gave
     const cards = [
@@ -3665,7 +3747,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 {/* (the whole screen: the end's own box is only the design's width, a narrow middle on a phone) */}
                 {isTapAnywhere && <EndTapLayer onClick={tapOn} />}
                 <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? getTouchEndTitleStyle(showNames(matchEnd.title)) : {}) }}>{breakTitle(showNames(matchEnd.title), isTouch &&!getIsTouchOneLineTitle(showNames(matchEnd.title)))}</EndTitle>}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} /> : <EndTitle style={{ ...getEndTitleFit(breakTitle(showNames(matchEnd.title))), ...(isTouch ? getTouchEndTitleStyle(showNames(matchEnd.title), device.kind == "phone") : {}) }}>{isTouch && device.kind == "phone" && getIsTouchOneLineTitle(showNames(matchEnd.title), true) ? showNames(matchEnd.title) : breakTitle(showNames(matchEnd.title), isTouch &&!getIsTouchOneLineTitle(showNames(matchEnd.title)))}</EndTitle>}
                   {isEndButtonsShown && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={isTapAnywhere ? undefined /* (the screen's tap takes it) */ : onClick}>{isTapAnywhere ? "Tap to continue" : text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
                 </>

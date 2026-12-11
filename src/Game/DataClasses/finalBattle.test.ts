@@ -69,7 +69,7 @@ describe('the last fight: the teammate turns', () => {
       gm.stepPieces();
     }
     expect(said[0]).toMatch(/Agent and his clones are gone/);
-    expect(said.indexOf(said.find(text => /That's the last of them/.test(text)))).toBeGreaterThan(0);
+    expect(said.indexOf(said.find(text => /the last of them/i.test(text)))).toBeGreaterThan(0);
     expect(said).toContain(`Forgive me, ${gm.getTeammateName()}.`);
     expect(gm.finalTurnState).toBe('fighting');
   });

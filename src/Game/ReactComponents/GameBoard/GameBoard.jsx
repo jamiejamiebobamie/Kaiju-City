@@ -1,4 +1,5 @@
 import { getIsTouchLayout } from "Utils/device";
+import { TOUCH_HUD_COVER } from "Game/ReactComponents/Touch/touchTuning";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -728,8 +729,12 @@ const BUBBLES = Array.from({ length: CHOICE_FX.bubbles }, (_, k) => ({
 // 'from': where the pressed button was on the page, so the word starts there
 // ('isCardsUp': the unlock cards are showing, at the bottom right: TERMINATED keeps to the upper half, clear of them; the
 // whole screen again once they're gone. Jamie, 2026-12-04)
-const ChoiceConfirm = ({ choice, from, board, isCardsUp = false }) => {
-  const boardBox = board.getBoundingClientRect();
+/*
+  (Measured once, and drawn again only when its own props change: it was redrawn, and the board measured, on every game
+  tick, the page laid out again each time; about a tenth of a phone's time in the scene. Jamie, 2026-12-10, U10)
+*/
+const ChoiceConfirm = React.memo(({ choice, from, board, isCardsUp = false }) => {
+  const [boardBox] = useState(() => board.getBoundingClientRect());
   const fromX = from ? from.left + from.width / 2 - (boardBox.left + boardBox.width / 2) : 0;
   // (Recruited higher, clear of the spotlit body below it: Jamie, playtest 34. Terminated lurches round the screen)
   const wordTop = choice == "recruit" ? 0.34 : 0.5;
@@ -774,7 +779,7 @@ const ChoiceConfirm = ({ choice, from, board, isCardsUp = false }) => {
       </EffectLayer>
     </>
   );
-};
+});
 /*
   Terminate's good night (Jamie, playtest 46): from 1.5 s into TERMINATED, everything on the screen fades to black (the
   red, the bubbles, the spotlight, the scene, the team and the one terminated) by the time the unlock cards come (5 s,
@@ -1084,6 +1089,36 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
     return { left, right };
   };
 
+  /*
+    The Subway's fights on a phone or tablet (Jamie, 2026-12-10, U8): every 300 ms, the walkable tiles that are under the
+    touch HUD's stick or power buttons on the screen now (TOUCH_HUD_COVER, each device's own), handed to the game, which
+    keeps its NPCs out of them. Measured on the screen, so whatever the camera does, it's where the HUD really is.
+  */
+  useEffect(() => {
+    if (isPreview || !getIsTouchLayout() || !gameManager.getIsHudCornerLevel || !gameManager.getIsHudCornerLevel()) return;
+    const board = gameManager.gameBoardManager;
+    const measure = () => {
+      const world = worldRef.current;
+      if (!world || !world.offsetWidth) return;
+      const box = world.getBoundingClientRect();
+      const scale = box.width / world.offsetWidth;
+      const { innerWidth: width, innerHeight: height } = window;
+      const rects = TOUCH_HUD_COVER.rects;
+      const keys = new Set();
+      board.walkableTiles.forEach(tile => {
+        const spot = getWorldLocation(board.getCharXAndYFromTileIndex(tile));
+        const x = (box.left + spot.x * scale) / width;
+        const y = (box.top + spot.y * scale) / height;
+        if (rects.some(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) keys.add(tile.i * 65536 + tile.j);
+      });
+      if (import.meta.env.DEV) window.__hudCover = { rects, keys: [...keys] }; // (dev only: scripted browser checks)
+      gameManager.setHudCoverKeys(keys);
+    };
+    measure();
+    const timer = setInterval(measure, 300);
+    return () => { clearInterval(timer); gameManager.setHudCoverKeys(undefined); };
+  }, [gameManager, level, isPreview]);
+
   useEffect(() => {
     let wasWideShot = getIsWholeLevelInView();
     let lastShot = undefined;
@@ -1325,7 +1360,8 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
     // transitions are left alone: the camera's pull and the bodies' easing between ticks already run on game time
     const getIsTransition = animation => typeof CSSTransition != "undefined" && animation instanceof CSSTransition;
     const setRate = rate => worldRef.current && worldRef.current.getAnimations({ subtree: true }).forEach(animation => {
-      if (!getIsTransition(animation)) animation.playbackRate = rate;
+      // (only those not at it already: setting it each time, unchanged, had the page restyle 10 times a second. U10)
+      if (!getIsTransition(animation) && Math.abs(animation.playbackRate - rate) > 0.001) animation.playbackRate = rate;
     });
     const interval = setInterval(() => setRate(getRate()), 100);
     setRate(getRate());

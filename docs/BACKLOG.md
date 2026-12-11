@@ -35,6 +35,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
 | Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile checklist, iPad checks |
 | Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
+| Before-AI build | `npm run before-ai`, then `localhost:4180` (or the "Network" address it prints, on a phone) | The game as it was before the work with Claude (tag `before-claude-master`, 2f0d0ee), built and served like the phone build. The first run copies it out of git into `.before-ai/` and builds it; later runs reuse that. `npm run before-ai -- --rebuild` builds it afresh. | Before/after video (End of Project) |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
 | Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room, the window's little monitor (End of Project) |
 | Icon tool | `/icon` | Make the browser tab and app icons, and save them into the game. | Tab icon, waiting on your tick |
@@ -48,6 +49,15 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up.
    - [ ] **All ten power keys**: the image shows all ten number keys (1–9 and 0) as power keys. (49.15)
+
+- **Radio call lines about deaths** (Jamie, 2026-12-10, all platforms; on hold, U9): in the radio call after every fight (Peninsula or recruit fight), after the Agent's post-battle comment (eg. "The radar's quiet. The mayor sends his thanks...", or his words on the recruit you just fought) and before the next mission's lines or the ones about your dialogue choices:
+  - a recruit died in that fight: a short line on it;
+  - several died: a line for that, naming who's still on the team;
+  - you or the teammate died: the Lab rebuilt you. Lean into the cyborg side (the feel of Ghost in the Shell's opening: a body remade in the lab).
+  - Why: recruits die and the player doesn't notice; the player and teammate die but come back.
+  - Claude drafts the lines for Jamie's OK before wiring them in.
+
+- **Board refactor: redraw only what changed** (Jamie, 2026-12-10: on hold, to talk over first; U10): today the whole board (every piece, the tiles' layer, the HUD) is redrawn on every game tick, about 9 times a second, whether anything changed or not. In the Lab trap, the Lab fight and the final battle it's the biggest cost left on a phone (about a quarter of the time; the choice scene's version of the fix took Recruited from 61 to 12 ms a frame at 4x slower). The idea: each piece and HUD redraws only when its own state changes (moved, hit, cast, died), and the parts that never change in a scene aren't redrawn at all. A bigger job than the other fixes: its own branch, with before/after measurements on each heavy scene.
 
 - **Window monitor match**: match the window picture's little monitor to the game's main monitor.
    > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
@@ -85,25 +95,75 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `Live` the live site.
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `U2` the desktop, phone and iPad playthroughs of 2026-12-10 (numbered as Claude's list in chat; built on feature/playthroughs-u), `Live` the live site.
 
 ### Desktop
+
+#### 15. The walking Lab
+- [ ] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
+
+#### 19. Final battle
+- [ ] **No HUDs before the last talk** (desktop): as the panel opens for the talk before the teammate turns, no HUDs fly in and straight back out; they come in for the fight. (U3)
 
 #### 21. Multiplayer
 - [ ] **Multiplayer over the live site**: a join link opened on another device joins the match. (Live)
 - [ ] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
 
 ### Mobile
-(Nothing to check now.)
+
+#### 0. Any screen
+- [ ] **Held upright, the game holds** (phone and iPad): turn the device upright mid-fight, mid-walk, in a cutscene or in a radio call: under the "turn sideways" card nothing moves on, and turned back it goes on from the same moment. (Multiplayer doesn't pause.) (U5)
+
+#### 7. Peninsula fights, and every fight
+- [ ] **"Kaiju Terminated" and "Target Subdued" on one line** (phone only), as big as fits across. The iPad's as before. (U6)
+- [ ] **The Kaiju counter's flash readable** (phone and iPad): at its brightest the glow round the number goes white-hot, but the letters stay their own green with their dark outline. (U6)
+- [ ] **No red hurt flash entering the Peninsula fight after a radio call** (phone and iPad, after any hit earlier). (U2)
+
+#### 9. Map walks, and the walking scenes (Street, Peninsula, Rooftop, Subway, Aquarium, the Lab)
+- [ ] **A tapped card blinks** (phone and iPad): the walking Lab's cards, "Back to map" and the other exit signs, "Do Training": a tap makes it blink twice (about 0.3 s), then it does what it does. Desktop: at once, as before. (U7)
+
+#### 10. Subway fights (the recruit fight, training, sparring with the teammate)
+- [ ] **NPCs keep out from under the stick and the power buttons** (phone and iPad): Spike, the Hazmat crew and the teammate don't run to or stand under them; the bottom middle is fine. Each device's own HUD is measured on the screen every 0.3 s as the camera moves (headless: 0 of 180 samples under it on the iPad size; on the phone size they still passed through, 27 of 180, often chasing you there). (U8)
+
+#### 11. The recruit choice (Recruited and Terminated)
+- [ ] **Smoother** (every device): once you pick, the board isn't redrawn on every game tick (nothing on it changes: Jamie's point), and the big word measures the screen once. At 4x slower (headless, the Subway): Recruited's median frame 61 to 12 ms (frames over 50 ms: 117 to 3); Terminated's 43 to 24 ms (91 to 18). The words, the cards, the fade to black and the call after should look the same. The choice music now plays from recorded files (public/sounds/music, 6 MP3s, about 1.6 MB), so it starts as you tap and can't drag when a frame is busy. Check: the Recruited and Terminated music sound the same as before and keep a steady tempo; it starts on the tap, not after the word. The word now draws without the long hitch (longest frame at 4x slower: 225-455 ms down to 109-182 ms); it may appear a moment after the tap, so check it doesn't feel late. (U10)
+- [ ] **Choice music in other styles** (every device): if a take's style is changed at /music, that take plays live (synthesized) again, like before, until it's re-recorded. (U10)
+
+#### 13. Rooftop
+- [ ] **The Recruit/Terminate choice** (phone only): framing A, zoom 2.6 (was B, 3.2). (U6)
 
 ### iPad
-(Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.) Nothing to check now.
+(Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)
+
+#### 7. Every fight
+- [ ] **The HUD's buttons and stick at 100%** (were 90%), and the stick where IMG 0042 has it: its middle 13% across and 78% down (its passives move with it). The iPhone's unchanged. (U6)
 
 ---
 
 ## Notes from the playtests (not checks)
 
 Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
+
+### Desktop, phone and iPad playthroughs (2026-12-10): U2-U8 and U10 built on feature/playthroughs-u; U9 on hold (End of Project Items); U11+ the existing backlog
+Numbered as Claude's ordered list in chat (U1 was the commit of feature/fight-performance).
+- U2. The red hurt flash still showed going from the Lab picker back into the Lab, and into the Peninsula fight after the recruit fight and radio call (iPad, maybe phone).
+- U3. Desktop: the HUDs flew in at the top right and straight back out as the panel opened for the talk before the teammate's Kaiju turn. No HUDs until the fight needs them.
+- U4. Phone: the music cut out after Sewer 2's glow cutscene, just before the Lab fight; it didn't come back even after a refresh. Not on the iPad.
+- U5. Touch: pause the game while the "turn sideways" card shows.
+- U6. iPad HUD back to 100%; iPad stick where IMG 0042 has it (iPhone unchanged); phone end titles on one line (iPad unchanged); the Rooftop choice framing A on the phone; the Kaiju counter's flash with a readable inside.
+- U7. Touch: show that a scene card was tapped (the walking Lab's cards, exit cards, Do Training) by flashing it.
+- U8. Touch: discourage NPCs from the bottom-left and bottom-right corners in the Subway's recruit fight, training and sparring (the HUD is there; the bottom middle is fine). Then (Jamie): measure each device's HUD area (stick and power buttons) for it.
+- U9. (On hold: End of Project Items) Radio call lines about deaths.
+- U10. Phone: profile the Recruited and Terminated scenes (the music and the screen slow down); the Lab trap, Lab fight and final battle still slow (Sewer 2 fixed). The iPad's playthrough wasn't noticeably slow (IMG 0041).
+- Built:
+  - U2: the touch edge (and the desktop's monitor edge) stayed in the page after a hit, so whenever the game's view was drawn afresh its flash played again. It's only there while it flashes now.
+  - U3: the last level with no Kaiju starts its talk on its first tick; until then the HUDs read it as a cutscene already (getIsFinalTurnDue).
+  - U5: the game loop holds while a phone or tablet is upright (no catching up after), and a radio call pauses.
+  - U6: tablet thumbScale 1 and a stickCentre (touchTuning.js); Place HUD's stick move is overridden on the iPad by that spot. Phone titles: one line when there's no break written in.
+  - U7: TAP_FLASH (SceneElements.jsx): 280 ms, two blinks to 25%; a second tap during it does nothing.
+  - U8: the touch HUD records its stick and power-button boxes (TOUCH_HUD_COVER, a little margin); in a Subway fight the board checks every 0.3 s which tiles' feet are inside them on screen; those cost 8 more to path through and no NPC picks one as a spot to run to.
+  - U10: the choice word (ChoiceConfirm) measured once and memoized; then (Jamie: the board has nothing to update once the choice is made) the game's per-tick board redraw and UI publish skipped from the choice till the scene goes (not in multiplayer). Profiled headless at phone size, 4x slower, the Subway: Recruited 61 to 12 ms median, Terminated 43 to 24. Then: the six choice takes (recruitedTake3/5/7, terminatedTake3/4/5, cyber style) pre-recorded to MP3s in public/sounds/music (src/Utils/musicRecordings.json lists them). Both tracks load at the start of the choice, and the picked one plays from the file; a take whose style no longer matches plays live. Rendering in the browser at the time was tried first: too slow (5-12 s a track, blocking the page). The music now starts on the tap (46 ms at 4x slower, was about 0.8 s), and the ticks stop on the tap. The word's render is split off the tap (startTransition): longest frame 109-182 ms at 4x slower (was 225-455). Drawn in one go, it appears sooner (about 0.25 s at 4x) but the long frame comes back (291-370 ms). Re-recording a take: the scratchpad's rendermusic.mjs (headless Edge) plus an MP3 encoder; ask Claude.
+  - U4: not reproduced: headless Edge can't play sound without a real tap, and a reload's Continue into the Lab fight starts its music normally in the code. No theme volume is 0. It not coming back after a refresh points at iOS's audio, not the game: Safari's audio can stay silent until Safari is closed and reopened.
 
 ### iPad and phone playthroughs (2026-12-09): not built yet (tagged `T1`-`T20`)
 All "NEED". Phone:

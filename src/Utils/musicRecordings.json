@@ -1,0 +1,32 @@
+{
+ "recruitedTake3": {
+  "style": "cyber",
+  "url": "/sounds/music/recruitedTake3-cyber.mp3",
+  "gain": 1
+ },
+ "recruitedTake5": {
+  "style": "cyber",
+  "url": "/sounds/music/recruitedTake5-cyber.mp3",
+  "gain": 1
+ },
+ "recruitedTake7": {
+  "style": "cyber",
+  "url": "/sounds/music/recruitedTake7-cyber.mp3",
+  "gain": 1
+ },
+ "terminatedTake3": {
+  "style": "cyber",
+  "url": "/sounds/music/terminatedTake3-cyber.mp3",
+  "gain": 1
+ },
+ "terminatedTake4": {
+  "style": "cyber",
+  "url": "/sounds/music/terminatedTake4-cyber.mp3",
+  "gain": 1
+ },
+ "terminatedTake5": {
+  "style": "cyber",
+  "url": "/sounds/music/terminatedTake5-cyber.mp3",
+  "gain": 1
+ }
+}

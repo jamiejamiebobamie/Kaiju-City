@@ -18,9 +18,11 @@ export const DEVICE_PRESETS = [
   // ('thumbScale', 'thumbDropPx': the stick and the power buttons smaller again and lower, each kept as far from its side
   // of the screen as it was, where the thumbs are: getThumbAnchoredLayout. Jamie, iPad playtest 1, I2: 70%, half an inch
   // down; an iPad's CSS inch is about 132 px. Then 90%: Jamie, 2026-12-09, T12, "back to original size, then 90%")
+  // (then back to 100%, and the stick's middle at 13.3% across and 78% down, where IMG 0042 has it: Jamie, 2026-12-10, U6.
+  // 'stickCentre': its passives move with it)
   // ('defaults': its own starting tuning. A tablet's tiles at least 60 px, not a phone's 30: its screen is twice as tall,
   // so the fights showed about the whole level. Jamie, iPad playtest 1, I6)
-  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6, thumbScale: 0.9, thumbDropPx: 66, defaults: { minTilePx: 60 } }
+  { id: "tablet", label: "Tablet", maxShortPx: Infinity, examples: "iPad mini (744), iPad/Air/Pro 11 (810-834), Pro 13 (1024)", hudScale: 0.6, thumbScale: 1, thumbDropPx: 66, stickCentre: { x: 0.133, y: 0.78 }, defaults: { minTilePx: 60 } }
 ];
 
 const PRESET_KEY = "kaiju-touch-preset";
@@ -196,4 +198,37 @@ export const getThumbAnchoredLayout = (layout, { scale = 1, dropShare = 0, aspec
     tuned.powers = layout.powers.map(one => toward(one, anchor));
   }
   return tuned;
+};
+
+// the stick's middle moved to a set spot (shares of the screen's width and height), its passives with it (U6: the iPad)
+export const getStickMovedLayout = (layout, centre) => {
+  if (!centre || !layout.joystick) return layout;
+  const dx = centre.x - layout.joystick.x;
+  const dy = centre.y - layout.joystick.y;
+  const move = one => ({ ...one, x: one.x + dx, y: one.y + dy });
+  return { ...layout, joystick: move(layout.joystick), ...(Array.isArray(layout.passives) ? { passives: layout.passives.map(move) } : {}) };
+};
+
+/*
+  Where the stick and the power buttons are on the screen now (Jamie, 2026-12-10, U8): boxes, as shares of the screen's
+  width and height, round the stick and round the power buttons (the extra powers too), each a little bigger
+  ('marginH', a share of the height). Each device's own: its layout, tuning, iPad's thumb sizes and stick spot, as the
+  touch HUD draws them. The board reads it to keep the Subway's NPCs out from under them.
+*/
+export const TOUCH_HUD_COVER = { rects: [], marginH: 0.04 };
+export const setTouchHudCover = (layout, aspect) => {
+  const circleBox = ({ x, y, size }) => ({ left: x - size / 2 / aspect, right: x + size / 2 / aspect, top: y - size / 2, bottom: y + size / 2 });
+  const boxOf = spots => {
+    const boxes = spots.filter(Boolean).map(circleBox);
+    if (!boxes.length) return undefined;
+    const m = TOUCH_HUD_COVER.marginH;
+    return {
+      left: Math.min(...boxes.map(b => b.left)) - m / aspect,
+      right: Math.max(...boxes.map(b => b.right)) + m / aspect,
+      top: Math.min(...boxes.map(b => b.top)) - m,
+      bottom: Math.max(...boxes.map(b => b.bottom)) + m
+    };
+  };
+  const powers = [...(Array.isArray(layout.powers) ? layout.powers : []), ...(Array.isArray(layout.extras) ? layout.extras : [])].filter(one => one && one.x !== undefined);
+  TOUCH_HUD_COVER.rects = [boxOf([layout.joystick]), boxOf(powers)].filter(Boolean);
 };

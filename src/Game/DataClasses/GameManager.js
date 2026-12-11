@@ -278,6 +278,13 @@ export const TRAP_ACTORS = { realChasers: 3, castEveryMs: 2500 };
 
 // A*'s extra cost of a tile, in steps: someone standing on it, or someone headed for it
 const CROWD_COST = { standing: 3, headedFor: 1.5 };
+/*
+    The Subway's fights on a phone or tablet (the recruit fight, training, sparring: Jamie, 2026-12-10, U8): the touch HUD's
+    stick and power buttons cover parts of the scene, so the NPCs keep out from under them: a path through costs more, and
+    none picks a spot there to run to. Which tiles: the board measures it on the screen, from each device's own HUD
+    (GameBoard, TOUCH_HUD_COVER), and hands them over (setHudCoverKeys).
+*/
+export const HUD_CORNERS = { levels: ['rapidTransit'], cost: 8 };
 
 // a train hit that doesn't kill: down this long as a ragdoll, then up again
 const TRAIN_KNOCKDOWN = { downMs: 3000, drift: 0.06 }; // drift: how much of the way to the get-up tile the body moves each tick
@@ -459,6 +466,7 @@ export class GameManager {
         };
         // (Punk Guy's own open portal and the tiles round it: costly, not closed, so he can still cross if it's his way out)
         this.getPortalRepelTiles(this.gameBoardPiecesManager.getPiece(pieceIndex)).forEach(tile => add(tile, PORTAL_REPEL.cost));
+        if (this.hudCoverKeys && this.getIsHudCornerLevel()) this.hudCoverKeys.forEach(key => costs.set(key, Math.max(costs.get(key) || 0, HUD_CORNERS.cost)));
         if (!getIsSpacing(this.level.isWalkingLevel ? 'walking' : 'battle')) return costs;
         this.getPieces().forEach(piece => {
             if (piece.pieceIndex == pieceIndex || piece.isDead || !piece.isOnTiles || !piece.tileIndex) return;
@@ -467,6 +475,21 @@ export class GameManager {
             if (headedFor) add(headedFor, CROWD_COST.headedFor);
         });
         return costs;
+    }
+
+    getIsHudCornerLevel() {
+        return !this.level.isWalkingLevel && !!this.level.world && getIsTouchLayout() && HUD_CORNERS.levels.includes(String(this.level.id || '').replace(/^(visit|train|spar)-/, ''));
+    }
+    // (the tiles under the HUD now, from the board: number keys, i * 65536 + j)
+    setHudCoverKeys = keys => {
+        this.hudCoverKeys = keys && keys.size ? keys : undefined;
+    }
+    getHudCornerTiles() {
+        const keys = this.hudCoverKeys;
+        return keys ? this.gameBoardManager.walkableTiles.filter(({ i, j }) => keys.has(i * 65536 + j)) : [];
+    }
+    getIsHudCornerTile(tile) {
+        return !!this.hudCoverKeys && this.getIsHudCornerLevel() && this.hudCoverKeys.has(tile.i * 65536 + tile.j);
     }
 
     /*
@@ -1471,6 +1494,14 @@ export class GameManager {
         No ray, no rescue. Without a teammate, the fight is simply won.
     */
     // the last fight with no Kaiju before the turn (Jamie, playtest 48): the team talks and the teammate turns at once
+    /*
+        The final talk is due but hasn't started (it starts on the next tick): the last level with no Kaiju starts with it.
+        The HUDs stay away until then, or they flew in and straight back out as the talk began (Jamie, desktop, U3).
+    */
+    getIsFinalTurnDue() {
+        return !!this.level.finalTurn && !this.finalTurnState && (this.score >= this.getKillsToWin() || this.getIsStraightTurn());
+    }
+
     getIsStraightTurn() {
         return !!this.level.finalTurn && !this.level.kaijuEntry && !this.level.finalTurn.isStartTurned;
     }
@@ -4716,7 +4747,8 @@ export class GameManager {
             isPaused: this.isPaused,
             activePhases: this.getActivePhases(),
             isWideShot: this.getIsWideShot(),
-            isCutscene: !!this.cutscene && !this.cutscene.isMidFight, // a mid-fight scene keeps the HUDs up
+            // a mid-fight scene keeps the HUDs up; the final talk, due but not started, already hides them (U3)
+            isCutscene: (!!this.cutscene && !this.cutscene.isMidFight) || this.getIsFinalTurnDue(),
             isBalloonScene: !!this.cutscene && !!this.cutscene.isBalloonOnly,
             isHudsKept: !!this.cutscene && !!this.cutscene.keepsHuds,
             unlockMessage: this.unlockMessage,
@@ -4798,6 +4830,11 @@ export class GameManager {
             getAllyTeleportLanding: this.getAllyTeleportLanding,
             getPortalRepelPath: this.getPortalRepelPath,
             getIsOffLimitsTile: (pieceIndex, tileIndex) => {
+                // (no NPC runs to a spot under the touch HUD: HUD_CORNERS)
+                if (this.getIsHudCornerTile(tileIndex)) {
+                    const piece = this.gameBoardPiecesManager.getPiece(pieceIndex);
+                    if (piece && piece.isNpc) return true;
+                }
                 // a leashed rival's safe spots and landings: inside its leash (playtest 46)
                 const leashed = this.gameBoardPiecesManager.getPiece(pieceIndex);
                 if (leashed && leashed == this.rivalPiece) {

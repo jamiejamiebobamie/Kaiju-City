@@ -6,7 +6,7 @@ import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
 import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getIsTuning } from "Utils/device";
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -536,17 +536,22 @@ const CounterLine = styled(SmokeLetter)`
 // (showier, a mobile game's "buzz": it pops up big with a bounce, flashes white-hot in a bright glow, holds, flickers,
 // then eases back down. Jamie, 2026-12-10)
 const COUNT_PULSE_MS = 1900;
-const COUNT_GLOW = "0 0 0.25em #fff, 0 0 0.6em #eaff6a, 0 0 1.2em #4dff88, 0 0 2em #4dff88";
+/*
+  (the letters' insides stay the counter's own green, with its dark outline, while the glow round them goes white-hot:
+  full white letters couldn't be read at the flash's peak. Jamie, 2026-12-10, U6)
+*/
+const COUNT_GLOW = `${OUTLINE}, 0 0 0.2em #fff, 0 0 0.45em #fff, 0 0 0.8em #eaff6a, 0 0 1.4em #4dff88, 0 0 2.2em #4dff88`;
+const COUNT_GLOW_SOFT = `${OUTLINE}, 0 0 0.3em #fff6a8, 0 0 0.9em #4dff88, 0 0 1.6em rgba(77, 255, 136, 0.7)`;
 const countPulse = keyframes`
   0% { scale: 1; }
-  7% { scale: 1.95; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.8); }
+  7% { scale: 1.95; text-shadow: ${COUNT_GLOW}; }
   13% { scale: 1.55; }
-  19% { scale: 1.75; color: #fff; }
-  26% { scale: 1.65; color: #fff6a8; filter: brightness(1.4); }
-  33% { scale: 1.7; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.8); }
-  40% { color: #fff6a8; filter: brightness(1.3); }
-  47% { color: #fff; filter: brightness(1.8); }
-  62% { scale: 1.65; color: #fff; text-shadow: ${COUNT_GLOW}; filter: brightness(1.6); }
+  19% { scale: 1.75; text-shadow: ${COUNT_GLOW}; }
+  26% { scale: 1.65; text-shadow: ${COUNT_GLOW_SOFT}; }
+  33% { scale: 1.7; text-shadow: ${COUNT_GLOW}; }
+  40% { text-shadow: ${COUNT_GLOW_SOFT}; }
+  47% { text-shadow: ${COUNT_GLOW}; }
+  62% { scale: 1.65; text-shadow: ${COUNT_GLOW}; }
   100% { scale: 1; }
 `;
 const CountText = styled.span`
@@ -856,11 +861,13 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   const tunedLayout = getTunedLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], tuning.hud[layoutId], preset.hudScale || 1);
   // (a tablet's: the stick and the powers smaller and lower, as far from the sides as before. Jamie, iPad playtest 1, I2)
   const screen = getWindowSize(); // (read once a resize: touchTuning's getWindowSize)
-  const layout = getThumbAnchoredLayout(tunedLayout, {
+  const thumbLayout = getThumbAnchoredLayout(tunedLayout, {
     scale: preset.thumbScale || 1,
     dropShare: (preset.thumbDropPx || 0) / screen.height,
     aspect: screen.width / screen.height
   });
+  const layout = getStickMovedLayout(thumbLayout, preset.stickCentre);
+  setTouchHudCover(layout, screen.width / screen.height); // (for the Subway's NPCs: U8)
   const [isPlacing, setIsPlacing] = useState(false);
   const abilities = (pd && pd.abilities) || [];
   const extras = abilities.slice(3);
