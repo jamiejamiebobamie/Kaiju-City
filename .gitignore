@@ -36,3 +36,7 @@ __pycache__/
 
 # npm run before-ai: the before-AI version (2f0d0ee), copied out of git and built (not in git)
 .before-ai/
+
+# secrets for netlify dev (Report Issue): never committed
+.env
+.netlify

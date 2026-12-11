@@ -6,6 +6,9 @@ import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
 import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
 import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getIsTuning } from "Utils/device";
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
+import { useSnapshot } from "valtio";
+import { reportStore } from "Game/ReportIssue/reportClient";
+import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
 import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
@@ -654,12 +657,15 @@ const VolumeMeter = styled.div`
 
 const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPlace = undefined }) => {
   const [volume, setVolume] = useState(VOLUME_LEVEL.value);
+  const { isFormOpen } = useSnapshot(reportStore);
+  useEffect(() => () => { reportStore.isFormOpen = false; }, []); // (the menu closed: the form with it)
   // (the one volume: the monitor's buttons and this meter always agree. Jamie, playtest 44)
   useEffect(() => onVolumeChange(() => setVolume(VOLUME_LEVEL.value)), []);
   const step = by => stepVolume(by);
   return (
-    <Shade onPointerDown={event => event.target == event.currentTarget && onClose()}>
-      <Sheet>
+    <Shade onPointerDown={event => event.target == event.currentTarget && (isFormOpen ? (reportStore.isFormOpen = false) : onClose())}>
+      {/* Report Issue (Jamie, 2026-12-03): its form in the sheet's place; the button only when a report is open today */}
+      {isFormOpen ? <Sheet><ReportIssueForm isTouch /></Sheet> : <Sheet>
         <GlassButton onClick={onClose}>{canPause ? "Resume" : "Back"}</GlassButton>
         {/* (no Controls on touch: Jamie, 2026-11-28) */}
         <Row>
@@ -668,6 +674,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
           <GlassButton aria-label="Volume up" style={{ padding: "1.6cqh 3.4cqh" }} onClick={() => step(1)}>+</GlassButton>
         </Row>
         <GlassButton onClick={() => { onClose(); onQuit(); }}>Quit</GlassButton>
+        <ReportIssueButton as={GlassButton} isTouch style={{ fontSize: "3.2cqh", padding: "1.8cqh 3.4cqh" }} />
         {getIsTuning() && (
           <>
             <Row>
@@ -681,7 +688,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
             {onPlace && <GlassButton onClick={onPlace}>Place HUD</GlassButton>}
           </>
         )}
-      </Sheet>
+      </Sheet>}
     </Shade>
   );
 };
