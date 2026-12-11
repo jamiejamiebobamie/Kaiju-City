@@ -72,6 +72,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   - [ ] Third cut (2026-12-11): `C:\Users\jamie\Videos\kaiju-city-before-after-claude-code.mp4`, 2:31, 1920x1080, with music. Before (39 s, the title theme): Jamie's 2026-12-10 recording, gameplay at 2x, menus at 1x. After (1:45, the credits' cyber take, cut to its bars; the lift on the Subway trains): Jamie's 2026-12-09 playthrough from his WANTS list, mobile and a P1/P2 multiplayer split screen recorded headless, ending on the landing roar. Jamie: watch it and send notes (timestamps from the video).
   - [ ] Jamie uploads it to YouTube (and LinkedIn); then link it in the README.
 
+- **README desktop/phone labels** (Jamie, 2026-12-11): add "Desktop" and "Mobile" labels to the two side-by-side images in the README (`docs/readme/compare-desktop.jpg` and `docs/readme/compare-phone.jpg`). The labels go into the images themselves, not the page.
+
 - **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
 - **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
