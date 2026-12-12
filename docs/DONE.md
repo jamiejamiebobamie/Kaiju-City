@@ -503,6 +503,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-12) **README: the phone trailer** linked next to the desktop one at the top (https://www.youtube.com/shorts/8T-mWBqT-FM, 1:02, vertical; a YouTube Short).
 - (2026-12-12) **README: the desktop trailer** linked at the top (https://youtu.be/XGx5dFL_vUk, 1:02), with a hidden line ready for the phone trailer (the phone trailer's link stays on the backlog).
 - (2026-12-11) **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
   - [x] First cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-before-after-ai.mp4`, 23 s, 1920x1080, silent. "Before AI" (lower left): the `before-claude` tag (2026-08-15), New Game, Ice/Fire/Lightning, the first fight, 9 s. "After AI": today's master, a Peninsula fight with the whole team, 14 s. Both recorded headless with random moves and powers.

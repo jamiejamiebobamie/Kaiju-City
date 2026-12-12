@@ -58,9 +58,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   3. Deploy, then send one test report from the game; it should arrive within a minute, and the button should be gone for 24 hours.
   - Until then the function answers "closed" and the button never shows (safe to deploy before the setup).
 
-- **README**: the trailers at the top.
-  - [ ] **Link the phone trailer** (Jamie, 2026-12-12: uploaded to YouTube, still processing; he shares the link when it's ready): put it next to the desktop trailer at the top of the README. The line is there, hidden in a comment (`MOBILE-TRAILER-URL`); fill in the link and uncomment it.
-
 - **Dev tool cleanup**: remove the dev tools no longer needed (Jamie, 2026-12-07), their code and their files: first the apartment mock-up tool (`/apartment`, `public/apartment-scene/`, about 40 pictures). Claude lists the tools from the Tools table with what each still serves; Jamie picks which go. Each is checked first so the game doesn't use any of its files (some started as tool pictures).
 
 - **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.

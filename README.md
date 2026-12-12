@@ -8,7 +8,7 @@ Designed, written and directed by Jamie McCrory, and programmed by Jamie with Cl
 
 ![The landing: Kaiju City at night, two Kaiju roaring purple fire over the Peninsula](docs/readme/landing.jpg)
 
-**[▶ Watch the trailer](https://youtu.be/XGx5dFL_vUk)** (1:02, desktop)<!-- · **[▶ Watch the phone trailer](MOBILE-TRAILER-URL)** (1:02, vertical): add once the mobile trailer is up -->
+**[▶ Watch the trailer](https://youtu.be/XGx5dFL_vUk)** (1:02, desktop) · **[▶ Watch the phone trailer](https://www.youtube.com/shorts/8T-mWBqT-FM)** (1:02, vertical)
 
 **[▶ Watch: before and after Claude Code](https://youtu.be/0g7wBV7FJL8)** (2:31): the game as Jamie built it alone, then as it is now.
 
