@@ -48,7 +48,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## End of Project Items
 
-- **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up.
+- **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up. Jamie makes the images (2026-12-13): 4 in all, 2 control schemes and 2 groups of powers (3 vs 10); then he hands them to Claude to polish and build in. After this, Jamie playtests everything on all platforms.
    - [ ] **All ten power keys**: the image shows all ten number keys (1–9 and 0) as power keys. (49.15)
 
 
