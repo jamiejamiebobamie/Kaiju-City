@@ -140,6 +140,7 @@ type Rival = {
   spot: { x: number; y: number }; // where the fight starts from, in scene pixels
   recruitSpot: { x: number; y: number }; // where they lie for the player's choice, in scene pixels
   isStandingBeside?: boolean;
+  bodyDropRows?: number; // their body alone this many rows lower at the choice, the team left where it stands
   roam?: { everyMs: number; minRows: number; topFloorMinRows?: number }; // she heads somewhere far off this often (the Mermaid, Jamie)
   screamFlashColor?: string; // her scream's screen flash, when the team is teleported (the Rooftop's red if not given)
   linkRestMs?: number; // each link rests this long for her after she takes it, so she takes the other
@@ -527,7 +528,7 @@ const ROOFTOP_SCENE = {
   rival: {
     ...RIVAL_LOOK,
     avatar: 'black_female',
-    abilities: ['death', 'glass', 'metal'], touchPhase: 'headTouched', spot: { x: 733, y: 542 }, recruitSpot: { x: 712, y: 345 }, isStandingBeside: true, pronoun: 'her',
+    abilities: ['death', 'glass', 'metal'], touchPhase: 'headTouched', spot: { x: 733, y: 542 }, recruitSpot: { x: 712, y: 345 }, isStandingBeside: true, bodyDropRows: 1 /* (a row lower, off the graves; the team stays: Jamie, 2026-12-12) */, pronoun: 'her',
     startFacing: 'up',
     introSortY: 600, // stands in front of the head
     phoneChoiceZoom: 2.6, // (the choice, on a phone: in close on the group, centered on them. Jamie, 2026-12-10; framing A, B was tight: U6)

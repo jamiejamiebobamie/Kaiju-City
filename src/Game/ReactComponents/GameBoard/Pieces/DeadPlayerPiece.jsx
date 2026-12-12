@@ -182,6 +182,12 @@ const RisingGhost = props => {
   return <DeadPlayer {...props} body={isHanging ? getHangingBody(props.body) : props.body} ghost="rising" />;
 };
 
+// a body lying on the ground, seen from the game's raised camera: tipped back into the screen, so its far side (up the
+// screen) recedes and it's foreshortened, not stood flat against the glass like the standing sprites (Jamie, 2026-12-12:
+// the beaten recruit at the choice looked too flat). 'degrees' the tip back, 'perspectivePx' the eye's distance, in the
+// body's own pixels (before the piece's scale)
+export const LYING_TILT = { degrees: 32, perspectivePx: 220 };
+
 // 'ghost': "ghost" draws it as a ghost; "toBody": the ghost rises off the person, who lies there as themself
 const DeadPlayerView = ({
   charLocation,
@@ -192,10 +198,11 @@ const DeadPlayerView = ({
   spriteSheetSrc,
   body,
   ghost = undefined,
+  isTilted = false, // (lying back on the ground: LYING_TILT. The recruit choice's body)
   bodyZ = BODY_Z // (a level's own: the Aquarium's, over its tank)
 }) => {
   if (ghost == "toBody") {
-    const props = { charLocation, color, zIndex, avatar, pieceScale, spriteSheetSrc, body, bodyZ };
+    const props = { charLocation, color, zIndex, avatar, pieceScale, spriteSheetSrc, body, bodyZ, isTilted };
     return (
       <>
         <DeadPlayer {...props} />
@@ -213,7 +220,7 @@ const DeadPlayerView = ({
         zIndex: ghost ? (zIndex || 0) + 20001 : bodyZ,
         left: `${spot.x}px`,
         top: `${spot.y}px`,
-        transform: `scale(${pieceScale})`,
+        transform: `scale(${pieceScale})${isTilted ? ` perspective(${LYING_TILT.perspectivePx}px) rotateX(${LYING_TILT.degrees}deg)` : ""}`,
         transformOrigin: "0 0",
         transition: body && !body.isResting ? `left ${TICK_EASE}, top ${TICK_EASE}` : "none"
       }}>

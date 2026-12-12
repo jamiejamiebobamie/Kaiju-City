@@ -18,7 +18,7 @@ import { getNoiseBuffer } from "./sfx";
 import { getSoundVolume, noteHeard, onSoundVolumes } from "./soundVolumes";
 import { THEMES, DRUMS } from "./musicThemes";
 import { getSampleBuffer, preloadSamples } from "./sampleSfx";
-import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
+import REVIEW from "../Game/ReactComponents/MusicReview/musicReview.json";
 import MUSIC_RECORDINGS from "./musicRecordings.json";
 
 /*
@@ -414,6 +414,32 @@ const INSTRUMENTS = {
   cyGrind: { wave: "sawtooth", gain: 0.1, attack: 0.003, decay: 0.25, sustain: 0.75, release: 0.08, filter: 1300, detunePair: 18, drive: { amount: 14 }, send: ["reverb"] },
   cyMetalPad: { wave: "sawtooth", gain: 0.02, attack: 0.8, decay: 0.6, sustain: 0.85, release: 1, filter: 1100, detunePair: 33, partial: 2.41, send: ["reverb", "chorus"] },
   cyUpright: { pluck: true, gain: 0.42, attack: 0.001, decay: 1, sustain: 1, release: 0.1, filter: 900 },
+  /*
+    (the trailer's takes, Jamie, 2026-12-11: the lead back on top of the credits' take, "little but mighty", The Brave
+    Little Toaster, The Little Engine That Could; bells or a xylophone, and others)
+    - trGlock: a glockenspiel, steel bars: a bright strike, its bar's partials (2.76, 5.4), a long ring
+    - trXylo: a xylophone, rosewood: a hard, dry knock, the bar's tuned third harmonic, gone fast
+    - trToyPiano: a toy piano's struck metal rods: tinny, a little out of tune, a high clank on the strike
+    - trSteelPan: a steel pan: round, its harmonics (2, 3) blooming on the strike, a soft ring
+    - trOcarina: an ocarina: a pure, breathy, round whistle, a singer's vibrato
+  */
+  trGlock: { wave: "sine", gain: 0.16, attack: 0.001, decay: 1.4, sustain: 0.06, release: 0.7, partial: 2.76, tine: { ratio: 5.4, gain: 0.45, seconds: 0.09 }, send: ["echo", "reverb"] },
+  trXylo: { wave: "triangle", gain: 0.24, attack: 0.001, decay: 0.22, sustain: 0.02, release: 0.08, filter: 5200, partial: 3, tine: { ratio: 6, gain: 0.35, seconds: 0.025 }, layer: { wave: "sine", gain: 0.16, filter: 1800 }, send: ["reverb"] },
+  trToyPiano: { wave: "sine", gain: 0.17, attack: 0.001, decay: 0.8, sustain: 0.08, release: 0.35, detunePair: 16, partial: 3.93, tine: { ratio: 9.1, gain: 0.35, seconds: 0.035 }, send: ["reverb", "echo"] },
+  trSteelPan: { wave: "sine", gain: 0.2, attack: 0.006, decay: 0.7, sustain: 0.18, release: 0.4, partial: 2, tine: { ratio: 3, gain: 0.3, seconds: 0.18 }, layer: { wave: "triangle", gain: 0.06, filter: 2400 }, send: ["reverb", "echo"] },
+  trOcarina: { wave: "sine", gain: 0.2, attack: 0.035, decay: 0.3, sustain: 0.85, release: 0.12, vibrato: 18, layer: { wave: "triangle", gain: 0.05, filter: 1600 }, send: ["reverb", "echo"] },
+  /*
+    (the trailer's takes 6 to 10, Jamie, 2026-12-11: the glockenspiel and the toy piano sit above the music and lead but
+    sound "tinny": fuller; the others blend in: up front, leading, "dancing" on top)
+    - trGlockFull / trToyPianoFull: a warm body under the strike (the written octave's sine, a soft triangle), the
+      metal's clank softer and its very top rolled off, a chorus to widen it
+    - trXyloLead / trPanLead / trOcarinaLead: louder and brighter, a sharper strike to cut through, the echo for bounce
+  */
+  trGlockFull: { wave: "sine", gain: 0.17, attack: 0.001, decay: 1.6, sustain: 0.08, release: 0.8, filter: 6500, partial: 2.76, tine: { ratio: 5.4, gain: 0.22, seconds: 0.07 }, body: [[0.5, "sine", 0.6], [1, "triangle", 0.35]], send: ["echo", "reverb", "chorus"] },
+  trToyPianoFull: { wave: "sine", gain: 0.17, attack: 0.001, decay: 0.9, sustain: 0.1, release: 0.4, filter: 5000, detunePair: 8, partial: 3.93, tine: { ratio: 9.1, gain: 0.16, seconds: 0.03 }, body: [[0.5, "sine", 0.5], [1, "triangle", 0.4], [2, "sine", 0.2]], send: ["reverb", "echo", "chorus"] },
+  trXyloLead: { wave: "triangle", gain: 0.36, attack: 0.001, decay: 0.25, sustain: 0.02, release: 0.1, filter: 7000, partial: 3, tine: { ratio: 6, gain: 0.5, seconds: 0.03 }, layer: { wave: "sine", gain: 0.22, filter: 2400 }, send: ["echo", "reverb"] },
+  trPanLead: { wave: "sine", gain: 0.3, attack: 0.004, decay: 0.5, sustain: 0.12, release: 0.35, partial: 2, tine: { ratio: 3, gain: 0.45, seconds: 0.12 }, layer: { wave: "triangle", gain: 0.09, filter: 3200 }, send: ["echo", "reverb"] },
+  trOcarinaLead: { wave: "sine", gain: 0.3, attack: 0.02, decay: 0.25, sustain: 0.8, release: 0.08, vibrato: 20, partial: 2, layer: { wave: "triangle", gain: 0.08, filter: 2600 }, send: ["echo", "reverb"] },
   waveBass: { wave: "sawtooth", gain: 0.06, attack: 0.004, decay: 0.12, sustain: 0.55, release: 0.05, filter: 600, filterEnv: { from: 1700, to: 500, seconds: 0.12 }, layer: { wave: "sine", gain: 0.11, filter: 300 } }
 };
 const VOICES = {
@@ -648,6 +674,8 @@ const playNote = (ctx, outs, instrument, midi, start, seconds, { glideFrom, gain
   makeOsc(0);
   if (spec.detunePair) makeOsc(spec.detunePair, 1, spec.wave, into, 0.7);
   if (spec.partial) makeOsc(0, spec.partial, "sine", into, 0.25);
+  // ('body': more tones under the strike, [ratio, wave, gain], a bell's warmth: the trailer's fuller glockenspiel and toy piano)
+  if (spec.body) spec.body.forEach(([ratio, wave, gain]) => makeOsc(0, ratio, wave, into, gain));
   // (a tine: a high partial struck at the start and gone quickly, an electric piano's bell: cyKeys)
   if (spec.tine) {
     const osc = ctx.createOscillator();
@@ -1272,7 +1300,8 @@ class ThemePlayer {
         const instrument = event.part == "harmony" ? (voices[harmonyStyle] || voices.harmony) : voices[event.part];
         const glideFrom = event.isGlide ? this.lastMidi[event.part] : undefined;
         // ('staccato': the notes cut short, all but the counter-melody's: the Aquarium battle, Jamie, 2026-12-04)
-        const cut = theme.staccato && event.part != "counter" ? theme.staccato : 1;
+        // ('leadStaccato': the tune's notes only, bouncing on top of the rest: the trailer's takes, Jamie, 2026-12-11)
+        const cut = theme.staccato && event.part != "counter" ? theme.staccato : theme.leadStaccato && event.part == "lead" ? theme.leadStaccato : 1;
         /*
           'graceNotes' (the Aquarium battle's drunk march, from Jamie's reference): a finger slipping onto the key a half
           step below, just before: the tune's notes on the beat; the left hand's chords on the steps given (a crushed

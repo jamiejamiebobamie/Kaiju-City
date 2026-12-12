@@ -975,3 +975,57 @@ Object.assign(THEMES, {
     drums: ["hpIntro", "hpKick", "hpRise", "hpDrop", "hpDrop2", "hpEnd"]
   })
 });
+
+/*
+  The trailer's takes (Jamie, 2026-12-11, the desktop teaser's notes on v7: "we removed the main theme or lead instrument
+  from the track… try generating 5 different variations of this trailer track w/ a new lead… bells or a xylophone as the
+  lead instrument just doing its thing on top of the existing music, like my brave little toaster or the engine that
+  could ('little but mighty' vibes)… different instruments"): the credits' cyber take, laid out bar for bar on the
+  teaser's sections so it plays through with no joins, and the title's tune back on top, one instrument per take.
+  The teaser's bars (128 bpm): the landing 2 (the bells), combat 8 (four on the floor), customize 7 (the breakbeat),
+  recruit 5 (the lift and its roar), save and friends 8 (the lift again), the end card 3 (closing on D).
+*/
+const TRAILER = {
+  bpm: 128,
+  chords: "Bb | C | D | A | Bm | G | D | A | Bb | C | Dm | C | Bb | A | Dm | C | A | D | A | Bm | G | A | D | A | Bm | G | Bb | C | D | D | Bb | C | D",
+  // (the title's tune over the fights and the lifts, as it was written over these chords; a lighter figure over the break)
+  melody: [
+    ".:16", ".:12 A4:2 C#5:2",
+    "D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2", "E5:6 C#5:2 A4:4 E5:4", "F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4", "G5:8 F#5:4 E5:4",
+    "D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2", "C#5:6 E5:2 A5:8", "Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4", "G5:6 E5:2 C5:4 E5:4",
+    "A4:2 D5:2 F5:2 A5:2 .:2 G5:2 F5:2 E5:2", "G5:4 E5:2 C5:2 .:4 E5:2 G5:2", "F5:2 D5:2 Bb4:2 D5:2 F5:4 Bb5:4", "A5:6 G5:2 E5:4 C#5:4",
+    "D5:2 F5:2 A5:2 D6:2 .:2 C6:2 A5:2 F5:2", "G5:2 E5:2 C5:2 E5:2 G5:4 C6:4", "A5:2 .:2 A5:2 .:2 C#6:2 .:2 E6:4",
+    "D5:3 A4:1 D5:2 F#5:4 E5:2 D5:2 A4:2", "E5:6 C#5:2 A4:4 E5:4", "F#5:3 E5:1 D5:2 B4:4 D5:2 F#5:4", "G5:8 F#5:4 E5:4",
+    "E5:2 F#5:2 G5:2 A5:2 B5:2 C#6:2 D6:2 E6:2",
+    "D5:3 A4:1 D5:2 F#5:4 A5:2 F#5:2 D5:2", "C#5:6 E5:2 A5:8", "B5:3 A5:1 F#5:2 D5:4 F#5:2 B5:4", "D6:6 B5:2 G5:4 B5:4",
+    "Bb4:3 D5:1 F5:4 D5:2 Bb4:2 F5:4", "G5:6 E5:2 C5:4 E5:4", "D5:2 F#5:2 A5:2 D6:2 .:2 A5:2 D6:4", "F#5:4 A5:4 D6:8",
+    "D6:4 Bb5:2 F5:2 D5:4 F5:4", "E5:4 G5:4 C6:4 E6:4", "D6:12 .:4"
+  ].join(" | "),
+  bass: "octave8", harmony: "arp16", harmony2: "stabs", wavePad: false,
+  drums: ["cyIntro", "cyBuild",
+    "rave", "rave", "rave", "raveFill", "rave", "rave", "rave", "cyBreakFill",
+    "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBreak", "cyBreak2", "cyBuild",
+    "cyLift", "rave", "rave", "raveFill", "cyBuild",
+    "cyLift", "rave", "rave", "raveFill", "cyLift", "rave", "rave", "raveFill",
+    "cyBreak", "cyBuild", "cyCrashFill"],
+  // (the roar at each lift; the credits' tape chops moved to the same places in their sections)
+  roarSteps: [272, 352],
+  roarChops: [[4, "radio"], [152, "scratch", "....fbfbc.c.FB.."], [252, "scratch", "fbfbc.c."], [328, "clip"], [472, "doubled"], [512, "scratch", "fbfbfbfbF.B.c.c."]]
+};
+const trailerTake = (n, instrument, lead, context, extra = {}) => {
+  const take = { ...TRAILER, flavor: `Cyber: the credits' take on the teaser's sections, the title's tune on ${instrument}`, voices: { cyber: { stabs: "cyHorns", lead } }, ...extra };
+  return { name: `trailer-song-take${n} (${instrument})`, context, group: "Trailer: the takes", synthwave: { flavor: "none, cyber only" }, onlyStyles: ["cyber"], defaultStyle: "cyber", ...take, cyber: take };
+};
+Object.assign(THEMES, {
+  trailerTake1: trailerTake(1, "glockenspiel", "trGlock", "Steel bars, bright and ringing, an octave up: a music box with muscle.", { leadOctave: 1 }),
+  trailerTake2: trailerTake(2, "xylophone", "trXylo", "Rosewood bars, dry and quick; the long notes rolled, as a player does.", { pulseLead: true }),
+  trailerTake3: trailerTake(3, "toy piano", "trToyPiano", "Tinny struck rods, a little out of tune: small, plucky, determined.", { leadOctave: 1 }),
+  trailerTake4: trailerTake(4, "steel pan", "trSteelPan", "Round and sunny, its harmonics blooming on each strike."),
+  trailerTake5: trailerTake(5, "ocarina", "trOcarina", "A pure, breathy whistle with a singer's vibrato: the one instrument here that sings rather than strikes."),
+  // (Jamie, 2026-12-11: 1 and 3 lead but are "tinny": fuller; 2, 4 and 5 blend in: up front, "dancing" on top)
+  trailerTake6: trailerTake(6, "glockenspiel, fuller", "trGlockFull", "Take 1's glockenspiel with a warm body under each strike, the clank softer, a little wider.", { leadOctave: 1 }),
+  trailerTake7: trailerTake(7, "toy piano, fuller", "trToyPianoFull", "Take 3's toy piano with a warm body under it, less out of tune, the clank softer, a little wider.", { leadOctave: 1 }),
+  trailerTake8: trailerTake(8, "xylophone, up front", "trXyloLead", "Take 2's xylophone an octave up, louder and brighter, the long notes rolled.", { leadOctave: 1, pulseLead: true }),
+  trailerTake9: trailerTake(9, "steel pan, up front", "trPanLead", "Take 4's steel pan louder, a sharper strike, the notes short and bouncing.", { leadStaccato: 0.6 }),
+  trailerTake10: trailerTake(10, "ocarina, up front", "trOcarinaLead", "Take 5's ocarina louder, a brighter edge, the notes tongued short and bouncing.", { leadStaccato: 0.7 })
+});

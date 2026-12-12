@@ -27,10 +27,48 @@ import { PIECES_INFO } from 'Utils/gameState';
 import { startRagdoll } from 'Game/DataClasses/Ragdoll';
 import { GiantKaijuLayer, GiantMeters } from './GiantKaijuLayer';
 
+// a body lying where it fell, not laid out straight (Jamie, 2026-12-12: the limbs were so even it looked like the standing
+// sprite): each part a little off line, the left and right sides apart, within these ranges (degrees; the head, arms and
+// legs from the torso, the forearms and shins from them, as LIMBS orders them). The same person lies the same way each time
+// (a positive angle swings a hanging part to the screen's left: the left arm and leg out, the right ones in, and the arms
+// drawn behind the torso, so an arm swung in hides: Claude, 2026-12-12)
+const LYING_POSE = [[-12, 12], [18, 46], [-40, -14], [3, 16], [-18, -4], [-30, 4], [-4, 34], [-6, 22], [-26, 4]];
+// the body not quite level, its head a little up the screen: further off, so the tilt (LYING_TILT) draws it smaller
+const LYING_ANGLE = [74, 84];
+const getSeeded = text => {
+  let seed = [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
+  return () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+// some lie as their character would (Jamie, 2026-12-12: "the poses should reflect their vibes"): the body's angle, then
+// each part as LIMBS orders them: head, upper arms (left, right), upper legs (left, right), forearms, shins. 'Left' is
+// the sprite's left: the character's right side, the top one as they lie. Spike's is the seeded one (Jamie: keep it).
+// (Jamie picked the second of two takes for each, 2026-12-12)
+const LYING_POSES = {
+  // Summer: girly, a sloppy knocked-out princess: her right arm along her side, her left out about 20 degrees, bent at
+  // the elbow; her legs together
+  mermaid: { angle: 78, limbs: [-10, 5, -21, 4, -2, -6, -16, -14, 2] },
+  // Zora: punk, jeans and boots: her right arm in close (it was out over the graves), her left as it was, the boots
+  // crossed at the ankles
+  black_female: { angle: 77, limbs: [6, 4, -34, -4, 6, 10, 29, -6, 4] }
+};
+const getLyingLimbs = avatar => {
+  const pose = LYING_POSES[avatar];
+  if (pose) return { angle: pose.angle, limbs: pose.limbs.map(angle => ({ angle, swing: 0 })) };
+  const random = getSeeded(avatar || "body");
+  return { angle: LYING_ANGLE[0] + random() * (LYING_ANGLE[1] - LYING_ANGLE[0]), limbs: LYING_POSE.map(([low, high]) => ({ angle: low + random() * (high - low), swing: 0 })) };
+};
+
 // a body lying at rest where its feet were: on its side, still
-const getRestingBody = ({ x, y }, pieceScale, rowPx) => ({
+const getRestingBody = ({ x, y, avatar }, pieceScale, rowPx) => ({
   ...startRagdoll({ x: x - CHARACTER_FEET.x * pieceScale - CHARACTER_FEET.leftShift, y: y - CHARACTER_FEET.y * pieceScale }, { x: 0, y: 0 }, rowPx),
-  vx: 0, vy: 0, vHeight: 0, spin: 0, angle: 90, isResting: true
+  vx: 0, vy: 0, vHeight: 0, spin: 0, isResting: true,
+  ...getLyingLimbs(avatar)
 });
 
 // the first fight swirling away into the Street (Jamie): the map spins, zooms and blurs into the dark
@@ -1717,6 +1755,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
             zIndex={getSortZIndex(level, recruitScene.body.y) - 20001}
             body={getRestingBody(recruitScene.body, pieceScale, grid.rowStep * grid.scale)}
             ghost={recruitScene.body.isGhostForm && !isSpotlit ? "toBody" : undefined} // her ghost blinks away, and she lies there as herself
+            isTilted // (lying back on the ground, its far side receding: Jamie, 2026-12-12)
           />
         ) : <RecruitBody src={`/levels/dead/${recruitScene.body.avatar}.png`} style={{
           left: `${recruitScene.body.x}px`,

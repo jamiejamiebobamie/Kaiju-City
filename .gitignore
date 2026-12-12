@@ -40,3 +40,6 @@ __pycache__/
 # secrets for netlify dev (Report Issue): never committed
 .env
 .netlify
+
+# trailers: renders, review pages, recordings and the scripts that make them (large; not in git)
+media/

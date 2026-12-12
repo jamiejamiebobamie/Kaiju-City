@@ -4205,7 +4205,7 @@ export class GameManager {
         this.endTravelForScene();
         this.logChain += 1;
         this.dialogueLog = []; // the words before the fight are done with: the log shows only what is said over the bystander
-        const { avatar, pronoun, recruitSpot, isStandingBeside } = this.level.rival;
+        const { avatar, pronoun, recruitSpot, isStandingBeside, bodyDropRows = 0 } = this.level.rival;
         const { rowStep, colStep, scale } = this.level.grid;
         const getTileNearSpot = (columns, rows) => this.gameBoardManager.getClosestWalkableTileToLocation({ x: recruitSpot.x + columns * colStep * scale, y: recruitSpot.y + rows * rowStep * scale });
         // standing beside them, they lie on a tile of their own, on the same row as the team: never across the scenery behind (the Rooftop's graves)
@@ -4276,7 +4276,8 @@ export class GameManager {
             shot,
             // drawn from their own sprite sheet, lying where they fell
             // a lying body draws a little above where it is placed: it is lowered onto the tile's ground, level with the team's feet
-            body: { x, y: y + (isStandingBeside ? CUTSCENE.besideBodyDropRows * rowStep * scale : 0), avatar, spriteSheetSrc: this.rivalPiece && this.rivalPiece.spriteSheetSrc, color: this.rivalPiece && this.rivalPiece.color, isGhostForm: !!this.rivalPiece && !!this.rivalPiece.isGhostForm },
+            // ('bodyDropRows': the body alone lower, the team where it was. Jamie, 2026-12-12)
+            body: { x, y: y + ((isStandingBeside ? CUTSCENE.besideBodyDropRows : 0) + bodyDropRows) * rowStep * scale, avatar, spriteSheetSrc: this.rivalPiece && this.rivalPiece.spriteSheetSrc, color: this.rivalPiece && this.rivalPiece.color, isGhostForm: !!this.rivalPiece && !!this.rivalPiece.isGhostForm },
             prompt: { x: player.charLocation.x, y: player.charLocation.y - CUTSCENE.recruitButtonRows * rowStep * scale }
         };
     }

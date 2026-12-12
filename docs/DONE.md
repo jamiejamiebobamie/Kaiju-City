@@ -8,6 +8,13 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Shelved (not built)
 (taken off the backlog unbuilt, Jamie, 2026-12-07: the old SHELVED and STRETCH items. Kept here in case they come back)
+- (Shelved, not built; 2026-12-12) **Window monitor match**: match the window picture's little monitor to the game's main monitor.
+   > Jamie (2026-12-07): match the current HTML monitor's details to the background image: generate a new image, or lay a static HTML monitor image over the apartment scene's monitor in the picture.
+   > Claude: not yet placed in Jamie's order.
+   > Jamie: please clairfy above question/request/statement... the main monitor is no longer "Kaiju-Vision" but the item is "8" in the order
+   > Claude: thanks, it's #8. The item is about the small monitor you see through the apartment's window in the landing zoom picture (2-window.png): it should match the game's main monitor. Its original problem (a white casing there, black in the game) is likely already gone: on 2026-11-25 the window's inside was replaced with the relit apartment, whose monitor is dark. What's left is matching the shape, and the main monitor's casing is about to change in the casing ticket (thicker borders, grilles, volume buttons). Suggest: keep #8, and do it once the casing redesign is final. OK?
+   > Jamie: Ok, sounds great.
+  > Shelved by Jamie (2026-12-12): moved to done unbuilt.
 - (Shelved, not built; 2026-12-07) The trained NPC AI.
 - (Shelved, not built; 2026-12-07) Ghost Girl's ghostly comeback.
 - (Shelved, not built; 2026-12-07) The settings and ability editor.
@@ -496,6 +503,14 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-12) **README: the desktop trailer** linked at the top (https://youtu.be/XGx5dFL_vUk, 1:02), with a hidden line ready for the phone trailer (the phone trailer's link stays on the backlog).
+- (2026-12-11) **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.
+  - [x] First cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-before-after-ai.mp4`, 23 s, 1920x1080, silent. "Before AI" (lower left): the `before-claude` tag (2026-08-15), New Game, Ice/Fire/Lightning, the first fight, 9 s. "After AI": today's master, a Peninsula fight with the whole team, 14 s. Both recorded headless with random moves and powers.
+  - [x] Second cut (2026-12-08): `C:\Users\jamie\Videos\kaiju-city-me-solo-vs-me-plus-claude-code.mp4`, 2:01, 1920x1080, silent. Top left "Me, solo" / "Me + Claude Code"; bottom "<feature> — Desktop/Mobile" (Jamie approved the captions). Before: master before the Claude work (tag `before-claude-master`, 2f0d0ee): splash, title, ability picker, pre-battle intro, Peninsula fight. After: landing, apartment, monitor boot, character and power select, Peninsula, Street, map, Subway (with the Recruit/Terminate choice), Rooftop ring, Aquarium flood, Lab, Sewers, Lab fight, final battle, phone touch HUD, and a live two-player match.
+  - [x] Jamie: watch the second cut; say if it should be shorter for LinkedIn, and whether to add music.
+  - [x] Third cut (2026-12-11): `C:\Users\jamie\Videos\kaiju-city-before-after-claude-code.mp4`, 2:31, 1920x1080, with music. Before (39 s, the title theme): Jamie's 2026-12-10 recording, gameplay at 2x, menus at 1x. After (1:45, the credits' cyber take, cut to its bars; the lift on the Subway trains): Jamie's 2026-12-09 playthrough from his WANTS list, mobile and a P1/P2 multiplayer split screen recorded headless, ending on the landing roar. Jamie: watch it and send notes (timestamps from the video).
+  - [x] Jamie uploads it to YouTube (and LinkedIn); then link it in the README. (2026-12-11: https://youtu.be/0g7wBV7FJL8, linked at the top of the README and in Before AI, after AI)
+- (2026-12-11) **README desktop/phone labels** (Jamie, 2026-12-11): done 2026-12-11: labelled copies `docs/readme/compare-desktop-labeled.jpg` and `compare-phone-labeled.jpg` (the game's pixel font in yellow, bottom left; the originals kept), the README points at them.
 - (2026-12-10, Desktop, Whole lists and the live site) **Desktop playtest 50** (2026-12-07): built and nearly all checked; the last few are below, tagged `50.n` and `50 F`. (50)
 - (2026-12-10, Desktop, Whole lists and the live site) **iPad playtest 1's shared checks** (2026-12-07, I1-I18, 70c2d74): the all-platform ones below, tagged `iPad1`; the touch ones under Mobile, the iPad's own under iPad. (iPad1)
 - (2026-12-10, Desktop, Whole lists and the live site) **The live site**: https://kaiju-city.netlify.app/ opens the game; the README links it with the icon by the title (master 1459a22); direct visits to `/game` and join links work (`public/_redirects`, master 13b9a2f). (Live)
