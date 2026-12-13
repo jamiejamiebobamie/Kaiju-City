@@ -1,15 +1,16 @@
 import { proxy } from 'valtio';
 import { getDeviceKind } from 'Utils/device';
+import { getFormBody, getReportFields, REPORT } from './reportText';
 
 /*
-  The Report Issue button's game side (Jamie, 2026-12-03 and 2026-12-10). The Pause (desktop) and the touch menu ask
-  the function once, the first time either opens, whether a report is open today; the button shows only on a yes.
-  Anything else (the limit used, the function down or not set up, a failed send) keeps it hidden for the visit.
-  Dev only: localStorage 'kaiju-report-mock' = '1' (the dev panel's "Report Issue: mock") plays the function's part,
-  so the form can be tried without Netlify.
+  The Report Issue button's game side (Jamie, 2026-12-03 and 2026-12-10; Netlify Forms since 2026-12-13, Jamie: no
+  third-party email service). A report is posted to Netlify Forms (public/report-form.html); Netlify keeps it and emails
+  it, as set up in its dashboard. The button shows in the built game, on the Pause (desktop) and the touch menu, until a
+  report is sent (one a visit); a failed send also hides it for the visit.
+  Not in development (the dev server has no Netlify Forms), unless localStorage 'kaiju-report-mock' = '1' (the dev
+  panel's "Report Issue: mock"), which plays Netlify's part so the form can be tried.
 */
-export const REPORT_URL = '/.netlify/functions/report-issue';
-export const REPORT_MAX_CHARS = 2000; // (the function's cap too: reportServer.ts)
+export const REPORT_MAX_CHARS = REPORT.maxChars;
 const MOCK_KEY = 'kaiju-report-mock';
 
 export type ReportStatus = 'unknown' | 'checking' | 'open' | 'closed';
@@ -23,13 +24,10 @@ export const setIsReportMock = (isMock: boolean) => {
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-// the once-a-visit question: is a report open today?
+// shown in the built game (or the dev mock) until a report is sent
 export const checkReportOpen = () => {
   if (reportStore.status != 'unknown') return;
-  reportStore.status = 'checking';
-  const ask = getIsReportMock() ? wait(300).then(() => true)
-    : fetch(REPORT_URL, { cache: 'no-store' }).then(response => response.ok ? response.json() : {}).then((body: any) => !!(body && body.isOpen));
-  ask.catch(() => false).then(isOpen => { reportStore.status = isOpen ? 'open' : 'closed'; });
+  reportStore.status = !import.meta.env.DEV || getIsReportMock() ? 'open' : 'closed';
 };
 
 // where in the game the report was sent from: Game.tsx keeps this up to date
@@ -52,7 +50,7 @@ export const getReportMeta = () => ({
   build: getBuild()
 });
 
-export type ReportResult = 'sent' | 'limit' | 'failed';
+export type ReportResult = 'sent' | 'failed';
 export const sendReport = async (text: string): Promise<ReportResult> => {
   let result: ReportResult;
   if (getIsReportMock()) {
@@ -60,13 +58,13 @@ export const sendReport = async (text: string): Promise<ReportResult> => {
     result = /fail/i.test(text) ? 'failed' : 'sent'; // (the mock: "fail" in the text tries the failure)
   } else {
     try {
-      const response = await fetch(REPORT_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, REPORT_MAX_CHARS), meta: getReportMeta() }) });
-      result = response.ok ? 'sent' : response.status == 429 ? 'limit' : 'failed';
+      const response = await fetch(REPORT.formPath, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: getFormBody(getReportFields(text, getReportMeta())) });
+      result = response.ok ? 'sent' : 'failed';
     } catch {
       result = 'failed';
     }
   }
-  // (sent, or not open: the button goes for the rest of the visit. Jamie: never shown when it can't be used)
+  // (sent, or failed: the button goes for the rest of the visit. Jamie: never shown when it can't be used)
   reportStore.status = 'closed';
   return result;
 };

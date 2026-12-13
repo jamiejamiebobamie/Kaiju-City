@@ -35,7 +35,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
 | Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). | Mobile checklist, iPad checks |
 | Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
-| Report Issue (local) | `npx netlify-cli dev` (first run installs the Netlify CLI), then the address it prints | Runs the game with the Report Issue function and a local Blobs store, to try it end to end before deploying. Needs `RESEND_API_KEY` and `REPORT_TO_EMAIL` in a `.env` file (never committed) to actually send; without them the button stays hidden. The dev options' "Report Issue: mock" tries the form without any of this. | End of Project (Report Issue setup) |
 | Before-AI build | `npm run before-ai`, then `localhost:4180` (or the "Network" address it prints, on a phone) | The game as it was before the work with Claude (tag `before-claude-master`, 2f0d0ee), built and served like the phone build. The first run copies it out of git into `.before-ai/` and builds it; later runs reuse that. `npm run before-ai -- --rebuild` builds it afresh. | Before/after video (End of Project) |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
 | Apartment mock-up | `/apartment` | Place the room, the monitor and the things on the desk by hand, and copy the values out. | Apartment room, the window's little monitor (End of Project) |
@@ -48,11 +47,13 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## End of Project Items
 
-- **Report Issue button: Jamie's setup, last** (Jamie, 2026-12-10: "will do last. please ask when ready"; built on feature/report-issue). Claude asks first. Then:
-  1. Make a free Resend account (resend.com) with the address reports should go to. Create an API key with **Sending access** only.
-  2. In Netlify (the kaiju-city site): Site configuration > Environment variables, scope Functions: `RESEND_API_KEY` = the key, `REPORT_TO_EMAIL` = that address. (Not `VITE_` anything.) Netlify Blobs needs no setup.
-  3. Deploy, then send one test report from the game; it should arrive within a minute, and the button should be gone for 24 hours.
-  - Until then the function answers "closed" and the button never shows (safe to deploy before the setup).
+- **Report Issue button: Jamie's setup, last** (Jamie, 2026-12-10: "will do last. please ask when ready"; switched to Netlify Forms on feature/netlify-forms, 2026-12-13: no third-party service, no keys). In this order:
+  1. Netlify, the kaiju-city site: **Forms** > **Enable form detection**. (Before the deploy: Netlify only finds the form while deploying.)
+  2. Claude merges feature/netlify-forms into master and pushes (the deploy). The form "report-issue" then shows under Forms.
+  3. Netlify: Site configuration > Notifications > **Emails and webhooks** > Form submission notifications > Add notification > **Email notification**: form "report-issue", your email address. (Your address lives only there, never in the code.)
+  4. Send one test report from the live game (Pause > Report Issue, or the touch menu). It should show under Forms and arrive by email; the button is gone for the rest of that visit.
+  - Until step 1 is done, a report from the live game fails ("Couldn't send it") and the button hides for the visit: do step 1 before step 2.
+  - The dev options' "Report Issue: mock" tries the form locally (the dev server has no Netlify Forms).
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 

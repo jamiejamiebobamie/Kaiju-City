@@ -5,16 +5,15 @@ import { checkReportOpen, REPORT_MAX_CHARS, reportStore, sendReport } from "./re
 
 /*
   Report Issue (Jamie, 2026-12-03): a "Describe the issue" heading, a multi-line box under it, and a right-aligned
-  Submit below. The button shows only once the function has said a report is open today (reportClient.ts).
+  Submit below. The button shows in the built game until a report is sent (reportClient.ts).
   Two looks: the monitor's green for the desktop Pause, the glass sheet for the touch menu.
   Keys typed here stay here: the game's own keys (Esc, Enter, the moves) don't see them.
 */
 const MESSAGES = {
   sent: "Sent. Thank you!",
-  limit: "Today's report has already been sent. Please try again tomorrow.",
   failed: "Couldn't send it. Please try again later."
 };
-const CLOSE_AFTER_MS = { sent: 1600, limit: 2600, failed: 2600 };
+const CLOSE_AFTER_MS = { sent: 1600, failed: 2600 };
 
 const GREEN = "#5eff5e";
 
@@ -100,7 +99,7 @@ const Message = styled.div`
   line-height: 1.4;
 `;
 
-// the button: shown once the function said yes (it asks, the first time a menu with it opens)
+// the button: shown in the built game (or the dev mock) until a report is sent
 export const ReportIssueButton = ({ as: Look = Button, isTouch = false, onOpen = undefined, ...rest }) => {
   const { status } = useSnapshot(reportStore);
   useEffect(() => { checkReportOpen(); }, []);

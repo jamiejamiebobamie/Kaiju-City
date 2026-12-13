@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",
-    "@netlify/blobs": "^11.1.13",
     "linkify-it": "^6.1.0",
     "onnxruntime-web": "^1.27.0",
     "peerjs": "^1.5.5",

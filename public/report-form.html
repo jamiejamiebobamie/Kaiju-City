@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Kaiju City: report an issue</title></head>
+<body>
+<!--
+  Report Issue (2026-12-13): Netlify Forms finds this form when the site deploys and stores what's sent to it. The game
+  posts here itself (src/Game/ReportIssue/reportClient.ts); nobody is meant to open this page. Reports show in the
+  Netlify dashboard (the site's Forms), and its form notification emails them, as set up there.
+  The fields must match what the game sends (reportText.ts getReportFields). 'bot-field' is a trap: people never see
+  it, bots fill it in, and Netlify drops those.
+-->
+<form name="report-issue" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field">
+  <textarea name="message"></textarea>
+  <input name="scene">
+  <input name="section">
+  <input name="device">
+  <input name="screen">
+  <input name="build">
+</form>
+</body>
+</html>
