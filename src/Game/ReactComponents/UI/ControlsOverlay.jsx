@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styled from "styled-components";
 
 /*
@@ -49,11 +50,11 @@ export const CONTROLS_CARDS = {
 // where each picture sits, as shares of the row's width: at rest, and with one hovered (Jamie: the gaps kept, never
 // touching each other or the monitor's edge)
 const LAYOUT = {
-  edge: 3, // the gap at each side of the monitor, in % of the row
+  edge: 5.5, // the gap at each side of the screen, in % of the row (clear of the casing's inner edge)
   gap: 4, // between the two
-  restWidth: 45,
-  bigWidth: 63,
-  smallWidth: 27
+  restWidth: 42.5,
+  bigWidth: 60,
+  smallWidth: 25
 };
 const getPlace = (index, hovered) => {
   const { edge, gap, restWidth, bigWidth, smallWidth } = LAYOUT;
@@ -67,8 +68,8 @@ const getPlace = (index, hovered) => {
 
 const ROW_HEIGHT = (LAYOUT.bigWidth * PICTURE.height) / PICTURE.width; // in % of the row's width: room for the big one
 
-// over the main monitor's screen only (Jamie: "on main monitor"), its rounded corners and all; the casing's buttons
-// stay in reach (Controls, pressed again, does nothing: Game's openControls)
+// in the main monitor's screen, under its casing, glass and knob as the game is (Jamie, 2026-12-13: it sat over the
+// monitor); the casing's buttons stay in reach (Controls, pressed again, does nothing: Game's openControls)
 const Backdrop = styled.div`
   position: absolute;
   inset: 0;
@@ -163,40 +164,17 @@ const Keyboard = ({ src, alt, keys, place, onEnter, onLeave }) => (
 // 'kind': '123' or '10' (CONTROLS_CARDS)
 export const ControlsOverlay = ({ kind = "123", onClose }) => {
   const [hovered, setHovered] = useState(null);
-  const [screen, setScreen] = useState(undefined);
-  const backdropRef = useRef(null);
-  // laid over the screen where it is (it moves and resizes with the shot): its place in the frame, kept up to date
+  // the screen's picture, under the casing (CrtScreen's [data-screen-picture]): found from where the card is put, in the
+  // monitor's frame. Until then (and with no monitor), it stays where it is put.
+  const anchorRef = useRef(null);
+  const [screen, setScreen] = useState(undefined); // undefined: not looked yet; false: no monitor
   useLayoutEffect(() => {
-    const frame = backdropRef.current && backdropRef.current.parentElement;
-    const screenElement = frame && frame.querySelector("[data-play-screen]");
-    if (!screenElement) return undefined;
-    const place = () => {
-      const outer = frame.getBoundingClientRect();
-      const inner = screenElement.getBoundingClientRect();
-      if (!outer.width || !outer.height) return;
-      setScreen({
-        left: `${((inner.left - outer.left) / outer.width) * 100}%`,
-        top: `${((inner.top - outer.top) / outer.height) * 100}%`,
-        width: `${(inner.width / outer.width) * 100}%`,
-        height: `${(inner.height / outer.height) * 100}%`,
-        right: "auto",
-        bottom: "auto",
-        borderRadius: getComputedStyle(screenElement).borderRadius
-      });
-    };
-    place();
-    const observer = new ResizeObserver(place);
-    observer.observe(screenElement);
-    observer.observe(frame);
-    screenElement.addEventListener("transitionend", place);
-    return () => {
-      observer.disconnect();
-      screenElement.removeEventListener("transitionend", place);
-    };
+    const frame = anchorRef.current && anchorRef.current.parentElement;
+    setScreen((frame && frame.querySelector("[data-play-screen] [data-screen-picture]")) || false);
   }, []);
   const cards = CONTROLS_CARDS[kind] || CONTROLS_CARDS["123"];
-  return (
-    <Backdrop ref={backdropRef} data-controls-card={kind} style={screen}>
+  const card = (
+    <Backdrop data-controls-card={kind}>
       <Heading>Hover for controls</Heading>
       <Row>
         {cards.map((card, index) => (
@@ -205,5 +183,11 @@ export const ControlsOverlay = ({ kind = "123", onClose }) => {
       </Row>
       <ConfirmButton type="button" onClick={onClose}>Confirm</ConfirmButton>
     </Backdrop>
+  );
+  return (
+    <>
+      <span ref={anchorRef} hidden />
+      {screen ? createPortal(card, screen) : screen === false ? card : null}
+    </>
   );
 };
