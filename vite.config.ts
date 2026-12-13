@@ -17,8 +17,24 @@ const leaveOutDevPictures = () => ({
   }
 });
 
+// Jamie's notes and verdicts at /music stay out of a build (2026-12-13): the game only reads each theme's picked 'style'
+const MUSIC_REVIEW_KEPT = ['style'];
+const leaveOutMusicNotes = () => ({
+  name: 'leave-out-music-notes',
+  apply: 'build' as const,
+  enforce: 'pre' as const, // (before Vite's own JSON plugin: the file's text as it is)
+  transform(code: string, id: string) {
+    if (!id.replace(/\\/g, '/').endsWith('/MusicReview/musicReview.json')) return null;
+    const review = JSON.parse(code);
+    const kept = Object.fromEntries(Object.entries(review).map(([theme, entry]) => [
+      theme, Object.fromEntries(Object.entries(entry as object).filter(([key]) => MUSIC_REVIEW_KEPT.includes(key)))
+    ]));
+    return { code: JSON.stringify(kept), map: null };
+  }
+});
+
 export default defineConfig({
-  plugins: [react(), leaveOutDevPictures(), levelEditorSave(`${src}/Game/DataClasses/Levels/data`), playWindowSave(`${src}/Game/DataClasses/playWindow.json`), dialogueSave(`${src}/Game/DataClasses/Dialogue/dialogue-polished.json`), classReviewSave(`${src}/Game/DataClasses/classOptions.json`, `${src}/Game/DataClasses/sciFiClasses.ts`), apartmentSave(`${src}/Game/ReactComponents/ApartmentMockup/mockup.json`, fileURLToPath(new URL('./public/apartment-scene/exports', import.meta.url))), iconToolSave(`${src}/Game/ReactComponents/IconTool/iconTool.json`, fileURLToPath(new URL('./public/icon-source/kaiju-icon.png', import.meta.url))), soundReviewSave(`${src}/Game/ReactComponents/SoundReview/soundReview.json`), musicReviewSave(`${src}/Game/ReactComponents/MusicReview/musicReview.json`), soundVolumesSave(`${src}/Game/DataClasses/soundVolumes.json`), touchTuningSave(`${src}/Game/ReactComponents/Touch/touchTuning.json`), monitorLookSave(`${src}/Game/ReactComponents/GameBoard/monitorLook.json`), characterNamesSave(`${src}/Game/DataClasses/characterNames.json`)],
+  plugins: [react(), leaveOutDevPictures(), leaveOutMusicNotes(), levelEditorSave(`${src}/Game/DataClasses/Levels/data`), playWindowSave(`${src}/Game/DataClasses/playWindow.json`), dialogueSave(`${src}/Game/DataClasses/Dialogue/dialogue-polished.json`), classReviewSave(`${src}/Game/DataClasses/classOptions.json`, `${src}/Game/DataClasses/sciFiClasses.ts`), apartmentSave(`${src}/Game/ReactComponents/ApartmentMockup/mockup.json`, fileURLToPath(new URL('./public/apartment-scene/exports', import.meta.url))), iconToolSave(`${src}/Game/ReactComponents/IconTool/iconTool.json`, fileURLToPath(new URL('./public/icon-source/kaiju-icon.png', import.meta.url))), soundReviewSave(`${src}/Game/ReactComponents/SoundReview/soundReview.json`), musicReviewSave(`${src}/Game/ReactComponents/MusicReview/musicReview.json`), soundVolumesSave(`${src}/Game/DataClasses/soundVolumes.json`), touchTuningSave(`${src}/Game/ReactComponents/Touch/touchTuning.json`), monitorLookSave(`${src}/Game/ReactComponents/GameBoard/monitorLook.json`), characterNamesSave(`${src}/Game/DataClasses/characterNames.json`)],
   resolve: {
     // the project's absolute imports (eg. 'Game/utils'), also listed in tsconfig.json
     alias: [

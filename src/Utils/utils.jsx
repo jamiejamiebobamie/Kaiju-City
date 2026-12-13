@@ -4,23 +4,33 @@ export { getRandomIntInRange } from "Game/utils";
 
 export const useHover = () => {
   const [value, setValue] = useState(null);
-  const handleMouseOver = key => setValue(key);
-  const handleMouseOut = () => setValue(null);
-  const ref = useRef({}).current;
-  const saveRef = key => r => {
-    ref[key] = r;
-    r && r.addEventListener("mouseover", () => handleMouseOver(key));
-    r && r.addEventListener("mouseout", handleMouseOut);
-  };
-  useEffect(() => {
-    if (ref && ref.current) {
-      return () =>
-        Object.values(ref.current).forEach(i => {
-          ref.current[i].removeEventListener("mouseover", handleMouseOver);
-          ref.current[i].removeEventListener("mouseout", handleMouseOut);
-        });
+  /*
+    one ref callback per key, kept across renders (2026-12-13: a new one each render had React call it again every time,
+    and each call added another pair of listeners that were never taken off). Each key's element gets one pair; they come
+    off when the element goes or changes.
+  */
+  const refs = useRef({}).current;
+  const saveRef = key => {
+    if (!refs[key]) {
+      const entry = { element: null };
+      const onOver = () => setValue(key);
+      const onOut = () => setValue(null);
+      entry.callback = element => {
+        if (entry.element == element) return;
+        if (entry.element) {
+          entry.element.removeEventListener("mouseover", onOver);
+          entry.element.removeEventListener("mouseout", onOut);
+        }
+        entry.element = element;
+        if (element) {
+          element.addEventListener("mouseover", onOver);
+          element.addEventListener("mouseout", onOut);
+        }
+      };
+      refs[key] = entry;
     }
-  }, [ref.current]);
+    return refs[key].callback;
+  };
   return [saveRef, value];
 };
 export const useKeyPress = ({ keyCodes, keyDownCallback = undefined, keyUpCallback = undefined, isCharacterDead }) => {
