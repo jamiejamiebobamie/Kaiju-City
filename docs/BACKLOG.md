@@ -54,8 +54,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   3. Deploy, then send one test report from the game; it should arrive within a minute, and the button should be gone for 24 hours.
   - Until then the function answers "closed" and the button never shows (safe to deploy before the setup).
 
-- **Workflow doc**: turn `Documents/Code/game-patterns.md` into a living doc of Jamie's workflow and preferences with Claude.
-
 - **Fable pattern review**: try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
