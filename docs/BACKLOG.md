@@ -47,13 +47,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## End of Project Items
 
-- **Report Issue button: Jamie's setup, last** (Jamie, 2026-12-10: "will do last. please ask when ready"; switched to Netlify Forms on feature/netlify-forms, 2026-12-13: no third-party service, no keys). In this order:
-  1. Netlify, the kaiju-city site: **Forms** > **Enable form detection**. (Before the deploy: Netlify only finds the form while deploying.)
-  2. Claude merges feature/netlify-forms into master and pushes (the deploy). The form "report-issue" then shows under Forms.
-  3. Netlify: Site configuration > Notifications > **Emails and webhooks** > Form submission notifications > Add notification > **Email notification**: form "report-issue", your email address. (Your address lives only there, never in the code.)
-  4. Send one test report from the live game (Pause > Report Issue, or the touch menu). It should show under Forms and arrive by email; the button is gone for the rest of that visit.
-  - Until step 1 is done, a report from the live game fails ("Couldn't send it") and the button hides for the visit: do step 1 before step 2.
-  - The dev options' "Report Issue: mock" tries the form locally (the dev server has no Netlify Forms).
+- [ ] **Live-site playtest round** (Jamie, 2026-12-13): one more round of playtests on the live site, on each platform (desktop, phone, iPad), including sending a report with Report Issue.
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
@@ -63,84 +57,13 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## Review checklist
 
-Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
-
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `U2` the desktop, phone and iPad playthroughs of 2026-12-10 (numbered as Claude's list in chat; built on feature/playthroughs-u), `Live` the live site, `Down` the beaten recruits' lying pose (2026-12-12), `Ctl` the controls card (2026-12-13).
-
-### Desktop
-
-- [x] **Radio call lines about deaths: read and approve them** (/dialogue): in Peninsula 2, Map to Rooftop, Peninsula 3, Map to Aquarium, Peninsula 4 and Map to Lab, two new branches marked ★ New (purple, starred lines): "recruits lost in the fight before" (one, several with some left, the last of them) and "you or the teammate died" (you, the teammate, both), two takes of each. Approve, edit or Revert each line; move the branches if a call's spot is wrong (they sit after the post-battle comment, before the alarm or the "What's the mission?" choice). (U9)
-- [x] **Radio call lines about deaths in the game** (every device): with recruit permadeath on (the default), win a fight where a recruit dies, and the radio call after names them (several: names who's left; the last one: "the last of them"). Win one where you or the teammate died: the Lab-rebuilt lines. Nobody died: the call is as before. A fight lost and won on the retry: only the retry counts. The next call with deaths uses the other take. (U9)
-- [x] **Report Issue on desktop** (dev: tick "Report Issue: mock" in the dev options; live: after the setup in End of Project Items): pause a fight (Pause or Esc): under PAUSED, a REPORT ISSUE button. It opens "Describe the issue", the box (focused, 2000 characters), Cancel and a right-aligned Submit. Typing doesn't move the game; Esc in the box closes the form (the game stays paused). Submit: "Sent. Thank you!", the form closes, and the button is gone for the visit. With the mock, "fail" in the text tries the failure message. Not set up, or used today: no button at all. Also over a paused radio call. (Report)
-- [x] **Board refactor: nothing left behind on the board** (every device, every scene; built on feature/board-refactor): a piece, a body and a Kaiju's death now redraw only when what they show changes, and the tiles repaint only when what's on them changes. Look for anything that freezes or lingers: a piece not walking, turning, flashing when hit, showing its status icons or "-1"/"Slowed!" words; a ragdoll not falling or not settling; a power's tiles not appearing, not clearing, or their smoke and icon fades not fading; the tint under a piece not following it; the light round the player not following them; portals, the ghost boss's ring and the class battle's rings still moving. (Board)
-- [x] **Board layers: the scene's still parts still right** (every device; feature/board-layers): in each level the water, background, foreground and traffic lights show and stay put; pausing still pauses the water's movement; walk sites, doors and signs (the scene elements) still click, highlight and open; a locked site still shows locked and opens once unlocked; the Lab's and the map's sites still show. (Board)
-
-- [x] **The controls card** (desktop): over the main monitor's screen only (the casing and the side unit around it not covered), "HOVER FOR CONTROLS" above two keyboard pictures side by side, CONFIRM below. Every yellow key labelled in the gameboy font, on its key: W A S D and the numpad's 1 2 3 on the left one; the number row's 1 2 3 and the arrows (as carets) on the right. (Ctl)
-- [x] **Hovering the pictures** (desktop): hover one and it grows and slides in toward the screen's middle while the other shrinks out to its edge; neither touches the other or the screen's edge. Off it, both slide back. Then the other one the same way. (Ctl)
-- [x] **CONFIRM** (desktop): lights up on hover, presses in on click, and closes the card. Esc (or Pause) also closes it; clicking elsewhere does nothing. (Ctl)
-- [x] **The Controls button** (desktop, any fight, walk or radio call): opens the same card (the three-power pictures), the game paused under it; pressed again while it's up, nothing happens; CONFIRM and the game goes on. In the final battle once you're the Kaiju: the ten-power pictures instead. (Ctl)
-
-#### 1. Peninsula 1
-- [x] **The controls card after the teammate's arrival** (desktop): a new game, the first Peninsula: the teammate runs in and shouts their line; then the card comes up before you have control, the scene held on it. CONFIRM and the fight starts. A retry of the section doesn't show it. (Ctl)
-
-#### 11. The recruit choice (Recruited and Terminated)
-- [x] **The beaten recruit lies there naturally** (desktop): at each choice (Spike on the Subway, Zora on the Rooftop, Summer in the Aquarium) the body is tipped back into the floor a little, the far side receding (not flat against the screen), not quite level, each in a pose of their own, as if they fell there, not spread wide: Spike as before; Zora (take B) her right arm (the top one) in close, her boots crossed at the ankles, and she lies a row below the team, off the graves (the team stands where it did); Summer (take B) her right arm along her side, her left out about 20 degrees and bent at the elbow (upper arm and forearm two clear pieces), legs close together. The same person lies the same way every time. Also over Recruited and Terminated (the spotlit body), and Zora's ghost still rises off her. Fight deaths' ragdolls are unchanged. Screengrabs: `media/screens/downed-recruits/` (the take-B ones). (Down)
-
-#### 15. The walking Lab
-- [x] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
-
-#### 19. Final battle
-- [x] **The ten-power controls card** (desktop): after the teammate turns and your Kaiju's words, the card comes up with the ten-power pictures (WASD and the numpad's 0 to 9; the number row's 1 to 0 and the arrows), before you have your Kaiju. CONFIRM and the fight starts. The Controls button in the fight shows the same. (Ctl)
-- [x] **No HUDs before the last talk** (desktop): as the panel opens for the talk before the teammate turns, no HUDs fly in and straight back out; they come in for the fight. (U3)
-
-#### 21. Multiplayer
-- [x] **Multiplayer over the live site**: a join link opened on another device joins the match. (Live)
-- [x] **Multiplayer match** music (#12, struck): its fights play their battleground's battle theme; its setup reuses the menu music. (Mus 12)
-
-### Mobile
-
-- [x] **Report Issue in the touch menu** (phone and iPad; mock or live as on desktop): the menu (the three lines) has REPORT ISSUE under Quit, only when a report is open today. It opens the glass form in the menu's place; tapping the box brings up the keyboard without zooming the page; tapping outside the form goes back to the menu. Sent: the button's gone. (Report)
-- [x] **Board refactor: smoother heavy fights on the phone** (feature/board-refactor): the Lab trap, the Lab fight, the Aquarium, Peninsula 4 and the final battle should feel smoother (headless at phone size, 4x slower: Lab fight median frame 64 to 38 ms, Lab trap 45 to 24, Aquarium 49 to 23, Peninsula 4 37 to 17, final battle 24 to 14). The light scenes are unchanged. And the same look checks as on desktop. (Board)
-
-#### 0. Any screen
-- [x] **No controls card on a phone** (phone): the first Peninsula and the final battle go straight on after their words; no keyboard pictures anywhere. (Ctl)
-- [x] **Held upright, the game holds** (phone and iPad): turn the device upright mid-fight, mid-walk, in a cutscene or in a radio call: under the "turn sideways" card nothing moves on, and turned back it goes on from the same moment. (Multiplayer doesn't pause.) (U5)
-
-#### 7. Peninsula fights, and every fight
-- [x] **"Kaiju Terminated" and "Target Subdued" on one line** (phone only), as big as fits across. The iPad's as before. (U6)
-- [x] **The Kaiju counter's flash readable** (phone and iPad): at its brightest the glow round the number goes white-hot, but the letters stay their own green with their dark outline. (U6)
-- [x] **No red hurt flash entering the Peninsula fight after a radio call** (phone and iPad, after any hit earlier). (U2)
-
-#### 9. Map walks, and the walking scenes (Street, Peninsula, Rooftop, Subway, Aquarium, the Lab)
-- [x] **A tapped card blinks** (phone and iPad): the walking Lab's cards, "Back to map" and the other exit signs, "Do Training": a tap makes it blink twice (about 0.3 s), then it does what it does. Desktop: at once, as before. (U7)
-
-#### 10. Subway fights (the recruit fight, training, sparring with the teammate)
-- [x] **NPCs keep out from under the stick and the power buttons** (phone and iPad): Spike, the Hazmat crew and the teammate don't run to or stand under them; the bottom middle is fine. Each device's own HUD is measured on the screen every 0.3 s as the camera moves (headless: 0 of 180 samples under it on the iPad size; on the phone size they still passed through, 27 of 180, often chasing you there). (U8)
-
-#### 11. The recruit choice (Recruited and Terminated)
-- [x] **The beaten recruit lies there naturally** (phone): at each choice (Spike on the Subway, Zora on the Rooftop, Summer in the Aquarium) the body is tipped back into the floor a little, the far side receding (not flat against the screen), not quite level, each in a pose of their own, as if they fell there, not spread wide: Spike as before; Zora (take B) her right arm (the top one) in close, her boots crossed at the ankles, and she lies a row below the team, off the graves (the team stands where it did); Summer (take B) her right arm along her side, her left out about 20 degrees and bent at the elbow (upper arm and forearm two clear pieces), legs close together. The same person lies the same way every time. Also over Recruited and Terminated (the spotlit body), and Zora's ghost still rises off her. Fight deaths' ragdolls are unchanged. Screengrabs: `media/screens/downed-recruits/` (the take-B ones). (Down)
-- [x] **Smoother** (every device): once you pick, the board isn't redrawn on every game tick (nothing on it changes: Jamie's point), and the big word measures the screen once. At 4x slower (headless, the Subway): Recruited's median frame 61 to 12 ms (frames over 50 ms: 117 to 3); Terminated's 43 to 24 ms (91 to 18). The words, the cards, the fade to black and the call after should look the same. The choice music now plays from recorded files (public/sounds/music, 6 MP3s, about 1.6 MB), so it starts as you tap and can't drag when a frame is busy. Check: the Recruited and Terminated music sound the same as before and keep a steady tempo; it starts on the tap, not after the word. The word now draws without the long hitch (longest frame at 4x slower: 225-455 ms down to 109-182 ms); it may appear a moment after the tap, so check it doesn't feel late. (U10)
-- [x] **Choice music in other styles** (every device): if a take's style is changed at /music, that take plays live (synthesized) again, like before, until it's re-recorded. (U10)
-
-#### 13. Rooftop
-- [x] **The Recruit/Terminate choice** (phone only): framing A, zoom 2.6 (was B, 3.2). (U6)
-
-### iPad
-(Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)
-
-- [x] **No controls card on an iPad** (iPad): the first Peninsula and the final battle go straight on after their words; no keyboard pictures anywhere. (Ctl)
-
-#### 7. Every fight
-- [x] **The HUD's buttons and stick at 100%** (were 90%), and the stick where IMG 0042 has it: its middle 13% across and 78% down (its passives move with it). The iPhone's unchanged. (U6)
-
-#### 11. The recruit choice (Recruited and Terminated)
-- [x] **The beaten recruit lies there naturally** (iPad): at each choice (Spike on the Subway, Zora on the Rooftop, Summer in the Aquarium) the body is tipped back into the floor a little, the far side receding (not flat against the screen), not quite level, each in a pose of their own, as if they fell there, not spread wide: Spike as before; Zora (take B) her right arm (the top one) in close, her boots crossed at the ankles, and she lies a row below the team, off the graves (the team stands where it did); Summer (take B) her right arm along her side, her left out about 20 degrees and bent at the elbow (upper arm and forearm two clear pieces), legs close together. The same person lies the same way every time. Also over Recruited and Terminated (the spotlit body), and Zora's ghost still rises off her. Fight deaths' ragdolls are unchanged. Screengrabs: `media/screens/downed-recruits/` (the take-B ones). (Down)
+none
 
 ---
 
 ## Notes from the playtests (not checks)
 
-Each playtest's list as given, with what was built (newest first); their checks are in the Review checklist above. Then the other notes.
+Each playtest's list as given, with what was built (newest first); their checks were in the Review checklist (moved to DONE.md, 2026-12-13). Then the other notes.
 
 ### Desktop, phone and iPad playthroughs (2026-12-10): U2-U8 and U10 built on feature/playthroughs-u; U9 built on feature/radio-deaths (lines await Jamie's OK); U11+ the existing backlog
 Numbered as Claude's ordered list in chat (U1 was the commit of feature/fight-performance).
