@@ -340,6 +340,8 @@ export class GameManager {
         this.boardRevision = 0;
         this.hasArrival = hasArrival;
         this.cutscene = undefined; // the game holds still while one plays
+        this.controlsCard = ''; // the controls card a scene is held on ('123' or '10': getControlsCardStep)
+        this.isControlsCardShown = false; // (the game sets it: desktop, not multiplayer)
         this.speech = null; // { name, text, x, y }
         this.recruitScene = null;
         this.isSlowMotion = false;
@@ -1556,6 +1558,8 @@ export class GameManager {
             { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnAll },
             // (the speech is worked out once the player's Kaiju stands: a function, as the reunion's)
             ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
+            // the ten-power controls, before the player has their Kaiju (Jamie, 2026-12-13)
+            this.getControlsCardStep('10', closeOn(player)),
             { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; this.startFinalOpening(); } }
         ]);
     }
@@ -2917,6 +2921,8 @@ export class GameManager {
             }
         }
         if (step.onStart) step.onStart();
+        // (the controls card: the scene holds on it till it's confirmed. only where the game shows it: isControlsCardShown)
+        if (step.controlsCard && this.isControlsCardShown) this.controlsCard = step.controlsCard;
         if (step.arrivals) step.arrivals.forEach(arrival => this.startPieceArrival(arrival));
         if (step.phase) this.activePhases.add(step.phase);
     }
@@ -3118,6 +3124,7 @@ export class GameManager {
         }
         if (this.aquariumFlood && this.getIsLiveCutscene()) this.stepFloodWater();
         const step = cutscene.steps[cutscene.index];
+        if (this.controlsCard) return; // held on the controls card
         if (step.arrivals) {
             step.arrivals = step.arrivals.filter(({ piece }) => !piece.stepArrival());
             // 'isWalkDuringLine': a line said as they walk; it goes on once both the walks and the line are done
@@ -3166,7 +3173,22 @@ export class GameManager {
                 { shot: heldShot, ms: getSpeechMs(ARRIVAL_LINE), speech: getArrivalSpeech }
             );
         }
+        // then the controls card, before the player has the team (Jamie, 2026-12-13)
+        steps.push(this.getControlsCardStep('123', teammate ? { ...closeShot, panMs: undefined } : closeShot));
         this.startCutscene(steps, { keepsHuds: true });
+    }
+
+    /*
+        The controls card (Jamie, 2026-12-13): the two keyboards, held on till the player confirms them. '123' the usual
+        three powers, '10' the player's Kaiju's ten. The game (desktop, not multiplayer) sets isControlsCardShown; without
+        it the step passes at once.
+    */
+    getControlsCardStep(kind, shot) {
+        return { shot, ms: 0, controlsCard: kind };
+    }
+
+    closeControlsCard() {
+        this.controlsCard = '';
     }
 
     // the whole level, a pull in on the bystander and the part, their words, then the touch
@@ -4768,6 +4790,7 @@ export class GameManager {
             isLogAhead: this.getIsLogAhead(),
             isRecruitTalkDone: this.getIsRecruitTalkDone(),
             speakingPieceIndex: this.getSpeakingPieceIndex(),
+            controlsCard: this.controlsCard || '',
             winner: this.getGameResult(),
             isPlayerDead: this.getControlledPiece().getIsDead(),
             ...getMusicCue(this) // (the theme to play: musicId, musicLight, musicIntensity)

@@ -57,6 +57,10 @@
   "/zoom-scene/landing-joiner.png"
  ],
  "game": [
+  "/controls/Arrows10.png",
+  "/controls/Arrows123.png",
+  "/controls/WASD10.png",
+  "/controls/WASD123.png",
   "/icons/sea/angler-fish.svg",
   "/icons/sea/clownfish.svg",
   "/icons/sea/crab.svg",

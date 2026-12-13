@@ -503,6 +503,7 @@ A short note of context goes with an item where it helps (what it was, a commit)
 
 ## Docs, release and process
 (README, video, credits, cleanup)
+- (2026-12-13) **Controls info modal** (the controls card): built on feature/controls-card from Jamie's 4 pictures; desktop only; the 10-power pictures cover all ten power keys (49.15). Taken off the backlog by Jamie (2026-12-13); its checks stay in the Review checklist (`Ctl`).
 - (2026-12-12) **README: the phone trailer** linked next to the desktop one at the top (https://www.youtube.com/shorts/8T-mWBqT-FM, 1:02, vertical; a YouTube Short).
 - (2026-12-12) **README: the desktop trailer** linked at the top (https://youtu.be/XGx5dFL_vUk, 1:02), with a hidden line ready for the phone trailer (the phone trailer's link stays on the backlog).
 - (2026-12-11) **Before/after video**: make the before-AI / after-AI video and upload it to YouTube.

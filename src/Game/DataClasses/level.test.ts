@@ -1434,6 +1434,27 @@ describe('fourth playtest', () => {
     expect(gm.getPieceColorsLookup()[getKey(teammate.tileIndex)]).toBeDefined();
   });
 
+  // (Jamie, 2026-12-13) after the teammate's line, the scene holds on the controls card till it's confirmed
+  it('the arrival holds on the controls card where the game shows it, and goes on once it is closed', () => {
+    const gm = makeGame(LEVELS.peninsula, { hasArrival: true });
+    gm.isControlsCardShown = true;
+    for (let k = 0; k < 2000 && gm.cutscene && !gm.controlsCard; k++) gm.stepPieces();
+    expect(gm.controlsCard).toBe('123');
+    expect(gm.getUiState().controlsCard).toBe('123');
+    for (let k = 0; k < 200; k++) gm.stepPieces();
+    expect(gm.cutscene).toBeDefined(); // still held
+    gm.closeControlsCard();
+    for (let k = 0; k < 10 && gm.cutscene; k++) gm.stepPieces();
+    expect(gm.cutscene).toBeUndefined();
+  });
+
+  it('without the card (touch, multiplayer), the arrival passes it by', () => {
+    const gm = makeGame(LEVELS.peninsula, { hasArrival: true });
+    for (let k = 0; k < 2000 && gm.cutscene; k++) gm.stepPieces();
+    expect(gm.cutscene).toBeUndefined();
+    expect(gm.controlsCard).toBe('');
+  });
+
   it('with a train through, the camera pulls out while the player and Punk Guy are on platforms it cuts apart', () => {
     const gm = makeGame(LEVELS.rapidTransit);
     while (gm.cutscene) gm.stepPieces();

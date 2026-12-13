@@ -74,6 +74,31 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.finalTurnState).toBe('fighting');
   });
 
+  // (Jamie, 2026-12-13) the ten-power controls, after the turn's words and before the player has their Kaiju
+  it('where the game shows it, the turn holds on the ten-power controls card before the fight', () => {
+    const settingsManager = new SettingsManager();
+    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Ice', 'Metal']);
+    settingsManager.setIsTeammate(true);
+    const gm = new GameManager({ level: LEVELS.finalPeninsula, settingsManager } as any);
+    gm.isControlsCardShown = true;
+    gm.initGame();
+    while (gm.cutscene) gm.stepPieces();
+    gm.stepPieces();
+    for (let k = 0; k < 2000 && gm.cutscene && !gm.controlsCard; k++) {
+      gm.cutscene.msLeft = 0;
+      gm.isCutsceneLineWaiting = false;
+      gm.stepPieces();
+    }
+    expect(gm.controlsCard).toBe('10');
+    expect(gm.getControlledPiece().isPlayerKaiju).toBe(true);
+    expect(gm.finalTurnState).toBe('turning');
+    for (let k = 0; k < 50; k++) gm.stepPieces();
+    expect(gm.finalTurnState).toBe('turning'); // held
+    gm.closeControlsCard();
+    for (let k = 0; k < 10 && gm.cutscene; k++) gm.stepPieces();
+    expect(gm.finalTurnState).toBe('fighting');
+  });
+
   it('its Kaiju beaten, the teammate turns into a Kaiju with every power and 20 health (Jamie, 2026-12-10); beating it wins', () => {
     const gm = makeLast();
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);

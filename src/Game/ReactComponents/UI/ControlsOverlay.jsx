@@ -1,284 +1,209 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import styled from "styled-components";
 
 /*
-  How to play, in two pages: hands over a drawn keyboard, and what the keys do.
-  Page one: the number row and the arrow keys. Page two: WASD and the numpad.
+  The controls card (Jamie, 2026-12-13): his two keyboard pictures side by side on the main monitor, the keys to press
+  in yellow, each labelled here. Hovered, a picture grows and moves in toward the monitor's middle; the other shrinks
+  and moves out to its edge; off it, both slide back. "Confirm" closes it.
+  '123': the usual three powers (WASD and the numpad's 1 to 3, or the number row's 1 to 3 and the arrows).
+  '10': the player's Kaiju at the end, all ten powers (the numpad's, or the number row's).
+  Desktop only: a touch screen has its own controls (Game: openControls, isControlsCardShown).
 */
-const KEY_COLORS = {
-  player: "#55aaff",
-  teammate: "#fff755",
-  recruit: "#68e33b",
-  move: "#ff9f43",
-  plain: "#3a3d44"
+
+// the pictures' own size: each label is placed by the pixel it sits on, as a share of these
+const PICTURE = { width: 1813, height: 597 };
+
+// each yellow key's middle, in the pictures' pixels (they are the same keyboard, from the same place, in all four)
+const DIGIT_XS = [307, 382, 458, 535, 612, 690, 768, 846, 925, 1003];
+const KEY_SPOTS = {
+  ...Object.fromEntries("1234567890".split("").map((label, k) => [`Digit${label}`, { label, x: DIGIT_XS[k], y: 160 }])),
+  KeyW: { label: "W", x: 412, y: 228 },
+  KeyA: { label: "A", x: 322, y: 297 },
+  KeyS: { label: "S", x: 405, y: 297 },
+  KeyD: { label: "D", x: 488, y: 297 },
+  // (the arrows as carets: a triangle character became an emoji on some screens. Jamie, playtest 44)
+  ArrowUp: { caret: "up", x: 1560, y: 362 },
+  ArrowLeft: { caret: "left", x: 1505, y: 452 },
+  ArrowDown: { caret: "down", x: 1598, y: 452 },
+  ArrowRight: { caret: "right", x: 1692, y: 452 },
+  // the numpad, a little further right each row down: the keyboard is seen at an angle
+  ...Object.fromEntries([[7, 8, 9], [4, 5, 6], [1, 2, 3]].flatMap((row, r) => row.map((n, c) => [`Numpad${n}`, { label: `${n}`, x: 1395 + r * 15 + c * 78, y: [85, 148, 213][r] }]))),
+  Numpad0: { label: "0", x: 1480, y: 275 }
 };
 
-// the hands are silhouettes, each one merged shape: a skin fill over a dark outline, a little see-through
-const HAND_LOOK = {
-  skin: "#e2ad85",
-  outline: "#3d2618",
-  opacity: 0.8,
-  outlineWidth: 1.3,
-  fingerWidths: [3.1, 3.6, 3.8, 3.7], // pinky, ring, middle, index
-  knuckleSpread: [-1.65, -0.55, 0.55, 1.6], // across the top of the palm, outer to inner, in finger widths
-  knuckleDrop: [2.6, 0.7, 0, 0.6], // the pinky's knuckle sits lowest
-  thumbWidth: 4.2,
-  palmHalfWidth: 9.5,
-  palmHalfHeight: 9,
-  palmBelowTips: 24, // how far below the fingertips the middle of the palm sits
-  wristLength: 16,
-  wristHalfWidth: 6.5
+const DIGITS = "1234567890".split("");
+const ARROWS = ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"];
+const WASD = ["KeyW", "KeyA", "KeyS", "KeyD"];
+
+export const CONTROLS_CARDS = {
+  "123": [
+    { src: "/controls/WASD123.png", alt: "W A S D to move, the numpad's 1, 2 and 3 for your powers", keys: [...WASD, "Numpad1", "Numpad2", "Numpad3"] },
+    { src: "/controls/Arrows123.png", alt: "The number keys 1, 2 and 3 for your powers, the arrow keys to move", keys: ["Digit1", "Digit2", "Digit3", ...ARROWS] }
+  ],
+  "10": [
+    { src: "/controls/WASD10.png", alt: "W A S D to move, the numpad's 0 to 9 for your ten powers", keys: [...WASD, ...DIGITS.map(n => `Numpad${n}`)] },
+    { src: "/controls/Arrows10.png", alt: "The number keys 1 to 0 for your ten powers, the arrow keys to move", keys: [...DIGITS.map(n => `Digit${n}`), ...ARROWS] }
+  ]
 };
 
-const KEY = 10; // one key, in drawing units
-const STEP = 11;
-
-// where every key the overlay shows sits on the drawn keyboard
-const KEYS = {
-  ...Object.fromEntries("1234567890".split("").map((label, i) => [`Digit${label}`, { label, x: 10 + i * STEP, y: 10 }])),
-  ...Object.fromEntries("QWERTYUIOP".split("").map((label, i) => [`Key${label}`, { label, x: 15 + i * STEP, y: 21 }])),
-  ...Object.fromEntries("ASDFGHJKL".split("").map((label, i) => [`Key${label}`, { label, x: 18 + i * STEP, y: 32 }])),
-  ...Object.fromEntries("ZXCVBNM".split("").map((label, i) => [`Key${label}`, { label, x: 23 + i * STEP, y: 43 }])),
-  ArrowUp: { label: "▲", x: 140, y: 43 },
-  ArrowLeft: { label: "◀", x: 129, y: 54 },
-  ArrowDown: { label: "▼", x: 140, y: 54 },
-  ArrowRight: { label: "▶", x: 151, y: 54 },
-  ...Object.fromEntries([7, 8, 9, 4, 5, 6, 1, 2, 3].map((n, i) => [`Numpad${n}`, { label: `${n}`, x: 172 + (i % 3) * STEP, y: 21 + Math.floor(i / 3) * STEP }])),
-  Numpad0: { label: "0", x: 172, y: 54, width: KEY + STEP }
+// where each picture sits, as shares of the row's width: at rest, and with one hovered (Jamie: the gaps kept, never
+// touching each other or the monitor's edge)
+const LAYOUT = {
+  edge: 3, // the gap at each side of the monitor, in % of the row
+  gap: 4, // between the two
+  restWidth: 45,
+  bigWidth: 63,
+  smallWidth: 27
+};
+const getPlace = (index, hovered) => {
+  const { edge, gap, restWidth, bigWidth, smallWidth } = LAYOUT;
+  if (hovered === null) return index == 0 ? { left: 50 - gap / 2 - restWidth, width: restWidth } : { left: 50 + gap / 2, width: restWidth };
+  const isBig = index == hovered;
+  const width = isBig ? bigWidth : smallWidth;
+  // the small one out at its edge; the big one beside it, the gap between
+  if (index == 0) return { left: isBig ? 100 - edge - smallWidth - gap - bigWidth : edge, width };
+  return { left: isBig ? edge + smallWidth + gap : 100 - edge - smallWidth, width };
 };
 
-const PAGES = [
-  {
-    title: "Number keys and arrows",
-    colors: {
-      ...Object.fromEntries([1, 2, 3].map(n => [`Digit${n}`, KEY_COLORS.player])),
-      ...Object.fromEntries([4, 5, 6].map(n => [`Digit${n}`, KEY_COLORS.teammate])),
-      ...Object.fromEntries(["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"].map(code => [code, KEY_COLORS.move]))
-    },
-    // the keys each hand's fingertips rest on
-    // each finger's key, pinky to index, and where the thumb rests. a spot can be a key or a point.
-    hands: [
-      { side: "left", fingers: ["Digit1", "Digit2", "Digit3", "Digit4"], thumb: { x: 45, y: 60 } },
-      { side: "right", fingers: [{ x: 166, y: 52 }, "ArrowRight", "ArrowUp", "ArrowLeft"], thumb: { x: 133, y: 77 } }
-    ],
-    lines: [
-      { keys: "1 2 3", text: "Your powers", color: KEY_COLORS.player },
-      { keys: "4 5 6", text: "Your teammate's powers", color: KEY_COLORS.teammate },
-      { keys: "Arrows", text: "Move", color: KEY_COLORS.move }
-    ]
-  },
-  {
-    title: "WASD and the numpad",
-    colors: {
-      ...Object.fromEntries(["KeyW", "KeyA", "KeyS", "KeyD"].map(code => [code, KEY_COLORS.move])),
-      ...Object.fromEntries([1, 2, 3].map(n => [`Numpad${n}`, KEY_COLORS.player])),
-      ...Object.fromEntries([4, 5, 6].map(n => [`Numpad${n}`, KEY_COLORS.teammate]))
-    },
-    hands: [
-      { side: "left", fingers: [{ x: 11, y: 37 }, "KeyA", "KeyW", "KeyD"], thumb: { x: 45, y: 67 } },
-      { side: "right", fingers: [{ x: 210, y: 38 }, "Numpad6", "Numpad5", "Numpad4"], thumb: { x: 177, y: 59 } }
-    ],
-    lines: [
-      { keys: "W A S D", text: "Move", color: KEY_COLORS.move },
-      { keys: "Numpad 1 2 3", text: "Your powers", color: KEY_COLORS.player },
-      { keys: "Numpad 4 5 6", text: "Your teammate's powers", color: KEY_COLORS.teammate }
-    ]
-  }
-];
+const ROW_HEIGHT = (LAYOUT.bigWidth * PICTURE.height) / PICTURE.width; // in % of the row's width: room for the big one
 
-const getKeyCenter = code => {
-  const { x, y, width = KEY } = KEYS[code];
-  return { x: x + width / 2, y: y + KEY / 2 };
-};
-
-const getSpot = spot => typeof spot == "string" ? getKeyCenter(spot) : spot;
-
-// a point 'amount' of the way from one spot to another, pushed sideways by 'bend' to curve the finger
-const along = (from, to, amount, bend = 0) => {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const length = Math.hypot(dx, dy) || 1;
-  return { x: from.x + dx * amount - (dy / length) * bend, y: from.y + dy * amount + (dx / length) * bend };
-};
-
-const add = (a, b, scale = 1) => ({ x: a.x + b.x * scale, y: a.y + b.y * scale });
-
-// a finger's three bones, knuckle to tip, curled a little toward the keys as fingers are when typing
-const getFingerBones = (base, tip, width, bend) => {
-  const joints = [base, along(base, tip, 0.48, bend), along(base, tip, 0.78, bend * 0.55), tip];
-  return joints.slice(1).map((end, k) => ({ from: joints[k], to: end, width: width * (1 - k * 0.12) }));
-};
-
-/*
-  A left or right hand over the keys, seen from above. The palm sits below the fingertips, along the hand's own line.
-  The fingers fan from a curved row of knuckles: middle longest, pinky shortest and set lowest.
-  The thumb grows from a pad low on the inner side of the palm and reaches in under the hand, toward the space bar.
-  The wrist runs on down and fades out.
-*/
-const Hand = ({ side, fingers, thumb, id }) => {
-  const tips = fingers.map(getSpot);
-  const thumbTip = getSpot(thumb);
-  const { palmBelowTips, palmHalfWidth, palmHalfHeight, thumbWidth, fingerWidths, knuckleSpread, knuckleDrop, wristLength, wristHalfWidth } = HAND_LOOK;
-  const middleTips = { x: (tips[1].x + tips[2].x) / 2, y: (tips[1].y + tips[2].y) / 2 };
-  const palm = { x: middleTips.x, y: Math.max(...tips.map(({ y }) => y)) + palmBelowTips };
-  // the hand's line, from the palm up to the fingertips, and across it, toward the thumb
-  const upLength = Math.hypot(middleTips.x - palm.x, middleTips.y - palm.y) || 1;
-  const up = { x: (middleTips.x - palm.x) / upLength, y: (middleTips.y - palm.y) / upLength };
-  const inward = side == "left" ? 1 : -1;
-  const across = { x: -up.y * inward, y: up.x * inward };
-  const knuckleRow = add(palm, up, palmHalfHeight * 0.9);
-  const bases = tips.map((_, k) => add(add(knuckleRow, across, knuckleSpread[k] * fingerWidths[2]), up, -knuckleDrop[k]));
-  const fingerBones = tips.flatMap((tip, k) => getFingerBones(bases[k], tip, fingerWidths[k], inward * (k - 1.5) * 0.5));
-
-  const thumbBase = add(add(palm, across, palmHalfWidth * 0.75), up, -palmHalfHeight * 0.35);
-  const thumbJoint = along(thumbBase, thumbTip, 0.5, -inward * 1.8);
-  const thumbBones = [{ from: thumbBase, to: thumbJoint, width: thumbWidth }, { from: thumbJoint, to: thumbTip, width: thumbWidth * 0.85 }];
-
-  const corner = (a, b) => add(add(palm, across, a * palmHalfWidth), up, b * palmHalfHeight);
-  const outerTop = corner(-1, 0.75);
-  const innerTop = corner(1, 0.75);
-  const innerBottom = corner(0.95, -0.7);
-  const outerBottom = corner(-0.9, -0.8);
-  const wristInner = add(add(palm, across, wristHalfWidth), up, -(palmHalfHeight + wristLength));
-  const wristOuter = add(add(palm, across, -wristHalfWidth), up, -(palmHalfHeight + wristLength));
-  const top = add(palm, up, palmHalfHeight * 1.25);
-  const palmPath = `M ${outerTop.x} ${outerTop.y} Q ${top.x} ${top.y} ${innerTop.x} ${innerTop.y}
-    Q ${innerBottom.x + across.x * 2} ${innerBottom.y + across.y * 2} ${innerBottom.x} ${innerBottom.y}
-    L ${wristInner.x} ${wristInner.y} L ${wristOuter.x} ${wristOuter.y}
-    L ${outerBottom.x} ${outerBottom.y} Z`;
-  const thenar = add(add(palm, across, palmHalfWidth * 0.55), up, -palmHalfHeight * 0.3);
-
-  // every part twice: dark and a little wider first, then the skin over it, so the hand reads as one outlined shape
-  const drawParts = (color, extra, fill) => (
-    <>
-      <path d={palmPath} fill={fill} stroke={color} strokeWidth={extra * 2} strokeLinejoin="round" />
-      <ellipse cx={thenar.x} cy={thenar.y} rx={palmHalfWidth * 0.55 + extra} ry={palmHalfHeight * 0.75 + extra} fill={color} />
-      {[...thumbBones, ...fingerBones].map(({ from, to, width }, k) => (
-        <line key={k} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={color} strokeWidth={width + extra * 2} strokeLinecap="round" />
-      ))}
-    </>
-  );
-  return (
-    <g opacity={HAND_LOOK.opacity} mask={`url(#${id}-fade)`}>
-      <defs>
-        <linearGradient id={`${id}-fadeGradient`} gradientUnits="userSpaceOnUse" x1={palm.x} y1={palm.y} x2={wristOuter.x} y2={wristOuter.y}>
-          <stop offset="0.35" stopColor="white" />
-          <stop offset="1" stopColor="black" />
-        </linearGradient>
-        <mask id={`${id}-fade`} maskUnits="userSpaceOnUse" x="-50" y="-50" width="320" height="220">
-          <rect x="-50" y="-50" width="320" height="220" fill={`url(#${id}-fadeGradient)`} />
-        </mask>
-      </defs>
-      {drawParts(HAND_LOOK.outline, HAND_LOOK.outlineWidth / 2, HAND_LOOK.outline)}
-      {drawParts(HAND_LOOK.skin, 0, HAND_LOOK.skin)}
-    </g>
-  );
-};
-
-const Keyboard = ({ page }) => (
-  <svg viewBox="0 0 215 108" width="100%" role="img" aria-label={page.title}>
-    <rect x={4} y={4} width={207} height={64} rx={4} fill="#1b1c20" stroke="#55585f" strokeWidth={1} />
-    {Object.entries(KEYS).map(([code, { x, y, width = KEY }]) => (
-      <rect key={code} x={x} y={y} width={width} height={KEY} rx={1.5} fill={page.colors[code] || KEY_COLORS.plain} stroke="#101114" strokeWidth={0.6} />
-    ))}
-    {page.hands.map((hand, k) => <Hand key={k} id={`hand${k}`} {...hand} />)}
-    {/* the labels go over the hands, so every key can still be read */}
-    {Object.entries(KEYS).map(([code, { label, x, y, width = KEY }]) => (
-      <text key={code} x={x + width / 2} y={y + 7} textAnchor="middle" fontSize={5} fontFamily="gameboy" fill={page.colors[code] ? "#101018" : "#9a9da4"}>{label}</text>
-    ))}
-  </svg>
-);
-
+// over the main monitor's screen only (Jamie: "on main monitor"), its rounded corners and all; the casing's buttons
+// stay in reach (Controls, pressed again, does nothing: Game's openControls)
 const Backdrop = styled.div`
   position: absolute;
   inset: 0;
   z-index: 2147483647;
+  container-type: size;
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
-  cursor: pointer;
-`;
-
-const Panel = styled.div`
-  position: relative;
-  width: min(56cqw, 92%);
-  padding: 1.6cqw 2cqw;
+  gap: 4.5cqh;
   font-family: gameboy;
   color: #e6e8ec;
-  background: #111214;
-  border: 0.25cqw solid #8d9097;
-  box-shadow: 0 0 2cqw black;
-  cursor: pointer;
+  background: rgba(4, 6, 8, 0.86);
   user-select: none;
 `;
 
-const CloseButton = styled.button`
+const Heading = styled.div`
+  font-size: 3.2cqw;
+  letter-spacing: 0.3cqw;
+`;
+
+const Row = styled.div`
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: ${ROW_HEIGHT}%;
+`;
+
+const Picture = styled.div`
   position: absolute;
-  left: 0.8cqw;
-  top: 0.6cqw;
-  padding: 0;
-  font-size: 1.8cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: ${PICTURE.width} / ${PICTURE.height};
+  container-type: inline-size;
+  transition: left 0.35s ease, width 0.35s ease;
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+`;
+
+// a key's label, over its yellow key: dark on the yellow, lit at its edge so it still reads under a see-through hand
+const KeyLabel = styled.span`
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 3.2cqw;
   line-height: 1;
+  color: #15130a;
+  text-shadow: 0 0 0.35cqw rgba(255, 244, 150, 0.95), 0 0 0.12cqw rgba(255, 244, 150, 0.95);
+  pointer-events: none;
+`;
+
+const ConfirmButton = styled.button`
+  padding: 1.4cqw 4.6cqw;
+  font-family: gameboy;
+  font-size: 2.7cqw;
+  letter-spacing: 0.3cqw;
+  color: #04140b;
+  background: #6dffa0;
+  border: none;
   cursor: pointer;
-  color: #e6e8ec;
-  background: none;
-  border: 0;
+  box-shadow: 0 0 1.8cqw rgba(109, 255, 160, 0.6);
+  transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+  &:hover {
+    background: #a8ffc6;
+    box-shadow: 0 0 3cqw rgba(109, 255, 160, 0.9);
+  }
+  &:active {
+    transform: scale(0.94);
+    background: #ffffff;
+    box-shadow: 0 0 1cqw rgba(109, 255, 160, 0.9);
+  }
 `;
 
-const Title = styled.div`
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.6cqw;
-  margin: 0 0 1cqw 2.2cqw;
-`;
+const Keyboard = ({ src, alt, keys, place, onEnter, onLeave }) => (
+  <Picture style={{ left: `${place.left}%`, width: `${place.width}%` }} onMouseEnter={onEnter} onMouseLeave={onLeave}>
+    <img src={src} alt={alt} draggable={false} />
+    {keys.map(code => {
+      const { label, caret, x, y } = KEY_SPOTS[code];
+      return (
+        <KeyLabel key={code} style={{ left: `${(x / PICTURE.width) * 100}%`, top: `${(y / PICTURE.height) * 100}%` }}>
+          {caret ? <i className={`fa fa-caret-${caret}`} aria-hidden="true" /> : label}
+        </KeyLabel>
+      );
+    })}
+  </Picture>
+);
 
-const Lines = styled.div`
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.5cqw 1.5cqw;
-  margin-top: 1cqw;
-  font-size: 1.05cqw;
-`;
-
-const Hint = styled.div`
-  margin-top: 1.4cqw;
-  text-align: right;
-  font-size: 0.9cqw;
-  color: #9a9da4;
-`;
-
-// a click on the panel turns the page, round and round. a click off it, or on the cross, closes it.
-export const ControlsOverlay = ({ onClose }) => {
-  const [pageIndex, setPageIndex] = useState(0);
-  const page = PAGES[pageIndex];
+// 'kind': '123' or '10' (CONTROLS_CARDS)
+export const ControlsOverlay = ({ kind = "123", onClose }) => {
+  const [hovered, setHovered] = useState(null);
+  const [screen, setScreen] = useState(undefined);
+  const backdropRef = useRef(null);
+  // laid over the screen where it is (it moves and resizes with the shot): its place in the frame, kept up to date
+  useLayoutEffect(() => {
+    const frame = backdropRef.current && backdropRef.current.parentElement;
+    const screenElement = frame && frame.querySelector("[data-play-screen]");
+    if (!screenElement) return undefined;
+    const place = () => {
+      const outer = frame.getBoundingClientRect();
+      const inner = screenElement.getBoundingClientRect();
+      if (!outer.width || !outer.height) return;
+      setScreen({
+        left: `${((inner.left - outer.left) / outer.width) * 100}%`,
+        top: `${((inner.top - outer.top) / outer.height) * 100}%`,
+        width: `${(inner.width / outer.width) * 100}%`,
+        height: `${(inner.height / outer.height) * 100}%`,
+        right: "auto",
+        bottom: "auto",
+        borderRadius: getComputedStyle(screenElement).borderRadius
+      });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(screenElement);
+    observer.observe(frame);
+    screenElement.addEventListener("transitionend", place);
+    return () => {
+      observer.disconnect();
+      screenElement.removeEventListener("transitionend", place);
+    };
+  }, []);
+  const cards = CONTROLS_CARDS[kind] || CONTROLS_CARDS["123"];
   return (
-    <Backdrop onClick={onClose}>
-      <Panel onClick={e => {
-        e.stopPropagation();
-        // on to the next page; past the last, it closes. it never wraps back to the first.
-        if (pageIndex < PAGES.length - 1) setPageIndex(pageIndex + 1);
-        else onClose();
-      }}>
-        <CloseButton aria-label="Close" className="fa fa-times" onClick={e => {
-          e.stopPropagation();
-          onClose();
-        }} />
-        <Title>
-          <span>Controls: {page.title}</span>
-          <span>{pageIndex + 1} / {PAGES.length}</span>
-        </Title>
-        <Keyboard page={page} />
-        <Lines>
-          {page.lines.map(({ keys, text, color }) => (
-            <React.Fragment key={keys}>
-              <span style={{ color }}>{keys}</span>
-              <span>{text}</span>
-            </React.Fragment>
-          ))}
-        </Lines>
-        <Hint>{pageIndex < PAGES.length - 1 ? "Click for the next page." : "Click to close."} Click outside to close.</Hint>
-      </Panel>
+    <Backdrop ref={backdropRef} data-controls-card={kind} style={screen}>
+      <Heading>Hover for controls</Heading>
+      <Row>
+        {cards.map((card, index) => (
+          <Keyboard key={card.src} {...card} place={getPlace(index, hovered)} onEnter={() => setHovered(index)} onLeave={() => setHovered(null)} />
+        ))}
+      </Row>
+      <ConfirmButton type="button" onClick={onClose}>Confirm</ConfirmButton>
     </Backdrop>
   );
 };

@@ -1108,7 +1108,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const touchVatActions = useRef<any>(null);
   const [touchVatColor, setTouchVatColor] = useState<string | undefined>(undefined);
   const isMenuPaused = useRef<false | 'game' | 'radio'>(false);
-  const { isPaused, winner, isPlayerDead, players, recruits, kaijuKillCount, kaijuToWin, activePhases, isWideShot, isCutscene, unlockMessage, unlockImage, speech, recruitScene, dialogueLog, isDialogueWaiting, isTalking, isRecruitTalkDone, speakingPieceIndex, isHudsKept, isBalloonScene, isLogAhead, musicId, musicLight, musicIntensity } = useSnapshot(gameUiStore);
+  const { isPaused, winner, isPlayerDead, players, recruits, kaijuKillCount, kaijuToWin, activePhases, isWideShot, isCutscene, unlockMessage, unlockImage, speech, recruitScene, dialogueLog, isDialogueWaiting, isTalking, isRecruitTalkDone, speakingPieceIndex, controlsCard, isHudsKept, isBalloonScene, isLogAhead, musicId, musicLight, musicIntensity } = useSnapshot(gameUiStore);
   const [isRadioAlarm, setIsRadioAlarm] = useState(false); // the radio call has told of Kaiju coming: the siren glows
   const recruitChoiceFrom = useRef(undefined); // where the pressed Recruit or Terminate button was, for its word to fly from
   const [isClickThrough, setClickThrough] = useState(getIsClickThrough); // a playtest: each line in the log waits for a key or a click
@@ -1140,6 +1140,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   const [isTeammate, setIsTeammate] = useState(true);
   const [isShowingControls, setIsShowingControls] = useState(false);
+  const [controlsKind, setControlsKind] = useState('123'); // which pictures: '123', or '10' for the player's Kaiju (ControlsOverlay)
   const isPausedForControls = useRef(false);
   const [kaijuSpeedMode, setKaijuSpeedModeState] = useState(getKaijuSpeedMode); // dev playtest
   const [isChoosingAvatar, setIsChoosingAvatar] = useState(!startingLevelId); // a new campaign starts with the guy or the girl
@@ -1672,6 +1673,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     const gmArgs = isCoopGuest ? multiplayerSetup.gmArgs : { hasArrival, killsToWin, returnSpot, isRetry, autoRecruits: isAutoRecruits && !multiplayerSetup ? getCallableRecruits() : [], recruits: multiplayerSetup ? [] : getCallableRecruits(), carriedObjective: lastObjective.current, terminated: terminatedAvatars, fallen: isPermadeath ? fallenRecruits : [], trainingPoints, healthReward: isHealthRewardDue.current, trainingOutcome: trainingOutcome.current, sparredHere: sparredLevelIds.includes(matchLevel.id), isRevisit: matchLevel.id == 'labIntro' && labVisits.current > 0 && !returnSpot, isTakeOverOnDeath };
     const gm = new GameManager({ level: matchLevel, settingsManager, ...gmArgs });
+    // (the controls card in the scenes: desktop only, and not in multiplayer, which never holds. Jamie, 2026-12-13)
+    gm.isControlsCardShown = !device.isTouch && !multiplayerSetup && !coopConfig && !multiplayer;
     if (matchLevel.id == 'labIntro' && !returnSpot) labVisits.current += 1;
     isHealthRewardDue.current = false;
     trainingOutcome.current = undefined;
@@ -2795,7 +2798,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   useEffect(() => { if (!isBooted) setIsControlsReady(false); }, [isBooted]);
   // the game holds still while the controls are up
   const openControls = () => {
-    if (isShowingControls) return;
+    // (already up: nothing. none on a touch screen: Jamie, 2026-12-13)
+    if (isShowingControls || device.isTouch) return;
+    // the player's Kaiju at the end has ten powers: its pictures, else the usual three
+    const controlled = gameManager.current && isPlayingGame ? gameManager.current.getControlledPiece() : undefined;
+    setControlsKind(controlled && controlled.isPlayerKaiju ? '10' : '123');
     // the radar call: it holds while they're up, as a fight does
     if (radioLines) {
       isPausedForControls.current = !isRadioPaused;
@@ -2820,6 +2827,14 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   const closeControls = () => {
     setIsShowingControls(false);
+    // a scene held on the card goes on
+    const heldBy = gameManager.current;
+    if (heldBy && heldBy.controlsCard) {
+      heldBy.closeControlsCard();
+      publishGameUi(heldBy.getUiState());
+      isPausedForControls.current = false;
+      return;
+    }
     if (radioLines) {
       if (isPausedForControls.current) setIsRadioPaused(false);
       isPausedForControls.current = false;
@@ -2831,6 +2846,14 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     isPausedForControls.current = false;
   };
+
+  // a scene held on the controls card (GameManager.getControlsCardStep): up it comes, the scene itself holding the game
+  useEffect(() => {
+    if (!controlsCard || device.isTouch) return;
+    isPausedForControls.current = false;
+    setControlsKind(controlsCard);
+    setIsShowingControls(true);
+  }, [controlsCard]);
 
   // each match gets its own driver, so a new match starts with a clean slate
   useEffect(() => {
@@ -3453,7 +3476,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             </div>
           </>
         )}
-        {isShowingControls && <ControlsOverlay onClose={closeControls} />}
+        {isShowingControls && <ControlsOverlay kind={controlsKind} onClose={closeControls} />}
       </GameFrame>
     </GameArea>
   );
@@ -3518,7 +3541,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 kaijuCount={CAMPAIGN_SECTIONS[campaignIndex].kills || 0}
               />
             </PlayWindow>
-            {isShowingControls && <ControlsOverlay onClose={closeControls} />}
+            {isShowingControls && <ControlsOverlay kind={controlsKind} onClose={closeControls} />}
             {isTouch && <TouchHud layoutId={touchLayoutId} onLayout={id => { saveTouchLayoutId(id); setTouchLayoutId(id); }} pd={undefined} isPaused={isRadioPaused} isHudShowing={false} isStickShowing={false} isPowersShowing={false} objective="" onDir={moveByStick} onPower={pressPowerByTouch} menu={touchMenu} />}
           </GameFrame>
         </GameArea>
@@ -3838,7 +3861,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 </AgentPanel>
               </>
             )}
-            {isShowingControls && <ControlsOverlay onClose={closeControls} />}
+            {isShowingControls && <ControlsOverlay kind={controlsKind} onClose={closeControls} />}
             <div data-mock="dialogue" style={{ display: "contents" }}>
             {!isTouchChoiceMade && <DialogueLogPanel
               footer={coopChecks && coopChecks.isWaiting && !recruitScene ? <CoopChecks checks={coopChecks} ownRole={multiplayer ? multiplayer.link.role : 'host'} /> : recruitScene && isMonitorAlways && isRecruitTalkDone && (

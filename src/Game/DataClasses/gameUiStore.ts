@@ -32,6 +32,7 @@ export const gameUiStore = proxy({
   isLogAhead: false, // lines for the dialogue panel are on their way: in the scene playing, or a talk begun (playtest 46)
   isRecruitTalkDone: false,
   speakingPieceIndex: undefined,
+  controlsCard: '', // the controls card a scene holds for ('123' or '10'): '' for none (GameManager.getControlsCardStep)
   // the theme the scene calls for (musicCue.js): its id, the light take, the tense layer
   musicId: undefined as string | undefined,
   musicLight: false,
@@ -70,4 +71,5 @@ export const resetGameUi = () => {
   gameUiStore.isPlayerDead = false;
   gameUiStore.dialogueLog = [];
   gameUiStore.isDialogueWaiting = false;
+  gameUiStore.controlsCard = '';
 };

@@ -48,10 +48,6 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## End of Project Items
 
-- **Controls info modal**: a modal with an image of the controls, for mobile and desktop, replacing the current pop-up. Jamie makes the images (2026-12-13): 4 in all, 2 control schemes and 2 groups of powers (3 vs 10); then he hands them to Claude to polish and build in. After this, Jamie playtests everything on all platforms.
-   - [ ] **All ten power keys**: the image shows all ten number keys (1–9 and 0) as power keys. (49.15)
-
-
 - **Report Issue button: Jamie's setup, last** (Jamie, 2026-12-10: "will do last. please ask when ready"; built on feature/report-issue). Claude asks first. Then:
   1. Make a free Resend account (resend.com) with the address reports should go to. Create an API key with **Sending access** only.
   2. In Netlify (the kaiju-city site): Site configuration > Environment variables, scope Functions: `RESEND_API_KEY` = the key, `REPORT_TO_EMAIL` = that address. (Not `VITE_` anything.) Netlify Blobs needs no setup.
@@ -64,13 +60,17 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - **Fable pattern review**: try the Fable model (claude-fable-5-2) on this project and SpellCraft (`../QuickCast`): compare their game dev patterns and Claude workflow patterns, and find areas to improve.
 
+- [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
+
+- [ ] **Share on LinkedIn** (Jamie, 2026-12-12): post the game.
+
 ---
 
 ## Review checklist
 
 Everything built and waiting on your look. **Desktop** first, then **Mobile**, then **iPad**. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both. Within each, the screens run in the order a playthrough reaches them, numbered the same on both (gaps are screens with nothing to check there now). An item that shows on several screens, or differs between them, is listed on each.
 
-The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `U2` the desktop, phone and iPad playthroughs of 2026-12-10 (numbered as Claude's list in chat; built on feature/playthroughs-u), `Live` the live site, `Down` the beaten recruits' lying pose (2026-12-12).
+The tag at the end of each item says where it came from: `47.3` is playtest 47's item 3, `46.21` playtest 46's item 21, `46 F` its follow-ups, `44 S1` playtest 44's item S1, `Mob 2` the mobile feature's step 2, `MP1 M6` mobile playtest 1's M6, `Misc2` the misc fixes, `41` and `39/40` the older lists, `Mon` the monitor mock-ups' phase 2, `Saves` the saves, `Mus 1` the proposed music themes, `Snd` the sound system's checks, `iPad1` iPad playtest 1, `MP7` mobile playtest 7, `T1` the iPad and phone playthroughs of 2026-12-09 (built 2026-12-10, T10 fixed after; T1 closed by Jamie; T5 built after, options 1, 2 and 4), `U2` the desktop, phone and iPad playthroughs of 2026-12-10 (numbered as Claude's list in chat; built on feature/playthroughs-u), `Live` the live site, `Down` the beaten recruits' lying pose (2026-12-12), `Ctl` the controls card (2026-12-13).
 
 ### Desktop
 
@@ -80,6 +80,14 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Board refactor: nothing left behind on the board** (every device, every scene; built on feature/board-refactor): a piece, a body and a Kaiju's death now redraw only when what they show changes, and the tiles repaint only when what's on them changes. Look for anything that freezes or lingers: a piece not walking, turning, flashing when hit, showing its status icons or "-1"/"Slowed!" words; a ragdoll not falling or not settling; a power's tiles not appearing, not clearing, or their smoke and icon fades not fading; the tint under a piece not following it; the light round the player not following them; portals, the ghost boss's ring and the class battle's rings still moving. (Board)
 - [ ] **Board layers: the scene's still parts still right** (every device; feature/board-layers): in each level the water, background, foreground and traffic lights show and stay put; pausing still pauses the water's movement; walk sites, doors and signs (the scene elements) still click, highlight and open; a locked site still shows locked and opens once unlocked; the Lab's and the map's sites still show. (Board)
 
+- [ ] **The controls card** (desktop): over the main monitor's screen only (the casing and the side unit around it not covered), "HOVER FOR CONTROLS" above two keyboard pictures side by side, CONFIRM below. Every yellow key labelled in the gameboy font, on its key: W A S D and the numpad's 1 2 3 on the left one; the number row's 1 2 3 and the arrows (as carets) on the right. (Ctl)
+- [ ] **Hovering the pictures** (desktop): hover one and it grows and slides in toward the screen's middle while the other shrinks out to its edge; neither touches the other or the screen's edge. Off it, both slide back. Then the other one the same way. (Ctl)
+- [ ] **CONFIRM** (desktop): lights up on hover, presses in on click, and closes the card. Esc (or Pause) also closes it; clicking elsewhere does nothing. (Ctl)
+- [ ] **The Controls button** (desktop, any fight, walk or radio call): opens the same card (the three-power pictures), the game paused under it; pressed again while it's up, nothing happens; CONFIRM and the game goes on. In the final battle once you're the Kaiju: the ten-power pictures instead. (Ctl)
+
+#### 1. Peninsula 1
+- [ ] **The controls card after the teammate's arrival** (desktop): a new game, the first Peninsula: the teammate runs in and shouts their line; then the card comes up before you have control, the scene held on it. CONFIRM and the fight starts. A retry of the section doesn't show it. (Ctl)
+
 #### 11. The recruit choice (Recruited and Terminated)
 - [ ] **The beaten recruit lies there naturally** (desktop): at each choice (Spike on the Subway, Zora on the Rooftop, Summer in the Aquarium) the body is tipped back into the floor a little, the far side receding (not flat against the screen), not quite level, each in a pose of their own, as if they fell there, not spread wide: Spike as before; Zora (take B) her right arm (the top one) in close, her boots crossed at the ankles, and she lies a row below the team, off the graves (the team stands where it did); Summer (take B) her right arm along her side, her left out about 20 degrees and bent at the elbow (upper arm and forearm two clear pieces), legs close together. The same person lies the same way every time. Also over Recruited and Terminated (the spotlit body), and Zora's ghost still rises off her. Fight deaths' ragdolls are unchanged. Screengrabs: `media/screens/downed-recruits/` (the take-B ones). (Down)
 
@@ -87,6 +95,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **No red hurt flash coming back from the Lab picker** (every platform: the desktop's monitor edge had the same fault): after a hit earlier in the playthrough, back from the picker into the walking Lab, the edge doesn't flash. A real hit still flashes it for a second. (U2)
 
 #### 19. Final battle
+- [ ] **The ten-power controls card** (desktop): after the teammate turns and your Kaiju's words, the card comes up with the ten-power pictures (WASD and the numpad's 0 to 9; the number row's 1 to 0 and the arrows), before you have your Kaiju. CONFIRM and the fight starts. The Controls button in the fight shows the same. (Ctl)
 - [ ] **No HUDs before the last talk** (desktop): as the panel opens for the talk before the teammate turns, no HUDs fly in and straight back out; they come in for the fight. (U3)
 
 #### 21. Multiplayer
@@ -99,6 +108,7 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 - [ ] **Board refactor: smoother heavy fights on the phone** (feature/board-refactor): the Lab trap, the Lab fight, the Aquarium, Peninsula 4 and the final battle should feel smoother (headless at phone size, 4x slower: Lab fight median frame 64 to 38 ms, Lab trap 45 to 24, Aquarium 49 to 23, Peninsula 4 37 to 17, final battle 24 to 14). The light scenes are unchanged. And the same look checks as on desktop. (Board)
 
 #### 0. Any screen
+- [ ] **No controls card on a phone** (phone): the first Peninsula and the final battle go straight on after their words; no keyboard pictures anywhere. (Ctl)
 - [ ] **Held upright, the game holds** (phone and iPad): turn the device upright mid-fight, mid-walk, in a cutscene or in a radio call: under the "turn sideways" card nothing moves on, and turned back it goes on from the same moment. (Multiplayer doesn't pause.) (U5)
 
 #### 7. Peninsula fights, and every fight
@@ -122,6 +132,8 @@ The tag at the end of each item says where it came from: `47.3` is playtest 47's
 
 ### iPad
 (Checks for the iPad only, unless an item says otherwise. The all-platform items are under Desktop, the touch ones under Mobile; check those on the iPad too.)
+
+- [ ] **No controls card on an iPad** (iPad): the first Peninsula and the final battle go straight on after their words; no keyboard pictures anywhere. (Ctl)
 
 #### 7. Every fight
 - [ ] **The HUD's buttons and stick at 100%** (were 90%), and the stick where IMG 0042 has it: its middle 13% across and 78% down (its passives move with it). The iPhone's unchanged. (U6)
