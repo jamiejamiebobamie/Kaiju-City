@@ -99,7 +99,8 @@ const getStoreKey = () => (getIsTouchLayout() ? MOBILE_STORE_KEY : STORE_KEY);
 
 // (read as the app loads: the landing's redirect to /home drops the query, and the panel unmounted on the next render)
 const IS_TUNING = typeof window != "undefined" && new URLSearchParams(window.location.search).has("tune");
-export const getIsTunePanel = () => IS_TUNING || new URLSearchParams(window.location.search).has("tune");
+// (dev only: the built game has no tuner, and leaves it out. 2026-12-13)
+export const getIsTunePanel = () => import.meta.env.DEV && (IS_TUNING || new URLSearchParams(window.location.search).has("tune"));
 
 const copyDefaults = () => JSON.parse(JSON.stringify(getIsTouchLayout() ? MOBILE_LANDING_TUNE_DEFAULTS : LANDING_TUNE_DEFAULTS));
 

@@ -1,8 +1,6 @@
 {
  "landing": [
   "/apple-touch-icon.png",
-  "/Background_Wires.png",
-  "/Day_Cloud.png",
   "/dead_player.png",
   "/dead_teammate.png",
   "/favicon-32.png",
@@ -37,7 +35,6 @@
   "/logo.svg",
   "/Map-day.gif",
   "/Map.gif",
-  "/Night_Cloud.png",
   "/player_avatar.png",
   "/spritesheet/disc_bubbles.png",
   "/spritesheet/player.png",
@@ -133,7 +130,6 @@
   "/levels/dead/mermaid.png",
   "/levels/dead/punk.png",
   "/levels/lab-catwalk-railing.png",
-  "/levels/lab-outline-avatars.png",
   "/levels/lab-outline-colors.png",
   "/levels/lab-outline-specimen-right.png",
   "/levels/lab-outline-specimen.png",

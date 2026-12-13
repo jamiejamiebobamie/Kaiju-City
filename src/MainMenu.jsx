@@ -508,8 +508,8 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
     </PressAnyKey>
     </ShiftLayer>
     {navButtons}
-    {getIsPressPanel() && <PressKeyPanel settings={pressSettings} setSettings={setPressSettings} />}
-    {getIsTunePanel() && <LandingTuner tune={tune} setTune={setTune} onFlash={beginEvent} />}
+    {import.meta.env.DEV && getIsPressPanel() && <PressKeyPanel settings={pressSettings} setSettings={setPressSettings} />}
+    {import.meta.env.DEV && getIsTunePanel() && <LandingTuner tune={tune} setTune={setTune} onFlash={beginEvent} />}
     {toolScreen == "colors" && <IrradiationVat avatar={selectedAvatar} startColor={getAvatarColor(selectedAvatar) || PIECES_INFO[selectedAvatar].color} onIrradiate={color => saveAvatarColor(selectedAvatar, color)} onClose={() => setToolScreen(undefined)} />}
   </Wrapper>
 }

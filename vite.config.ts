@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -5,8 +6,19 @@ import { apartmentSave, classReviewSave, dialogueSave, iconToolSave, levelEditor
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
+// the dev tools' own pictures (the apartment mock-up's and the icon tool's sources): public/ is copied whole into a
+// build, so they're taken back out of it; the game never loads them (2026-12-13: 14 MB off the deploy)
+const DEV_ONLY_PUBLIC = ['apartment-scene', 'icon-source'];
+const leaveOutDevPictures = () => ({
+  name: 'leave-out-dev-pictures',
+  apply: 'build' as const,
+  writeBundle(options) {
+    DEV_ONLY_PUBLIC.forEach(folder => fs.rmSync(`${options.dir}/${folder}`, { recursive: true, force: true }));
+  }
+});
+
 export default defineConfig({
-  plugins: [react(), levelEditorSave(`${src}/Game/DataClasses/Levels/data`), playWindowSave(`${src}/Game/DataClasses/playWindow.json`), dialogueSave(`${src}/Game/DataClasses/Dialogue/dialogue-polished.json`), classReviewSave(`${src}/Game/DataClasses/classOptions.json`, `${src}/Game/DataClasses/sciFiClasses.ts`), apartmentSave(`${src}/Game/ReactComponents/ApartmentMockup/mockup.json`, fileURLToPath(new URL('./public/apartment-scene/exports', import.meta.url))), iconToolSave(`${src}/Game/ReactComponents/IconTool/iconTool.json`, fileURLToPath(new URL('./public/icon-source/kaiju-icon.png', import.meta.url))), soundReviewSave(`${src}/Game/ReactComponents/SoundReview/soundReview.json`), musicReviewSave(`${src}/Game/ReactComponents/MusicReview/musicReview.json`), soundVolumesSave(`${src}/Game/DataClasses/soundVolumes.json`), touchTuningSave(`${src}/Game/ReactComponents/Touch/touchTuning.json`), monitorLookSave(`${src}/Game/ReactComponents/GameBoard/monitorLook.json`), characterNamesSave(`${src}/Game/DataClasses/characterNames.json`)],
+  plugins: [react(), leaveOutDevPictures(), levelEditorSave(`${src}/Game/DataClasses/Levels/data`), playWindowSave(`${src}/Game/DataClasses/playWindow.json`), dialogueSave(`${src}/Game/DataClasses/Dialogue/dialogue-polished.json`), classReviewSave(`${src}/Game/DataClasses/classOptions.json`, `${src}/Game/DataClasses/sciFiClasses.ts`), apartmentSave(`${src}/Game/ReactComponents/ApartmentMockup/mockup.json`, fileURLToPath(new URL('./public/apartment-scene/exports', import.meta.url))), iconToolSave(`${src}/Game/ReactComponents/IconTool/iconTool.json`, fileURLToPath(new URL('./public/icon-source/kaiju-icon.png', import.meta.url))), soundReviewSave(`${src}/Game/ReactComponents/SoundReview/soundReview.json`), musicReviewSave(`${src}/Game/ReactComponents/MusicReview/musicReview.json`), soundVolumesSave(`${src}/Game/DataClasses/soundVolumes.json`), touchTuningSave(`${src}/Game/ReactComponents/Touch/touchTuning.json`), monitorLookSave(`${src}/Game/ReactComponents/GameBoard/monitorLook.json`), characterNamesSave(`${src}/Game/DataClasses/characterNames.json`)],
   resolve: {
     // the project's absolute imports (eg. 'Game/utils'), also listed in tsconfig.json
     alias: [

@@ -49,7 +49,8 @@ export const getPressEffect = () => {
   const id = new URLSearchParams(window.location.search).get("press");
   return PRESS_EFFECTS.some(effect => effect.id == id) ? id : "neon";
 };
-export const getIsPressPanel = () => new URLSearchParams(window.location.search).get("press") == "mix";
+// (dev only: the built game leaves the panel out. 2026-12-13)
+export const getIsPressPanel = () => import.meta.env.DEV && new URLSearchParams(window.location.search).get("press") == "mix";
 
 // the effect's settings: one effect on, or (mix) all of them, tunable
 export const usePressSettings = effect => useState(() => Object.fromEntries(Object.entries(PRESS_DEFAULTS).map(([id, values]) => [id, { ...values, on: effect == "mix" ? values.on : effect == id }])));
