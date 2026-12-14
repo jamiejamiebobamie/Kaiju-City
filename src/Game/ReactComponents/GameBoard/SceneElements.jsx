@@ -193,8 +193,15 @@ const PartTransforming = styled(PartLayer)`
   animation-fill-mode: forwards;
 `;
 
+/*
+  (a phone's or tablet's climax: lighter, Jamie, live-site playtest 12. An iPhone SE froze in it, and its music stopped:
+  six parts' brightness filters redrawn every frame, and their glows swelling to three times their size blended 'screen'
+  over the scene, all as the camera moved. On touch the parts swap their frames with no filter, and the glows swell
+  unblended: their own bright colors over the dark sewer, then the white fades in as before)
+*/
+const IS_LIGHT_CRESCENDO = getIsTouchLayout();
 const PartCrescendoFrames = styled(PartLayer)`
-  animation-name: ${transformFrames}, ${crescendoSwell};
+  animation-name: ${IS_LIGHT_CRESCENDO ? transformFrames : css`${transformFrames}, ${crescendoSwell}`};
   animation-duration: ${PART_CRESCENDO.seconds}s;
   animation-timing-function: step-end, ease-in;
   animation-fill-mode: forwards;
@@ -205,7 +212,7 @@ const PartGlowSwell = styled.div`
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  mix-blend-mode: screen;
+  mix-blend-mode: ${IS_LIGHT_CRESCENDO ? "normal" : "screen"};
   animation: ${glowSwell} ${PART_CRESCENDO.seconds}s ease-in forwards;
 `;
 

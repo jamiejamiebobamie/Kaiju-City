@@ -17,10 +17,12 @@ let ctx;
 let nodes;
 const isAudioAvailable = () => typeof window != "undefined" && typeof (window.AudioContext || window.webkitAudioContext) == "function";
 let isUnlocked = false;
+let isRebuildOwed = false; // (the context was made anew: onAudioRebuilt's listeners still to hear)
 const unlockListeners = new Set();
 
 export const getAudio = () => {
   if (!isAudioAvailable() || !isUnlocked) return undefined;
+  if (ctx && ctx.state == "closed") { dropAudio(); isRebuildOwed = true; } // (closed by the system: a new one, below)
   if (!ctx) {
     const Context = window.AudioContext || window.webkitAudioContext;
     ctx = new Context();
@@ -41,8 +43,21 @@ export const getAudio = () => {
     musicDuck.connect(music);
     nodes = { master, sfx: makeBus(AUDIO_LEVEL.sfx, AUDIO_LEVEL.isSfxOff), sfxRoom: undefined, music: musicDuck, musicLevel: music, ambience: makeBus(AUDIO_LEVEL.ambience, AUDIO_LEVEL.isSfxOff) };
   }
-  if (ctx.state == "suspended") ctx.resume();
+  // (a new one in place of one that stopped: what was playing starts again on it, once this call is done)
+  if (isRebuildOwed) {
+    isRebuildOwed = false;
+    if (roomName) applyRoom();
+    if (duckCount) nodes.music.gain.value = 0.35;
+    Promise.resolve().then(() => rebuiltListeners.forEach(listener => listener()));
+  }
+  // (an iPhone's 'interrupted' too, after a call, a freeze or another app's sound: Jamie, live-site playtest 12)
+  if (ctx.state != "running") ctx.resume().catch(() => {});
   return ctx;
+};
+const dropAudio = () => {
+  try { if (ctx && ctx.state != "closed") ctx.close(); } catch { /* (gone) */ }
+  ctx = undefined;
+  nodes = undefined;
 };
 export const getAudioNodes = () => (getAudio() ? nodes : undefined);
 
@@ -105,6 +120,7 @@ export const unlockAudio = () => {
   if (isUnlocked) return;
   isUnlocked = true;
   getAudio();
+  startAudioWatch();
   if (nodes && roomName) applyRoom();
   unlockListeners.forEach(listener => listener());
 };
@@ -114,6 +130,61 @@ export const onAudioUnlock = listener => {
   return () => unlockListeners.delete(listener);
 };
 export const getIsAudioUnlocked = () => isUnlocked;
+
+/*
+  Sound that stopped and stayed stopped (Jamie, live-site playtest 12: on an iPhone SE, Sewer 2's climax froze the page a
+  moment, and there was no music until the Lab battle). After a freeze, a call or another app's sound, an iPhone can
+  leave the game's audio held ('suspended', 'interrupted'), or say it's running while its clock has stopped and nothing
+  plays. Once a second, while the page shows: a held one is asked to go on; one whose clock hasn't moved for
+  'stalledChecks' checks in a row is closed and made anew, and what was playing (the music, the scene's loops) starts
+  again on it: onAudioRebuilt.
+*/
+export const AUDIO_WATCH = { everyMs: 1000, minAdvance: 0.25, stalledChecks: 2 };
+// (one check: the audio's clock moved too little for the time that passed)
+export const getIsAudioClockStalled = (wallSeconds, audioSeconds) => wallSeconds >= 0.5 && audioSeconds < wallSeconds * AUDIO_WATCH.minAdvance;
+const rebuiltListeners = new Set();
+export const onAudioRebuilt = listener => {
+  rebuiltListeners.add(listener);
+  return () => rebuiltListeners.delete(listener);
+};
+export const rebuildAudio = () => {
+  if (!isUnlocked) return;
+  dropAudio();
+  isRebuildOwed = true;
+  getAudio();
+};
+let watch; // { wallAt, audioAt, stalled }
+const resetWatch = () => { watch = undefined; };
+const checkAudio = () => {
+  if (!ctx || typeof document == "undefined" || document.visibilityState == "hidden") return resetWatch();
+  if (ctx.state == "closed") return rebuildAudio();
+  if (ctx.state != "running") {
+    ctx.resume().catch(() => {});
+    return resetWatch();
+  }
+  const wallAt = performance.now() / 1000;
+  const audioAt = ctx.currentTime;
+  if (watch) {
+    const isStalled = getIsAudioClockStalled(wallAt - watch.wallAt, audioAt - watch.audioAt);
+    watch.stalled = isStalled ? watch.stalled + 1 : 0;
+    if (watch.stalled >= AUDIO_WATCH.stalledChecks) {
+      resetWatch();
+      return rebuildAudio();
+    }
+    Object.assign(watch, { wallAt, audioAt });
+  } else watch = { wallAt, audioAt, stalled: 0 };
+};
+let isWatching = false;
+const startAudioWatch = () => {
+  if (isWatching || typeof window == "undefined") return;
+  isWatching = true;
+  setInterval(checkAudio, AUDIO_WATCH.everyMs);
+  // (back in sight: asked to go on at once, and the clock's count starts afresh)
+  const wake = () => { resetWatch(); if (ctx && ctx.state != "running" && ctx.state != "closed") ctx.resume().catch(() => {}); };
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("pageshow", wake);
+  window.addEventListener("focus", wake);
+};
 
 /*
   iPhone and iPad (Jamie, mobile playtest 1: no music until another site had played some):

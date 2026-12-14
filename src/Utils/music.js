@@ -13,7 +13,7 @@
   the flood); { isLight: true } is a lighter take (training and sparring: no chords, fewer drums); playMusicSting(id)
   plays a theme's opening bars over the music, turned down under it (an Agent showing).
 */
-import { AUDIO_LEVEL, getAudio, getAudioNodes, onAudioUnlock } from "./audio";
+import { AUDIO_LEVEL, getAudio, getAudioNodes, onAudioRebuilt, onAudioUnlock } from "./audio";
 import { getNoiseBuffer } from "./sfx";
 import { getSoundVolume, noteHeard, onSoundVolumes } from "./soundVolumes";
 import { THEMES, DRUMS } from "./musicThemes";
@@ -1798,4 +1798,11 @@ if (import.meta.env && import.meta.env.DEV && typeof window != "undefined") wind
 
 onAudioUnlock(() => {
   if (wanted && !current) playMusic(wanted.id, wanted.options);
+});
+// (the sound made anew after it stopped: the theme that should be playing starts again on it. Live-site playtest 12)
+onAudioRebuilt(() => {
+  const was = wanted;
+  if (current) { try { current.player.stop(0.05); } catch { /* (its old sound is gone) */ } }
+  current = undefined;
+  if (was) playMusic(was.id, was.options);
 });

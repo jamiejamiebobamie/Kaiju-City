@@ -3,7 +3,7 @@
   own (the city, the wind, the tanks' hum, the Lab's machines and vat, the Sewers' drips and the door's glow, the
   Street's cars) and the tiles' (fire, water, electricity, ghosts), each faded to the level asked of it by setAmbience.
 */
-import { getAudio, getAudioNodes } from "./audio";
+import { getAudio, getAudioNodes, onAudioRebuilt } from "./audio";
 import { getNoiseBuffer, playAmbienceEvent } from "./sfx";
 import { getSoundVolume, noteHeard } from "./soundVolumes";
 import { preloadSamples } from "./sampleSfx";
@@ -165,3 +165,8 @@ export const setAmbience = (levels, source = "scene") => {
   });
 };
 export const stopAmbience = (source = "scene") => setAmbience({}, source);
+// (the sound made anew after it stopped: the loops start again on it, at the levels asked. Live-site playtest 12)
+onAudioRebuilt(() => {
+  Object.keys(playing).forEach(name => { clearTimeout(playing[name].stopTimer); delete playing[name]; });
+  Object.entries({ ...bySource }).forEach(([source, levels]) => setAmbience(levels, source));
+});
