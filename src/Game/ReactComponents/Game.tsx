@@ -1152,9 +1152,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setSpacing({ ...spacing, [kind]: !spacing[kind] });
   };
 
-  const startingLevelId = (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
+  // (dev: /game?section=final, the story's final battle, all its scenes, as the dev list's last section: Jamie, 2026-12-14)
+  const startingSectionIndex = import.meta.env.DEV && new URLSearchParams(window.location.search).get('section') == 'final' ? CAMPAIGN_SECTIONS.length - 1 : null;
+  const startingLevelId = startingSectionIndex !== null ? CAMPAIGN_SECTIONS[startingSectionIndex].levelId : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
-  const [campaignIndex, setCampaignIndex] = useState(startingLevelId ? null : 0); // null: playing one level on its own
+  const [campaignIndex, setCampaignIndex] = useState(startingSectionIndex ?? (startingLevelId ? null : 0)); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
   const [isReportMock, setIsReportMockState] = useState(getIsReportMock);
   useEffect(() => setIsRadioAlarm(false), [campaignIndex]);
@@ -2281,7 +2283,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     first and the match started on the next render, once they're in: startMatch reads them from this render.
     (in a timeout the mount's cleanup can cancel: React's dev double mount ended the first start's match)
   */
-  const isKaijuFightJump = useRef(startingLevelId == "kaijuFight");
+  // (and /game?section=final, the same way in: Play starts the campaign's section, campaignIndex, with all its scenes)
+  const isKaijuFightJump = useRef(startingLevelId == "kaijuFight" || startingSectionIndex !== null);
   const [isKaijuFightReady, setIsKaijuFightReady] = useState(false);
   useEffect(() => {
     if (!isKaijuFightJump.current) return;
@@ -3241,6 +3244,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // words. Jamie, playtest 39; the card says what was won)
   const isHudsShowing = !isEditingTiles && !isLogClosing && !isSideLeaving && !level.isWalkingLevel && (!isCutscene || isHudsKept) && !recruitScene && !(matchEnd && matchEnd.isFinale);
   hudsShowingRef.current = isHudsShowing;
+  if (gameManager.current) gameManager.current.isHudsUp = isHudsShowing; // (a turned one's HUD waits for them: updateLeavingHuds)
   // (touch: not over a training's result: the panel waits for it to go. Jamie, mobile playtest 5, M65)
   const isLogShowing = !isSideLeaving && labScreen != "colors" && ((isCutscene && !isBalloonScene) || !!recruitScene || isTalking) && !(isTouch && !!rewardNotice && !rewardNotice.power);
   /*

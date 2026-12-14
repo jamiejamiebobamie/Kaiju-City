@@ -76,6 +76,10 @@ export const FINAL_TURN = {
   // bowed (each part's turn, in degrees, as Ragdoll.LIMBS has them). The fold lifts the feet about 'dropFramePx' of the
   // sprite's frame (24 to 26 for every avatar), so the body's lowered that much: back on the ground where they stood.
   // (shins folded straight up, 165, drew each boot upside down over its thigh)
+  // whoever turns into a Kaiju (the teammate, a recruit): their HUD, back after the scene, shows the Kaiju's portrait,
+  // health and powers this long, then flies off as after a fight; so do the third side's, once the player turns
+  // (Jamie, 2026-12-14: desktop's HUDs. leaveHud, updateLeavingHuds)
+  hudHoldMs: 3000, // (from the HUDs showing again: about a second of it their flying in)
   kneel: { dropFramePx: 24, frameScale: 0.4, head: 18, armLeft: -8, armRight: 8, legLeft: 22, legRight: -22, forearmLeft: 20, forearmRight: -20, shinLeft: 120, shinRight: -120 }
 };
 
@@ -1697,6 +1701,7 @@ export class GameManager {
             if (!recruit.isCharmed) recruit.setTeamIndex(teamIndex); // (a charmed one goes home to it when the Charm wears off)
             recruit.isShowHealthBarOnComponent = true;
             recruit.moveToTiles = [];
+            this.leaveHud(recruit); // (off the player's HUDs: they fly off. Jamie, 2026-12-14)
         });
         this.humanRecruitTeamIndex = teamIndex;
     }
@@ -1800,6 +1805,7 @@ export class GameManager {
             if (!isStill) kaiju.castEveryMs = recruitCastEveryMs;
             if (isStill) kaiju.isUnhurtable = true;
             kaiju.isRecruitKaiju = true;
+            if (!isStill) this.leaveHud(recruit, kaiju);
             return kaiju;
         });
     }
@@ -1956,6 +1962,27 @@ export class GameManager {
         kaiju.isTeammateKaiju = true;
         kaiju.castEveryMs = castEveryMs; // one power at a time, often
         this.teammateKaiju = kaiju;
+        this.leaveHud(teammate, kaiju);
+    }
+
+    /*
+        A HUD that leaves the player's (Jamie, 2026-12-14): one who's turned into a Kaiju ('kaiju': their HUD shows it, its
+        portrait, health and powers), or a recruit who's turned on the player. The scenes hide the HUDs: once they're back,
+        it stays FINAL_TURN.hudHoldMs, then it's gone (the HUD flock flies it off). A HUD already gone stays gone (a third-side
+        recruit who falls and turns).
+    */
+    leaveHud(piece, kaiju = undefined) {
+        if (piece.hudLeavesAt !== undefined) return;
+        piece.hudKaiju = kaiju;
+        piece.hudLeavesAt = Infinity; // (until no scene holds the HUDs)
+    }
+
+    updateLeavingHuds() {
+        if (this.cutscene || this.isHudsUp === false) return; // ('isHudsUp': Game.tsx's, whether the HUDs show)
+        this.gameBoardPiecesManager.pieces.forEach(piece => {
+            if (piece.hudLeavesAt == Infinity) piece.hudLeavesAt = this.accTime + FINAL_TURN.hudHoldMs;
+            if (this.accTime >= piece.hudLeavesAt) piece.isHudGone = true;
+        });
     }
 
     // the final battle opens on the whole Peninsula, then the giant, then the player
@@ -4838,6 +4865,7 @@ export class GameManager {
         if (this.getIsTransforming() && !this.transformState && !this.cutscene && this.score >= this.getKillsToWin()) this.startTransformation();
         if (this.level.finalTurn && !this.finalTurnState && !this.cutscene && (this.score >= this.getKillsToWin() || this.getIsStraightTurn())) this.startFinalTurn();
         if (this.finalTurnState == 'fighting') this.updateFinalTurnQueue();
+        if (this.level.finalTurn) this.updateLeavingHuds();
         if (this.cutscene) {
             this.updateCutscene();
             return;

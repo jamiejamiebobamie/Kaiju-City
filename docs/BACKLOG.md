@@ -16,7 +16,7 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 ---
 
@@ -26,6 +26,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 | Tool | Where | What it's for, and how | For what's still open |
 |---|---|---|---|
+| Final battle, battle only | `/game?level=kaijuFight` | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
+| Final battle, full story scene | `/game?section=final` | The story's final battle with all its scenes (the dev list's "18. Final battle"): the Agent's words, the teammate's turn, the fight, the recruits and the player turning. Brett, 1 Fire, 2 Bubble, 3 Lightning, no avatar select or picker. The recruits are the ones this browser has recruited (a fresh browser: none, so no third side). | The three-sided final battle, the turned HUDs (Kaiju face, then off), the unlock code at the end |
 | Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | The whole Review checklist |
 | Monitor (dev) panel | `/game`, top right ("◀ to the left" moves it) | The monitor's proportions: the inner border, the buttons' and ticker's tabs, the siren's size, place and color. Save writes monitorLook.json. | Monitor mock-ups, the speaker tabs and hologram sphere (feature/monitor-edge) |
 | Notices (dev) tool | `/game`: the "Notices (dev)" button, top left (with the dev options showing). On a phone or tablet: the touch menu, "Notice sizes" (`npm run dev -- --host`) | Every notice's size and wrap, per device. Pick a notice; **Show** holds it on screen with sample words you can change, over its own background. **Device** switches this screen to Desktop, Small / Standard / Large phone or Tablet at once, and the changes are that device's. **Size**: −/+, a number box or the slider (×1 is as built; it multiplies the notice's own fit). **Wrap**: built, wrap, or 1 line. **Same on every device** keeps one look for all five. **Go to** jumps to its scene (the final battle for "You have saved the city!"). **less/more** shrinks the panel, ▶/◀ moves it. **Save** writes noticeLooks.json. | Live-site playtest 5 and 10: set the notices, next to the new HUD buttons |

@@ -44,17 +44,24 @@ export class GameBoardPiecesManager {
     getRecruitsUiState() {
         // the Hazmat Worker has a HUD again, and can be played as (Jamie, playtest 25): all of them, in the order they came
         // (the Hazmat Worker first, right after the teammate: he's recruited first, on the Street: playtest 26)
-        // (not those who've turned on the player, the last fight's third side: their HUDs come off and fly away, as after a
-        // fight. Jamie, 2026-12-14)
-        const recruits = this.pieces.filter(piece => piece.isRecruit && piece.homeTeamIndex == this.getPlayerTeamIndex());
-        return [...recruits.filter(piece => piece.avatar == 'hazmat'), ...recruits.filter(piece => piece.avatar != 'hazmat')].map(piece => piece.getUiState());
+        // (not those who've turned on the player, the last fight's third side, or into a Kaiju: their HUDs come off and fly
+        // away, as after a fight. Jamie, 2026-12-14. GameManager.leaveHud)
+        const recruits = this.pieces.filter(piece => piece.isRecruit && !piece.isHudGone && (piece.hudLeavesAt !== undefined || piece.homeTeamIndex == this.getPlayerTeamIndex()));
+        return [...recruits.filter(piece => piece.avatar == 'hazmat'), ...recruits.filter(piece => piece.avatar != 'hazmat')].map(piece => this.getHudUiState(piece));
     }
 
     getPlayerTeamUiState() {
         // the player turned Kaiju at the end (GameManager.turnPlayerKaijuFighter): their own HUD, with the Kaiju's health and
         // powers (all ten: the HUD's 1 to 3, and a strip for 4 to 0)
-        return this.getTeamPieces(this.getPlayerTeamIndex()).filter(piece => !piece.isRecruit && !piece.isPlayerKaiju)
-            .map(piece => piece.kaijuBody ? { ...piece.kaijuBody.getUiState(), gender: piece.avatar, color: piece.color } : piece.getUiState());
+        return this.getTeamPieces(this.getPlayerTeamIndex()).filter(piece => !piece.isRecruit && !piece.isPlayerKaiju && !piece.isHudGone)
+            .map(piece => this.getHudUiState(piece));
+    }
+
+    // one turned into a Kaiju (the player, the teammate, a recruit): the Kaiju's health and powers, and its portrait
+    // (Jamie, 2026-12-14), in their own color
+    getHudUiState(piece) {
+        const kaiju = piece.kaijuBody || piece.hudKaiju;
+        return kaiju ? { ...kaiju.getUiState(), gender: piece.avatar, color: piece.color, portrait: 'kaiju' } : piece.getUiState();
     }
 
     // is anyone else on this side, on the board and alive?

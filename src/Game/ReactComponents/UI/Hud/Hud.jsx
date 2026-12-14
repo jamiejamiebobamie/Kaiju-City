@@ -391,7 +391,7 @@ export const Hud = ({ pd, variant = "player", isPaused, damage = 0, powerDownMs 
           <Plate style={{ ...place({ x: 0, y: 0, width: plate.width, height: plate.height }, "plateBack"), backgroundImage: `url(${plate.back})`, filter: HUD_LOOK.plateBackFilter }} />
           <Readouts $isDamaged={isDamaged} $isPoweringDown={!!powerDownMs} style={{ ...place({ x: 0, y: 0, width: plate.width, height: plate.height }, "readouts"), ...damageStyle }}>
             <PortraitBack style={place(plate.portrait, "portraitBack")} />
-            <Portrait style={{ ...place(plate.portrait, "portrait"), backgroundImage: `url(${getPortraitSrc(pd.gender)})` }} />
+            <Portrait style={{ ...place(plate.portrait, "portrait"), backgroundImage: `url(${getPortraitSrc(pd.portrait || pd.gender)})` }} />
             {!pd.isDead && <Health box={plate.health} health={pd.lives} modifier={pd.livesModifier} />}
             {abilities.slice(0, plate.actives.length).map((ability, k) => (
               <Active key={k} box={plate.actives[k]} keyBox={plate.keys[k]} ability={ability} keyNum={pd.isControlled ? k + 1 : undefined} isPaused={isPaused} isMasked={!!pd.isCharmed} />

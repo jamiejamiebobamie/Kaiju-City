@@ -64,6 +64,8 @@ describe('the last fight: the teammate turns', () => {
     if (gm.controlsCard) gm.closeControlsCard();
     gm.stepPieces();
   };
+  // (the HUDs back from the scene, a tick, then the hold: GameManager.updateLeavingHuds)
+  const passHudHold = gm => { skip(gm); gm.accTime += FINAL_TURN.hudHoldMs; skip(gm); };
   const getPlayer = gm => gm.gameBoardPiecesManager.getPlayerPiece();
   const getRecruit = (gm, avatar) => gm.getPieces().find(piece => piece.isRecruit && piece.avatar == avatar);
   // a blow that would kill them
@@ -250,6 +252,7 @@ describe('the last fight: the teammate turns', () => {
     // the player's HUD: the Kaiju's health and powers, under their own face
     const [hud] = gm.gameBoardPiecesManager.getPlayerTeamUiState();
     expect(hud.gender).toBe(player.avatar);
+    expect(hud.portrait).toBe('kaiju'); // (the Kaiju's face on it: Jamie, 2026-12-14)
     expect(hud.abilities.length).toBe(elements.length);
     // the number row past 3 casts the Kaiju's other powers (5: the fifth). 0 is the tenth
     mine.isUnhurtable = true;
@@ -678,12 +681,46 @@ describe('the last fight: the teammate turns', () => {
       expect(punk.homeTeamIndex).toBe(gm.humanRecruitTeamIndex);
     });
 
-    it('their HUDs leave the player’s (the HUD flock flies them off)', () => {
+    it('their HUDs leave the player’s (the HUD flock flies them off), a beat after the HUDs are back', () => {
       const gm = makeWithRecruits(['punk', 'mermaid']);
       toFight(gm);
       expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(2);
       turnPlayer(gm);
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(2);
+      passHudHold(gm);
       expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(0);
+    });
+
+    it('a recruit who turns into a Kaiju: their HUD shows the Kaiju, then leaves; and never comes back', () => {
+      const gm = makeWithRecruits(['punk', 'mermaid']);
+      toFight(gm);
+      const punk = getRecruit(gm, 'punk');
+      fall(gm, punk);
+      gm.accTime += FINAL_TURN.windowMs;
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+      const getPunkHud = () => gm.gameBoardPiecesManager.getRecruitsUiState().find(hud => hud.gender == 'punk');
+      expect(getPunkHud().portrait).toBe('kaiju');
+      expect(getPunkHud().isDead).toBe(false);
+      passHudHold(gm);
+      expect(getPunkHud()).toBeUndefined();
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(1);
+      // the player turns: the one left (still themself) holds a beat, then goes; the punk's stays gone
+      turnPlayer(gm);
+      expect(getPunkHud()).toBeUndefined();
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(1);
+      passHudHold(gm);
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(0);
+    });
+
+    it('the teammate turned: their HUD shows the Kaiju, then leaves', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      const huds = () => gm.gameBoardPiecesManager.getPlayerTeamUiState();
+      expect(huds().find(hud => hud.portrait == 'kaiju' && !hud.isControlled)).toBeTruthy();
+      passHudHold(gm);
+      expect(huds().filter(hud => hud.portrait == 'kaiju').length).toBe(0);
+      expect(huds().length).toBe(1);
     });
 
     it('the player’s own body, hidden once they turn, is off the tiles and stays off: no one aims at it', () => {
