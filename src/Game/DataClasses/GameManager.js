@@ -29,7 +29,7 @@ import { GameBoardPieceBase } from './GameBoard/Pieces/GameBoardPieceBase';
 import { GameBoardPieceAbility } from './GameBoard/Pieces/GameBoardPieceAbility';
 import { NO_CAST } from './GameBoard/Tile/TileContender';
 import { getAvatarColor } from './Avatars';
-import { getTorsoSpot, startRagdoll, stepRagdoll } from './Ragdoll';
+import { LIMBS, getTorsoSpot, startRagdoll, stepRagdoll } from './Ragdoll';
 import { DIALOGUE, getIsClickThrough, getIsDialogueLog } from './DialogueLog';
 import { getIsSpacing } from './SpacingTest';
 import { getMusicCue } from './musicCue';
@@ -62,7 +62,21 @@ export const FINAL_TURN = {
   playerKaijuHoldMs: 2600, // on their Kaiju a while, before the end
   playerKeys: 10, // the player's Kaiju: its powers on 1 to 9 and 0 (Jamie, 2026-11-24)
   recruitsScene: 'peninsula.finalTurnRecruits', // each recruit's words as they start to turn, by 'key'
-  afterScene: 'peninsula.finalTurnAfter' // the player's words, turned, before the fight
+  afterScene: 'peninsula.finalTurnAfter', // the player's words, turned, before the fight
+  /*
+    (Jamie, live-site playtest) only the teammate turns as the fight starts. A recruit who falls kneels where they fell,
+    unhurt and out of it, and turns into their Kaiju there: the fight holds, the camera goes to them, their words, the red
+    flash, and they're a Kaiju; then back to the player and on. Recruits who fall close together turn in the one scene: each
+    fall gives 'windowMs' more to wait for another, but never more than 'windowCapMs' from the first. The player turns only
+    when they fall as themself (their Kaiju's fall is the loss), straight away, with any recruits still waiting.
+  */
+  windowMs: 2000,
+  windowCapMs: 4000,
+  // the fallen recruit's kneel, a ragdoll held still: the thighs apart, the shins folded out along the ground, the head
+  // bowed (each part's turn, in degrees, as Ragdoll.LIMBS has them). The fold lifts the feet about 'dropFramePx' of the
+  // sprite's frame (24 to 26 for every avatar), so the body's lowered that much: back on the ground where they stood.
+  // (shins folded straight up, 165, drew each boot upside down over its thigh)
+  kneel: { dropFramePx: 24, frameScale: 0.4, head: 18, armLeft: -8, armRight: 8, legLeft: 22, legRight: -22, forearmLeft: 20, forearmRight: -20, shinLeft: 120, shinRight: -120 }
 };
 
 // back in the battleground from a training fight won: the card shows this long before anyone speaks (Jamie)
@@ -379,6 +393,10 @@ export class GameManager {
         this.transformState = undefined; // the Lab fight: 'transforming', then 'done'
         this.finalTurnState = undefined; // the last fight: 'turning', then 'fighting' (the teammate is a Kaiju)
         this.teammateKaiju = undefined;
+        this.recruitKaiju = undefined; // the last fight: the recruits turned Kaiju
+        this.turnQueue = []; // the last fight: the fallen waiting to turn ({ piece, isPlayer })
+        this.turnWindow = undefined; // { firstAt, endsAt } in game time: when the wait for more to fall ends
+        this.isTurnScene = false; // the last fight: a turn's scene going on
         this.isChaseTalkOn = false; // the Lab trap: the chase's words still to be said (its objective waits for them)
         this.portalWalk = undefined; // the player going through a portal: see startPortalWalk
         this.portalShot = undefined; // the camera between the two ends, while the fight goes on
@@ -1531,38 +1549,130 @@ export class GameManager {
         const introLines = this.level.finalTurn.introScene ? this.getSceneSteps(this.level.finalTurn.introScene, over => closeOn(over || teammate)) : [];
         this.addFinalSpread(introLines, player, teammate);
         const lines = this.getSceneSteps(this.level.finalTurn.scene, over => closeOn(over || teammate));
-        // (Jamie, 2026-11-24) the recruits still standing turn with the teammate: each says why as it starts, so the player
-        // sees it coming
+        // (Jamie, live-site playtest) only the teammate turns now: the recruits fight on at the player's side, and turn
+        // where they fall (queueFinalTurn); the player turns only if they fall as themself
         const recruits = this.getTurningRecruits();
-        const recruitSteps = this.getTurningRecruitSteps(recruits, closeOn);
-        this.addFinalTurnFacing(lines, player, teammate, recruits, recruitSteps);
-        // then the player, their mind still their own: their words over the Kaiju they are now
-        const afterSteps = () => getSpokenLines(FINAL_TURN.afterScene).map(({ speaker, text }) => {
-            const { name, piece } = this.getLineSpeaker(speaker);
-            const over = speaker == 'player' && this.playerKaiju ? this.playerKaiju : piece;
-            return { shot: closeOn(over || player), ms: getSpeechMs(text), speech: over ? this.getSpeechOver(over, name, text) : { name, text } };
-        });
-        const turnAll = () => {
+        this.addFinalTurnFacing(lines, player, teammate, recruits, []);
+        const turnTeammate = () => {
             this.recordFinalTurnSpots(player, teammate, recruits);
             this.turnTeammateKaiju(teammate);
-            this.turnRecruitsKaiju(recruits);
-            this.turnPlayerKaijuFighter(player);
-            // (each one turned faces south, down the Peninsula, at the camera: Jamie, mobile playtest 5, M72)
-            [this.teammateKaiju, this.playerKaiju, ...(this.recruitKaiju || [])].forEach(kaiju => kaiju && kaiju.faceStill('down'));
+            // (the one turned faces south, down the Peninsula, at the camera: Jamie, mobile playtest 5, M72)
+            this.teammateKaiju.faceStill('down');
         };
         this.startCutscene([
             { shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs },
             ...introLines,
             ...lines,
-            ...recruitSteps,
             { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.longFlashMs = 0; this.ghostFlashCount += 1; } },
-            { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnAll },
-            // (the speech is worked out once the player's Kaiju stands: a function, as the reunion's)
-            ...getSpokenLines(FINAL_TURN.afterScene).map(({ text }, index) => ({ shot: closeOn(player), ms: getSpeechMs(text), speech: () => afterSteps()[index].speech })),
-            // the ten-power controls, before the player has their Kaiju (Jamie, 2026-12-13)
-            this.getControlsCardStep('10', closeOn(player)),
-            { shot: closeOn(player), ms: 0, onStart: () => { this.finalTurnState = 'fighting'; this.startFinalOpening(); } }
+            { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnTeammate },
+            { shot: closeOn(player), ms: CUTSCENE.outcomePullMs, onStart: () => this.startFinalFighting() }
         ]);
+    }
+
+    // the fight with the teammate's Kaiju begins: the team's falls are caught, to turn them (queueFinalTurn)
+    startFinalFighting() {
+        this.finalTurnState = 'fighting';
+        this.startFinalOpening();
+        const player = this.gameBoardPiecesManager.getPlayerPiece();
+        this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex())
+            .filter(piece => !piece.isDead && (piece.isRecruit || piece == player))
+            .forEach(piece => { piece.onBeforeDeath = () => this.queueFinalTurn(piece); });
+    }
+
+    /*
+        A blow that would kill the player or a recruit in the last fight (Jamie, live-site playtest): they don't die, they
+        turn. Says true (the death is called off). A recruit kneels and waits for others who fall soon after; the player
+        turns at once, with any who wait. With no Kaiju left standing and no one waiting to turn, the fight's won: no turn.
+    */
+    queueFinalTurn(piece) {
+        if (this.finalTurnState != 'fighting' || piece.isFallenToTurn) return true;
+        const isPlayer = piece == this.gameBoardPiecesManager.getPlayerPiece();
+        piece.isFallenToTurn = true;
+        piece.isUnhurtable = true;
+        piece.stopMoving();
+        piece.isOnTiles = false; // (out of it: no moving, no powers, no one aims at them; where they fell is kept)
+        if (this.getIsEveryKaijuDown() && !this.turnQueue.length) return true;
+        this.turnQueue.push({ piece, isPlayer });
+        if (!isPlayer) this.kneel(piece);
+        const now = this.accTime;
+        const firstAt = this.turnWindow ? this.turnWindow.firstAt : now;
+        // (the player: no wait. A recruit: 'windowMs' more for each who falls, at most 'windowCapMs' from the first)
+        const isPlayerWaiting = this.turnQueue.some(fallen => fallen.isPlayer);
+        this.turnWindow = { firstAt, endsAt: isPlayerWaiting ? now : Math.min(now + FINAL_TURN.windowMs, firstAt + FINAL_TURN.windowCapMs) };
+        return true;
+    }
+
+    // a fallen recruit, kneeling where they fell: their own body, a ragdoll held in a kneel, in place of the standing sprite
+    kneel(piece) {
+        const { kneel } = FINAL_TURN;
+        // (the frame's pixels as drawn: DeadPlayerPiece's FRAME.scale, and the level's piece scale)
+        const dropPx = kneel.dropFramePx * kneel.frameScale * this.level.pieceScale;
+        const limbs = LIMBS.map(({ id }) => ({ angle: kneel[id] || 0, swing: 0 }));
+        piece.isVisible = false;
+        const { x, y } = piece.charLocation;
+        this.gameBoardPiecesManager.deathPieces.push({
+            key: `kneel ${piece.pieceIndex}`, charLocation: { x, y }, avatar: piece.avatar, zIndex: this.gameBoardManager.getFlattenedArrayIndex(piece.getTileIndex()),
+            color: piece.color, pieceIndex: piece.pieceIndex, spriteSheetSrc: piece.spriteSheetSrc, isKneel: true,
+            body: { x, y, height: -dropPx, vx: 0, vy: 0, vHeight: 0, angle: 0, spin: 0, limbs, isResting: true }
+        });
+    }
+
+    // the wait over: the fight holds, and each of the fallen turns in turn (recruits first, the player last)
+    updateFinalTurnQueue() {
+        if (!this.turnQueue.length || this.cutscene || this.isTurnScene || !this.turnWindow || this.accTime < this.turnWindow.endsAt) return;
+        const fallen = [...this.turnQueue.filter(({ isPlayer }) => !isPlayer), ...this.turnQueue.filter(({ isPlayer }) => isPlayer)];
+        this.turnQueue = [];
+        this.turnWindow = undefined;
+        this.isTurnScene = true;
+        const rowPx = this.getGhostRowPx();
+        const closeOn = piece => () => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * 1.4, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
+        const flash = () => { this.isGhostFlashLong = true; this.longFlashMs = 0; this.ghostFlashCount += 1; };
+        const recruitLines = getDialogueScene(FINAL_TURN.recruitsScene).lines;
+        const steps = fallen.flatMap(({ piece, isPlayer }) => {
+            if (isPlayer) {
+                // their mind still their own: their words over the Kaiju they are now, then its ten powers' controls
+                const getSpeech = (speaker, text) => {
+                    const { name, piece: speakerPiece } = this.getLineSpeaker(speaker);
+                    const over = speaker == 'player' && this.playerKaiju ? this.playerKaiju : speakerPiece;
+                    return over ? this.getSpeechOver(over, name, text) : { name, text };
+                };
+                return [
+                    { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
+                    { shot: closeOn(piece), ms: GHOST_SCREAM.flashInMs, onStart: flash },
+                    { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => { this.turnPlayerKaijuFighter(piece); this.playerKaiju.faceStill('down'); } },
+                    ...getSpokenLines(FINAL_TURN.afterScene).map(({ speaker, text }) => ({ shot: closeOn(piece), ms: getSpeechMs(text), speech: () => getSpeech(speaker, text) })),
+                    this.getControlsCardStep('10', closeOn(piece))
+                ];
+            }
+            const line = recruitLines.find(({ key }) => key == piece.avatar);
+            return [
+                { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
+                ...(line && line.text ? [{ shot: closeOn(piece), ms: getSpeechMs(line.text), speech: this.getSpeechOver(piece, line.speaker, line.text) }] : []),
+                { shot: closeOn(piece), ms: GHOST_SCREAM.flashInMs, onStart: flash },
+                { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => this.turnFallenRecruit(piece) }
+            ];
+        });
+        // then back to the player (as their Kaiju, if they've turned), and the fight goes on
+        this.startCutscene([
+            ...steps,
+            { shot: () => closeOn(this.playerKaiju || this.gameBoardPiecesManager.getPlayerPiece())(), ms: CUTSCENE.outcomePullMs, onStart: () => { this.isTurnScene = false; } }
+        // (the player's turn: their thoughts in the dialogue panel, as a scene's words are; the recruits' alone: balloons
+        // over the held fight)
+        ], fallen.some(({ isPlayer }) => isPlayer) ? { isNoSpread: true } : { isMidFight: true });
+    }
+
+    // one fallen recruit, kneeling, turns into their Kaiju where they knelt (on the other side now)
+    turnFallenRecruit(piece) {
+        this.gameBoardPiecesManager.deathPieces = this.gameBoardPiecesManager.deathPieces.filter(death => !(death.isKneel && death.pieceIndex == piece.pieceIndex));
+        const before = this.recruitKaiju || [];
+        this.turnRecruitsKaiju([piece]);
+        this.recruitKaiju = [...before, ...this.recruitKaiju];
+        this.recruitKaiju[this.recruitKaiju.length - 1].faceStill('down');
+    }
+
+    // the last fight's Kaiju all down: the teammate's and every recruit's
+    getIsEveryKaijuDown() {
+        return !!this.teammateKaiju && this.teammateKaiju.isDead && (this.recruitKaiju || []).every(kaiju => kaiju.isDead);
     }
 
     /*
@@ -1756,10 +1866,7 @@ export class GameManager {
         const recruits = this.getTurningRecruits();
         this.placeAtFinalTurnSpots(player, teammate, recruits);
         this.turnTeammateKaiju(teammate);
-        this.turnRecruitsKaiju(recruits);
-        this.turnPlayerKaijuFighter(player);
-        this.finalTurnState = 'fighting';
-        this.startFinalOpening();
+        this.startFinalFighting(); // (the recruits and the player as themselves: they turn as they fall. Jamie, live-site playtest)
     }
 
     recordFinalTurnSpots(player, teammate, recruits) {
@@ -1789,7 +1896,8 @@ export class GameManager {
         teammate.isVisible = false;
         teammate.isOnTiles = false;
         teammate.setIsDead(true);
-        const elements = this.getFinalTurnElements();
+        // (every power but Charm: Jamie, live-site playtest. Summer, a recruit, keeps hers; the player's Kaiju has it)
+        const elements = this.getFinalTurnElements().filter(element => element != 'wink');
         const kaiju = this.gameBoardPiecesManager.addPiece({
             pieceClass: GameBoardPieceKaiju,
             pieceInfo: {
@@ -2858,9 +2966,10 @@ export class GameManager {
     // 'keepsHuds': the HUDs stay up through it (the Peninsula's arrival: each comes as its avatar shows: Jamie)
     // 'isBalloonOnly': its words are a balloon, not the log: the dialogue panel stays shut (the Hazmat Worker's word on
     // the Street opened the panel on the Agent's old last line, as if his talk replayed: Jamie, playtest 28)
-    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false } = {}) {
+    // 'isNoSpread': a full scene (the log open) that leaves everyone where they stand (the last fight's player turning)
+    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false, isNoSpread = false } = {}) {
         if (!isPortalWalk) this.endTravelForScene();
-        if (!isMidFight && !isPortalWalk) this.spreadOutForScene();
+        if (!isMidFight && !isPortalWalk && !isNoSpread) this.spreadOutForScene();
         // in the log, a conversation in a wide shot cuts to each speaker: first it holds on the whole scene
         const [first] = steps;
         if (!isNoEstablish && getIsDialogueLog() && first && first.speech && first.shot && first.shot.isWide) steps = [{ shot: { isWide: true }, ms: DIALOGUE.establishMs }, ...steps];
@@ -4411,7 +4520,8 @@ export class GameManager {
         the recruits as they came, the Hazmat Worker last. the keys 1 to 3 are that one's powers then.
     */
     updateTakeOver() {
-        if (!this.isTakeOverOnDeath || this.level.isWalkingLevel || this.cutscene) return;
+        // (not in the last fight's battle: the fallen turn there, the player too. Jamie, live-site playtest)
+        if (!this.isTakeOverOnDeath || this.level.isWalkingLevel || this.cutscene || this.finalTurnState == 'fighting') return;
         const current = this.getControlledPiece();
         if (!current || !current.getIsDead()) return;
         if (this.takeOverAtMs === undefined) this.takeOverAtMs = Date.now() + CAMERA_THREATS.deathHoldMs;
@@ -4686,6 +4796,7 @@ export class GameManager {
         if (this.isShatterPending) this.startShatter();
         if (this.getIsTransforming() && !this.transformState && !this.cutscene && this.score >= this.getKillsToWin()) this.startTransformation();
         if (this.level.finalTurn && !this.finalTurnState && !this.cutscene && (this.score >= this.getKillsToWin() || this.getIsStraightTurn())) this.startFinalTurn();
+        if (this.finalTurnState == 'fighting') this.updateFinalTurnQueue();
         if (this.cutscene) {
             this.updateCutscene();
             return;
@@ -4739,10 +4850,10 @@ export class GameManager {
             if (this.finalTurnState == 'destroyed' || this.finalTurnState == 'saved') return GameResult.PlayerWon; // the player turned, or fell before the end
             if (this.finalTurnState == 'fighting') {
                 if (this.playerKaiju && this.playerKaiju.isDead) return GameResult.PlayerLost; // the player's Kaiju down (Jamie, 2026-11-24)
-                // (and every recruit turned Kaiju with them: the teammate down with theirs still walking about was a win.
-                // Jamie, iPad playtest 1, I16)
-                const isTeamKaijuDown = this.teammateKaiju.isDead && (this.recruitKaiju || []).every(kaiju => kaiju.isDead);
-                return isTeamKaijuDown ? GameResult.PlayerWon : null;
+                // won once every Kaiju is down: the teammate's and every recruit's (Jamie, iPad playtest 1, I16), and no one
+                // fallen and waiting to turn, or turning: they'd be one more (Jamie, live-site playtest)
+                if (this.turnQueue.length || this.isTurnScene) return null;
+                return this.getIsEveryKaijuDown() ? GameResult.PlayerWon : null;
             }
             if (this.score >= this.getKillsToWin() || this.getIsStraightTurn()) return null;
         }

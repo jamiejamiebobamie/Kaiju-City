@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEVELS, PENINSULA } from './Levels/levels';
-import { GameManager, GameResult, getFinalTurnSpots } from './GameManager';
+import { GameManager, GameResult, getFinalTurnSpots, FINAL_TURN } from './GameManager';
 import { SettingsManager } from './SettingsManager';
 import { GIANT_KAIJU } from './GiantKaiju';
 import { CAMPAIGN_SECTIONS } from './Campaign';
@@ -50,91 +50,136 @@ describe('the last fight: the teammate turns', () => {
     expect(LEVELS.finalPeninsula.kaijuEntry).toBeUndefined();
   });
 
-  it('the team talks in the panel about the Agent gone, the teammate turns, and the player says "Forgive me, <name>." (playtest 48)', () => {
-    const settingsManager = new SettingsManager();
-    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Ice', 'Metal']);
-    settingsManager.setIsTeammate(true);
-    const gm = new GameManager({ level: LEVELS.finalPeninsula, settingsManager } as any);
-    gm.initGame();
-    while (gm.cutscene) gm.stepPieces();
+  // (Jamie, live-site playtest) the fight reached: the turn's words skipped through, the teammate turned
+  const toFight = gm => {
+    gm.score = 30;
+    gm.stepPieces();
+    for (let k = 0; k < 4000 && gm.finalTurnState != 'fighting'; k++) skip(gm);
+    for (let k = 0; k < 4000 && gm.cutscene; k++) skip(gm);
+  };
+  const skip = gm => {
+    if (gm.cutscene) { gm.cutscene.msLeft = 0; gm.isCutsceneLineWaiting = false; }
+    if (gm.controlsCard) gm.closeControlsCard();
+    gm.stepPieces();
+  };
+  const getPlayer = gm => gm.gameBoardPiecesManager.getPlayerPiece();
+  const getRecruit = (gm, avatar) => gm.getPieces().find(piece => piece.isRecruit && piece.avatar == avatar);
+  // a blow that would kill them
+  const fall = (gm, piece) => {
+    piece.lastDmgAccTime = -1e9;
+    piece.decrementHealth(gm.accTime, piece.lives + piece.livesModifier + 5);
+  };
+  const killKaiju = (gm, kaiju) => {
+    kaiju.isUnhurtable = false;
+    kaiju.lastDmgAccTime = -1e9;
+    kaiju.decrementHealth(gm.accTime, kaiju.maxLives + Math.max(0, kaiju.livesModifier || 0) + 5);
+    expect(kaiju.isDead).toBe(true);
+  };
+  // a turn's scene played through, its words kept
+  const playScene = (gm, said = []) => {
+    for (let k = 0; k < 4000 && gm.cutscene; k++) {
+      const step = gm.cutscene.steps[gm.cutscene.index];
+      const speech = step && (typeof step.speech == 'function' ? step.speech() : step.speech);
+      if (speech && typeof speech == 'object' && speech.text && said[said.length - 1] != speech.text) said.push(speech.text);
+      skip(gm);
+    }
+    return said;
+  };
+  const makeWithRecruits = (recruits = ['punk', 'mermaid']) => {
+    const gm: any = makeLast({ recruits, autoRecruits: recruits });
+    for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
+    return gm;
+  };
+  const getElements = piece => piece.abilities.map(ability => ability.gameBoardPieceAbilityData.element);
+
+  it('the team talks about the Agent gone, and only the teammate turns: the player and the recruits fight on as themselves (live-site playtest)', () => {
+    const gm = makeWithRecruits();
+    const player = getPlayer(gm);
+    const lives = player.lives;
+    const powers = getElements(player);
     expect(gm.getCurrentObjective()).toBe(null); // (no "Defeat Kaiju" before the turn)
     expect(gm.getGameResult()).toBe(null);
+    gm.score = 30;
     gm.stepPieces();
     expect(gm.finalTurnState).toBe('turning');
     const said = [];
-    for (let k = 0; k < 2000 && gm.cutscene; k++) {
+    for (let k = 0; k < 4000 && gm.finalTurnState != 'fighting'; k++) {
       if (gm.speech && gm.speech.text && said[said.length - 1] != gm.speech.text) said.push(gm.speech.text);
-      gm.cutscene.msLeft = 0;
-      gm.isCutsceneLineWaiting = false;
-      gm.stepPieces();
+      skip(gm);
     }
     expect(said[0]).toMatch(/Agent and his clones are gone/);
     expect(said.indexOf(said.find(text => /the last of them/i.test(text)))).toBeGreaterThan(0);
-    expect(said).toContain(`Forgive me, ${gm.getTeammateName()}.`);
+    // (the player's words come when they turn, if they do; no recruit's words: they turn when they fall)
+    expect(said).not.toContain(`Forgive me, ${gm.getTeammateName()}.`);
+    expect(said.some(text => /fool|scales/.test(text))).toBe(false);
     expect(gm.finalTurnState).toBe('fighting');
+    expect(gm.teammateKaiju.avatar).toBe('kaiju');
+    expect(gm.playerKaiju).toBeFalsy();
+    expect(gm.recruitKaiju || []).toEqual([]);
+    expect(gm.getControlledPiece()).toBe(player);
+    expect(player.isVisible).not.toBe(false);
+    expect(player.lives).toBe(lives);
+    expect(getElements(player)).toEqual(powers);
+    ['punk', 'mermaid'].forEach(avatar => {
+      const recruit = getRecruit(gm, avatar);
+      expect(recruit.getTeamIndex()).toBe(player.getTeamIndex());
+      expect(recruit.isVisible).not.toBe(false);
+    });
+    expect(gm.controlsCard).toBeFalsy(); // (the ten-power card: when the player turns)
   });
 
-  // (Jamie, 2026-12-13) the ten-power controls, after the turn's words and before the player has their Kaiju
-  it('where the game shows it, the turn holds on the ten-power controls card before the fight', () => {
-    const settingsManager = new SettingsManager();
-    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Ice', 'Metal']);
-    settingsManager.setIsTeammate(true);
-    const gm = new GameManager({ level: LEVELS.finalPeninsula, settingsManager } as any);
-    gm.isControlsCardShown = true;
-    gm.initGame();
-    while (gm.cutscene) gm.stepPieces();
-    gm.stepPieces();
-    for (let k = 0; k < 2000 && gm.cutscene && !gm.controlsCard; k++) {
-      gm.cutscene.msLeft = 0;
-      gm.isCutsceneLineWaiting = false;
-      gm.stepPieces();
-    }
-    expect(gm.controlsCard).toBe('10');
-    expect(gm.getControlledPiece().isPlayerKaiju).toBe(true);
-    expect(gm.finalTurnState).toBe('turning');
-    for (let k = 0; k < 50; k++) gm.stepPieces();
-    expect(gm.finalTurnState).toBe('turning'); // held
-    gm.closeControlsCard();
-    for (let k = 0; k < 10 && gm.cutscene; k++) gm.stepPieces();
-    expect(gm.finalTurnState).toBe('fighting');
+  // (Jamie, live-site playtest, 1) Charm is the player's Kaiju's, and Summer's (the Aquarium Worker), not the teammate's
+  it('the teammate’s Kaiju has every power but Charm; the player’s Kaiju has Charm', () => {
+    const gm: any = makeLast();
+    toFight(gm);
+    expect(getElements(gm.teammateKaiju)).not.toContain('wink');
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    expect(getElements(gm.playerKaiju)).toContain('wink');
   });
 
-  it('its Kaiju beaten, the teammate turns into a Kaiju with every power and 20 health (Jamie, 2026-12-10); beating it wins', () => {
-    const gm = makeLast();
+  it('Summer keeps her Charm as her Kaiju', () => {
+    const gm = makeWithRecruits(['mermaid']);
+    const powers = getElements(getRecruit(gm, 'mermaid'));
+    expect(powers).toContain('wink');
+    toFight(gm);
+    fall(gm, getRecruit(gm, 'mermaid'));
+    gm.accTime += FINAL_TURN.windowMs;
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    expect(getElements(gm.recruitKaiju[0])).toEqual(powers);
+  });
+
+  it('the teammate’s Kaiju has every other power and 20 health (Jamie, 2026-12-10); beating it wins', () => {
+    const gm: any = makeLast();
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
-    gm.score = 30;
-    expect(gm.getGameResult()).toBe(null);
-    gm.stepPieces();
-    expect(gm.finalTurnState).toBe('turning');
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
+    toFight(gm);
     expect(teammate.isVisible).toBe(false);
-    const kaiju = gm.teammateKaiju as any;
+    const kaiju = gm.teammateKaiju;
     expect(kaiju.avatar).toBe('kaiju');
     expect(kaiju.maxLives).toBe(20);
-    expect(kaiju.abilities.length).toBeGreaterThanOrEqual(10);
+    expect(kaiju.abilities.length).toBeGreaterThanOrEqual(9);
     expect(kaiju.getTeamIndex()).not.toBe(player.getTeamIndex());
     expect(gm.getGameResult()).toBe(null);
-    gm.accTime += 5000;
-    kaiju.decrementHealth(gm.accTime, kaiju.maxLives);
+    killKaiju(gm, kaiju);
     expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
   });
 
   // (Jamie, 2026-12-10: breathing room) 3 s of half-speed slow motion to start the fight, no enemy powers in it
   it('the fight opens in half-speed slow motion for 3 s, the teammate’s Kaiju casting nothing until it ends', () => {
-    const gm = makeLast();
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
-    for (let k = 0; k < 600 && gm.cutscene; k += 1) gm.stepPieces();
-    const kaiju = gm.teammateKaiju as any;
+    const gm: any = makeLast();
+    toFight(gm);
+    const kaiju = gm.teammateKaiju;
+    const player = getPlayer(gm);
     const baseScale = gm.gameBoardManager.moveSpeedScale / 0.5;
     expect(gm.isChaseSlowed).toBe(true);
     expect(gm.chaseSlowFactor).toBe(0.5);
     expect(gm.getIsPowersOff(kaiju)).toBe(true);
-    expect(gm.getIsPowersOff(gm.playerKaiju)).toBe(false);
+    expect(gm.getIsPowersOff(player)).toBe(false);
     const startAt = gm.accTime;
-    const mine = gm.playerKaiju as any;
-    placePiece(gm, kaiju, gm.gameBoardManager.getAdjacentTileIndices(mine.getTileIndex())[0]); // (in reach of every power)
+    player.isUnhurtable = true;
+    placePiece(gm, kaiju, gm.gameBoardManager.getAdjacentTileIndices(player.getTileIndex())[0]); // (in reach of every power)
     while (gm.accTime - startAt < 2900) {
       gm.stepPieces();
       expect(kaiju.lastCastAt).toBeUndefined();
@@ -145,27 +190,50 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getIsPowersOff(kaiju)).toBe(false);
   });
 
-  it('the player’s Kaiju downed by the teammate’s loses, though the 30 were beaten', () => {
-    const gm = makeLast();
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
-    gm.accTime += 5000;
-    const mine = gm.playerKaiju as any;
-    mine.lastDmgAccTime = 0;
-    mine.decrementHealth(gm.accTime, mine.lives + mine.livesModifier);
-    expect(gm.getGameResult()).toBe(GameResult.PlayerLost);
+  // (Jamie, live-site playtest) the player turns only when they fall as themself: at once, their words, then the card
+  it('the player falls as themself: no death and no take-over; they turn at once, say their words over their Kaiju, then the ten-power card', () => {
+    const gm: any = makeLast();
+    gm.isControlsCardShown = true;
+    toFight(gm);
+    const player = getPlayer(gm);
+    fall(gm, player);
+    expect(player.isDead).toBe(false);
+    expect(gm.getControlledPiece()).toBe(player);
+    expect(gm.getGameResult()).toBe(null);
+    gm.stepPieces(); // (no wait for the player)
+    expect(gm.cutscene).toBeTruthy();
+    expect(gm.isTurnScene).toBe(true);
+    const said = [];
+    for (let k = 0; k < 4000 && gm.cutscene && !gm.controlsCard; k++) {
+      // (the words as shown: the teammate's name filled in)
+      if (gm.speech && gm.speech.text && said[said.length - 1] != gm.speech.text) said.push(gm.speech.text);
+      gm.cutscene.msLeft = 0;
+      gm.isCutsceneLineWaiting = false;
+      gm.stepPieces();
+    }
+    expect(said[0]).toMatch(/still in control/);
+    expect(said).toContain(`Forgive me, ${gm.getTeammateName()}.`);
+    expect(gm.controlsCard).toBe('10');
+    expect(gm.getControlledPiece().isPlayerKaiju).toBe(true);
+    for (let k = 0; k < 50; k++) gm.stepPieces();
+    expect(gm.controlsCard).toBe('10'); // held
+    gm.closeControlsCard();
+    for (let k = 0; k < 4000 && gm.cutscene; k++) skip(gm);
+    expect(gm.isTurnScene).toBe(false);
+    expect(gm.finalTurnState).toBe('fighting');
+    expect(gm.getGameResult()).toBe(null);
   });
 
-  // (Jamie, 2026-11-24) the player turns too, mind intact: their Kaiju, played; their 3 powers on 1 to 3, the rest on 4 to 0
-  it('the player turns too: a Kaiju on their side, half the teammate’s health (10), their powers first, every power on 1 to 0', () => {
-    const gm = makeLast();
-    const [player] = gm.gameBoardPiecesManager.getTeamPieces(0);
-    const chosen = player.abilities.map(ability => ability.gameBoardPieceAbilityData.element);
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
-    const mine = gm.playerKaiju as any;
+  // (Jamie, 2026-11-24) their mind intact: their Kaiju, played; their 3 powers on 1 to 3, the rest on 4 to 0
+  it('the player’s Kaiju: on their side, 10 health, their powers first, every power on 1 to 0', () => {
+    const gm: any = makeLast();
+    toFight(gm);
+    const player = getPlayer(gm);
+    const chosen = getElements(player);
+    fall(gm, player);
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    const mine = gm.playerKaiju;
     expect(mine.avatar).toBe('kaiju');
     expect(mine.getTeamIndex()).toBe(player.getTeamIndex());
     expect(mine.maxLives).toBe(10);
@@ -173,18 +241,16 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getControlledPiece()).toBe(mine);
     expect(mine.isNpc).toBe(false);
     expect(player.isVisible).toBe(false);
-    const elements = mine.abilities.map(ability => ability.gameBoardPieceAbilityData.element);
+    const elements = getElements(mine);
     expect(elements.slice(0, 3)).toEqual(chosen);
-    expect(elements.length).toBe(Math.min(10, gm.getFinalTurnElements().length));
+    expect(elements.length).toBe(10);
     expect(new Set(elements).size).toBe(elements.length);
     // the player's HUD: the Kaiju's health and powers, under their own face
     const [hud] = gm.gameBoardPiecesManager.getPlayerTeamUiState();
     expect(hud.gender).toBe(player.avatar);
     expect(hud.abilities.length).toBe(elements.length);
     // the number row past 3 casts the Kaiju's other powers (5: the fifth). 0 is the tenth
-    expect(elements.length).toBe(10);
     mine.isUnhurtable = true;
-    gm.stepPieces(); // (the cutscene's last step done: powers are off in a cutscene)
     expect(gm.cutscene).toBeFalsy();
     gm.accTime += 60000;
     gm.getPlayerInputHandler().usePlayerAbility('Digit5', gm.accTime);
@@ -192,18 +258,32 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getPlayerInputHandler().getAbilityKeyInputMapping(9)).toBe('Digit0');
   });
 
+  it('the player’s Kaiju downed loses, with every other Kaiju still up or all of them down', () => {
+    const gm: any = makeLast();
+    toFight(gm);
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    const mine = gm.playerKaiju;
+    mine.lastDmgAccTime = -1e9;
+    mine.decrementHealth(gm.accTime, mine.lives + mine.livesModifier);
+    expect(gm.getGameResult()).toBe(GameResult.PlayerLost);
+    killKaiju(gm, gm.teammateKaiju);
+    expect(gm.getGameResult()).toBe(GameResult.PlayerLost);
+  });
+
   it('the player’s Kaiju is the player’s own kind of piece, and the arrow keys walk it (playtest 38: it stood still)', () => {
-    const gm = makeLast();
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
-    while (gm.cutscene) gm.stepPieces();
-    const mine = gm.playerKaiju as any;
+    const gm: any = makeLast();
+    toFight(gm);
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    const mine = gm.playerKaiju;
     expect(mine.constructor.name).toBe('GameBoardPieceBase');
     mine.isUnhurtable = true;
     // (out in the open, far from the teammate's Kaiju: it sometimes stood on the same tile, or charmed it and walked it
     // back, and the test failed about one run in fifteen, 2026-12-04)
-    const other = (gm as any).teammateKaiju.getTileIndex();
+    const other = gm.teammateKaiju.getTileIndex();
     const walkable = gm.gameBoardManager.walkableTiles as any[];
     const isWalkable = (i, j) => walkable.some(t => t.i == i && t.j == j);
     const open = walkable.find(t => Math.abs(t.i - other.i) + Math.abs(t.j - other.j) > 12 && [-2, -1, 1, 2].every(d => isWalkable(t.i + d, t.j) && isWalkable(t.i, t.j + d)));
@@ -223,10 +303,10 @@ describe('the last fight: the teammate turns', () => {
 
   it('the teammate’s Kaiju goes for the player’s Kaiju, not the player’s hidden body (playtest 42: it stood still)', () => {
     const gm: any = makeLast();
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
-    while (gm.cutscene) gm.stepPieces();
+    toFight(gm);
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue();
+    playScene(gm);
     const kaiju = gm.teammateKaiju;
     const mine = gm.playerKaiju;
     mine.isUnhurtable = true;
@@ -238,60 +318,216 @@ describe('the last fight: the teammate turns', () => {
     expect(Math.abs(at.i - far.i) + Math.abs(at.j - far.j)).toBeLessThanOrEqual(2);
   });
 
-  it('a retry of the turned fight starts everyone where they turned (playtest 38)', () => {
-    const gm = makeLast();
+  it('a retry of the turned fight starts everyone where the teammate turned, the player as themself (playtest 38)', () => {
+    const gm: any = makeLast();
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
-    gm.score = 30;
-    gm.stepPieces();
-    for (let k = 0; k < 600 && gm.finalTurnState != 'fighting'; k += 1) gm.stepPieces();
+    toFight(gm);
     const spots = getFinalTurnSpots();
     expect(spots).toBeTruthy();
-    const retry = new GameManager({ level: LEVELS.finalTurnFight, settingsManager: gm.settingsManager } as any);
+    const retry: any = new GameManager({ level: LEVELS.finalTurnFight, settingsManager: gm.settingsManager } as any);
     retry.initGame();
     const [again, mate] = retry.gameBoardPiecesManager.getTeamPieces(0);
     expect(again.getTileIndex()).toEqual(spots.player);
-    expect((retry.playerKaiju as any).getTileIndex()).toEqual(spots.player);
-    expect((retry.teammateKaiju as any).getTileIndex()).toEqual(spots.teammate);
+    expect(retry.playerKaiju).toBeFalsy();
+    expect(retry.finalTurnState).toBe('fighting');
+    expect(retry.teammateKaiju.getTileIndex()).toEqual(spots.teammate);
     expect(spots.player).toEqual(player.getTileIndex());
     expect(spots.teammate).toEqual(teammate.getTileIndex());
     expect(mate).toBeTruthy();
+    // and the player still turns as they fall
+    fall(retry, again);
+    expect(again.isDead).toBe(false);
+    expect(retry.turnQueue.length).toBe(1);
   });
 
-  it('the recruits still standing turn with the teammate: each says a line, then a Kaiju on its side with their powers and 3 health, speed 4 (Jamie, 2026-12-10)', () => {
-    const gm = makeLast({ recruits: ['punk', 'mermaid'], autoRecruits: ['punk', 'mermaid'] });
-    for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
-    const recruits = gm.getPieces().filter(piece => piece.isRecruit);
-    expect(recruits.length).toBe(2);
-    const powers = recruits.map(piece => piece.abilities.map(ability => ability.gameBoardPieceAbilityData.element));
-    gm.score = 30;
-    gm.stepPieces();
-    const said = [];
-    for (let k = 0; k < 3000 && gm.finalTurnState != 'fighting'; k += 1) {
-      const speech = gm.cutscene && gm.cutscene.steps[gm.cutscene.index].speech;
-      if (speech && typeof speech == 'object' && !said.includes(speech.text)) said.push(speech.text);
-      gm.stepPieces();
-    }
+  // (Jamie, live-site playtest) a recruit who falls kneels, and turns where they fell
+  it('a recruit who falls kneels, out of it, and 2 s on turns: their words, then a Kaiju on the teammate’s side with their powers and 3 health, speed 4', () => {
+    const gm = makeWithRecruits(['punk']);
+    toFight(gm);
+    const punk = getRecruit(gm, 'punk');
+    const powers = getElements(punk);
+    fall(gm, punk);
+    expect(punk.isDead).toBe(false);
+    expect(punk.isVisible).toBe(false);
+    expect(punk.isOnTiles).toBe(false);
+    expect(gm.getControlledPiece()).toBe(getPlayer(gm)); // (no take-over)
+    const kneel = gm.getDeathPieces().find(death => death.isKneel && death.pieceIndex == punk.pieceIndex);
+    expect(kneel).toBeTruthy();
+    expect(kneel.body.isResting).toBe(true);
+    const fellAt = gm.accTime;
+    gm.accTime = fellAt + FINAL_TURN.windowMs - 1;
+    gm.updateFinalTurnQueue();
+    expect(gm.cutscene).toBeFalsy(); // (still waiting for others to fall)
+    gm.accTime = fellAt + FINAL_TURN.windowMs;
+    gm.updateFinalTurnQueue();
+    expect(gm.cutscene).toBeTruthy();
+    const said = playScene(gm);
     expect(said.some(text => text.includes('fool'))).toBe(true); // the Punk's
-    expect(said.some(text => text.includes('scales'))).toBe(true); // the Mermaid's
-    const turned = gm.recruitKaiju as any[];
-    expect(turned.length).toBe(2);
-    turned.forEach((kaiju, index) => {
-      expect(kaiju.getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
-      expect(kaiju.maxLives).toBe(3);
-      expect(kaiju.moveSpeed).toBe(4);
-      expect(kaiju.abilities.map(ability => ability.gameBoardPieceAbilityData.element)).toEqual(powers[index]);
-    });
+    const [kaiju] = gm.recruitKaiju;
+    expect(gm.recruitKaiju.length).toBe(1);
+    expect(kaiju.getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
+    expect(kaiju.maxLives).toBe(3);
+    expect(kaiju.moveSpeed).toBe(4);
+    expect(getElements(kaiju)).toEqual(powers);
+    expect(gm.getDeathPieces().some(death => death.isKneel)).toBe(false);
     expect(gm.getFallenRecruits()).toEqual([]); // turned, not fallen
+    expect(gm.getControlledPiece()).toBe(getPlayer(gm));
+    expect(gm.isTurnScene).toBe(false);
   });
 
-  // (Jamie, mobile playtest 5, M72) out to sea, then to each other; each one turning faces south, at the camera
-  it('the team turns to each other on the last of them line, and each one turning faces down', () => {
-    const gm: any = makeLast({ recruits: ['punk', 'mermaid'], autoRecruits: ['punk', 'mermaid'] });
-    for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
+  it('each recruit who falls in the wait gives 2 s more, and they turn in one scene', () => {
+    const gm = makeWithRecruits(['punk', 'mermaid']);
+    toFight(gm);
+    const startAt = gm.accTime;
+    fall(gm, getRecruit(gm, 'punk'));
+    gm.accTime = startAt + 1500;
+    gm.updateFinalTurnQueue();
+    expect(gm.cutscene).toBeFalsy();
+    fall(gm, getRecruit(gm, 'mermaid'));
+    gm.accTime = startAt + 1500 + FINAL_TURN.windowMs - 1; // (past the first's 2 s: the wait began again)
+    gm.updateFinalTurnQueue();
+    expect(gm.cutscene).toBeFalsy();
+    gm.accTime += 1;
+    gm.updateFinalTurnQueue();
+    const said = playScene(gm);
+    expect(said.some(text => text.includes('fool'))).toBe(true);
+    expect(said.some(text => text.includes('scales'))).toBe(true);
+    expect(gm.recruitKaiju.length).toBe(2);
+  });
+
+  it('the wait is never more than 4 s from the first to fall', () => {
+    const gm = makeWithRecruits(['punk', 'mermaid', 'black_female']);
+    toFight(gm);
+    const startAt = gm.accTime;
+    fall(gm, getRecruit(gm, 'punk'));
+    gm.accTime = startAt + 1500;
+    fall(gm, getRecruit(gm, 'mermaid'));
+    gm.accTime = startAt + 3000;
+    fall(gm, getRecruit(gm, 'black_female'));
+    expect(gm.turnWindow.endsAt).toBe(startAt + FINAL_TURN.windowCapMs);
+    gm.accTime = startAt + FINAL_TURN.windowCapMs - 1;
+    gm.updateFinalTurnQueue();
+    expect(gm.cutscene).toBeFalsy();
+    gm.accTime += 1;
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    expect(gm.recruitKaiju.length).toBe(3);
+  });
+
+  it('the player falling while recruits kneel: no more wait, the recruits turn first and the player last, in one scene', () => {
+    const gm = makeWithRecruits(['punk']);
+    gm.isControlsCardShown = true;
+    toFight(gm);
+    fall(gm, getRecruit(gm, 'punk'));
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue(); // (no time passed)
+    const said = playScene(gm);
+    const punkAt = said.findIndex(text => text.includes('fool'));
+    const playerAt = said.findIndex(text => /still in control/.test(text));
+    expect(punkAt).toBeGreaterThanOrEqual(0);
+    expect(playerAt).toBeGreaterThan(punkAt);
+    expect(gm.recruitKaiju.length).toBe(1);
+    expect(gm.playerKaiju).toBeTruthy();
+    expect(gm.getControlledPiece()).toBe(gm.playerKaiju);
+  });
+
+  // (Jamie, live-site playtest: "please ensure correctness of the win condition") won when every Kaiju is down: the
+  // teammate's, and every recruit's, those who turned in the fight too; never while one of the fallen waits to turn
+  describe('the win: every Kaiju down', () => {
+    it('the teammate’s Kaiju down with a recruit kneeling is not a win; their Kaiju is one more; then it is', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      fall(gm, getRecruit(gm, 'punk'));
+      killKaiju(gm, gm.teammateKaiju);
+      expect(gm.getGameResult()).toBe(null);
+      gm.accTime += FINAL_TURN.windowMs;
+      gm.updateFinalTurnQueue();
+      expect(gm.getGameResult()).toBe(null); // (their scene)
+      playScene(gm);
+      expect(gm.getGameResult()).toBe(null);
+      killKaiju(gm, gm.recruitKaiju[0]);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('a recruit’s Kaiju down with the teammate’s still up is not a win', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      fall(gm, getRecruit(gm, 'punk'));
+      gm.accTime += FINAL_TURN.windowMs;
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+      killKaiju(gm, gm.recruitKaiju[0]);
+      expect(gm.getGameResult()).toBe(null);
+      killKaiju(gm, gm.teammateKaiju);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('recruits still standing at the end don’t stop the win', () => {
+      const gm = makeWithRecruits(['punk', 'mermaid']);
+      toFight(gm);
+      killKaiju(gm, gm.teammateKaiju);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('a win as the player’s Kaiju', () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      fall(gm, getPlayer(gm));
+      gm.updateFinalTurnQueue();
+      expect(gm.getGameResult()).toBe(null); // (the turn's scene)
+      playScene(gm);
+      expect(gm.getGameResult()).toBe(null);
+      killKaiju(gm, gm.teammateKaiju);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('the player or a recruit falling once every Kaiju is down turns no one: the win stands', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      killKaiju(gm, gm.teammateKaiju);
+      fall(gm, getRecruit(gm, 'punk'));
+      fall(gm, getPlayer(gm));
+      expect(gm.turnQueue).toEqual([]);
+      expect(getPlayer(gm).isDead).toBe(false);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('the player falling just after the last Kaiju, with a recruit still kneeling, turns them both, and the fight goes on', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      fall(gm, getRecruit(gm, 'punk'));
+      killKaiju(gm, gm.teammateKaiju);
+      fall(gm, getPlayer(gm));
+      expect(gm.turnQueue.length).toBe(2);
+      expect(gm.getGameResult()).toBe(null);
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+      expect(gm.getGameResult()).toBe(null);
+      killKaiju(gm, gm.recruitKaiju[0]);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('a second blow on one of the fallen, kneeling, changes nothing', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      const punk = getRecruit(gm, 'punk');
+      fall(gm, punk);
+      const window = { ...gm.turnWindow };
+      gm.accTime += 500;
+      punk.isUnhurtable = false;
+      fall(gm, punk);
+      expect(gm.turnQueue.length).toBe(1);
+      expect(gm.turnWindow).toEqual(window);
+      expect(punk.isDead).toBe(false);
+    });
+  });
+
+  // (Jamie, mobile playtest 5, M72) out to sea, then to each other; the teammate, turning, faces south, at the camera
+  it('the team turns to each other on the last of them line, and the teammate turning faces down', () => {
+    const gm = makeWithRecruits(['punk', 'mermaid']);
     gm.score = 30;
     gm.stepPieces();
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
-    const recruits = gm.getPieces().filter(piece => piece.isRecruit);
     const seen: Record<string, any> = {};
     for (let k = 0; k < 6000 && gm.finalTurnState != 'fighting'; k++) {
       const step = gm.cutscene && gm.cutscene.steps[gm.cutscene.index];
@@ -299,7 +535,6 @@ describe('the last fight: the teammate turns', () => {
       if (/last of them/.test(text) && !seen.last) seen.last = { player: player.facingDir, teammate: teammate.facingDir };
       if (/burning/.test(text) && !seen.burning) seen.burning = { player: player.facingDir, teammate: teammate.facingDir };
       if (/destroy/.test(text) && !seen.destroy) seen.destroy = teammate.facingDir;
-      if (/fool/.test(text) && !seen.punk) seen.punk = recruits.find(piece => piece.avatar == 'punk').facingDir;
       gm.stepPieces();
     }
     const toward = (from, to) => { const dx = to.charLocation.x - from.charLocation.x; return dx > 0 ? /Right/ : /Left/; };
@@ -307,7 +542,6 @@ describe('the last fight: the teammate turns', () => {
     expect(seen.last.teammate).toMatch(toward(teammate, player));
     expect(seen.burning.teammate).toMatch(toward(teammate, player));
     expect(seen.destroy).toBe('down');
-    expect(seen.punk).toBe('down');
     expect(gm.teammateKaiju.facingDir).toBe('down');
   });
 

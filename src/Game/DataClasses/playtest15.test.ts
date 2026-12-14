@@ -103,7 +103,10 @@ describe('playtest 15', () => {
     expect(gm.finalTurnState).toBe('fighting');
     const kaiju = gm.teammateKaiju;
     expect(kaiju.isTeammateKaiju).toBe(true);
-    gm.playerKaiju.isUnhurtable = true; // the Kaiju sometimes downs the player in this time: not what this is about
+    // the Kaiju sometimes downs the player (or a recruit) in this time, and they turn: not what this is about
+    // (the player turns only as they fall now: Jamie, live-site playtest)
+    expect(gm.playerKaiju).toBeFalsy();
+    gm.gameBoardPiecesManager.getTeamPieces(gm.gameBoardPiecesManager.getPlayerTeamIndex()).forEach(piece => { piece.isUnhurtable = true; });
     for (let k = 0; k < 50; k++) gm.stepPieces();
     // (no waves: only the teammate's, the player's own, and any recruits', Jamie 2026-11-24)
     expect(gm.getPieces().filter(piece => piece.avatar == 'kaiju' && !piece.isTeammateKaiju && !piece.isPlayerKaiju && !piece.isRecruitKaiju).length).toBe(0);
