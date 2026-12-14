@@ -2875,6 +2875,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     isPausedForControls.current = false;
   };
 
+  // the bezel's Controls button: the card up if it isn't, closed if it is (Jamie, 2026-12-13)
+  const toggleControls = () => (isShowingControls ? closeControls() : openControls());
+
   // a scene held on the controls card (GameManager.getControlsCardStep): up it comes, the scene itself holding the game
   useEffect(() => {
     if (!controlsCard || device.isTouch) return;
@@ -2959,7 +2962,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     <>
       <ButtonTab>
         <BezelButton title="Pause" onClick={handleClickPause} disabled={isPauseOff}>Pause</BezelButton>
-        <BezelButton title="How to play" onClick={openControls} disabled={!isControlsReady}>Controls</BezelButton>
+        <BezelButton title="How to play" onClick={toggleControls} disabled={!isControlsReady}>Controls</BezelButton>
         <BezelButton title="Goodbye!" onClick={quitGame}>Quit</BezelButton>
       </ButtonTab>
       {ticker && <TickerTab>{ticker}</TickerTab>}
@@ -2986,7 +2989,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   useKeyPress({
     keyCodes: ["Enter", "NumpadEnter"],
     keyUpCallback: () => {
-      const button = document.querySelector<HTMLElement>('[data-choice-key="1"]') || document.querySelector<HTMLElement>("[data-enter]");
+      // (the controls card first: it's over everything else, and its Confirm closes it)
+      const button = document.querySelector<HTMLElement>("[data-controls-card] [data-enter]") || document.querySelector<HTMLElement>('[data-choice-key="1"]') || document.querySelector<HTMLElement>("[data-enter]");
       if (button) button.click();
       else if (gameManager.current) gameManager.current.advanceDialogue();
     },

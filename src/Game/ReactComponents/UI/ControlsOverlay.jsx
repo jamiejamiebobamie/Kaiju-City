@@ -5,7 +5,7 @@ import styled from "styled-components";
 /*
   The controls card (Jamie, 2026-12-13): his two keyboard pictures side by side on the main monitor, the keys to press
   in yellow, each labelled here. Hovered, a picture grows and moves in toward the monitor's middle; the other shrinks
-  and moves out to its edge; off it, both slide back. "Confirm" closes it.
+  and moves out to its edge; off it, both slide back. "Confirm" (or Enter) closes it.
   '123': the usual three powers (WASD and the numpad's 1 to 3, or the number row's 1 to 3 and the arrows).
   '10': the player's Kaiju at the end, all ten powers (the numpad's, or the number row's).
   Desktop only: a touch screen has its own controls (Game: openControls, isControlsCardShown).
@@ -161,6 +161,19 @@ const Keyboard = ({ src, alt, keys, place, onEnter, onLeave }) => (
   </Picture>
 );
 
+// "[ENTER]" beside "Confirm", as on the dialogue panel's green buttons (DialogueLogPanel's EnterKey): Enter closes the card
+// (Game's Enter handler presses the card's [data-enter] first). gameboy has no brackets: these are a monospace's
+const EnterKey = styled.span`
+  margin-left: 0.8em;
+  color: #c24f00;
+`;
+const Bracket = styled.span`
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  font-size: 1.4em;
+  line-height: 0;
+`;
+
 // 'kind': '123' or '10' (CONTROLS_CARDS)
 export const ControlsOverlay = ({ kind = "123", onClose }) => {
   const [hovered, setHovered] = useState(null);
@@ -181,7 +194,7 @@ export const ControlsOverlay = ({ kind = "123", onClose }) => {
           <Keyboard key={card.src} {...card} place={getPlace(index, hovered)} onEnter={() => setHovered(index)} onLeave={() => setHovered(null)} />
         ))}
       </Row>
-      <ConfirmButton type="button" onClick={onClose}>Confirm</ConfirmButton>
+      <ConfirmButton type="button" data-enter onClick={onClose}>Confirm<EnterKey><Bracket>[</Bracket>ENTER<Bracket>]</Bracket></EnterKey></ConfirmButton>
     </Backdrop>
   );
   return (
