@@ -67,11 +67,14 @@ describe('playthroughs U', () => {
       expect(proxyProps.getIsOffLimitsTile(npc.pieceIndex, under)).toBe(false);
     });
 
-    it('not on desktop, and not on other levels', () => {
+    it('not on desktop; every touch fight, not the walking scenes (live-site playtest 9)', () => {
       device.isTouch = false;
       expect(makeGame(LEVELS.rapidTransit).getIsHudCornerLevel()).toBe(false);
       device.isTouch = true;
-      expect(makeGame(LEVELS.peninsula).getIsHudCornerLevel()).toBe(false);
+      ['peninsula', 'rapidTransit', 'rooftop', 'aquarium', 'lab', 'finalTurnFight'].filter(id => LEVELS[id]).forEach(id => expect(makeGame(LEVELS[id]).getIsHudCornerLevel()).toBe(true));
+      const walks = Object.values(LEVELS).filter(level => level.isWalkingLevel);
+      expect(walks.length).toBeGreaterThan(0);
+      walks.forEach(level => expect(makeGame(level).getIsHudCornerLevel()).toBe(false));
     });
 
     it("the HUD's cover: a box round the stick, one round the power buttons", () => {

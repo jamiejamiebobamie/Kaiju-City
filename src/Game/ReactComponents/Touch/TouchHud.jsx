@@ -949,11 +949,13 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
     aspect: screen.width / screen.height
   });
   const layout = getStickMovedLayout(thumbLayout, preset.stickCentre);
-  setTouchHudCover(layout, screen.width / screen.height); // (for the Subway's NPCs: U8)
   const [isPlacing, setIsPlacing] = useState(false);
   const countPreview = useNoticePreview("kaijuCount"); // (the Notices tool's)
   const abilities = (pd && pd.abilities) || [];
   const extras = abilities.slice(3);
+  // (for the NPCs of every touch fight, kept from under the stick and the power buttons: U8, live-site playtest 9. The
+  // vine's berries only as many as there are powers past the three)
+  setTouchHudCover({ ...layout, extras: (layout.extras || []).slice(0, extras.length) }, screen.width / screen.height);
   const isAlive = pd && !pd.isDead;
   // (no stick, no power buttons either: the talk before a fight showed them, with nothing to press them for. The menu
   // stays. Jamie, mobile playtest 2, M29)

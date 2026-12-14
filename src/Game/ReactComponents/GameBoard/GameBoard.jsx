@@ -1140,7 +1140,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   };
 
   /*
-    The Subway's fights on a phone or tablet (Jamie, 2026-12-10, U8): every 300 ms, the walkable tiles that are under the
+    Every fight on a phone or tablet, not the walking scenes (the Subway's first, Jamie, 2026-12-10, U8; all, live-site playtest 9): every 300 ms, the walkable tiles that are under the
     touch HUD's stick or power buttons on the screen now (TOUCH_HUD_COVER, each device's own), handed to the game, which
     keeps its NPCs out of them. Measured on the screen, so whatever the camera does, it's where the HUD really is.
   */

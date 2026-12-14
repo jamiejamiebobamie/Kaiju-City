@@ -298,7 +298,9 @@ const CROWD_COST = { standing: 3, headedFor: 1.5 };
     none picks a spot there to run to. Which tiles: the board measures it on the screen, from each device's own HUD
     (GameBoard, TOUCH_HUD_COVER), and hands them over (setHudCoverKeys).
 */
-export const HUD_CORNERS = { levels: ['rapidTransit'], cost: 8 };
+// (NPCs kept from under the touch HUD: the Subway's fights first, U8; every touch fight, not the walking scenes, Jamie,
+// live-site playtest 9)
+export const HUD_CORNERS = { cost: 8 };
 
 // a train hit that doesn't kill: down this long as a ragdoll, then up again
 const TRAIN_KNOCKDOWN = { downMs: 3000, drift: 0.06 }; // drift: how much of the way to the get-up tile the body moves each tick
@@ -499,7 +501,7 @@ export class GameManager {
     }
 
     getIsHudCornerLevel() {
-        return !this.level.isWalkingLevel && !!this.level.world && getIsTouchLayout() && HUD_CORNERS.levels.includes(String(this.level.id || '').replace(/^(visit|train|spar)-/, ''));
+        return !this.level.isWalkingLevel && !!this.level.world && getIsTouchLayout();
     }
     // (the tiles under the HUD now, from the board: number keys, i * 65536 + j)
     setHudCoverKeys = keys => {
