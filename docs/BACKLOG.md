@@ -61,6 +61,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - [x] 5. Notice-size tool (every notice, its own background, wrap or not, per device, a number box, same across screens); 10. "You have saved the city!" set with it. Built: the Notices (dev) panel (desktop: with the dev panels; touch: the menu's "Notice sizes"), saved to Notices/noticeLooks.json
     - [x] 9. NPCs keep out from under the touch HUD in every touch fight (not the walking scenes)
     - [ ] 11. Phone crashes at the landing zoom: lighter layers on phones; a crash report sent by itself on the reload after
+      > Claude: built on feature/live-site-phone (fd8516f, 498b812): the crash report sends by itself (a page cut off mid-scene reports where it was on its reload; script errors too; at most 2 a visit; only on the live site). The zoom on phones now keeps each picture the screen's size (it was scaled up to 20x). Needs your iPhone SE to confirm: the zoom no longer crashes.
     - [ ] 12. Sewer 2 touch scene glitch and lost music: lighter effects on phones; music restarts
     - [ ] 13. Lab battle and final battle slow on phones: profile, then fix
 
