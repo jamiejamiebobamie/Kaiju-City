@@ -240,6 +240,20 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       return zoom;
     };
     const totalSpan = pictures.reduce((sum, { span }) => sum + span, 0);
+    /*
+      (a phone's or tablet's: the city and the window drawn by their backgrounds, each picture's box kept the screen's
+      size, and not by scaling the box. Scaled 20x, the city's box, and the window's feathered mask, were layers many
+      times the screen's size, and an iPhone SE's tab gave out in the zoom: Jamie, live-site playtest 11. The room keeps
+      its scale: the monitor, lights and clock are in it.) 'frameSize': the pictures' box in pixels, kept on a resize
+    */
+    const isBackgroundZoom = getIsTouchLayout();
+    const frameSize = { width: 0, height: 0 };
+    const measureFrame = () => {
+      const box = frameRef.current && frameRef.current.getBoundingClientRect();
+      if (box) Object.assign(frameSize, { width: box.width, height: box.height });
+    };
+    measureFrame();
+    window.addEventListener("resize", measureFrame);
     const start = performance.now();
     let frameId;
     let blackTimer;
@@ -272,7 +286,20 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
           const t = smooth(elapsed / ZOOM_BACK.blendMs);
           view = { x: from.x + (view.x - from.x) * t, y: from.y + (view.y - from.y) * t, scale: from.scale + (view.scale - from.scale) * t };
         }
-        element.style.transform = `translate(${view.x * 100}%, ${view.y * 100}%) scale(${view.scale})`;
+        const isDrawnByBackground = isBackgroundZoom && k < pictures.length - 1;
+        if (isDrawnByBackground) {
+          // (the same picture, the same place: its background the size and at the spot the scaled box would have been)
+          const size = `${view.scale * 100}% ${view.scale * 100}%`;
+          const at = `${view.x * frameSize.width}px ${view.y * frameSize.height}px`;
+          element.style.transform = "none";
+          element.style.backgroundSize = size;
+          element.style.backgroundPosition = at;
+          element.style.backgroundRepeat = "no-repeat";
+          // (its feathered mask, as it blends in, on the picture and not the screen)
+          element.style.maskSize = element.style.webkitMaskSize = size;
+          element.style.maskPosition = element.style.webkitMaskPosition = at;
+          element.style.maskRepeat = element.style.webkitMaskRepeat = "no-repeat";
+        } else element.style.transform = `translate(${view.x * 100}%, ${view.y * 100}%) scale(${view.scale})`;
         if (k == 0) {
           element.style.opacity = String(isReverse
             ? smooth(into / ZOOM_BACK.cityFadeMs)
@@ -325,7 +352,7 @@ export const ZoomThrough = ({ isOn, startMs, onDone, isReverse = false }) => {
       }
     };
     frameId = requestAnimationFrame(run);
-    return () => { cancelAnimationFrame(frameId); clearTimeout(blackTimer); };
+    return () => { cancelAnimationFrame(frameId); clearTimeout(blackTimer); window.removeEventListener("resize", measureFrame); };
   }, [isOn]);
 
   if (!isOn) return null;
