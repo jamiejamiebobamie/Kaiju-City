@@ -4,6 +4,7 @@ import { getHexRadius, getPerimeterEdges, getTileCenter } from "Game/DataClasses
 import { EXIT_OPEN_PHASE } from "Game/DataClasses/Levels/levels";
 import { AQUARIUM_FLOOD } from "Game/DataClasses/AquariumFlood";
 import { TILE_DIRS, TILE_DIR_NORM_VECS } from "Utils/gameState";
+import { getIsTouchLayout } from "Utils/device";
 
 /*
   Draws every tile on one canvas: a React component per tile cannot keep up with larger levels.
@@ -58,6 +59,10 @@ const TILE_LOOK = {
   iconGlow: 7, // each icon glows in its power's color
   baseHexRadius: 12.6, // line widths are set for hexagons of this size, and scale with them
   maxPixelRatio: 1.5,
+  // on a phone or tablet the tiles are painted at most 20 times a second (live-site playtest 13: a fight's fading
+  // smoke and icon ghosts had them repainted every frame, a full board each time, and the Lab fight crawled on an
+  // iPhone). The game changes them about 9 times a second, so only the fades are a little less smooth.
+  touchFrameMs: 1000 / 20,
   fadeSeconds: 2,
   // a status burning out at the edge of the map: it darkens to smoke, then fades fast once it is gone
   smokeColor: "#5e5246", // a warm grey-brown, not black
@@ -580,11 +585,20 @@ export const TileCanvas = ({ gameManager, level, tone, isVisible, zoom, isTeamCo
     const smokeFades = new Map();
     const iconGhosts = new Map();
     let fadeFrame = undefined;
+    const frameMs = getIsTouchLayout() ? TILE_LOOK.touchFrameMs : 0;
+    let lastFrameMs = -Infinity;
+    const onFrame = () => {
+      const nowMs = performance.now();
+      if (nowMs - lastFrameMs < frameMs) {
+        fadeFrame = requestAnimationFrame(onFrame);
+        return;
+      }
+      fadeFrame = undefined;
+      lastFrameMs = nowMs;
+      draw();
+    };
     const requestDraw = () => {
-      if (fadeFrame === undefined) fadeFrame = requestAnimationFrame(() => {
-        fadeFrame = undefined;
-        draw();
-      });
+      if (fadeFrame === undefined) fadeFrame = requestAnimationFrame(onFrame);
     };
     const drawFades = () => {
       const nowMs = performance.now();
