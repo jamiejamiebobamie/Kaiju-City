@@ -63,7 +63,9 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - [ ] 11. Phone crashes at the landing zoom: lighter layers on phones; a crash report sent by itself on the reload after
       > Claude: built on feature/live-site-phone (fd8516f, 498b812): the crash report sends by itself (a page cut off mid-scene reports where it was on its reload; script errors too; at most 2 a visit; only on the live site). The zoom on phones now keeps each picture the screen's size (it was scaled up to 20x). Needs your iPhone SE to confirm: the zoom no longer crashes.
     - [ ] 12. Sewer 2 touch scene glitch and lost music: lighter effects on phones; music restarts
+      > Claude: built (e40c828): sound that stops comes back by itself (a held or interrupted sound restarts while the page shows; a broken one is made anew, with the music and loops restarted). Sewer 2's climax is lighter on touch (no brightness filters animated each frame, no glow blending). Needs your iPhone SE to confirm.
     - [ ] 13. Lab battle and final battle slow on phones: profile, then fix
+      > Claude: built (951f506): in a fight, fading smoke and icon ghosts had the whole board's tiles repainted every frame; on touch they now repaint at most 20 times a second. Lab fight at phone speed (production build, 4x slower CPU): 16 to 25 fps, frames over 50 ms 111 to 73. The final battle measured smooth (70+ fps). Needs your iPhone SE to confirm.
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
