@@ -70,8 +70,8 @@ export const FINAL_TURN = {
     fall gives 'windowMs' more to wait for another, but never more than 'windowCapMs' from the first. The player turns only
     when they fall as themself (their Kaiju's fall is the loss), straight away, with any recruits still waiting.
   */
-  windowMs: 2000,
-  windowCapMs: 4000,
+  windowMs: 3000, // (was 2 s, and 4 s at most: Jamie, live-site playtest, longer to see the kneel's ticking glow)
+  windowCapMs: 5000,
   // the fallen recruit's kneel, a ragdoll held still: the thighs apart, the shins folded out along the ground, the head
   // bowed (each part's turn, in degrees, as Ragdoll.LIMBS has them). The fold lifts the feet about 'dropFramePx' of the
   // sprite's frame (24 to 26 for every avatar), so the body's lowered that much: back on the ground where they stood.
@@ -1614,8 +1614,9 @@ export class GameManager {
         const { x, y } = piece.charLocation;
         this.gameBoardPiecesManager.deathPieces.push({
             key: `kneel ${piece.pieceIndex}`, charLocation: { x, y }, avatar: piece.avatar, zIndex: this.gameBoardManager.getFlattenedArrayIndex(piece.getTileIndex()),
-            color: piece.color, pieceIndex: piece.pieceIndex, spriteSheetSrc: piece.spriteSheetSrc, isKneel: true,
-            body: { x, y, height: -dropPx, vx: 0, vy: 0, vHeight: 0, angle: 0, spin: 0, limbs, isResting: true }
+            // (glowing the Kaiju's own purple, pulsing as a ticking bomb: DeadPlayerPiece's KNEEL_TICK. Jamie, live-site playtest)
+            color: PIECES_INFO.kaiju.color, pieceIndex: piece.pieceIndex, spriteSheetSrc: piece.spriteSheetSrc, isKneel: true,
+            body: { x, y, height: -dropPx, vx: 0, vy: 0, vHeight: 0, angle: 0, spin: 0, limbs, isResting: true, isShinsBehind: true, isTicking: true }
         });
     }
 

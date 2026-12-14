@@ -93,6 +93,20 @@ const getClip = (avatar, box) => {
 const GHOST_PART_FILTER = "grayscale(1) contrast(0.4) brightness(3.2)";
 const GHOST_GLOW = "drop-shadow(0 0 4px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(220, 230, 255, 0.8))";
 
+/*
+  A kneeling recruit in the final battle, about to turn (Jamie, live-site playtest): their glow the Kaiju's purple,
+  pulsing bright like a ticking time bomb. 'beatMs' one tick; 'restPx'/'peakPx' the glow's size between and at a tick
+  (FRAME.glowPx is a body's usual), 'peakBrightness' how bright the figure flashes with it.
+*/
+export const KNEEL_TICK = { beatMs: 500, restPx: 6, peakPx: 18, peakBrightness: 1.5 };
+const kneelTick = color => keyframes`
+  0%, 55%, 100% { filter: drop-shadow(0 0 ${KNEEL_TICK.restPx}px ${color}); }
+  12% { filter: brightness(${KNEEL_TICK.peakBrightness}) drop-shadow(0 0 ${KNEEL_TICK.peakPx}px ${color}) drop-shadow(0 0 ${KNEEL_TICK.peakPx / 2}px ${color}); }
+`;
+const TickingGlow = styled.div`
+  animation: ${props => kneelTick(props.$color)} ${KNEEL_TICK.beatMs}ms ease-out infinite;
+`;
+
 const RagdollParts = ({ avatar, spriteSheetSrc, body, color, isGhost = false }) => {
   const torso = toFrame(avatar, PARTS.torso.joint);
   const ease = body.easeMs ? `transform ${body.easeMs}ms ease-in-out` : body.isResting ? "transform 200ms ease-out" : `transform ${TICK_EASE}`;
@@ -116,8 +130,9 @@ const RagdollParts = ({ avatar, spriteSheetSrc, body, color, isGhost = false }) 
   // the arms and legs behind the torso, the head in front
   const limbs = LIMBS.map((limb, k) => ({ ...limb, angle: body.limbs[k] ? body.limbs[k].angle : 0 }));
   const getLimb = id => limbs.find(limb => limb.id == id);
+  const Glow = body.isTicking && !isGhost ? TickingGlow : "div";
   return (
-    <div style={{ transform: `rotate(${body.angle}deg)`, transition: ease, filter: isGhost ? GHOST_GLOW : `drop-shadow(0 0 ${FRAME.glowPx}px ${color})` }}>
+    <Glow $color={color} style={{ transform: `rotate(${body.angle}deg)`, transition: ease, filter: isGhost ? GHOST_GLOW : `drop-shadow(0 0 ${FRAME.glowPx}px ${color})` }}>
       <div style={{ position: "absolute", transformOrigin: "0 0", transform: `scale(${FRAME.scale}) translate(${-torso.x}px, ${-torso.y}px)` }}>
         {["armLeft", "armRight", "legLeft", "legRight"].map(id => {
           // the upper part turns at its joint, and the lower one with it, turning again at the elbow or knee
@@ -125,15 +140,17 @@ const RagdollParts = ({ avatar, spriteSheetSrc, body, color, isGhost = false }) 
           const lower = LOWER_OF[id];
           return (
             <div key={id} style={{ position: "absolute", left: 0, top: 0, width: FRAME.width, height: FRAME.height, transformOrigin: `${joint.x}px ${joint.y}px`, transform: `rotate(${getLimb(id).angle}deg)`, transition: ease }}>
+              {/* ('isShinsBehind': the shins drawn behind the thighs, the kneel's, folded under them. Jamie, live-site playtest) */}
+              {body.isShinsBehind && id.startsWith("leg") && drawPart(lower, (getLimb(lower) || { angle: 0 }).angle)}
               {drawPart(id)}
-              {drawPart(lower, (getLimb(lower) || { angle: 0 }).angle)}
+              {!(body.isShinsBehind && id.startsWith("leg")) && drawPart(lower, (getLimb(lower) || { angle: 0 }).angle)}
             </div>
           );
         })}
         {drawPart("torso")}
         {drawPart("head", getLimb("head").angle)}
       </div>
-    </div>
+    </Glow>
   );
 };
 

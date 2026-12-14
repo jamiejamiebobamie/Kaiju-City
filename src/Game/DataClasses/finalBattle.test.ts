@@ -7,6 +7,7 @@ import { CAMPAIGN_SECTIONS } from './Campaign';
 import { saveRecruitChoice } from './Unlocks';
 import { storage } from 'Utils/storage';
 import { placePiece } from './testHelpers';
+import { PIECES_INFO } from 'Utils/gameState';
 
 const saved = { ...GIANT_KAIJU };
 afterEach(() => Object.assign(GIANT_KAIJU, saved));
@@ -341,7 +342,7 @@ describe('the last fight: the teammate turns', () => {
   });
 
   // (Jamie, live-site playtest) a recruit who falls kneels, and turns where they fell
-  it('a recruit who falls kneels, out of it, and 2 s on turns: their words, then a Kaiju on the teammate’s side with their powers and 3 health, speed 4', () => {
+  it('a recruit who falls kneels, out of it, and 3 s on turns: their words, then a Kaiju on the teammate’s side with their powers and 3 health, speed 4', () => {
     const gm = makeWithRecruits(['punk']);
     toFight(gm);
     const punk = getRecruit(gm, 'punk');
@@ -354,6 +355,11 @@ describe('the last fight: the teammate turns', () => {
     const kneel = gm.getDeathPieces().find(death => death.isKneel && death.pieceIndex == punk.pieceIndex);
     expect(kneel).toBeTruthy();
     expect(kneel.body.isResting).toBe(true);
+    expect(kneel.body.isShinsBehind).toBe(true); // (the calves behind the thighs: Jamie)
+    expect(kneel.body.isTicking).toBe(true); // (the Kaiju's purple, pulsing)
+    expect(kneel.color).toBe(PIECES_INFO.kaiju.color);
+    expect(FINAL_TURN.windowMs).toBe(3000);
+    expect(FINAL_TURN.windowCapMs).toBe(5000);
     const fellAt = gm.accTime;
     gm.accTime = fellAt + FINAL_TURN.windowMs - 1;
     gm.updateFinalTurnQueue();
@@ -375,7 +381,7 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.isTurnScene).toBe(false);
   });
 
-  it('each recruit who falls in the wait gives 2 s more, and they turn in one scene', () => {
+  it('each recruit who falls in the wait gives 3 s more, and they turn in one scene', () => {
     const gm = makeWithRecruits(['punk', 'mermaid']);
     toFight(gm);
     const startAt = gm.accTime;
@@ -384,7 +390,7 @@ describe('the last fight: the teammate turns', () => {
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeFalsy();
     fall(gm, getRecruit(gm, 'mermaid'));
-    gm.accTime = startAt + 1500 + FINAL_TURN.windowMs - 1; // (past the first's 2 s: the wait began again)
+    gm.accTime = startAt + 1500 + FINAL_TURN.windowMs - 1; // (past the first's 3 s: the wait began again)
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeFalsy();
     gm.accTime += 1;
@@ -395,7 +401,7 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.recruitKaiju.length).toBe(2);
   });
 
-  it('the wait is never more than 4 s from the first to fall', () => {
+  it('the wait is never more than 5 s from the first to fall', () => {
     const gm = makeWithRecruits(['punk', 'mermaid', 'black_female']);
     toFight(gm);
     const startAt = gm.accTime;
