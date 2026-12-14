@@ -56,7 +56,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - [x] 8. Lab trap: "Escape the Lab" only once the chase's words are said, every platform (built and tested)
     - [x] 1. Final battle: no Charm for the teammate's Kaiju (Summer keeps hers; the player's Kaiju always has it) (built and tested)
     - [x] 3. Final battle: only the teammate turns at the start; recruits turn where they fall (2 s window, reset per fall, 4 s cap, kneeling ragdoll meanwhile); the player turns only on dying as a human; win = every Kaiju down; death as a Kaiju = You Lost and Retry (built and tested; the kneel pose and its timings in FINAL_TURN, GameManager.js)
-    - [ ] 14. Touch HUD: powers 4-0 as "berries along a vine" up the right side; sizes per power; placed in the HUD tool per tablet, large phone, small phone
+    - [x] 14. Touch HUD: powers 4-0 as "berries along a vine" up the right side; sizes per power; placed in the HUD tool per tablet, large phone, small phone (built and tested: the vine arches from beside power 1 up over the buds; Place HUD drags and sizes each berry per screen size)
     - [ ] 5. Notice-size tool (every notice, its own background, wrap or not, per device, a number box, same across screens); 10. "You have saved the city!" set with it
     - [ ] 9. NPCs keep out from under the touch HUD in every touch fight (not the walking scenes)
     - [ ] 11. Phone crashes at the landing zoom: lighter layers on phones; a crash report sent by itself on the reload after

@@ -10,7 +10,7 @@ import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
 import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -772,9 +772,23 @@ const ToolBar = styled.div`
 const Ghost = styled.div`
   position: absolute;
   translate: -50% -50%;
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 0.4cqh dashed rgba(255, 255, 255, 0.6);
+  border: 0.4cqh dashed ${props => props.$isChosen ? "#2dff6a" : "rgba(255, 255, 255, 0.6)"};
+  background: ${props => props.$isChosen ? "rgba(45, 255, 106, 0.35)" : "rgba(20, 30, 50, 0.35)"};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: gameboy;
+  font-size: 3cqh;
+  color: white;
 `;
+// the vine's berries: powers 4 to 9, then 0 (the keys they're on at a desk)
+const BERRY_KEYS = ["4", "5", "6", "7", "8", "9", "0"];
+const getBerryIndex = chosen => {
+  const match = /^berry (\d+)$/.exec(chosen || "");
+  return match ? +match[1] : undefined;
+};
 const PlacementTool = ({ layout, layoutId, tuning, preset, onDone }) => {
   const layerRef = useRef(null);
   const [chosen, setChosen] = useState("powers");
@@ -794,11 +808,19 @@ const PlacementTool = ({ layout, layoutId, tuning, preset, onDone }) => {
     const dx = (event.clientX - x) / box.width;
     const dy = (event.clientY - y) / box.height;
     drag.current = { group, x: event.clientX, y: event.clientY };
-    setHudGroupTuning(layoutId, group, now => ({ dx: now.dx + dx, dy: now.dy + dy }));
+    const berry = getBerryIndex(group);
+    if (berry !== undefined) setBerryTuning(layoutId, berry, now => ({ dx: now.dx + dx, dy: now.dy + dy }));
+    else setHudGroupTuning(layoutId, group, now => ({ dx: now.dx + dx, dy: now.dy + dy }));
   };
   const endDrag = () => { drag.current = undefined; };
-  const resize = by => setHudGroupTuning(layoutId, chosen, now => ({ scale: Math.max(0.4, Math.min(2.5, now.scale * by)) }));
-  const reset = () => setHudGroupTuning(layoutId, chosen, () => ({ dx: 0, dy: 0, scale: 1 }));
+  // (a berry chosen: that one alone. Jamie, live-site playtest, 14)
+  const tuneChosen = change => {
+    const berry = getBerryIndex(chosen);
+    if (berry !== undefined) setBerryTuning(layoutId, berry, change);
+    else setHudGroupTuning(layoutId, chosen, change);
+  };
+  const resize = by => tuneChosen(now => ({ scale: Math.max(0.4, Math.min(2.5, now.scale * by)) }));
+  const reset = () => tuneChosen(() => ({ dx: 0, dy: 0, scale: 1 }));
   const save = async () => {
     setStatus("Saving...");
     setStatus(await saveTouchTuning());
@@ -806,9 +828,13 @@ const PlacementTool = ({ layout, layoutId, tuning, preset, onDone }) => {
   const extras = layout.extras;
   return (
     <PlacementShade ref={layerRef} data-placement-tool>
-      {/* where a Kaiju's extra powers go (the final fight only): three ghosts to place */}
-      {extras && [0, 1, 2].map(k => (
-        <Ghost key={k} style={{ left: `${(extras.x + ((extras.right - extras.x) * k) / 2) * 100}cqw`, top: `${extras.y * 100}cqh`, width: `${extras.size * 100}cqh`, height: `${extras.size * 100}cqh` }} />
+      {/* the vine's berries, where a Kaiju's powers 4 to 0 go (the final fight only): each one a ghost to drag and size,
+          labelled with its key */}
+      {Array.isArray(extras) && extras.map((one, k) => (
+        <Ghost key={k} data-berry={k} $isChosen={chosen == `berry ${k}`} style={{ ...placeRound(one), touchAction: "none", cursor: "grab" }}
+          onPointerDown={event => startDrag(`berry ${k}`, event)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+          {BERRY_KEYS[k]}
+        </Ghost>
       ))}
       {HUD_GROUPS.filter(group => layout[group]).map(group => {
         const middle = getGroupMiddle(layout, group);
@@ -823,7 +849,7 @@ const PlacementTool = ({ layout, layoutId, tuning, preset, onDone }) => {
         {/* (no brackets: the pixel font has none) */}
         <span>{preset.label}: {getShortSidePx()} px</span>
         <GlassButton aria-label="Move this bar" onClick={() => setBarAt(at => (at + 1) % 3)}>Move bar</GlassButton>
-        <span>{HUD_GROUP_LABELS[chosen]}:</span>
+        <span>{getBerryIndex(chosen) !== undefined ? `Power ${BERRY_KEYS[getBerryIndex(chosen)]}` : HUD_GROUP_LABELS[chosen]}:</span>
         <GlassButton aria-label="Smaller" onClick={() => resize(1 / 1.06)}>-</GlassButton>
         <GlassButton aria-label="Bigger" onClick={() => resize(1.06)}>+</GlassButton>
         <GlassButton onClick={reset}>Reset</GlassButton>
@@ -910,12 +936,10 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
           {isPowersShowing && abilities.slice(0, layout.powers.length).map((ability, k) => (
             <PowerButton key={k} spot={layout.powers[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} isMasked={!!pd.isCharmed} />
           ))}
-          {/* a Kaiju's powers past the three (the final fight): a row of smaller ones across the top right */}
-          {isPowersShowing && extras.map((ability, k) => {
-            const { x, right, y, size } = layout.extras;
-            const step = extras.length > 1 ? (right - x) / (extras.length - 1) : 0;
-            return <PowerButton key={`extra ${k}`} spot={{ x: x + step * k, y, size }} ability={ability} isPaused={isPaused} onPress={() => onPower(k + 3)} />;
-          })}
+          {/* a Kaiju's powers past the three (the final fight): berries along a vine up and over the buds (touchLayouts' VINE_5) */}
+          {isPowersShowing && extras.slice(0, layout.extras.length).map((ability, k) => (
+            <PowerButton key={`extra ${k}`} spot={layout.extras[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k + 3)} />
+          ))}
         </Group>
       )}
       {menu.isOpen && createPortal(<MenuLayer data-touch-menu><Menu {...menu} layoutId={layoutId} onLayout={onLayout} onPlace={menu.onPlaceStart && (() => { setIsPlacing(true); menu.onPlaceStart(); })} /></MenuLayer>, document.body)}

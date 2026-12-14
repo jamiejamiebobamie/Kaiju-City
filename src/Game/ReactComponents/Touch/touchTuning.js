@@ -69,7 +69,7 @@ export const setDevicePresetOverride = id => {
 // steadicam), with the touch tuning (CAMERA.touch); "fixed", playtest 44's one zoom on the player (TOUCH_BATTLE_CAMERA)
 export const TUNING_DEFAULTS = { minTilePx: 30, dialogueShare: 0.38, vatShare: 0.45, fightCamera: "follow" };
 export const HUD_GROUPS = ["joystick", "powers", "passives", "health", "menu", "ticker", "extras"];
-export const HUD_GROUP_LABELS = { joystick: "Stick", powers: "Powers", passives: "Passives", health: "Health", menu: "Menu", ticker: "Objective", extras: "Extra powers" };
+export const HUD_GROUP_LABELS = { joystick: "Stick", powers: "Powers", passives: "Passives", health: "Health", menu: "Menu", ticker: "Objective", extras: "Vine 4-0" };
 
 const readLocal = () => {
   try { return JSON.parse(window.localStorage.getItem(LOCAL_KEY) || "null"); } catch { return null; }
@@ -99,6 +99,18 @@ export const updatePresetTuning = change => {
   tuning = { presets: { ...tuning.presets, [id]: { ...current, ...change(current) } } };
   notify();
 };
+/*
+  One berry on the vine (a Kaiju's power past the third, 'index' 0 for power 4): its own move ('dx', 'dy', shares of the
+  screen's width and height) and size ('scale'), on top of the vine's as a whole (Jamie, live-site playtest, 14). Kept
+  in the preset's 'hud[layoutId].berries'.
+*/
+export const setBerryTuning = (layoutId, index, change) => updatePresetTuning(current => {
+  const forLayout = current.hud[layoutId] || {};
+  const berries = [...(forLayout.berries || [])];
+  const now = { dx: 0, dy: 0, scale: 1, ...(berries[index] || {}) };
+  berries[index] = { ...now, ...change(now) };
+  return { hud: { ...current.hud, [layoutId]: { ...forLayout, berries } } };
+});
 export const setHudGroupTuning = (layoutId, group, change) => updatePresetTuning(current => {
   const forLayout = current.hud[layoutId] || {};
   const now = { dx: 0, dy: 0, scale: 1, ...(forLayout[group] || {}) };
@@ -152,7 +164,9 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     const scale = (change.scale ?? 1) * baseScale;
     // (the health row shrinks toward its right end, so it stays against the screen's right side: on a tablet's smaller
     // HUD it drew in from the edge. Jamie, 2026-12-09, T9)
-    const groupMiddle = getGroupMiddle(layout, group);
+    // (the vine grows and shrinks about the power triangle's middle, so it stays beside the buds: on a tablet's smaller
+    // HUD, about its own middle, it drifted off them)
+    const groupMiddle = getGroupMiddle(layout, group == "extras" && layout.powers ? "powers" : group);
     const middle = group == "health" && layout.health.right !== undefined ? { ...groupMiddle, x: layout.health.right } : groupMiddle;
     const moveX = x => middle.x + (x - middle.x) * scale + dx;
     const moveY = y => middle.y + (y - middle.y) * scale + dy;
@@ -165,6 +179,13 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     };
     tuned[group] = Array.isArray(spot) ? spot.map(tuneOne) : tuneOne(spot);
   });
+  // each berry's own move and size (setBerryTuning)
+  if (Array.isArray(tuned.extras) && hudTuning.berries) {
+    tuned.extras = tuned.extras.map((one, k) => {
+      const own = hudTuning.berries[k];
+      return own ? { ...one, x: one.x + (own.dx || 0), y: one.y + (own.dy || 0), size: one.size * (own.scale ?? 1) } : one;
+    });
+  }
   return tuned;
 };
 
@@ -196,6 +217,8 @@ export const getThumbAnchoredLayout = (layout, { scale = 1, dropShare = 0, aspec
     const right = Math.max(...layout.powers.map(({ x, size }) => x + halfWidth(size)));
     const anchor = { x: right, y: layout.powers.reduce((sum, { y }) => sum + y, 0) / layout.powers.length };
     tuned.powers = layout.powers.map(one => toward(one, anchor));
+    // (the vine with them: Jamie, live-site playtest, 14)
+    if (Array.isArray(layout.extras)) tuned.extras = layout.extras.map(one => toward(one, anchor));
   }
   return tuned;
 };
@@ -217,7 +240,11 @@ export const getStickMovedLayout = (layout, centre) => {
 */
 export const TOUCH_HUD_COVER = { rects: [], marginH: 0.04 };
 export const setTouchHudCover = (layout, aspect) => {
-  const circleBox = ({ x, y, size }) => ({ left: x - size / 2 / aspect, right: x + size / 2 / aspect, top: y - size / 2, bottom: y + size / 2 });
+  // ('dxh', 'dyh': a further offset in screen heights, the vine's berries and the passives' arc)
+  const circleBox = ({ x, y, size, dxh = 0, dyh = 0 }) => {
+    const middle = { x: x + dxh / aspect, y: y + dyh };
+    return { left: middle.x - size / 2 / aspect, right: middle.x + size / 2 / aspect, top: middle.y - size / 2, bottom: middle.y + size / 2 };
+  };
   const boxOf = spots => {
     const boxes = spots.filter(Boolean).map(circleBox);
     if (!boxes.length) return undefined;
