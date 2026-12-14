@@ -9,6 +9,7 @@ import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getI
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
 import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
+import { getNoticePreviewStyle, noticeStore, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
 import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
@@ -451,7 +452,41 @@ const getJitter = (seed, k, salt) => {
 // 'top': its own height down the screen, in place of TICKER.center's (the walking Lab's: above its click labels, M96)
 const TICKER_REOWED_WAIT_MS = 800;
 // 'isEnded': the fight is over (a showing cut off then is not owed again)
+/*
+  The smoke words' look from the Notices tool (Jamie, live-site playtest, 5 and 10): 'scale' on their size; 'wrap' lets
+  them onto more lines, a word at a time (each word's letters kept together); 'nowrap' and 'auto' one line, as built.
+*/
+const getTickerLineStyle = (look, spot, sizeCqh) => ({
+  left: `${spot.left * 100}cqw`,
+  width: `${(spot.right - spot.left) * 100}cqw`,
+  top: `${spot.y * 100}cqh`,
+  ...(look.wrap == "wrap" ? { flexWrap: "wrap", whiteSpace: "pre", rowGap: `${sizeCqh * 0.2}cqh` } : { height: `${sizeCqh * 1.4}cqh` })
+});
+const groupTickerWords = (look, letters, renderLetter) => {
+  if (look.wrap != "wrap") return letters.map(renderLetter);
+  const words = [];
+  letters.forEach((letter, k) => {
+    if (letter == " " || !words.length || words[words.length - 1].isSpace) words.push({ isSpace: letter == " ", items: [] });
+    words[words.length - 1].items.push(renderLetter(letter, k));
+  });
+  return words.map((word, k) => <span key={`word ${k}`} style={{ display: "inline-flex" }}>{word.items}</span>);
+};
+// the tool's preview: the words formed and held, in their haze
+const TickerPreview = ({ spot, top = undefined }) => {
+  const preview = useNoticePreview("touchObjective");
+  const look = useNoticeLook("touchObjective", true);
+  if (!preview) return null;
+  const sizeCqh = spot.size * 100 * look.scale;
+  const at = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) };
+  return (
+    <SmokeLine style={getTickerLineStyle(look, at, sizeCqh)}>
+      <Mist style={{ "--mist-ms": "1000ms", ...getNoticePreviewStyle(500) }} />
+      {groupTickerWords(look, [...preview.text], (letter, k) => <SmokeLetter key={k} style={{ fontSize: `${sizeCqh}cqh`, lineHeight: `${sizeCqh * 1.4}cqh` }}>{letter == " " ? "\u00a0" : letter}</SmokeLetter>)}
+    </SmokeLine>
+  );
+};
 const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined, top = undefined, isEnded = false }) => {
+  const look = useNoticeLook("touchObjective", true);
   const [run, setRun] = useState(0);
   const [isShowing, setIsShowing] = useState(false);
   const isDue = useRef(false); // (a showing owed: new words, or the repeat's time come round, waiting for the way to be clear)
@@ -499,13 +534,13 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
     return () => clearTimeout(timer);
   }, [run]);
   if (!text || !run || !isShowing) return null;
-  const sizeCqh = spot.size * 100;
+  const sizeCqh = spot.size * 100 * look.scale;
   spot = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
   const letters = [...text];
   return (
-    <SmokeLine key={run} style={{ left: `${spot.left * 100}cqw`, width: `${(spot.right - spot.left) * 100}cqw`, top: `${spot.y * 100}cqh`, height: `${sizeCqh * 1.4}cqh` }}>
+    <SmokeLine key={run} style={getTickerLineStyle(look, spot, sizeCqh)}>
       <Mist style={{ "--mist-ms": `${showMs}ms`, animationPlayState: isPaused ? "paused" : "running" }} />
-      {letters.map((letter, k) => {
+      {groupTickerWords(look, letters, (letter, k) => {
         const spread = TICKER.scatter * sizeCqh;
         const jitter = salt => getJitter(run, k, salt) * 2 - 1;
         // (the middle first, out to the ends, a little at random)
@@ -586,9 +621,10 @@ const useCountPulse = text => {
 // The health row's own slot, not its capsules, so it holds still as health changes. Otherwise, just right of the menu)
 const KaijuCountLine = ({ menuSpot, healthSpot, text }) => {
   const pulseKey = useCountPulse(text);
+  const look = useNoticeLook("kaijuCount", true);
   const menuRight = `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2) * 100}cqh)`;
   const isBeside = !!healthSpot && Math.abs(healthSpot.y - menuSpot.y) < 0.08;
-  const common = { top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100}cqh`, lineHeight: 1 };
+  const common = { top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100 * look.scale}cqh`, lineHeight: 1, ...(look.wrap == "wrap" ? { whiteSpace: "normal" } : {}) };
   const shown = <CountText key={pulseKey} $isPulsing={pulseKey > 0}>{text}</CountText>;
   return isBeside
     ? <CounterLine style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{shown}</CounterLine>
@@ -697,6 +733,8 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
             <DeviceSelect />
             <PresetSelect />
             {onPlace && <GlassButton onClick={onPlace}>Place HUD</GlassButton>}
+            {/* (the notices' sizes and wraps, per device: the dev build's Notices tool. Jamie, live-site playtest, 5) */}
+            {import.meta.env.DEV && <GlassButton onClick={() => { noticeStore.isToolOpen = true; onClose(); }}>Notice sizes</GlassButton>}
           </>
         )}
       </Sheet>}
@@ -913,6 +951,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   const layout = getStickMovedLayout(thumbLayout, preset.stickCentre);
   setTouchHudCover(layout, screen.width / screen.height); // (for the Subway's NPCs: U8)
   const [isPlacing, setIsPlacing] = useState(false);
+  const countPreview = useNoticePreview("kaijuCount"); // (the Notices tool's)
   const abilities = (pd && pd.abilities) || [];
   const extras = abilities.slice(3);
   const isAlive = pd && !pd.isDead;
@@ -924,8 +963,10 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
       {/* ('isMenuBottomLeft': the avatar select's and the picker's, in the bottom left corner, as far from it as the top
           left one is from its corner. Jamie, live-site playtest) */}
       {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(isMenuBottomLeft ? { ...layout.menu, y: 1 - layout.menu.y } : layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
-      {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
+      {countPreview ? <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={countPreview.text} />
+        : kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} isEnded={isEnded} />
+      <TickerPreview spot={layout.ticker} top={objectiveTop} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>

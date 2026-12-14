@@ -188,6 +188,9 @@ export const touchTuningSave = (filePath: string): Plugin => reviewFileSave('tou
 export const monitorLookSave = (filePath: string): Plugin => reviewFileSave('monitor-look', filePath);
 // the characters' names on or off (Jamie, playtest 46): DataClasses/characterNames.json, from the dev options
 export const characterNamesSave = (filePath: string): Plugin => reviewFileSave('character-names', filePath);
+// every notice's size and wrap per device, from the game's Notices (dev) tool (Jamie, live-site playtest, 5 and 10):
+// ReactComponents/Notices/noticeLooks.json
+export const noticeLooksSave = (filePath: string): Plugin => reviewFileSave('notice-looks', filePath);
 const reviewFileSave = (name: string, reviewPath: string): Plugin => ({
   name: `${name}-save`,
   apply: 'serve',
