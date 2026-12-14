@@ -1,3 +1,136 @@
 {
- "looks": {}
+ "looks": {
+  "objective": {
+   "devices": {
+    "desktop": {
+     "scale": 1.01,
+     "wrap": "auto"
+    },
+    "smallPhone": {
+     "scale": 1.2,
+     "wrap": "auto"
+    }
+   }
+  },
+  "touchObjective": {
+   "devices": {
+    "smallPhone": {
+     "scale": 1.68,
+     "wrap": "wrap"
+    },
+    "phone": {
+     "scale": 1.68,
+     "wrap": "auto"
+    },
+    "largePhone": {
+     "scale": 1.68,
+     "wrap": "wrap"
+    },
+    "tablet": {
+     "scale": 2.1,
+     "wrap": "wrap"
+    }
+   }
+  },
+  "finale": {
+   "devices": {
+    "smallPhone": {
+     "scale": 1.95,
+     "wrap": "wrap"
+    },
+    "phone": {
+     "scale": 1.3,
+     "wrap": "auto"
+    },
+    "largePhone": {
+     "scale": 1.95,
+     "wrap": "wrap"
+    },
+    "tablet": {
+     "scale": 1.7,
+     "wrap": "wrap"
+    }
+   }
+  },
+  "endTitle": {
+   "devices": {
+    "desktop": {
+     "scale": 1.2,
+     "wrap": "auto"
+    },
+    "smallPhone": {
+     "scale": 1.85,
+     "wrap": "wrap"
+    },
+    "largePhone": {
+     "scale": 1.75,
+     "wrap": "wrap"
+    },
+    "tablet": {
+     "scale": 1,
+     "wrap": "wrap"
+    }
+   }
+  },
+  "finaleCode": {
+   "devices": {
+    "desktop": {
+     "scale": 1.92,
+     "wrap": "auto"
+    },
+    "smallPhone": {
+     "scale": 1.5,
+     "wrap": "nowrap"
+    },
+    "largePhone": {
+     "scale": 1.6,
+     "wrap": "nowrap"
+    },
+    "tablet": {
+     "scale": 1.3,
+     "wrap": "nowrap"
+    }
+   }
+  },
+  "progressCode": {
+   "devices": {
+    "smallPhone": {
+     "scale": 1.25,
+     "wrap": "wrap"
+    },
+    "largePhone": {
+     "scale": 1,
+     "wrap": "auto"
+    },
+    "tablet": {
+     "scale": 1.15,
+     "wrap": "wrap"
+    }
+   }
+  },
+  "takeOver": {
+   "devices": {
+    "smallPhone": {
+     "scale": 1.3,
+     "wrap": "wrap"
+    },
+    "largePhone": {
+     "scale": 1.35,
+     "wrap": "auto"
+    },
+    "tablet": {
+     "scale": 1.1,
+     "wrap": "auto"
+    }
+   }
+  },
+  "net": {
+   "devices": {
+    "smallPhone": {
+     "scale": 1.65,
+     "wrap": "auto"
+    }
+   }
+  }
+ }
 }

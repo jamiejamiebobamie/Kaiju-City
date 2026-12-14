@@ -437,6 +437,11 @@ const EndSubtitle = styled.div`
   text-shadow: 0 0 0.6cqw #ff5c8a, -0.15cqw 0.15cqw 0 black;
   animation: ${titleArrive} 1.4s ease-out both;
 `;
+// the last win's "Unlock code: Kaiju": a stepped black shadow down and to the left, as "You have saved the city!" has
+// (Jamie, 2026-12-14), in 'em' so it keeps with the line's size on every screen
+const FinaleCodeLine = styled(EndSubtitle)`
+  text-shadow: 0 0 0.6cqw #ff5c8a, -0.05em 0.05em 0 black, -0.1em 0.1em 0 black, -0.15em 0.15em 0.12em rgba(0, 0, 0, 0.85);
+`;
 
 // a title of more than one word on two lines, split where the two are most even ("Kaiju" over "Terminated")
 // (a long word, "disconnected", fits the monitor: the title's size down to fit its longest line. Jamie)
@@ -561,7 +566,8 @@ const ProgressCodeScreen = styled.div`
 `;
 // (Jamie's mock-ups, iPad playtest 1, I3: a larger label, a larger code, room between them, the two a little above the
 // middle. Sizes from the mock-ups: the label 3.2cqw a letter, the code 2.9cqw, smaller when a long code would not fit)
-const PROGRESS_CODE_LOOK = { labelCqw: 3.2, codeCqw: 2.9, fitCqw: 90, gapCqw: 3.4, middle: "47%" };
+// (the code in amber under the red label, to tell the two apart: Jamie, 2026-12-14, mock-up 1)
+const PROGRESS_CODE_LOOK = { labelCqw: 3.2, codeCqw: 2.9, fitCqw: 90, gapCqw: 3.4, middle: "47%", codeColor: "#ffc94a", codeGlow: "#ff9d00" };
 const ProgressCodeLine = styled(EndSubtitle)`
   top: ${PROGRESS_CODE_LOOK.middle};
   translate: 0 -50%;
@@ -579,7 +585,7 @@ const ProgressCodeText = ({ code, look }: { code: string; look: NoticeLook }) =>
     {/* (Jamie, 2026-12-09: on a desktop, cqw is the page's and not the monitor's, so the code ran past the monitor's
         sides: it breaks onto another line after a dash where it must, within the monitor. A phone's and an iPad's code
         fits on one line, as before) */}
-    <span style={withNoticeLook(look, { fontSize: `min(${PROGRESS_CODE_LOOK.codeCqw}cqw, ${(PROGRESS_CODE_LOOK.fitCqw / Math.max(1, code.length)).toFixed(2)}cqw)`, maxWidth: look.wrap == "nowrap" ? "none" : "94%", lineHeight: 1.35, whiteSpace: "normal", overflowWrap: "normal", wordBreak: "keep-all" }, "")}>{code.split("-").map((part, k, parts) => <React.Fragment key={k}><span style={{ whiteSpace: "nowrap" }}>{part}{k < parts.length - 1 ? "-" : ""}</span>{k < parts.length - 1 && <wbr />}</React.Fragment>)}</span>
+    <span style={withNoticeLook(look, { color: PROGRESS_CODE_LOOK.codeColor, textShadow: `0 0 0.6cqw ${PROGRESS_CODE_LOOK.codeGlow}, -0.15cqw 0.15cqw 0 black`, fontSize: `min(${PROGRESS_CODE_LOOK.codeCqw}cqw, ${(PROGRESS_CODE_LOOK.fitCqw / Math.max(1, code.length)).toFixed(2)}cqw)`, maxWidth: look.wrap == "nowrap" ? "none" : "94%", lineHeight: 1.35, whiteSpace: "normal", overflowWrap: "normal", wordBreak: "keep-all" }, "")}>{code.split("-").map((part, k, parts) => <React.Fragment key={k}><span style={{ whiteSpace: "nowrap" }}>{part}{k < parts.length - 1 ? "-" : ""}</span>{k < parts.length - 1 && <wbr />}</React.Fragment>)}</span>
   </>
 );
 // an unlock's card: at the top right of the screen (Jamie)
@@ -1084,10 +1090,10 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
   if (isTouch) return (
     <>
       <EndTitle style={{ ...withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle>
-      {(subtitle || []).map(line => <EndSubtitle key={line} style={{ ...withNoticeLook(codeLook, { top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{codeLook.wrap == "nowrap" ? line : line.replace(": ", ":\n")}</EndSubtitle>)}
+      {(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{codeLook.wrap == "nowrap" ? line : line.replace(": ", ":\n")}</FinaleCodeLine>)}
     </>
   );
-  return <>{(subtitle || []).map(line => <EndSubtitle key={line} style={{ ...withNoticeLook(codeLook, undefined, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</EndSubtitle>)}<EndTitle style={{ ...withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle></>;
+  return <>{(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, undefined, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}<EndTitle style={{ ...withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
