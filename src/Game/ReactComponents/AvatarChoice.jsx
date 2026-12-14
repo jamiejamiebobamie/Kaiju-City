@@ -321,8 +321,11 @@ export const directivePulse = keyframes`
   50% { text-shadow: 0 0 6px ${CHOICE.textColor}, 0 0 16px ${CHOICE.textColor}, 0 0 28px ${CHOICE.textColor}; }
 `;
 
+// (touch: a little smaller and to the right, clear of the menu button in the bottom left corner. Jamie, live-site playtest)
+const TOUCH_PROMPT = { fontPx: 18, shiftPx: 26 };
 const Prompt = styled.div`
   margin-top: 40px; /* a little lower (Jamie) */
+  ${props => props.$isTouch ? `font-size: ${TOUCH_PROMPT.fontPx}px !important; translate: ${TOUCH_PROMPT.shiftPx}px 0;` : ""}
   position: relative;
   top: ${SCENE_DROP_MORE * 640}px; /* (down with the scene: Jamie, playtest 31) */
   font-family: gameboy;
@@ -537,7 +540,7 @@ export const AvatarChoice = ({ onChoose = (_player, _teammate) => {}, onPick = (
             <ChoiceAvatar key={id} id={id} sheet={sheet} keyName={key} figureOffset={figureOffset} chosen={nameOnly || chosen} isLeaving={isLeaving} onChoose={() => choose(id)} onHover={onHover} nameOnly={nameOnly} />
           ))}
         </Row>
-        <Prompt $isHidden={!!chosen}><ElectricArcs text="Choose your character" isOn={!chosen && isArcs}>Choose your character</ElectricArcs></Prompt>
+        <Prompt $isHidden={!!chosen} $isTouch={getIsTouchLayout()}><ElectricArcs text="Choose your character" isOn={!chosen && isArcs}>Choose your character</ElectricArcs></Prompt>
       </Screen>
     </ScaleToFit>
   );

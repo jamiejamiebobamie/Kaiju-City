@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { ICON_LOOKUP as PASSIVE_ICONS } from "Utils/gameState";
 import { ACTIVE_ICONS, LOADER_ICON, getSmokeBox } from "Game/ReactComponents/UI/Hud/Hud";
@@ -63,6 +64,16 @@ const Layer = styled.div`
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+`;
+
+/*
+  The menu's own layer (Jamie, live-site playtest): over everything on the page but the turn-your-phone cover. Inside the
+  HUD's layer it could never be higher than the HUD itself, under the dialogue panel and the vat's color picker, which
+  sit above the HUD. The same box as the HUD's (its sizes are shares of it), on the page itself.
+*/
+export const MENU_LAYER_Z = 2147483646;
+const MenuLayer = styled(Layer)`
+  z-index: ${MENU_LAYER_Z};
 `;
 
 const Round = styled.div`
@@ -853,7 +864,7 @@ export const DeviceSelect = () => (
 */
 // 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
 // 'isObjectiveRepeating', 'isObjectiveHeld', 'sceneKey': the objective's (Ticker)
-export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined, kaijuCount = undefined }) => {
+export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined, kaijuCount = undefined, isMenuBottomLeft = false }) => {
   const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
   useEffect(() => {
     if (!isEnded) return setEndStage("on");
@@ -884,7 +895,9 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   if (!isStickShowing) isPowersShowing = false;
   return (
     <Layer data-touch-hud>
-      {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
+      {/* ('isMenuBottomLeft': the avatar select's and the picker's, in the bottom left corner, as far from it as the top
+          left one is from its corner. Jamie, live-site playtest) */}
+      {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(isMenuBottomLeft ? { ...layout.menu, y: 1 - layout.menu.y } : layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
       {kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} isEnded={isEnded} />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
@@ -905,7 +918,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
           })}
         </Group>
       )}
-      {menu.isOpen && <Menu {...menu} layoutId={layoutId} onLayout={onLayout} onPlace={menu.onPlaceStart && (() => { setIsPlacing(true); menu.onPlaceStart(); })} />}
+      {menu.isOpen && createPortal(<MenuLayer data-touch-menu><Menu {...menu} layoutId={layoutId} onLayout={onLayout} onPlace={menu.onPlaceStart && (() => { setIsPlacing(true); menu.onPlaceStart(); })} /></MenuLayer>, document.body)}
       {isPlacing && <PlacementTool layout={layout} layoutId={layoutId} tuning={tuning} preset={preset} onDone={() => { setIsPlacing(false); menu.onPlaceEnd(); }} />}
     </Layer>
   );

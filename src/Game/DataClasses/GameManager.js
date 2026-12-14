@@ -379,6 +379,7 @@ export class GameManager {
         this.transformState = undefined; // the Lab fight: 'transforming', then 'done'
         this.finalTurnState = undefined; // the last fight: 'turning', then 'fighting' (the teammate is a Kaiju)
         this.teammateKaiju = undefined;
+        this.isChaseTalkOn = false; // the Lab trap: the chase's words still to be said (its objective waits for them)
         this.portalWalk = undefined; // the player going through a portal: see startPortalWalk
         this.portalShot = undefined; // the camera between the two ends, while the fight goes on
         this.enemyPowersAtMs = 0; // before this, the other side can't use powers
@@ -1273,7 +1274,7 @@ export class GameManager {
         piece.isInPortal = false;
         piece.isVisible = true;
         piece.isOnTiles = true;
-        piece.setTileIndex(outTile);
+        piece.setTileIndex(outTile, { isJump: true });
         piece.charLocation = { ...toSpot };
         piece.moveFromLocation = piece.charLocation;
         piece.moveToLocation = piece.charLocation;
@@ -1298,7 +1299,7 @@ export class GameManager {
         walk.stage = 'out';
         this.portalShot = undefined;
         const outShot = { point: headOf(outEdge.point), ...extreme, panMs: PORTAL_WALK.zoomInMs };
-        piece.setTileIndex(outTile);
+        piece.setTileIndex(outTile, { isJump: true });
         piece.charLocation = { ...back };
         piece.isOnTiles = true;
         piece.isVisible = true;
@@ -3478,7 +3479,8 @@ export class GameManager {
         if (level.aquariumFlood && this.isShattered && this.aquariumFlood && this.rivalPiece && this.getIsTopFloor(this.rivalPiece.getTileIndex())) return { text: OBJECTIVES.flood };
         if (level.rival && level.rival.isSparring) return { text: `Defeat ${this.getTeammateName()}` }; // sparring with the teammate
         if (level.rival) return OBJECTIVES.rivals[level.rival.avatar] ? { text: OBJECTIVES.rivals[level.rival.avatar] } : null;
-        if (level.trap) return this.getPieces().some(piece => piece.isChaser) ? { text: OBJECTIVES.escape } : null;
+        // (not over the chase's words: once the last is said, when the player can run. Jamie, live-site playtest)
+        if (level.trap) return this.getPieces().some(piece => piece.isChaser) && !this.isChaseTalkOn ? { text: OBJECTIVES.escape } : null;
         if (level.walkIn && level.walkIn.reveal) return this.activePhases.has(level.walkIn.reveal.glowPhase) ? { text: OBJECTIVES.glow } : null;
         if (level.agentDrops) return { text: OBJECTIVES.agents };
         return null;
@@ -4032,7 +4034,10 @@ export class GameManager {
         // the teammate makes a run for the exit. the player has to follow.
         const exitTile = this.gameBoardManager.getClosestWalkableTileToLocation(this.level.exit.spot);
         runners.filter(piece => piece.isNpc).forEach(piece => { piece.escapeTile = exitTile; });
-        if (chaseLines) this.sayDuringChase(chaseLines);
+        if (chaseLines) {
+            this.isChaseTalkOn = true;
+            this.sayDuringChase(chaseLines);
+        }
         // from the catwalk: the clones there are the ones who come (their sprites go as they drop); else from below
         const clones = dropFrom ? this.level.sceneElements.filter(({ id }) => dropFrom.cloneIds.includes(id)) : [];
         const starts = clones.length ? clones.map(({ x }) => ({ x, y: dropFrom.y })) : xs.map(x => ({ x, y: startY }));
@@ -4117,7 +4122,9 @@ export class GameManager {
                 { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
                 { shot: closeOn(piece), ms: getSpeechMs(text), speech: () => ({ ...this.getSpeechOver(piece, name, text, { isAboveHead: true }), isShout: true }) }
             ]);
-            if (steps.length && !this.cutscene) this.startCutscene(steps, { isMidFight: true });
+            const done = () => { this.isChaseTalkOn = false; };
+            if (steps.length && !this.cutscene) this.startCutscene([...steps, { shot: steps[steps.length - 1].shot, ms: 0, onStart: done }], { isMidFight: true });
+            else done();
         }, 1 + getSpeechMs(agentLine.text));
     }
 
@@ -4210,17 +4217,15 @@ export class GameManager {
     // the player and teammate stand over the beaten bystander: the player's choice, with the teammate back and to the left
     /*
         A clean field for a scene (a choice, the teammate's turn): every tile's status gone and the portals shut, the
-        tiles' canvas told (it only draws when told: Jamie, playtest 45, the statuses stayed on screen), and again twice
-        over the next moments, for a power still spreading when it began
+        tiles' canvas told (it only draws when told: Jamie, playtest 45, the statuses stayed on screen).
+        (Once only, now: two more clears 0.4 s and 1.5 s on, for a power still spreading, ran on game time, which stands
+        still through the scene, so they came after it, in the fight, and wiped its first powers: the last fight's opening.
+        Nothing spreads during the scene: the board is held. Jamie, live-site playtest)
     */
     clearFieldForScene() {
-        const clear = () => {
-            this.gameBoardManager.getTilesInFlatArray().forEach(tile => tile.clearTileStatus());
-            this.gameBoardManager.updateWormholes(Infinity);
-            this.notifyBoard();
-        };
-        clear();
-        [400, 1500].forEach(ms => this.timeoutHandler.registerTimeout(clear, ms));
+        this.gameBoardManager.getTilesInFlatArray().forEach(tile => tile.clearTileStatus());
+        this.gameBoardManager.updateWormholes(Infinity);
+        this.notifyBoard();
     }
 
     startRecruitScene() {
@@ -4634,7 +4639,7 @@ export class GameManager {
             }
             if (!walk.isOut) {
                 walk.isOut = true;
-                piece.setTileIndex(path.outTile);
+                piece.setTileIndex(path.outTile, { isJump: true });
                 piece.charLocation = { ...path.back };
                 piece.isVisible = true;
                 piece.portalMask = path.outEdge;

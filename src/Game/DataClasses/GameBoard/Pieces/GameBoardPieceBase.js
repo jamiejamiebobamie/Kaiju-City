@@ -204,8 +204,10 @@ export class GameBoardPieceBase {
         this.dir = 'idle';
     }
 
-    setTileIndex(tileIndex) {
-        this.touchedTileIndices.push(this.tileIndex);
+    // ('isJump': a teleport, a portal or a link, not a step: the tile left behind isn't walked through, so whatever burns
+    // there doesn't hurt on arrival. Jamie, live-site playtest: hit by the Kaiju's fire after teleporting away)
+    setTileIndex(tileIndex, { isJump = false } = {}) {
+        if (!isJump) this.touchedTileIndices.push(this.tileIndex);
         this.tileIndex = tileIndex;
     }
 
@@ -586,7 +588,7 @@ export class GameBoardPieceBase {
         // the player walks through it, in a little scene of its own (GameManager.startPortalWalk)
         if (!this.isNpc && this.gameManagerProxy.startPortalWalk(this, linkedTile)) return true;
         const location = this.gameManagerProxy.getCharXAndYFromTileIndex(linkedTile);
-        this.setTileIndex(linkedTile);
+        this.setTileIndex(linkedTile, { isJump: true });
         this.linkArrivalTile = linkedTile;
         this.charLocation = location;
         this.moveFromLocation = location;
@@ -742,7 +744,7 @@ export class GameBoardPieceBase {
             }
             this.linkArrivalTile = teleportTileIndex;
             const teleportLocation = this.gameManagerProxy.getCharXAndYFromTileIndex(teleportTileIndex);
-            this.setTileIndex(teleportTileIndex);
+            this.setTileIndex(teleportTileIndex, { isJump: true });
             this.shouldTeleport = false;
             this.charLocation = teleportLocation;
             this.moveToLocation = teleportLocation;

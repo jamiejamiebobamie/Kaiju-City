@@ -78,11 +78,15 @@ describe('objectives', () => {
     expect(text(gm)).toBe('Defeat Aquarium Worker');
   });
 
+  // (and nothing over the chase's own words either: Escape the Lab once they're said. Jamie, live-site playtest)
   it('the Lab trap: nothing while the Agent talks, then Escape the Lab', () => {
     const gm = makeGame(LEVELS.labTrap);
     expect(text(gm)).toBeFalsy();
     skip(gm);
     for (let k = 0; k < 200 && !gm.getPieces().some(piece => piece.isChaser); k++) gm.stepPieces();
+    gm.stepPieces();
+    expect(text(gm)).toBeFalsy();
+    for (let k = 0; k < 2000 && (gm.isChaseTalkOn || gm.cutscene); k++) gm.stepPieces();
     gm.stepPieces();
     expect(text(gm)).toBe('Escape the Lab');
   });

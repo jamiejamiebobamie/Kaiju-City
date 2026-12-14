@@ -3450,6 +3450,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
           {screenFade == 'out' && <ScreenBlack />}
         </PlayWindow>
         {(isTouchPicker || isTouchSelect) && isMonitorOn && <AgentPanel {...touchPanel} />}
+        {/* (the menu here too, bottom left, clear of the tanks and the powers: Jamie, live-site playtest) */}
+        {(isTouchPicker || isTouchSelect) && isMonitorOn && <TouchHud layoutId={touchLayoutId} onLayout={id => { saveTouchLayoutId(id); setTouchLayoutId(id); }} pd={undefined} isPaused={false} isHudShowing={false} isStickShowing={false} isPowersShowing={false} objective="" onDir={moveByStick} onPower={pressPowerByTouch} menu={touchMenu} isMenuBottomLeft />}
         {isMonitorOn && isBooted && !isMultiplayerSetupOpen && !device.isTouch && (
           <>
             {/* from the avatar select on, flying in with the console (Jamie) */}

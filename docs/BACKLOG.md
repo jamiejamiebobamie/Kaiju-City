@@ -16,7 +16,7 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-13.
 
 ---
 
@@ -48,6 +48,20 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 ## End of Project Items
 
 - [ ] **Live-site playtest round** (Jamie, 2026-12-13): one more round of playtests on the live site, on each platform (desktop, phone, iPad), including sending a report with Report Issue.
+  - Found in it (Jamie, iPhone SE 2nd gen and desktop, 2026-12-13), on branch `feature/live-site-playtest`:
+    - [x] 2. Teleport: no hit on landing from the fire on the tile left behind (built and tested)
+    - [x] 4. Final battle opening: the powers no longer cleared away in its first 1.5 s (built and tested)
+    - [x] 6. Touch menu over the dialogue panel and the vat's color picker (built)
+    - [x] 7. Touch menu button, bottom left, on the avatar select and the picker; the title moved clear of it (built)
+    - [x] 8. Lab trap: "Escape the Lab" only once the chase's words are said, every platform (built and tested)
+    - [ ] 1. Final battle: no Charm for the teammate's Kaiju (Summer keeps hers; the player's Kaiju always has it)
+    - [ ] 3. Final battle: only the teammate turns at the start; recruits turn where they fall (2 s window, reset per fall, 4 s cap, kneeling ragdoll meanwhile); the player turns only on dying as a human; win = every Kaiju down; death as a Kaiju = You Lost and Retry
+    - [ ] 14. Touch HUD: powers 4-0 as "berries along a vine" up the right side; sizes per power; placed in the HUD tool per tablet, large phone, small phone
+    - [ ] 5. Notice-size tool (every notice, its own background, wrap or not, per device, a number box, same across screens); 10. "You have saved the city!" set with it
+    - [ ] 9. NPCs keep out from under the touch HUD in every touch fight (not the walking scenes)
+    - [ ] 11. Phone crashes at the landing zoom: lighter layers on phones; a crash report sent by itself on the reload after
+    - [ ] 12. Sewer 2 touch scene glitch and lost music: lighter effects on phones; music restarts
+    - [ ] 13. Lab battle and final battle slow on phones: profile, then fix
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
