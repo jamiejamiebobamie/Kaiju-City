@@ -8,6 +8,7 @@ import { saveRecruitChoice } from './Unlocks';
 import { storage } from 'Utils/storage';
 import { placePiece } from './testHelpers';
 import { PIECES_INFO } from 'Utils/gameState';
+import { KAIJU_TELEPORT } from './GameBoard/Pieces/GameBoardPieceKaiju';
 
 const saved = { ...GIANT_KAIJU };
 afterEach(() => Object.assign(GIANT_KAIJU, saved));
@@ -525,6 +526,173 @@ describe('the last fight: the teammate turns', () => {
       expect(gm.turnQueue.length).toBe(1);
       expect(gm.turnWindow).toEqual(window);
       expect(punk.isDead).toBe(false);
+    });
+  });
+
+  // (Jamie, 2026-12-14) every Kaiju of the last fight may use Teleport and go through portals
+  describe('Teleport and portals in the last fight', () => {
+    const getFarthestTile = (gm, from) => gm.gameBoardManager.walkableTiles.reduce((best, t) => gm.getTilesApart(t, from) > gm.getTilesApart(best, from) ? t : best);
+
+    it('the teammate’s Kaiju, far from its enemy, teleports to two tiles short of them, leaving its wormhole', () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      const kaiju = gm.teammateKaiju;
+      expect(getElements(kaiju)).toContain('glass');
+      getPlayer(gm).isUnhurtable = true;
+      kaiju.initCharLocation(true, getFarthestTile(gm, getPlayer(gm).getTileIndex()));
+      kaiju.moveToTiles = [];
+      gm.accTime += 60000;
+      expect(gm.gameBoardManager.getPathToClosestEnemy(kaiju.pieceIndex).length).toBeGreaterThan(KAIJU_TELEPORT.farTiles);
+      skip(gm);
+      expect(gm.gameBoardManager.getPathToClosestEnemy(kaiju.pieceIndex).length).toBeLessThanOrEqual(KAIJU_TELEPORT.shortTiles + 1);
+      expect(gm.gameBoardManager.getWormholes().length).toBe(1);
+    });
+
+    it('near its enemy, it doesn’t teleport', () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      getPlayer(gm).isUnhurtable = true;
+      gm.accTime += 60000;
+      const path = gm.gameBoardManager.getPathToClosestEnemy(gm.teammateKaiju.pieceIndex);
+      if (path.length > KAIJU_TELEPORT.farTiles) return; // (the fight opens with them apart: nothing to show here)
+      skip(gm);
+      expect(gm.gameBoardManager.getWormholes().length).toBe(0);
+    });
+
+    it('the teammate’s Kaiju goes through a portal', () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      const kaiju = gm.teammateKaiju;
+      const to = getFarthestTile(gm, kaiju.getTileIndex());
+      gm.gameBoardManager.addWormhole(kaiju.getTileIndex(), to, gm.accTime, 20000);
+      kaiju.linkArrivalTile = undefined;
+      kaiju.followTileLink();
+      expect(kaiju.getTileIndex()).toEqual(to);
+    });
+
+    it('the player’s Kaiju teleports where they choose (its target the Kaiju’s, not the hidden player’s), and goes through a portal', () => {
+      const gm: any = makeLast();
+      gm.isControlsCardShown = true;
+      toFight(gm);
+      fall(gm, getPlayer(gm));
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+      const kaiju = gm.playerKaiju;
+      kaiju.isUnhurtable = true;
+      gm.accTime += 60000;
+      gm.getPlayerInputHandler().usePlayerAbilityFromIndex(getElements(kaiju).indexOf('glass'), gm.accTime);
+      expect(kaiju.shouldTeleport).toBe(true);
+      const far = gm.gameBoardManager.walkableTiles.find(t => gm.getTilesApart(t, kaiju.getTileIndex()) >= 8 && gm.getTilesApart(t, kaiju.getTileIndex()) <= 12);
+      expect(gm.gameBoardManager.getTeleportTileKey([far])).toBe(`${far.i} ${far.j}`);
+      const start = { ...kaiju.getTileIndex() };
+      kaiju.moveToTiles = [far];
+      const wormholesBefore = gm.gameBoardManager.getWormholes().length;
+      for (let k = 0; k < 60; k++) skip(gm);
+      expect(kaiju.shouldTeleport).toBe(false);
+      expect(gm.gameBoardManager.getWormholes().length).toBe(wormholesBefore + 1); // (a teleport, not a walk: its wormhole)
+      expect(gm.getTilesApart(kaiju.getTileIndex(), far)).toBeLessThan(gm.getTilesApart(start, far) / 2);
+      for (let k = 0; k < 400 && gm.cutscene; k++) skip(gm);
+      // a portal beside it, out across the board
+      const from = gm.gameBoardManager.walkableTiles.find(t => gm.gameBoardManager.getAreTilesAdjacent(t, kaiju.getTileIndex()) && !gm.gameBoardManager.getLinkedTile(t));
+      const to = getFarthestTile(gm, kaiju.getTileIndex());
+      gm.gameBoardManager.addWormhole(from, to, gm.accTime, 20000);
+      kaiju.updateMovmement([from]);
+      let isWalkedThrough = false;
+      for (let k = 0; k < 200; k++) { skip(gm); isWalkedThrough ||= !!gm.portalWalk && gm.portalWalk.piece == kaiju; }
+      expect(isWalkedThrough).toBe(true); // (the player's walk through a portal: GameManager.startPortalWalk)
+      expect(gm.getTilesApart(kaiju.getTileIndex(), to)).toBeLessThan(gm.getTilesApart(from, to) / 2);
+    });
+  });
+
+  // (Jamie, 2026-12-14) the player a Kaiju and recruits still themselves: three sides
+  describe('three sides once the player turns', () => {
+    const turnPlayer = gm => {
+      fall(gm, getPlayer(gm));
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+    };
+
+    it('the recruits still standing are a side of their own, against the player’s Kaiju and the teammate’s side', () => {
+      const gm = makeWithRecruits(['punk', 'mermaid']);
+      toFight(gm);
+      turnPlayer(gm);
+      const punk = getRecruit(gm, 'punk');
+      const mermaid = getRecruit(gm, 'mermaid');
+      const sides = [gm.playerKaiju.getTeamIndex(), gm.teammateKaiju.getTeamIndex(), punk.getTeamIndex()];
+      expect(new Set(sides).size).toBe(3);
+      expect(mermaid.getTeamIndex()).toBe(punk.getTeamIndex());
+      expect(gm.humanRecruitTeamIndex).toBe(punk.getTeamIndex());
+      // (the pieces' own lists agree: each recruit's enemies are both Kaiju)
+      const enemies = gm.gameBoardPiecesManager.getOtherTeamsPieces(punk.pieceIndex);
+      expect(enemies).toContain(gm.playerKaiju);
+      expect(enemies).toContain(gm.teammateKaiju);
+      expect(enemies).not.toContain(mermaid);
+      expect(gm.gameBoardPiecesManager.getTeamPieces(punk.getTeamIndex())).toEqual([punk, mermaid]);
+      expect(getTeam(gm)).not.toContain(punk);
+      expect(punk.isShowHealthBarOnComponent).toBe(true); // (off the player's HUD: over their heads)
+      expect(gm.getStatusTeamColor(punk.pieceIndex, punk.getTeamIndex())).toBe(punk.color);
+    });
+
+    it('a recruit kneeling as the player falls turns onto the teammate’s side; those standing go to the third', () => {
+      const gm = makeWithRecruits(['punk', 'mermaid']);
+      toFight(gm);
+      fall(gm, getRecruit(gm, 'punk'));
+      turnPlayer(gm);
+      expect(gm.recruitKaiju.length).toBe(1);
+      expect(gm.recruitKaiju[0].getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
+      expect(getRecruit(gm, 'mermaid').getTeamIndex()).toBe(gm.humanRecruitTeamIndex);
+    });
+
+    it('a recruit of the third side who falls kneels and turns onto the teammate’s side', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      turnPlayer(gm);
+      const punk = getRecruit(gm, 'punk');
+      fall(gm, punk);
+      expect(punk.isDead).toBe(false);
+      expect(gm.turnQueue.length).toBe(1);
+      gm.accTime += FINAL_TURN.windowMs;
+      gm.updateFinalTurnQueue();
+      playScene(gm);
+      expect(gm.recruitKaiju.length).toBe(1);
+      expect(gm.recruitKaiju[0].getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
+    });
+
+    it('won with every other Kaiju down, recruits of the third side still standing', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      turnPlayer(gm);
+      expect(getRecruit(gm, 'punk').isDead).toBe(false);
+      killKaiju(gm, gm.teammateKaiju);
+      expect(gm.getGameResult()).toBe(GameResult.PlayerWon);
+    });
+
+    it('a charmed recruit goes home to the third side when the Charm wears off', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      const punk = getRecruit(gm, 'punk');
+      punk.isCharmed = true;
+      punk.setTeamIndex(gm.teammateKaiju.getTeamIndex());
+      turnPlayer(gm);
+      expect(punk.getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex()); // (still charmed)
+      expect(punk.homeTeamIndex).toBe(gm.humanRecruitTeamIndex);
+    });
+
+    it('the player’s own body, hidden once they turn, is off the tiles and stays off: no one aims at it', () => {
+      const gm = makeWithRecruits(['punk']);
+      toFight(gm);
+      turnPlayer(gm);
+      for (let k = 0; k < 30; k++) skip(gm);
+      expect(getPlayer(gm).isOnTiles).toBe(false);
+      const enemies = gm.gameBoardPiecesManager.getOtherTeamsPieces(getRecruit(gm, 'punk').pieceIndex).filter(piece => piece.isOnTiles && !piece.isDead);
+      expect(enemies).not.toContain(getPlayer(gm));
+    });
+
+    it('with no recruits standing, no third side', () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      turnPlayer(gm);
+      expect(gm.humanRecruitTeamIndex).toBeUndefined();
     });
   });
 

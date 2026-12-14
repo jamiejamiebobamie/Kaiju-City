@@ -394,6 +394,7 @@ export class GameManager {
         this.isFinaleWon = false;
         this.transformState = undefined; // the Lab fight: 'transforming', then 'done'
         this.finalTurnState = undefined; // the last fight: 'turning', then 'fighting' (the teammate is a Kaiju)
+        this.humanRecruitTeamIndex = undefined; // (its third side, once the player's a Kaiju: splitOffHumanRecruits)
         this.teammateKaiju = undefined;
         this.recruitKaiju = undefined; // the last fight: the recruits turned Kaiju
         this.turnQueue = []; // the last fight: the fallen waiting to turn ({ piece, isPlayer })
@@ -667,6 +668,8 @@ export class GameManager {
     getStatusTeamColor = (casterIndex, teamIndex) => {
         if (!this.getPieces()[casterIndex]) return undefined;
         if (teamIndex == this.gameBoardPiecesManager.getPlayerTeamIndex()) return this.getPlayerColor();
+        // (the last fight's third side, the recruits still themselves: each their own color. splitOffHumanRecruits)
+        if (teamIndex !== undefined && teamIndex == this.humanRecruitTeamIndex) return this.getPieces()[casterIndex].color || TEAM_COLORS.enemies;
         // the enemies' side takes its leader's color: the bystander they fight (Ghost Girl's red); else the Kaiju's (Jamie)
         return this.getEnemyLeaderColor();
     }
@@ -1642,7 +1645,7 @@ export class GameManager {
                 return [
                     { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
                     { shot: closeOn(piece), ms: GHOST_SCREAM.flashInMs, onStart: flash },
-                    { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => { this.turnPlayerKaijuFighter(piece); this.playerKaiju.faceStill('down'); } },
+                    { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => { this.turnPlayerKaijuFighter(piece); this.splitOffHumanRecruits(); this.playerKaiju.faceStill('down'); } },
                     ...getSpokenLines(FINAL_TURN.afterScene).map(({ speaker, text }) => ({ shot: closeOn(piece), ms: getSpeechMs(text), speech: () => getSpeech(speaker, text) })),
                     this.getControlsCardStep('10', closeOn(piece))
                 ];
@@ -1671,6 +1674,31 @@ export class GameManager {
         this.turnRecruitsKaiju([piece]);
         this.recruitKaiju = [...before, ...this.recruitKaiju];
         this.recruitKaiju[this.recruitKaiju.length - 1].faceStill('down');
+    }
+
+    /*
+        Three sides (Jamie, 2026-12-14): the player a Kaiju now, the recruits still standing as themselves turn on them.
+        They're a side of their own, against the player's Kaiju and the teammate's side alike (and those two against them).
+        One who falls still kneels and turns onto the teammate's side (queueFinalTurn: their 'onBeforeDeath' is kept). The
+        fight is won with every other Kaiju down: recruits left standing as themselves don't hold it up (getIsEveryKaijuDown).
+        Their health over their heads now (off the player's HUD), their powers in their own colors (getStatusTeamColor).
+    */
+    splitOffHumanRecruits() {
+        const recruits = this.getTurningRecruits();
+        if (!recruits.length) return;
+        const pieces = this.gameBoardPiecesManager;
+        const fromTeam = pieces.getPlayerTeamIndex();
+        const teamIndex = pieces.teams.length;
+        recruits.forEach((recruit, index) => {
+            pieces.teams[fromTeam].removeTeammate(recruit.pieceIndex);
+            if (index == 0) pieces.addTeam(recruit.pieceIndex);
+            else pieces.teams[teamIndex].addTeammate(recruit.pieceIndex);
+            recruit.homeTeamIndex = teamIndex;
+            if (!recruit.isCharmed) recruit.setTeamIndex(teamIndex); // (a charmed one goes home to it when the Charm wears off)
+            recruit.isShowHealthBarOnComponent = true;
+            recruit.moveToTiles = [];
+        });
+        this.humanRecruitTeamIndex = teamIndex;
     }
 
     // the last fight's Kaiju all down: the teammate's and every recruit's
@@ -1788,10 +1816,12 @@ export class GameManager {
         const chosen = player.abilities.map(ability => ability.gameBoardPieceAbilityData.element);
         const rest = this.getFinalTurnElements().filter(element => !chosen.includes(element));
         const elements = [...chosen, ...rest].slice(0, FINAL_TURN.playerKeys);
+        // (stopped first: stopping puts a piece that's arrived back on the tiles, and the hidden body was, for anyone to aim
+        // at: with three sides, the recruits did. Jamie, 2026-12-14)
+        player.stopMoving();
         player.isVisible = false;
         player.isOnTiles = false;
         player.isUnhurtable = true;
-        player.stopMoving();
         // (the player's own kind of piece, as the Kaiju sprite: Jamie, playtest 38. a Kaiju piece's ways are an NPC's)
         const kaiju = this.gameBoardPiecesManager.addPiece({
             pieceClass: GameBoardPieceBase,

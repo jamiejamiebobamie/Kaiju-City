@@ -296,7 +296,7 @@ export class GameBoardManager {
     }
 
     getTeleportTileKey(highlightedTileIndices) {
-        const player = this.gameManagerProxy.getPlayerPiece();
+        const player = this.gameManagerProxy.getControlledPiece(); // (whoever the player plays as: their Kaiju in the last fight)
         const lastTile = highlightedTileIndices[highlightedTileIndices.length - 1];
         return player.shouldTeleport && !!lastTile ? `${lastTile.i} ${lastTile.j}` : undefined;
     }
@@ -532,7 +532,7 @@ export class GameBoardManager {
             return Math.hypot(center.x - x, center.y - y);
         };
         // teleporting goes anywhere walkable, even tiles no path leads to
-        if (this.gameManagerProxy.getPlayerPiece().shouldTeleport) reachable.push(...this.walkableTiles);
+        if (this.gameManagerProxy.getControlledPiece().shouldTeleport) reachable.push(...this.walkableTiles);
         const open = reachable.filter(this.getIsInBounds);
         return (open.length ? open : reachable).reduce((closest, tile) => getDistance(tile) < getDistance(closest) ? tile : closest);
     }
