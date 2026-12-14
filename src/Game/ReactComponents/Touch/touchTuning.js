@@ -233,6 +233,46 @@ export const getStickMovedLayout = (layout, centre) => {
 };
 
 /*
+  Another size's vine on this screen (Jamie, 2026-12-14: the touch menu's "Vine 4-0", while tuning, to play each size's
+  saved arrangement on any device). Each size's own layout is worked out as it would show on a screen of that size
+  ('PRESET_SCREENS'), then each berry is kept where it was from the power triangle's middle, and as big, counted in
+  power-button sizes: so it scales up or down with this screen's powers 1 to 3.
+*/
+export const PRESET_SCREENS = { smallPhone: { width: 667, height: 375 }, phone: { width: 844, height: 390 }, largePhone: { width: 932, height: 430 }, tablet: { width: 1180, height: 820 } };
+const VINE_FROM_KEY = "kaiju-vine-from";
+export const getVineFromId = () => {
+  const id = typeof window != "undefined" && window.localStorage.getItem(VINE_FROM_KEY);
+  return DEVICE_PRESETS.some(preset => preset.id == id) ? id : undefined;
+};
+export const setVineFromId = id => {
+  if (DEVICE_PRESETS.some(preset => preset.id == id)) window.localStorage.setItem(VINE_FROM_KEY, id);
+  else window.localStorage.removeItem(VINE_FROM_KEY);
+  notify();
+};
+// a layout as one size's tuning shows it on a screen of that size (TouchHud's steps)
+export const getPresetLayout = (baseLayout, layoutId, presetId, screen = PRESET_SCREENS[presetId]) => {
+  const preset = DEVICE_PRESETS.find(({ id }) => id == presetId);
+  const tuned = getTunedLayout(baseLayout, getPresetTuning(presetId).hud[layoutId], preset.hudScale || 1);
+  const thumb = getThumbAnchoredLayout(tuned, { scale: preset.thumbScale || 1, dropShare: (preset.thumbDropPx || 0) / screen.height, aspect: screen.width / screen.height });
+  return getStickMovedLayout(thumb, preset.stickCentre);
+};
+// 'layout' (this screen's, 'aspect' its width over height) with the vine of 'source' (another's, 'sourceAspect')
+export const getVineMovedOnto = (layout, aspect, source, sourceAspect) => {
+  if (!Array.isArray(layout.powers) || !Array.isArray(source.powers) || !Array.isArray(source.extras)) return layout;
+  const from = getGroupMiddle(source, "powers");
+  const to = getGroupMiddle(layout, "powers");
+  const fromUnit = source.powers[0].size;
+  const toUnit = layout.powers[0].size;
+  const extras = source.extras.map(one => {
+    // (in power-button sizes from the triangle's middle: across in screen heights first)
+    const across = ((one.x - from.x) * sourceAspect + (one.dxh || 0)) / fromUnit;
+    const down = (one.y - from.y + (one.dyh || 0)) / fromUnit;
+    return { x: to.x + (across * toUnit) / aspect, y: to.y + down * toUnit, size: (one.size / fromUnit) * toUnit };
+  });
+  return { ...layout, extras };
+};
+
+/*
   Where the stick and the power buttons are on the screen now (Jamie, 2026-12-10, U8): boxes, as shares of the screen's
   width and height, round the stick and round the power buttons (the extra powers too), each a little bigger
   ('marginH', a share of the height). Each device's own: its layout, tuning, iPad's thumb sizes and stick spot, as the

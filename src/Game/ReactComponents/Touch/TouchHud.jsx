@@ -11,7 +11,7 @@ import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
 import { getNoticePreviewStyle, noticeStore, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, PRESET_SCREENS, getPresetLayout, getVineFromId, getVineMovedOnto, setVineFromId, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -732,6 +732,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
             </Row>
             <DeviceSelect />
             <PresetSelect />
+            <VineFromSelect />
             {onPlace && <GlassButton onClick={onPlace}>Place HUD</GlassButton>}
             {/* (the notices' sizes and wraps, per device: the dev build's Notices tool. Jamie, live-site playtest, 5) */}
             {import.meta.env.DEV && <GlassButton onClick={() => { noticeStore.isToolOpen = true; onClose(); }}>Notice sizes</GlassButton>}
@@ -739,6 +740,20 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
         )}
       </Sheet>}
     </Shade>
+  );
+};
+
+// tuning: whose vine (powers 4 to 0) this screen shows: its own size's, or another's scaled to these powers 1 to 3
+export const VineFromSelect = () => {
+  useTouchTuning(); // (redrawn on a change)
+  return (
+    <Row>
+      Vine 4-0
+      <select value={getVineFromId() || "own"} onChange={event => setVineFromId(event.target.value)}>
+        <option value="own">This size</option>
+        {DEVICE_PRESETS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </Row>
   );
 };
 
@@ -948,7 +963,12 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
     dropShare: (preset.thumbDropPx || 0) / screen.height,
     aspect: screen.width / screen.height
   });
-  const layout = getStickMovedLayout(thumbLayout, preset.stickCentre);
+  const ownLayout = getStickMovedLayout(thumbLayout, preset.stickCentre);
+  // (while tuning, another size's vine if one's chosen in the menu: VineFromSelect. The placement tool keeps this size's)
+  const vineFromId = getIsTuning() && getVineFromId();
+  const layout = vineFromId && vineFromId != preset.id
+    ? getVineMovedOnto(ownLayout, screen.width / screen.height, getPresetLayout(TOUCH_LAYOUTS[layoutId] || TOUCH_LAYOUTS[TOUCH_LAYOUT_IDS[0]], layoutId, vineFromId), PRESET_SCREENS[vineFromId].width / PRESET_SCREENS[vineFromId].height)
+    : ownLayout;
   const [isPlacing, setIsPlacing] = useState(false);
   const countPreview = useNoticePreview("kaijuCount"); // (the Notices tool's)
   const abilities = (pd && pd.abilities) || [];
@@ -986,7 +1006,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
         </Group>
       )}
       {menu.isOpen && createPortal(<MenuLayer data-touch-menu><Menu {...menu} layoutId={layoutId} onLayout={onLayout} onPlace={menu.onPlaceStart && (() => { setIsPlacing(true); menu.onPlaceStart(); })} /></MenuLayer>, document.body)}
-      {isPlacing && <PlacementTool layout={layout} layoutId={layoutId} tuning={tuning} preset={preset} onDone={() => { setIsPlacing(false); menu.onPlaceEnd(); }} />}
+      {isPlacing && <PlacementTool layout={ownLayout} layoutId={layoutId} tuning={tuning} preset={preset} onDone={() => { setIsPlacing(false); menu.onPlaceEnd(); }} />}
     </Layer>
   );
 };

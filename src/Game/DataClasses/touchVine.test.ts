@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from '../ReactComponents/Touch/touchLayouts';
-import { getThumbAnchoredLayout, getTunedLayout, getGroupMiddle } from '../ReactComponents/Touch/touchTuning';
+import { getThumbAnchoredLayout, getTunedLayout, getGroupMiddle, getPresetLayout, getVineMovedOnto } from '../ReactComponents/Touch/touchTuning';
 
 // (Jamie, live-site playtest, 14) a Kaiju's powers 4 to 0 on touch: berries along a vine up and over the power triangle
 const SE_ASPECT = 667 / 375;
@@ -71,5 +71,35 @@ describe('the touch HUD vine: powers 4 to 0', () => {
     const moved = getThumbAnchoredLayout(layout, { scale: 1, dropShare: 0.08, aspect: 1.43 });
     moved.extras.forEach((one, k) => expect(one.y).toBeCloseTo(layout.extras[k].y + 0.08));
     moved.powers.forEach((one, k) => expect(one.y).toBeCloseTo(layout.powers[k].y + 0.08));
+  });
+
+  // (Jamie, 2026-12-14: another size's vine played on this screen, in power-button sizes from the triangle's middle)
+  it('another size’s vine: onto its own layout it stays put; onto powers half the size, it’s half as far and as big', () => {
+    const layout = TOUCH_LAYOUTS['5'];
+    const same = getVineMovedOnto(layout, SE_ASPECT, layout, SE_ASPECT);
+    same.extras.forEach((one, k) => {
+      const was = middleOf(layout.extras[k], SE_ASPECT);
+      expect(one.x).toBeCloseTo(was.x);
+      expect(one.y).toBeCloseTo(was.y);
+      expect(one.size).toBeCloseTo(layout.extras[k].size);
+    });
+    const half = getTunedLayout(layout, {}, 0.5);
+    const middle = getGroupMiddle(half, 'powers');
+    const onHalf = getVineMovedOnto(half, 1.44, layout, SE_ASPECT);
+    const sourceMiddle = getGroupMiddle(layout, 'powers');
+    onHalf.extras.forEach((one, k) => {
+      const was = middleOf(layout.extras[k], SE_ASPECT);
+      expect((one.x - middle.x) * 1.44).toBeCloseTo((was.x - sourceMiddle.x) * SE_ASPECT * 0.5);
+      expect(one.y - middle.y).toBeCloseTo((was.y - sourceMiddle.y) * 0.5);
+      expect(one.size).toBeCloseTo(layout.extras[k].size * 0.5);
+    });
+  });
+
+  it('each size’s saved layout, as on its own screen, has its vine beside its buds', () => {
+    ['smallPhone', 'phone', 'largePhone', 'tablet'].forEach(id => {
+      const { extras, powers } = getPresetLayout(TOUCH_LAYOUTS['5'], '5', id);
+      expect(extras.length).toBe(7);
+      expect(powers.length).toBe(3);
+    });
   });
 });
