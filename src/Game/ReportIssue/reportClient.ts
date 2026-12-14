@@ -32,6 +32,7 @@ export const checkReportOpen = () => {
 
 // where in the game the report was sent from: Game.tsx keeps this up to date
 let context: Record<string, string> = {};
+export const getReportContext = () => context;
 export const setReportContext = (next: Record<string, string | undefined>) => {
   context = Object.fromEntries(Object.entries({ ...context, ...next }).filter(([, value]) => typeof value == 'string' && value)) as Record<string, string>;
 };

@@ -1139,7 +1139,6 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingLevelId ? null : 0); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
-  useEffect(() => setReportContext({ scene: levelId, section: campaignIndex == null ? 'single level' : (CAMPAIGN_SECTIONS[campaignIndex] || {} as any).label }), [levelId, campaignIndex]);
   const [isReportMock, setIsReportMockState] = useState(getIsReportMock);
   useEffect(() => setIsRadioAlarm(false), [campaignIndex]);
   // (a multiplayer match's battleground, its boss and hazards left out: drawn as it's played, not the level id's own)
@@ -1273,6 +1272,12 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const [matchCount, setMatchCount] = useState(0); // the board starts fresh with each match
   const [pickedAbilities, setPickedAbilities] = useState([]);
   const [isPlayingGame, setIsPlayingGame] = useState(false);
+  // where a report (or an automatic crash report) says it was sent from: the level, once a game is on; the avatar select
+  // before it. (Not while the landing shows over the game: the landing says so itself, MainMenu. Live-site playtest 11)
+  useEffect(() => {
+    if (isPlayingGame) setReportContext({ scene: levelId, section: campaignIndex == null ? 'single level' : (CAMPAIGN_SECTIONS[campaignIndex] || {} as any).label });
+    else if (isChoosingAvatar) setReportContext({ scene: 'avatar select', section: undefined });
+  }, [levelId, campaignIndex, isPlayingGame, isChoosingAvatar]);
   /*
     Both tracks' recordings loaded and decoded while the talk before the choice is up (Jamie, 2026-12-10, U10: the
     choice's music slowed with the screen; Utils/musicRecordings.json). A track not ready in time plays live, as before.

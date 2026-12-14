@@ -22,6 +22,7 @@ import { IrradiationVat } from "./Game/ReactComponents/IrradiationVat";
 import { getAvatarColor, getIsToolOpen, saveAvatarColor } from "./Game/DataClasses/Avatars";
 import { PIECES_INFO } from "Utils/gameState";
 import { playMusic } from "Utils/music";
+import { setReportContext } from "Game/ReportIssue/reportClient";
 import { setSoundScene } from "Utils/soundVolumes";
 
 /*
@@ -429,6 +430,8 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
 
   // any key or a click (Jamie, playtest 21): the scene slides off left, "[Press any key]" flashes white and fades, then on
   const [isLeaving, setIsLeaving] = useState(false);
+  // (where a crash report says it was: the landing, or its zoom into the room. Jamie, live-site playtest 11)
+  useEffect(() => setReportContext({ scene: isLeaving ? "landing zoom" : "landing", section: undefined }), [isLeaving]);
   // back from the game by Leave: the zoom backwards over the landing, then gone (Jamie)
   const [isZoomingBack, setIsZoomingBack] = useState(() => {
     const isBack = ZOOM_BACK.isPending;
