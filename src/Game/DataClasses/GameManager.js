@@ -1867,6 +1867,14 @@ export class GameManager {
             return;
         }
         const recruits = this.getTurningRecruits();
+        // (the dev shortcut, kaijuFight: everyone a Kaiju from the start, the player one of their own with every power)
+        if (this.level.finalTurn.isPlayerStartKaiju) {
+            this.turnTeammateKaiju(teammate);
+            if (recruits.length) this.turnRecruitsKaiju(recruits);
+            this.turnPlayerKaijuFighter(player);
+            this.startFinalFighting();
+            return;
+        }
         this.placeAtFinalTurnSpots(player, teammate, recruits);
         this.turnTeammateKaiju(teammate);
         this.startFinalFighting(); // (the recruits and the player as themselves: they turn as they fall. Jamie, live-site playtest)

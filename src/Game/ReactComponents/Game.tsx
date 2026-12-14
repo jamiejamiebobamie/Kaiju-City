@@ -1099,6 +1099,14 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
 };
 const FINALE_SUBTITLE_MS = 2500;
 
+// the dev shortcut into the last fight as a Kaiju (/game?level=kaijuFight): 0 to 4 of the recruits, at random, as Kaiju
+const KAIJU_FIGHT_RECRUITS = ["punk", "black_female", "mermaid", "hazmat"];
+const KAIJU_FIGHT_START = { avatar: "guy", teammate: "girl", powers: ["Fire", "Bubble", "Lightning"] }; // (Brett: Jamie)
+const getKaijuFightRecruits = () => {
+  const shuffled = [...KAIJU_FIGHT_RECRUITS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, Math.floor(Math.random() * (KAIJU_FIGHT_RECRUITS.length + 1)));
+};
+
 // 'handleShiftHome': back to the landing with the view's shift, not the clouds (the end of the game)
 // the recruit choice's tracks, one picked at random for each choice (Jamie, iPad playtest 1, I9)
 const CHOICE_TRACKS = { recruit: ["recruitedTake3", "recruitedTake5", "recruitedTake7"], terminate: ["terminatedTake3", "terminatedTake4", "terminatedTake5"] };
@@ -1143,7 +1151,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     setSpacing({ ...spacing, [kind]: !spacing[kind] });
   };
 
-  const startingLevelId = new URLSearchParams(window.location.search).get('level');
+  const startingLevelId = (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingLevelId ? null : 0); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
@@ -1701,7 +1709,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       settingsManager.setTeammateAvatar(coopConfig.guest.avatar);
       settingsManager.setIsTeammate(!isSolo);
     }
-    const gmArgs = isCoopGuest ? multiplayerSetup.gmArgs : { hasArrival, killsToWin, returnSpot, isRetry, autoRecruits: isAutoRecruits && !multiplayerSetup ? getCallableRecruits() : [], recruits: multiplayerSetup ? [] : getCallableRecruits(), carriedObjective: lastObjective.current, terminated: terminatedAvatars, fallen: isPermadeath ? fallenRecruits : [], trainingPoints, healthReward: isHealthRewardDue.current, trainingOutcome: trainingOutcome.current, sparredHere: sparredLevelIds.includes(matchLevel.id), isRevisit: matchLevel.id == 'labIntro' && labVisits.current > 0 && !returnSpot, isTakeOverOnDeath };
+    // (the dev shortcut into the last fight as a Kaiju: 0 to 4 recruits, a new draw each match. Jamie, 2026-12-14)
+    const drawnRecruits = matchLevel.finalTurn && matchLevel.finalTurn.isPlayerStartKaiju ? getKaijuFightRecruits() : undefined;
+    const gmArgs = isCoopGuest ? multiplayerSetup.gmArgs : { hasArrival, killsToWin, returnSpot, isRetry, autoRecruits: drawnRecruits || (isAutoRecruits && !multiplayerSetup ? getCallableRecruits() : []), recruits: drawnRecruits || (multiplayerSetup ? [] : getCallableRecruits()), carriedObjective: lastObjective.current, terminated: terminatedAvatars, fallen: isPermadeath ? fallenRecruits : [], trainingPoints, healthReward: isHealthRewardDue.current, trainingOutcome: trainingOutcome.current, sparredHere: sparredLevelIds.includes(matchLevel.id), isRevisit: matchLevel.id == 'labIntro' && labVisits.current > 0 && !returnSpot, isTakeOverOnDeath };
     const gm = new GameManager({ level: matchLevel, settingsManager, ...gmArgs });
     // (the controls card in the scenes: desktop only, and not in multiplayer, which never holds. Jamie, 2026-12-13)
     gm.isControlsCardShown = !device.isTouch && !multiplayerSetup && !coopConfig && !multiplayer;
@@ -2265,6 +2275,31 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   /*
+    The dev shortcut into the last fight as a Kaiju (/game?level=kaijuFight, Jamie 2026-12-14): no boot, no avatar select,
+    no picker, straight in as Brett, with 1 Fire, 2 Bubble, 3 Lightning (KAIJU_FIGHT_START). The team and powers are set
+    first and the match started on the next render, once they're in: startMatch reads them from this render.
+    (in a timeout the mount's cleanup can cancel: React's dev double mount ended the first start's match)
+  */
+  const isKaijuFightJump = useRef(startingLevelId == "kaijuFight");
+  const [isKaijuFightReady, setIsKaijuFightReady] = useState(false);
+  useEffect(() => {
+    if (!isKaijuFightJump.current) return;
+    const start = setTimeout(() => {
+      isKaijuFightJump.current = false;
+      chooseTeam(KAIJU_FIGHT_START.avatar, KAIJU_FIGHT_START.teammate);
+      settingsManager.setSortedPlayerChosenAbilityElementsString(KAIJU_FIGHT_START.powers);
+      setPickedAbilities(KAIJU_FIGHT_START.powers);
+      setIsBooted(true);
+      setIsSkippingPicker(true);
+      setIsKaijuFightReady(true);
+    }, 0);
+    return () => clearTimeout(start);
+  }, []);
+  useEffect(() => {
+    if (isKaijuFightReady) handleClickPlay();
+  }, [isKaijuFightReady]);
+
+  /*
     Multiplayer's messages (Jamie, 2026-11-19), over the lobby's link:
     'ready' { avatar, powers }: a player has pressed Play; once both have, the host sends
     'start' { config }, and both build the match (multiplayerMatch.ts); then the host sends
@@ -2613,6 +2648,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     // the unlock code for beating it, for Settings' UNLOCK.EXE (Jamie, 2026-11-24; the "sole defender" line gone: playtest 39)
     const subtitle = [`Unlock code: ${BEATEN_CODE}`];
     if (isFinale) return { title: isDestroyed ? "You destroyed the city!" : "You have saved the city!", subtitle, buttons: [], isFinale: true };
+    // (the dev shortcut, kaijuFight: again straight in as a Kaiju, new recruits drawn; no picker. Jamie, 2026-12-14)
+    if (campaignIndex === null && level.finalTurn && level.finalTurn.isPlayerStartKaiju) {
+      return { title, buttons: [{ text: isWon ? "Play again" : "Try again", onClick: () => fadeOutThen(() => { endMatch(); resetGameUi(); setMatchEnd(undefined); startMatch(LEVELS.kaijuFight, false, undefined, { isRetry: true }); }) }, { text: "Quit", onClick: () => quitGame() }] };
+    }
     if (campaignIndex === null) {
       return { title, buttons: [{ text: "Play again", onClick: () => fadeOutThen(resetMatch) }, { text: "Quit", onClick: () => quitGame() } /* (back to the start screen, as the bezel's Quit in a game; only the start screen's own Quit goes out to the landing. Jamie, iPad playtest 1, I17) */] };
     }
