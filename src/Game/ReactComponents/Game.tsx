@@ -1069,7 +1069,8 @@ const RECRUIT_CARDS = {
 // after the last win's title holds a while, the credits roll over it
 /*
   A phone's (Jamie, mobile playtest 6, M91): the title starting 2/5 down the screen, the unlock code 4/5 down, larger
-  than the desktop's, its letters half the title's height; and the code under its label (M88)
+  than the desktop's, its letters half the title's height. (The code no longer forced under its label, M88: "Unlock
+  code: Kaiju" on one line, wrapping only where it doesn't fit. Jamie, 2026-12-14)
 */
 // (the title on one line, "You have saved the city!", smaller to fit: Jamie, 2026-12-09, T6)
 const TOUCH_FINALE = { titleTop: "40%", codeTop: "80%", titleMaxDvh: 11, titleMaxCqw: 6, codeSize: "min(5.5dvh, 3cqw)" };
@@ -1092,7 +1093,7 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
   if (isTouch) return (
     <>
       <EndTitle style={{ ...withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle>
-      {(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{codeLook.wrap == "nowrap" ? line : line.replace(": ", ":\n")}</FinaleCodeLine>)}
+      {(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}
     </>
   );
   return <>{(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, undefined, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}<EndTitle style={{ ...withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle></>;

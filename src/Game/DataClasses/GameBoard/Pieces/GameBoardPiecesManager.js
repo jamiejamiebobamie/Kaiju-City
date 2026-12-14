@@ -44,7 +44,9 @@ export class GameBoardPiecesManager {
     getRecruitsUiState() {
         // the Hazmat Worker has a HUD again, and can be played as (Jamie, playtest 25): all of them, in the order they came
         // (the Hazmat Worker first, right after the teammate: he's recruited first, on the Street: playtest 26)
-        const recruits = this.pieces.filter(piece => piece.isRecruit);
+        // (not those who've turned on the player, the last fight's third side: their HUDs come off and fly away, as after a
+        // fight. Jamie, 2026-12-14)
+        const recruits = this.pieces.filter(piece => piece.isRecruit && piece.homeTeamIndex == this.getPlayerTeamIndex());
         return [...recruits.filter(piece => piece.avatar == 'hazmat'), ...recruits.filter(piece => piece.avatar != 'hazmat')].map(piece => piece.getUiState());
     }
 

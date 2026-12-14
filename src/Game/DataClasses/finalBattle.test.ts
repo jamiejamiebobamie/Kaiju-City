@@ -678,6 +678,14 @@ describe('the last fight: the teammate turns', () => {
       expect(punk.homeTeamIndex).toBe(gm.humanRecruitTeamIndex);
     });
 
+    it('their HUDs leave the player’s (the HUD flock flies them off)', () => {
+      const gm = makeWithRecruits(['punk', 'mermaid']);
+      toFight(gm);
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(2);
+      turnPlayer(gm);
+      expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(0);
+    });
+
     it('the player’s own body, hidden once they turn, is off the tiles and stays off: no one aims at it', () => {
       const gm = makeWithRecruits(['punk']);
       toFight(gm);
