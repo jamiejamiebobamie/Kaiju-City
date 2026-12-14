@@ -438,9 +438,11 @@ const EndSubtitle = styled.div`
   animation: ${titleArrive} 1.4s ease-out both;
 `;
 // the last win's "Unlock code: Kaiju": a stepped black shadow down and to the left, as "You have saved the city!" has
-// (Jamie, 2026-12-14), in 'em' so it keeps with the line's size on every screen
+// (Jamie, 2026-12-14), in 'em' so it keeps with the line's size on every screen; in phosphor green, not the title's red
+// (Jamie, 2026-12-14, mock-up 2)
 const FinaleCodeLine = styled(EndSubtitle)`
-  text-shadow: 0 0 0.6cqw #ff5c8a, -0.05em 0.05em 0 black, -0.1em 0.1em 0 black, -0.15em 0.15em 0.12em rgba(0, 0, 0, 0.85);
+  color: #6dffa0;
+  text-shadow: 0 0 0.6cqw #2bd46a, -0.05em 0.05em 0 black, -0.1em 0.1em 0 black, -0.15em 0.15em 0.12em rgba(0, 0, 0, 0.85);
 `;
 
 // a title of more than one word on two lines, split where the two are most even ("Kaiju" over "Terminated")
