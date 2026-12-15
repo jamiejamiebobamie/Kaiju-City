@@ -571,7 +571,7 @@
       "lines": [
         {
           "speaker": "teammate",
-          "text": "But... that's the last of them. Isn't it?",
+          "text": "But... that's the last of them, all the Kaiju. They're gone, right?",
           "id": "peninsula.finalTurn.0",
           "note": "draft"
         },
@@ -591,12 +591,6 @@
           "speaker": "teammate",
           "text": "My hands... they're burning. Something's wrong.",
           "id": "peninsula.finalTurn.3",
-          "note": "draft"
-        },
-        {
-          "speaker": "player",
-          "text": "Mine are too.",
-          "id": "peninsula.finalTurn.4",
           "note": "draft"
         },
         {
@@ -650,12 +644,12 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "I'm a Kaiju, but I'm still in control.",
+          "text": "I'm a Kaiju! But I'm still in control...",
           "id": "peninsula.finalTurnAfter.0"
         },
         {
           "speaker": "player",
-          "text": "Every power we ever fought... I can feel all of them in me now.",
+          "text": "Every power we ever fought... I can feel them, all of them. Their power is mine.",
           "id": "peninsula.finalTurnAfter.3"
         },
         {
