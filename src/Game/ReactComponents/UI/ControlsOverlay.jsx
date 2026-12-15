@@ -206,7 +206,7 @@ export const ControlsOverlay = ({ kind = "123", onClose }) => {
   const cards = CONTROLS_CARDS[kind] || CONTROLS_CARDS["123"];
   const card = (
     <Backdrop data-controls-card={kind}>
-      <Heading>Hover for controls</Heading>
+      <Heading>Hover for info</Heading>
       <Row style={{ paddingBottom: `${getRowHeight(hovered)}%` }}>
         {cards.map((card, index) => (
           <Keyboard key={card.src} {...card} place={getPlace(index, hovered)} onEnter={() => setHovered(index)} onLeave={() => setHovered(null)} />

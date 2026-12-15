@@ -494,8 +494,24 @@ const STATUS_LOOK = {
   burn: { icon: "fa-fire", color: "#ff8a2a" },
   builder: { icon: "fa-shield", color: "#d8dde6" },
   spurned: { icon: "fa-frown-o", color: "#ff4040" },
-  charmed: { icon: "fa-two-hearts", color: "#ff7ad9", word: "Charmed!" } // Charm's own icon (Jamie, playtest 20)
+  // (a winking smile, drawn as Spurned's frown is: Font Awesome 4 has no wink. Jamie, 2026-12-14; it was Charm's own icon,
+  // the two hearts, the same as the tile's: playtest 20)
+  charmed: { face: "wink", color: "#ff7ad9", word: "Charmed!" }
 };
+/*
+  A face drawn as Font Awesome 4's outline faces (fa-frown-o, fa-smile-o): a thick ring, round dot eyes, a curved mouth,
+  at Font Awesome's face size (0.86em) in the given color. 'wink': the right eye closed, an arc, and a smile.
+*/
+const OutlineFace = ({ face, color }) => (
+  <svg viewBox="0 0 28 28" width="0.86em" height="0.86em" fill="currentColor" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.07em", color }}>
+    <path fillRule="evenodd" d="M14 1a13 13 0 1 1 0 26a13 13 0 1 1 0-26zm0 3.2a9.8 9.8 0 1 0 0 19.6a9.8 9.8 0 1 0 0-19.6z" />
+    {face == "wink" && <>
+      <circle cx="9.9" cy="11" r="2" />
+      <path d="M15.6 11.6q2.5-2.6 5 0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M8.6 16.3q5.4 5.2 10.8 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </>}
+  </svg>
+);
 const STATUS_WORD_GAP_MS = 450;
 // a speaker's shake: as long as the line (per letter, within bounds), then a rest, and again (Jamie)
 const SPEAK_SHAKE = { msPerChar: 45, minMs: 600, maxMs: 3000, restMs: 4000 }; // two words at once: the second a moment after the first
@@ -791,7 +807,7 @@ const PieceView = ({
           {statusEffects.map(({ id, count }) => {
             const look = STATUS_LOOK[id];
             return look && <StatusIcon key={id} style={{ "--glow": look.color }}>
-              <i className={`fa ${look.icon}`} style={{ color: look.color }} />
+              {look.face ? <OutlineFace face={look.face} color={look.color} /> : <i className={`fa ${look.icon}`} style={{ color: look.color }} />}
               {count && <StatusCount>{count}</StatusCount>}
             </StatusIcon>;
           })}

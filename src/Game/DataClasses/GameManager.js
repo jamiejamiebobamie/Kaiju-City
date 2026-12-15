@@ -80,6 +80,15 @@ export const FINAL_TURN = {
   // health and powers this long, then flies off as after a fight; so do the third side's, once the player turns
   // (Jamie, 2026-12-14: desktop's HUDs. leaveHud, updateLeavingHuds)
   hudHoldMs: 3000, // (from the HUDs showing again: about a second of it their flying in)
+  /*
+    The teammate's turn (Jamie, 2026-12-14): after their "my hands... they're burning" (the level's 'balloonsAfterLine')
+    the dialogue panel shuts and the HUDs fly in (the player, the teammate as themself, the recruits standing), the scene
+    holding 'hudsInMs' for it; their last words are balloons, the camera on each speaker and their balloon; then the
+    flash, and the teammate's HUD fades from their face to the Kaiju's ('Hud.jsx': PORTRAIT_FADE_MS), holds
+    'teammateHudHoldMs' from the change, and flies off, the recruits' HUDs moving up.
+  */
+  hudsInMs: 1200,
+  teammateHudHoldMs: 2800, // (the fade's 0.8 s, then 2 s)
   kneel: { dropFramePx: 24, frameScale: 0.4, head: 18, armLeft: -8, armRight: 8, legLeft: 22, legRight: -22, forearmLeft: 20, forearmRight: -20, shinLeft: 120, shinRight: -120 }
 };
 
@@ -1562,20 +1571,39 @@ export class GameManager {
         // where they fall (queueFinalTurn); the player turns only if they fall as themself
         const recruits = this.getTurningRecruits();
         this.addFinalTurnFacing(lines, player, teammate, recruits, []);
+        // the lines after 'balloonsAfterLine': balloons over the speaker, the camera on them both (FINAL_TURN.hudsInMs)
+        const balloonsFrom = this.getFinalTurnBalloonsFrom();
+        const frameBalloon = piece => () => ({ point: { x: piece.charLocation.x, y: piece.charLocation.y - CUTSCENE.recruitSpeechRows * rowPx * 0.9 }, zoomScale: PENINSULA.cameraZoom * 1.4, isPeninsulaSized: true, panMs: CUTSCENE.outcomePullMs });
+        const panelLines = balloonsFrom < 0 ? lines : lines.slice(0, balloonsFrom);
+        const balloonLines = balloonsFrom < 0 ? [] : lines.slice(balloonsFrom).map(step => {
+            const piece = (step.speech.speakerIndex !== undefined && this.gameBoardPiecesManager.pieces[step.speech.speakerIndex]) || teammate;
+            const { name, text } = step.speech;
+            return { ...step, shot: frameBalloon(piece), isShout: true, speech: () => ({ ...this.getSpeechOver(piece, name, text, { isAboveHead: true }), isShout: true }) };
+        });
+        const hudsIn = balloonLines.length ? [{ shot: frameBalloon(teammate), ms: FINAL_TURN.hudsInMs }] : [];
         const turnTeammate = () => {
             this.recordFinalTurnSpots(player, teammate, recruits);
-            this.turnTeammateKaiju(teammate);
+            this.turnTeammateKaiju(teammate, FINAL_TURN.teammateHudHoldMs);
             // (the one turned faces south, down the Peninsula, at the camera: Jamie, mobile playtest 5, M72)
             this.teammateKaiju.faceStill('down');
         };
+        const before = [{ shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs }, ...introLines, ...panelLines];
         this.startCutscene([
-            { shot: closeOn(teammate), ms: CUTSCENE.outcomePullMs },
-            ...introLines,
-            ...lines,
+            ...before,
+            ...hudsIn,
+            ...balloonLines,
             { shot: closeOn(teammate), ms: GHOST_SCREAM.flashInMs, onStart: () => { this.isGhostFlashLong = true; this.longFlashMs = 0; this.ghostFlashCount += 1; } },
             { shot: closeOn(teammate), ms: GHOST_SCREAM.togetherMs, onStart: turnTeammate },
             { shot: closeOn(player), ms: CUTSCENE.outcomePullMs, onStart: () => this.startFinalFighting() }
-        ]);
+        ], { balloonFromIndex: hudsIn.length ? before.length : Infinity });
+    }
+
+    // the first of the teammate's turn lines that's a balloon (after the level's 'balloonsAfterLine'), or -1
+    getFinalTurnBalloonsFrom() {
+        const { scene, balloonsAfterLine } = this.level.finalTurn;
+        if (!balloonsAfterLine) return -1;
+        const at = getDialogueScene(scene).lines.findIndex(({ id }) => id == balloonsAfterLine);
+        return at < 0 || at == getDialogueScene(scene).lines.length - 1 ? -1 : at + 1;
     }
 
     // the fight with the teammate's Kaiju begins: the team's falls are caught, to turn them (queueFinalTurn)
@@ -1907,17 +1935,35 @@ export class GameManager {
             return;
         }
         const recruits = this.getTurningRecruits();
-        // (the dev shortcut, kaijuFight: everyone a Kaiju from the start, the player one of their own with every power)
-        if (this.level.finalTurn.isPlayerStartKaiju) {
+        // (the dev shortcut, kaijuFight: as just after the turn in a playthrough, the team spread as the scene leaves them,
+        // the teammate's HUD already flown off)
+        if (this.level.finalTurn.isDevFight) {
+            this.placeAtFinalSpread(player, teammate, recruits);
             this.turnTeammateKaiju(teammate);
-            if (recruits.length) this.turnRecruitsKaiju(recruits);
-            this.turnPlayerKaijuFighter(player);
+            teammate.isHudGone = true;
+            this.teammateKaiju.faceStill('down');
             this.startFinalFighting();
             return;
         }
         this.placeAtFinalTurnSpots(player, teammate, recruits);
         this.turnTeammateKaiju(teammate);
         this.startFinalFighting(); // (the recruits and the player as themselves: they turn as they fall. Jamie, live-site playtest)
+    }
+
+    // each where the intro's spread leaves them (addFinalSpread), facing as it has them
+    placeAtFinalSpread(player, teammate, recruits) {
+        const spread = this.level.finalSpread;
+        if (!spread) return;
+        const board = this.gameBoardManager;
+        const getTile = tile => (board.getIsInBounds(tile) ? tile : board.getClosestWalkableTileToLocation(board.getCharXAndYFromTileIndex(tile)));
+        const placeAt = (piece, tile, dir) => {
+            if (!piece) return;
+            piece.initCharLocation(true, getTile(tile));
+            if (dir) piece.faceStill(dir);
+        };
+        placeAt(teammate, spread.teammate, spread.teammateDir);
+        placeAt(player, spread.player, spread.playerDir);
+        recruits.forEach((recruit, index) => placeAt(recruit, spread.recruits[index % spread.recruits.length], 'upLeft'));
     }
 
     recordFinalTurnSpots(player, teammate, recruits) {
@@ -1939,7 +1985,7 @@ export class GameManager {
         recruits.forEach(recruit => placeAt(recruit, finalTurnSpots.recruits[recruit.avatar]));
     }
 
-    turnTeammateKaiju(teammate) {
+    turnTeammateKaiju(teammate, hudHoldMs = FINAL_TURN.hudHoldMs) {
         // (twice the player's Kaiju's health: Jamie, 2026-12-10, the win didn't feel earned)
         const { kaijuLives, teammateLives = kaijuLives, coolDownMs, castEveryMs } = this.level.finalTurn;
         const tile = teammate.getTileIndex();
@@ -1966,7 +2012,7 @@ export class GameManager {
         kaiju.isTeammateKaiju = true;
         kaiju.castEveryMs = castEveryMs; // one power at a time, often
         this.teammateKaiju = kaiju;
-        this.leaveHud(teammate, kaiju);
+        this.leaveHud(teammate, kaiju, hudHoldMs);
     }
 
     /*
@@ -1975,16 +2021,18 @@ export class GameManager {
         it stays FINAL_TURN.hudHoldMs, then it's gone (the HUD flock flies it off). A HUD already gone stays gone (a third-side
         recruit who falls and turns).
     */
-    leaveHud(piece, kaiju = undefined) {
+    leaveHud(piece, kaiju = undefined, holdMs = FINAL_TURN.hudHoldMs) {
         if (piece.hudLeavesAt !== undefined) return;
         piece.hudKaiju = kaiju;
+        piece.hudHoldMs = holdMs;
         piece.hudLeavesAt = Infinity; // (until no scene holds the HUDs)
     }
 
     updateLeavingHuds() {
-        if (this.cutscene || this.isHudsUp === false) return; // ('isHudsUp': Game.tsx's, whether the HUDs show)
+        // ('isHudsUp': Game.tsx's, whether the HUDs show. A scene that keeps them up: the hold counts on through it)
+        if ((this.cutscene && !this.getIsCutsceneHudsKept()) || this.isHudsUp === false) return;
         this.gameBoardPiecesManager.pieces.forEach(piece => {
-            if (piece.hudLeavesAt == Infinity) piece.hudLeavesAt = this.accTime + FINAL_TURN.hudHoldMs;
+            if (piece.hudLeavesAt == Infinity) piece.hudLeavesAt = this.accTime + (piece.hudHoldMs ?? FINAL_TURN.hudHoldMs);
             if (this.accTime >= piece.hudLeavesAt) piece.isHudGone = true;
         });
     }
@@ -3040,14 +3088,25 @@ export class GameManager {
     // the Street opened the panel on the Agent's old last line, as if his talk replayed: Jamie, playtest 28)
     // 'isNoSpread': a full scene (the log open) that leaves everyone where they stand (the last fight's player turning)
     // 'logFromIndex': no dialogue panel before this step (its words balloons, not the log): the player's turn mid-fight
-    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false, isNoSpread = false, logFromIndex = 0 } = {}) {
+    // 'balloonFromIndex': from this step on, the panel shut and the HUDs up (the teammate's turn: FINAL_TURN.hudsInMs)
+    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false, isNoSpread = false, logFromIndex = 0, balloonFromIndex = Infinity } = {}) {
         if (!isPortalWalk) this.endTravelForScene();
         if (!isMidFight && !isPortalWalk && !isNoSpread) this.spreadOutForScene();
         // in the log, a conversation in a wide shot cuts to each speaker: first it holds on the whole scene
         const [first] = steps;
         if (!isNoEstablish && getIsDialogueLog() && first && first.speech && first.shot && first.shot.isWide) steps = [{ shot: { isWide: true }, ms: DIALOGUE.establishMs }, ...steps];
-        this.cutscene = { steps, index: -1, msLeft: 0, isMidFight, keepsHuds, isBalloonOnly, logFromIndex };
+        this.cutscene = { steps, index: -1, msLeft: 0, isMidFight, keepsHuds, isBalloonOnly, logFromIndex, balloonFromIndex };
         this.nextCutsceneStep();
+    }
+
+    getIsCutsceneBalloons() {
+        const scene = this.cutscene;
+        return !!scene && (!!scene.isBalloonOnly || scene.index < (scene.logFromIndex || 0) || scene.index >= (scene.balloonFromIndex ?? Infinity));
+    }
+
+    getIsCutsceneHudsKept() {
+        const scene = this.cutscene;
+        return !!scene && (!!scene.keepsHuds || scene.index >= (scene.balloonFromIndex ?? Infinity));
     }
 
     /*
@@ -3184,7 +3243,8 @@ export class GameManager {
     getIsLogAhead() {
         if (!getIsDialogueLog()) return false;
         const scene = this.cutscene;
-        const isSceneAhead = !!scene && !scene.isBalloonOnly && scene.steps.slice(Math.max(scene.index, 0)).some(step => step.speech && (typeof step.speech == 'function' || !step.speech.isShout));
+        // (a step's 'isShout': its words, worked out as it starts, a balloon)
+        const isSceneAhead = !!scene && !scene.isBalloonOnly && scene.steps.slice(Math.max(scene.index, 0)).some((step, k) => step.speech && !step.isShout && (typeof step.speech == 'function' || !step.speech.isShout) && Math.max(scene.index, 0) + k < (scene.balloonFromIndex ?? Infinity));
         return isSceneAhead || this.getIsTalking();
     }
 
@@ -4968,8 +5028,8 @@ export class GameManager {
             isWideShot: this.getIsWideShot(),
             // a mid-fight scene keeps the HUDs up; the final talk, due but not started, already hides them (U3)
             isCutscene: (!!this.cutscene && !this.cutscene.isMidFight) || this.getIsFinalTurnDue(),
-            isBalloonScene: !!this.cutscene && (!!this.cutscene.isBalloonOnly || this.cutscene.index < (this.cutscene.logFromIndex || 0)),
-            isHudsKept: !!this.cutscene && !!this.cutscene.keepsHuds,
+            isBalloonScene: this.getIsCutsceneBalloons(),
+            isHudsKept: this.getIsCutsceneHudsKept(),
             unlockMessage: this.unlockMessage,
             unlockImage: this.unlockImage,
             speech: this.speech,

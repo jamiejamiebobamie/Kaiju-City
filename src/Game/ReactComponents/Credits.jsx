@@ -4,7 +4,8 @@ import styled, { keyframes } from "styled-components";
 
 /*
   The end of the game: after "You saved the city!", the credits rise from below the screen to above it,
-  then "Thanks for playing!", then back to the landing screen.
+  then "Thanks for playing!", then "To those we lost..." with the faces of those who died (Jamie, 2026-12-14: a closing
+  note, the ending's music too upbeat for what the last act asks), then back to the landing screen.
   (The final pass, Jamie, 2026-12-07: every outside asset the game uses, checked against its source. The README's
   credits say the same, with links: keep the two in step.)
 */
@@ -47,7 +48,10 @@ export const CREDITS = [
 export const CREDITS_TIMING = {
   titleMs: 3500, // "You saved the city!" holds this long before the credits start
   rollSeconds: 34, // from off the bottom to off the top (26 s before the final pass's fonts, music and libraries: the same speed)
-  thanksMs: 3500 // "Thanks for playing!", then the landing screen
+  thanksMs: 3500, // "Thanks for playing!", then black
+  lostBlackMs: 900, // black, before "To those we lost..." fades in
+  lostFadeMs: 1800,
+  lostMs: 9000 // from its fade's start to the landing screen
 };
 
 const rise = keyframes`
@@ -116,16 +120,58 @@ const Thanks = styled.div`
   animation: ${fadeIn} 1s ease-out;
 `;
 
-export const Credits = ({ onDone }) => {
-  const [isThanks, setIsThanks] = useState(false);
+/*
+  In memory (Jamie, 2026-12-14): "To those we lost...", over the faces of the dead as the dialogue panel shows them (its
+  pictures, its green screen look and frame), spaced evenly, wrapping into even rows. 'lost': their portrait ids
+  (/levels/portraits/<id>.png).
+*/
+const LostScreen = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  padding: 0 6cqw;
+  font-family: gameboy;
+  animation: ${fadeIn} ${CREDITS_TIMING.lostFadeMs}ms ease-in both;
+`;
+const LostHeading = styled.div`
+  font-size: 3cqw;
+  color: #f2f2f2;
+  letter-spacing: 0.2cqw;
+`;
+const LostFaces = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3.5cqw;
+  max-width: 76cqw;
+`;
+const LostFace = styled.div`
+  width: 10cqw;
+  aspect-ratio: 3 / 4;
+  border: 0.15cqw solid rgba(109, 255, 160, 0.55);
+  background: #041a10 center top / cover no-repeat;
+  image-rendering: pixelated;
+  filter: sepia(1) hue-rotate(75deg) saturate(1.6) brightness(1.05);
+`;
+
+export const Credits = ({ onDone, lost = [] }) => {
+  const [stage, setStage] = useState("roll"); // "roll", "thanks", "black", "lost"
   useEffect(() => {
-    const thanks = setTimeout(() => setIsThanks(true), CREDITS_TIMING.rollSeconds * 1000);
-    const done = setTimeout(onDone, CREDITS_TIMING.rollSeconds * 1000 + CREDITS_TIMING.thanksMs);
-    return () => {
-      clearTimeout(thanks);
-      clearTimeout(done);
-    };
+    const thanksAt = CREDITS_TIMING.rollSeconds * 1000;
+    const blackAt = thanksAt + CREDITS_TIMING.thanksMs;
+    const lostAt = blackAt + (lost.length ? CREDITS_TIMING.lostBlackMs : 0);
+    const timers = [
+      setTimeout(() => setStage("thanks"), thanksAt),
+      ...(lost.length ? [setTimeout(() => setStage("black"), blackAt), setTimeout(() => setStage("lost"), lostAt)] : []),
+      setTimeout(onDone, lost.length ? lostAt + CREDITS_TIMING.lostMs : blackAt)
+    ];
+    return () => timers.forEach(clearTimeout);
   }, []);
+  const isThanks = stage != "roll";
   return (
     <Cover>
       <CreditsBox>
@@ -139,7 +185,13 @@ export const Credits = ({ onDone }) => {
           ))}
         </Roll>
       )}
-      {isThanks && <Thanks>Thanks for playing!</Thanks>}
+      {stage == "thanks" && <Thanks>Thanks for playing!</Thanks>}
+      {stage == "lost" && (
+        <LostScreen data-lost-screen>
+          <LostHeading>To those we lost...</LostHeading>
+          <LostFaces>{lost.map(id => <LostFace key={id} style={{ backgroundImage: `url(/levels/portraits/${id}.png)` }} />)}</LostFaces>
+        </LostScreen>
+      )}
       </CreditsBox>
     </Cover>
   );

@@ -1086,14 +1086,14 @@ const getTouchNoticeTopPct = () => getDevicePresetId() == "tablet" ? TOUCH_NOTIC
 const getTouchEndScreenStyle = (): React.CSSProperties => ({ ...TOUCH_END.screen, justifyContent: "flex-start", paddingTop: `${getTouchNoticeTopPct()}dvh` });
 // (the desktop's last win: "Unlock code: Kaiju" at the bottom of the screen, under the title; was over it. Jamie, 2026-12-14)
 const FINALE_CODE_BOTTOM = "7cqw";
-const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false, look }) => {
+const FinaleCredits = ({ title, subtitle = undefined, lost = [], onDone, isTouch = false, look }) => {
   const [isRolling, setIsRolling] = useState(false);
   useEffect(() => {
     // (a line under it: held longer, to be read)
     const roll = setTimeout(() => setIsRolling(true), CREDITS_TIMING.titleMs + (subtitle && subtitle.length ? FINALE_SUBTITLE_MS : 0));
     return () => clearTimeout(roll);
   }, []);
-  if (isRolling) return createPortal(<Credits onDone={onDone} />, getScreenPicture());
+  if (isRolling) return createPortal(<Credits onDone={onDone} lost={lost} />, getScreenPicture());
   return <FinaleTitle title={title} subtitle={subtitle} isTouch={isTouch} look={look} />;
 };
 // the last win's title and its unlock code, each sized and wrapped by the Notices tool ('look': its looks; 'preview': the
@@ -1112,7 +1112,7 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
 };
 const FINALE_SUBTITLE_MS = 2500;
 
-// the dev shortcut into the last fight as a Kaiju (/game?level=kaijuFight): 0 to 4 of the recruits, at random, as Kaiju
+// the dev shortcut into the last fight (/game?level=kaijuFight), from just after the turn: 0 to 4 of the recruits, at random
 const KAIJU_FIGHT_RECRUITS = ["punk", "black_female", "mermaid", "hazmat"];
 const KAIJU_FIGHT_START = { avatar: "guy", teammate: "girl", powers: ["Fire", "Bubble", "Lightning"] }; // (Brett: Jamie)
 const getKaijuFightRecruits = () => {
@@ -1730,7 +1730,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     }
     // (the dev shortcut into the last fight as a Kaiju: 0 to 4 recruits, a new draw each match. Jamie, 2026-12-14)
     // (and /game?section=final's story final battle: a new draw each time too, not this browser's saved ones. Jamie, 2026-12-14)
-    const drawnRecruits = matchLevel.finalTurn && (matchLevel.finalTurn.isPlayerStartKaiju || startingSectionIndex !== null) ? getKaijuFightRecruits() : undefined;
+    const drawnRecruits = matchLevel.finalTurn && (matchLevel.finalTurn.isDevFight || startingSectionIndex !== null) ? getKaijuFightRecruits() : undefined;
     const gmArgs = isCoopGuest ? multiplayerSetup.gmArgs : { hasArrival, killsToWin, returnSpot, isRetry, autoRecruits: drawnRecruits || (isAutoRecruits && !multiplayerSetup ? getCallableRecruits() : []), recruits: drawnRecruits || (multiplayerSetup ? [] : getCallableRecruits()), carriedObjective: lastObjective.current, terminated: terminatedAvatars, fallen: isPermadeath ? fallenRecruits : [], trainingPoints, healthReward: isHealthRewardDue.current, trainingOutcome: trainingOutcome.current, sparredHere: sparredLevelIds.includes(matchLevel.id), isRevisit: matchLevel.id == 'labIntro' && labVisits.current > 0 && !returnSpot, isTakeOverOnDeath };
     const gm = new GameManager({ level: matchLevel, settingsManager, ...gmArgs });
     // (the controls card in the scenes: desktop only, and not in multiplayer, which never holds. Jamie, 2026-12-13)
@@ -2295,7 +2295,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   /*
-    The dev shortcut into the last fight as a Kaiju (/game?level=kaijuFight, Jamie 2026-12-14): no boot, no avatar select,
+    The dev shortcut into the last fight (/game?level=kaijuFight, Jamie 2026-12-14): no boot, no avatar select,
     no picker, straight in as Brett, with 1 Fire, 2 Bubble, 3 Lightning (KAIJU_FIGHT_START). The team and powers are set
     first and the match started on the next render, once they're in: startMatch reads them from this render.
     (in a timeout the mount's cleanup can cancel: React's dev double mount ended the first start's match)
@@ -2658,6 +2658,16 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     return level.agentDrops ? "Agents Terminated" : "Kaiju Terminated";
   };
 
+  /*
+    Those who died, for the credits' "To those we lost..." (Jamie, 2026-12-14), as their dialogue portraits: the recruits
+    who died (Terminated, gone for good with permadeath, or turned into a Kaiju in the last fight), the teammate, the Agent
+  */
+  const getLost = () => {
+    const turned = gameManager.current ? gameManager.current.getPieces().filter(piece => piece.isRecruit && piece.isTurnedKaiju).map(({ avatar }) => avatar) : [];
+    const recruits = [...terminatedAvatars, ...(isPermadeath ? fallenRecruits : []), ...turned].filter((avatar, k, all) => all.indexOf(avatar) == k);
+    return [...recruits, ...(isTeammate && selectedTeammate ? [selectedTeammate] : []), "agent"];
+  };
+
   const getMatchEnd = isWon => {
     const title = isWon ? getWinTitle() : "You Lost";
     // the end of the game: the title, then the credits, then the landing screen
@@ -2668,9 +2678,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
     if (isFinale) saveCampaign(undefined); // (and no campaign to Continue: it's done)
     // the unlock code for beating it, for Settings' UNLOCK.EXE (Jamie, 2026-11-24; the "sole defender" line gone: playtest 39)
     const subtitle = [`Unlock code: ${BEATEN_CODE}`];
-    if (isFinale) return { title: isDestroyed ? "You destroyed the city!" : "You have saved the city!", subtitle, buttons: [], isFinale: true };
-    // (the dev shortcut, kaijuFight: again straight in as a Kaiju, new recruits drawn; no picker. Jamie, 2026-12-14)
-    if (campaignIndex === null && level.finalTurn && level.finalTurn.isPlayerStartKaiju) {
+    if (isFinale) return { title: isDestroyed ? "You destroyed the city!" : "You have saved the city!", subtitle, buttons: [], isFinale: true, lost: getLost() };
+    // (the dev shortcut, kaijuFight: again straight in from the turn, new recruits drawn; no picker. Jamie, 2026-12-14)
+    if (campaignIndex === null && level.finalTurn && level.finalTurn.isDevFight) {
       return { title, buttons: [{ text: isWon ? "Play again" : "Try again", onClick: () => fadeOutThen(() => { endMatch(); resetGameUi(); setMatchEnd(undefined); startMatch(LEVELS.kaijuFight, false, undefined, { isRetry: true }); }) }, { text: "Quit", onClick: () => quitGame() }] };
     }
     if (campaignIndex === null) {
@@ -3694,7 +3704,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               </select>
               <select aria-label="Section" value={level.id == "finalTurnFight" ? "finalTurn" : campaignIndex ?? ""} onChange={e => {
                 // dev: "Credits" plays the ending from "You saved the city!"; the teammate's fight on its own (Jamie)
-                if (e.target.value == "credits") setMatchEnd({ title: "You saved the city!", buttons: [], isFinale: true });
+                if (e.target.value == "credits") setMatchEnd({ title: "You saved the city!", buttons: [], isFinale: true, lost: getLost() });
                 else if (e.target.value == "finalTurn") showFinalTurnFight();
                 else showSection(Number(e.target.value));
                 e.target.blur();
@@ -3923,7 +3933,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 {/* (the whole screen: the end's own box is only the design's width, a narrow middle on a phone) */}
                 {isTapAnywhere && <EndTapLayer onClick={tapOn} />}
                 <EndScreen style={isTouch && !matchEnd.isFinale ? getTouchEndScreenStyle() : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
-                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} look={notices.look} /> : renderEndTitle(showNames(matchEnd.title))}
+                  {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} lost={matchEnd.lost} onDone={endAfterCredits} isTouch={isTouch} look={notices.look} /> : renderEndTitle(showNames(matchEnd.title))}
                   {isEndButtonsShown && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={isTapAnywhere ? undefined /* (the screen's tap takes it) */ : onClick}>{isTapAnywhere ? "Tap to continue" : text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
                 </>

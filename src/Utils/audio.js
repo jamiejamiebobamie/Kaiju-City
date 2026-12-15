@@ -51,7 +51,8 @@ export const getAudio = () => {
     Promise.resolve().then(() => rebuiltListeners.forEach(listener => listener()));
   }
   // (an iPhone's 'interrupted' too, after a call, a freeze or another app's sound: Jamie, live-site playtest 12)
-  if (ctx.state != "running") ctx.resume().catch(() => {});
+  // (not while the page is out of sight: held then, see startAudioWatch)
+  if (ctx.state != "running" && !getIsPageHidden()) ctx.resume().catch(() => {});
   return ctx;
 };
 const dropAudio = () => {
@@ -153,10 +154,11 @@ export const rebuildAudio = () => {
   isRebuildOwed = true;
   getAudio();
 };
+const getIsPageHidden = () => typeof document != "undefined" && document.visibilityState == "hidden";
 let watch; // { wallAt, audioAt, stalled }
 const resetWatch = () => { watch = undefined; };
 const checkAudio = () => {
-  if (!ctx || typeof document == "undefined" || document.visibilityState == "hidden") return resetWatch();
+  if (!ctx || getIsPageHidden()) return resetWatch();
   if (ctx.state == "closed") return rebuildAudio();
   if (ctx.state != "running") {
     ctx.resume().catch(() => {});
@@ -180,8 +182,15 @@ const startAudioWatch = () => {
   isWatching = true;
   setInterval(checkAudio, AUDIO_WATCH.everyMs);
   // (back in sight: asked to go on at once, and the clock's count starts afresh)
-  const wake = () => { resetWatch(); if (ctx && ctx.state != "running" && ctx.state != "closed") ctx.resume().catch(() => {}); };
-  document.addEventListener("visibilitychange", wake);
+  const wake = () => { resetWatch(); if (!getIsPageHidden() && ctx && ctx.state != "running" && ctx.state != "closed") ctx.resume().catch(() => {}); };
+  /*
+    Out of sight (another tab, the app in the background: Jamie, 2026-12-14): the sound's held, not left to play. The
+    browser slows a hidden page's timers, so the music's next notes came late: it played on, slowed and broken. Held,
+    its clock stops with it, and it goes on from there once back.
+  */
+  const hold = () => { if (getIsPageHidden() && ctx && ctx.state == "running") ctx.suspend().catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { hold(); wake(); });
+  window.addEventListener("pagehide", hold);
   window.addEventListener("pageshow", wake);
   window.addEventListener("focus", wake);
 };
@@ -209,7 +218,7 @@ const keepPlaybackSession = () => {
 const wakeAudio = () => {
   unlockAudio();
   keepPlaybackSession();
-  if (ctx && ctx.state != "running") ctx.resume().catch(() => {});
+  if (ctx && ctx.state != "running" && !getIsPageHidden()) ctx.resume().catch(() => {});
 };
 
 if (typeof window != "undefined" && typeof window.addEventListener == "function") {

@@ -38,9 +38,12 @@ describe('aiming', () => {
     });
   });
 
+  // (Fire's key: the keys go by kind, then cooldown, then name, 2026-12-14)
+  const fireIndex = ({ player }) => player.abilities.findIndex(ability => ability.gameBoardPieceAbilityData.element == 'fire');
+
   it('lands an ability between the player and the Kaiju', () => {
     const game = makeGame({ kaijuTile: { i, j: j + 4 } });
-    useAbility(game, 0);
+    useAbility(game, fireIndex(game));
     expect(getLitTiles(game.gm)[0].tileIndex).toEqual({ i, j: j + 1 });
   });
 
@@ -49,14 +52,14 @@ describe('aiming', () => {
     game.kaiju.isDead = true;
     game.player.setDir('up');
     game.player.setDir('idle');
-    useAbility(game, 0);
+    useAbility(game, fireIndex(game));
     expect(getLitTiles(game.gm)[0].tileIndex).toEqual({ i, j: j - 1 });
   });
 
   it('applies the range and area passives', () => {
     const game = makeGame({ kaijuTile: { i, j: j + 4 } });
     game.player.tileCountModifier = 2;
-    useAbility(game, 0);
+    useAbility(game, fireIndex(game));
     const { range } = game.settingsManager.getAbilityAndTileStatusData().isOnFire;
     expect(getLitTiles(game.gm)[0].getCurrCount()).toBe(range + 2);
   });

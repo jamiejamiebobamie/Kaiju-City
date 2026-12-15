@@ -106,6 +106,38 @@ const Portrait = styled(Part)`
   background: no-repeat center top / ${HUD_LOOK.portraitImageWidth * 100}% auto;
   filter: brightness(1.25) saturate(1.1) drop-shadow(0 0 6px var(--color)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); /* (a little emissive: playtest 26) */
 `;
+/*
+  A portrait changing (the teammate turned Kaiju: Jamie, 2026-12-14): the old face fades out as the new one fades in, over
+  PORTRAIT_FADE_MS (GameManager's FINAL_TURN.teammateHudHoldMs counts it). The first face shows at once.
+*/
+export const PORTRAIT_FADE_MS = 800;
+const portraitIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+const portraitOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+const FadingPortrait = styled(Portrait)`
+  animation: ${props => props.$isOut ? portraitOut : portraitIn} ${PORTRAIT_FADE_MS}ms ease-in-out forwards;
+`;
+const PortraitFade = ({ style, src }) => {
+  const [old, setOld] = useState(undefined); // { src, key }
+  const shown = useRef(src);
+  useEffect(() => {
+    if (shown.current == src) return undefined;
+    const before = shown.current;
+    shown.current = src;
+    setOld({ src: before, key: Date.now() });
+    const timer = setTimeout(() => setOld(undefined), PORTRAIT_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [src]);
+  return <>
+    {old && <FadingPortrait key={`out ${old.key}`} $isOut style={{ ...style, backgroundImage: `url(${old.src})` }} />}
+    {old ? <FadingPortrait key={`in ${old.key}`} style={{ ...style, backgroundImage: `url(${src})` }} /> : <Portrait style={{ ...style, backgroundImage: `url(${src})` }} />}
+  </>;
+};
 const rewardPulse = keyframes`
   0%, 100% { box-shadow: 0 0 0 2px ${HUD_LOOK.reward.color}, 0 0 8px 2px ${HUD_LOOK.reward.color}; }
   50% { box-shadow: 0 0 0 4px #ff5c6c, 0 0 22px 8px ${HUD_LOOK.reward.glow}; }
@@ -391,7 +423,7 @@ export const Hud = ({ pd, variant = "player", isPaused, damage = 0, powerDownMs 
           <Plate style={{ ...place({ x: 0, y: 0, width: plate.width, height: plate.height }, "plateBack"), backgroundImage: `url(${plate.back})`, filter: HUD_LOOK.plateBackFilter }} />
           <Readouts $isDamaged={isDamaged} $isPoweringDown={!!powerDownMs} style={{ ...place({ x: 0, y: 0, width: plate.width, height: plate.height }, "readouts"), ...damageStyle }}>
             <PortraitBack style={place(plate.portrait, "portraitBack")} />
-            <Portrait style={{ ...place(plate.portrait, "portrait"), backgroundImage: `url(${getPortraitSrc(pd.portrait || pd.gender)})` }} />
+            <PortraitFade style={place(plate.portrait, "portrait")} src={getPortraitSrc(pd.portrait || pd.gender)} />
             {!pd.isDead && <Health box={plate.health} health={pd.lives} modifier={pd.livesModifier} />}
             {abilities.slice(0, plate.actives.length).map((ability, k) => (
               <Active key={k} box={plate.actives[k]} keyBox={plate.keys[k]} ability={ability} keyNum={pd.isControlled ? k + 1 : undefined} isPaused={isPaused} isMasked={!!pd.isCharmed} />

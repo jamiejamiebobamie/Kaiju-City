@@ -86,13 +86,22 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 
 ### Desktop (and all devices)
 
-- [ ] Controls screen (first fight): "tile status hierarchy" row under the keyboard pictures, room above and below
-- [ ] Controls: order reads Overgrowth, Wildfire, Aegis, Ice Slice, Discharge, Haunt, Charm, Dispel, Heal, Escape (portal), no gap
-- [ ] Controls: fire hex fades orange to purple (2s), holds 1s, back, holds 1s
-- [ ] Controls: hover a picture, the row shrinks as one
-- [ ] Controls: hover the row, it grows upward, both pictures shrink evenly, Confirm doesn't move
-- [ ] Final battle (`?section=final`): 0 to 4 random recruits each time
-- [ ] Teammate turns: their HUD shows the Kaiju face, then flies off right
+- [ ] Any time: switch tabs or hide the window, the music stops; back, it goes on (no slow, broken music)
+- [ ] Picker: keys 1-3 go attacks, then defenses, then utility; same kind: shorter cooldown first, then by name
+- [ ] Clicking a scene card ("Do Training", "Exit", the Lab's cards): it blinks twice, then acts
+- [ ] Controls screen: heading reads "Hover for info"
+- [x] Controls screen (first fight): "tile status hierarchy" row under the keyboard pictures, room above and below
+- [x] Controls: order reads Overgrowth, Wildfire, Aegis, Ice Slice, Discharge, Haunt, Charm, Dispel, Heal, Escape (portal), no gap
+- [x] Controls: fire hex fades orange to purple (2s), holds 1s, back, holds 1s
+- [x] Controls: hover a picture, the row shrinks as one
+- [x] Controls: hover the row, it grows upward, both pictures shrink evenly, Confirm doesn't move
+- [ ] Charmed (anyone, any fight): a pink winking face over the head, drawn like Spurned's red frown
+- [x] Final battle (`?section=final`): 0 to 4 random recruits each time
+- [ ] After Kate's "My hands... they're burning": panel shuts, HUDs fly in (you, Kate as herself, the recruits)
+- [ ] "Aghgh!! Must... destroy!": a balloon over Kate, the camera on her and it
+- [ ] "No, stay with me...": a balloon over you, the camera on you and it
+- [ ] The flash: Kate's HUD fades to the Kaiju face, about 2s, flies off; the recruits' HUDs move up
+- [x] Teammate turns: their HUD shows the Kaiju face, then flies off right
 - [ ] Recruit falls and turns: their HUD shows the Kaiju face, then flies off right
 - [ ] You fall and turn: dialogue panel shut and empty until after the red flash
 - [ ] Then the panel opens with only your words, your Kaiju on screen
@@ -101,8 +110,9 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] Every Kaiju (yours, teammate's, recruits') teleports and goes through portals
 - [ ] Your hidden human body: nobody aims at it
 - [ ] Win: "Unlock code: Kaiju" at the bottom of the screen, one line
-- [ ] Battle only (`?level=kaijuFight` or `?section=kaijuFight`): Brett, 1 Fire, 2 Bubble, 3 Lightning, 0 to 4 recruit Kaiju
+- [ ] Battle only (`?level=kaijuFight` or `?section=kaijuFight`): from just after Kate's turn, her HUD gone; Brett and 0 to 4 recruits as themselves, spread as the scene leaves them
 - [ ] Battle only: win shows "Kaiju Terminated" and Play again (no credits); Play again and Try again restart it
+- [ ] After the credits' "Thanks for playing!": black, then "To those we lost..." over the faces of the dead recruits, Kate, the Agent
 
 ### Mobile
 

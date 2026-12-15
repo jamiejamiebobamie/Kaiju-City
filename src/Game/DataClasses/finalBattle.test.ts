@@ -770,8 +770,7 @@ describe('the last fight: the teammate turns', () => {
     const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
     const seen: Record<string, any> = {};
     for (let k = 0; k < 6000 && gm.finalTurnState != 'fighting'; k++) {
-      const step = gm.cutscene && gm.cutscene.steps[gm.cutscene.index];
-      const text = step && step.speech && typeof step.speech == 'object' ? step.speech.text : '';
+      const text = (gm.cutscene && gm.speech && gm.speech.text) || ''; // (the words said now: a balloon's are worked out as it starts)
       if (/last of them/.test(text) && !seen.last) seen.last = { player: player.facingDir, teammate: teammate.facingDir };
       if (/burning/.test(text) && !seen.burning) seen.burning = { player: player.facingDir, teammate: teammate.facingDir };
       if (/destroy/.test(text) && !seen.destroy) seen.destroy = teammate.facingDir;
@@ -783,6 +782,58 @@ describe('the last fight: the teammate turns', () => {
     expect(seen.burning.teammate).toMatch(toward(teammate, player));
     expect(seen.destroy).toBe('down');
     expect(gm.teammateKaiju.facingDir).toBe('down');
+  });
+
+  // (Jamie, 2026-12-14) after "My hands... they're burning": the panel shut, the HUDs in, the last two lines balloons over
+  // their speakers; the flash, and the teammate's HUD the Kaiju's, held, then gone
+  it('after the burning line: the panel shuts, the HUDs come, the last words are balloons, the teammate\'s HUD turns and goes', () => {
+    const gm = makeWithRecruits(['punk']);
+    gm.score = 30;
+    gm.stepPieces();
+    const [, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
+    const seen: Record<string, any> = {};
+    let hudsBeforeBalloon = false;
+    for (let k = 0; k < 6000 && gm.finalTurnState != 'fighting'; k++) {
+      const ui = gm.getUiState();
+      const text = (gm.cutscene && gm.speech && gm.speech.text) || '';
+      if (/burning/.test(text) && !seen.burning) seen.burning = { isPanel: !ui.isBalloonScene, isHuds: ui.isHudsKept };
+      if (!text && seen.burning && !seen.destroy && ui.isHudsKept && ui.isBalloonScene) hudsBeforeBalloon = true;
+      if (/destroy/.test(text) && !seen.destroy) seen.destroy = { isBalloon: ui.isBalloonScene && !!gm.speech.isShout, isHuds: ui.isHudsKept, isKaiju: !!teammate.hudKaiju, logged: !!gm.speech.isLogged };
+      if (/stay with me/.test(text) && !seen.stay) seen.stay = { isBalloon: ui.isBalloonScene && !!gm.speech.isShout, isHuds: ui.isHudsKept, logged: !!gm.speech.isLogged };
+      skip(gm);
+    }
+    expect(seen.burning).toEqual({ isPanel: true, isHuds: false });
+    expect(hudsBeforeBalloon).toBe(true); // (a beat for the HUDs to fly in, the panel shut, before the first balloon)
+    expect(seen.destroy).toEqual({ isBalloon: true, isHuds: true, isKaiju: false, logged: false }); // (their own face till the flash)
+    expect(seen.stay).toEqual({ isBalloon: true, isHuds: true, logged: false });
+    // the turn: the teammate's HUD shows the Kaiju, holds FINAL_TURN.teammateHudHoldMs from then, and flies off
+    expect(teammate.hudKaiju).toBe(gm.teammateKaiju);
+    expect(teammate.isHudGone).toBeFalsy();
+    gm.accTime += FINAL_TURN.teammateHudHoldMs;
+    skip(gm);
+    expect(teammate.isHudGone).toBe(true);
+  });
+
+  // (Jamie, 2026-12-14) /game?level=kaijuFight: from just after the turn, the player and the recruits as themselves
+  it('kaijuFight starts just after the turn: the teammate a Kaiju, their HUD gone, the player and the recruits as themselves', () => {
+    const settingsManager = new SettingsManager();
+    settingsManager.setSortedPlayerChosenAbilityElementsString(['Fire', 'Bubble', 'Lightning']);
+    settingsManager.setIsTeammate(true);
+    const gm: any = new GameManager({ level: LEVELS.kaijuFight, settingsManager, recruits: ['punk', 'hazmat'], autoRecruits: ['punk', 'hazmat'] } as any);
+    gm.initGame();
+    for (let k = 0; k < 3000 && gm.cutscene; k++) gm.stepPieces();
+    const [player, teammate] = gm.gameBoardPiecesManager.getTeamPieces(0);
+    expect(gm.finalTurnState).toBe('fighting');
+    expect(gm.teammateKaiju && !gm.teammateKaiju.isDead).toBe(true);
+    expect(teammate.isHudGone).toBe(true);
+    expect(gm.playerKaiju).toBeUndefined();
+    expect(player.isVisible).not.toBe(false);
+    const recruits = gm.getPieces().filter(piece => piece.isRecruit);
+    expect(recruits.length).toBe(2);
+    recruits.forEach(recruit => {
+      expect(recruit.isTurnedKaiju).toBeFalsy();
+      expect(recruit.isDead).toBeFalsy();
+    });
   });
 
   // (Jamie, 2026-11-24) the teammate fallen: the recruits still standing turn with the player, the city's end

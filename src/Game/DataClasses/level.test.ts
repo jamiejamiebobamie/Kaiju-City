@@ -2059,7 +2059,7 @@ describe('recruit calls', () => {
 
   it('no one can be called during a cutscene', () => {
     const { gm } = makeGame();
-    gm.cutscene = { steps: [], index: 0, msLeft: 0, isMidFight: false, keepsHuds: false, isBalloonOnly: false, logFromIndex: 0 };
+    gm.cutscene = { steps: [], index: 0, msLeft: 0, isMidFight: false, keepsHuds: false, isBalloonOnly: false, logFromIndex: 0, balloonFromIndex: Infinity };
     expect(gm.callRecruit('punk')).toBe(false);
   });
 });

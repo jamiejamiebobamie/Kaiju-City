@@ -642,7 +642,7 @@ const doorPulse = keyframes`
 
 /*
   A tap on a sign or a label, on a phone or tablet (Jamie, 2026-12-10, U7): it blinks twice, so the tap is seen to have
-  been taken, and what it does follows once the blink's done. Desktop: at once, as before.
+  been taken, and what it does follows once the blink's done. A click on desktop too (Jamie, 2026-12-14; it was at once).
 */
 export const TAP_FLASH = { ms: 280, blinks: 2, lowOpacity: 0.25 };
 const tapFlash = keyframes`
@@ -1018,7 +1018,6 @@ const SceneElementsView = ({ level, activePhases, isPaused, onHotspot, isDialogu
   const tapTimer = useRef(undefined);
   useEffect(() => () => clearTimeout(tapTimer.current), []);
   const tapThen = (flashId, action) => {
-    if (!getIsTouchLayout()) return onHotspot(action);
     if (tapTimer.current) return; // (one tap's blink at a time: a second tap doesn't do it twice)
     setFlashingId(flashId);
     tapTimer.current = setTimeout(() => {

@@ -223,7 +223,8 @@ export type LevelConfig = {
     teammateLives?: number; // the teammate's Kaiju (else kaijuLives, the player's Kaiju's)
     recruitLives?: number; recruitCastEveryMs?: number; recruitMoveSpeed?: number; // the recruits turned Kaiju (else 1 health, castEveryMs, speed 2)
     opening?: { slowMs: number; speed: number }; // the fight's start: slow motion this long, at this speed, no enemy powers
-    isPlayerStartKaiju?: boolean; // (dev: kaijuFight) the player a Kaiju with every power from the start, and the recruits Kaiju too
+    isDevFight?: boolean; // (dev: kaijuFight) from just after the teammate's turn, fresh: the team at the spread's spots, the teammate's HUD gone
+    balloonsAfterLine?: string; // the scene's line (its id) after which the panel shuts, the HUDs come, and the words are balloons (FINAL_TURN)
   };
   isBusyFight?: boolean; // a crowded fight: on a touch screen the NPCs think less often, the loop catches up less (LAB_SCENE) // the last fight: once its Kaiju are beaten, the teammate turns Kaiju
   linkWalls?: Array<{ tile: TileIndex; point: { x: number; y: number }; behind: { x: number; y: number }; outDir: { x: number; y: number }; outTile?: TileIndex }>; // where a tile link's walk-through goes out of sight (and, maybe, the tile the walk out ends on)
@@ -1309,6 +1310,7 @@ LEVELS.finalPeninsula = {
   // no enemy powers in it)
   finalTurn: {
     scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone',
+    balloonsAfterLine: 'peninsula.finalTurn.3', // (the teammate's "My hands... they're burning. Something's wrong.")
     kaijuLives: 10, teammateLives: 20, coolDownMs: 6000, castEveryMs: 2000,
     recruitLives: 3, recruitCastEveryMs: 1200, recruitMoveSpeed: 4,
     opening: { slowMs: 3000, speed: 0.5 }
@@ -1325,15 +1327,16 @@ LEVELS.finalTurnFight = {
   finalTurn: { ...LEVELS.finalPeninsula.finalTurn, isStartTurned: true }
 };
 /*
-  The dev shortcut into the last fight as a Kaiju (Jamie, 2026-12-14): /game?level=kaijuFight. The player a Kaiju with all
-  ten powers from the start, against the teammate's Kaiju and 0 to 4 of the recruits as Kaiju, a new number each match
-  (Game: getKaijuFightRecruits). "Play again" starts it over.
+  The dev shortcut into the last fight (Jamie, 2026-12-14): /game?level=kaijuFight. From just after the teammate's turn,
+  as if the player had got there in a playthrough: the teammate's Kaiju, its HUD gone, the player and 0 to 4 recruits as
+  themselves (a new draw each match: Game's getKaijuFightRecruits), each at the spread's spots. "Play again" starts it over.
+  (It was the player a Kaiju from the start, the recruits too: Jamie, the same day, to play it as it would be reached.)
 */
 LEVELS.kaijuFight = {
   ...LEVELS.finalTurnFight,
   id: 'kaijuFight',
-  name: 'Final battle (you as a Kaiju: dev)',
-  finalTurn: { ...LEVELS.finalTurnFight.finalTurn, isStartTurned: true, isPlayerStartKaiju: true }
+  name: 'Final battle (from the turn: dev)',
+  finalTurn: { ...LEVELS.finalTurnFight.finalTurn, isStartTurned: true, isDevFight: true }
 };
 LEVELS.finalBattle = buildFinalBattle();
 
