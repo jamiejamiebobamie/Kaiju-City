@@ -121,46 +121,76 @@ const Thanks = styled.div`
 `;
 
 /*
-  In memory (Jamie, 2026-12-14): "To those we lost...", over the faces of the dead as the dialogue panel shows them (its
-  pictures, its green screen look and frame), spaced evenly, wrapping into even rows. 'lost': their portrait ids
-  (/levels/portraits/<id>.png).
+  In memory (Jamie, 2026-12-14): "To those we lost..." at the top of the screen, and below it the faces of the dead in
+  full color (their dialogue portraits), each with a one-word name under it ("Agent Smith" in full, wrapping after
+  "Agent" where it must). 4 or fewer: one row, lower in the frame, the fewer the bigger; 5 or 6: two rows of up
+  to 3, each centered, below the heading. The heading's place and size: Jamie's, from the browser (2026-12-14).
+  'lost': their portrait ids (/levels/portraits/<id>.png), the recruits first, then the teammate, then the Agent.
 */
+const LOST_NAMES = { guy: "Brett", girl: "Kate", punk: "Spike", black_female: "Zora", mermaid: "Summer", hazmat: "Bob", agent: "Agent Smith" };
+export const getLostName = id => LOST_NAMES[id] || id.charAt(0).toUpperCase() + id.slice(1);
+// (sizes in cqw; 'facesTop': where the faces' room starts, below the heading, for two rows)
+export const getLostLayout = lost => {
+  if (lost.length >= 5) return { rows: [lost.slice(0, 3), lost.slice(3)], headingTop: 9, headingSize: 4, facesTop: 15, isFromTop: false, face: 22, gap: 6, name: 2.5 };
+  const rows = [lost];
+  // (one row: the heading and the faces lower in the frame, the faces from 'facesTop' down: Jamie's, from the browser)
+  if (lost.length == 4) return { rows, headingTop: 18, headingSize: 4, facesTop: 35, isFromTop: true, face: 23, gap: 5.5, name: 2.7 };
+  return { rows, headingTop: 18, headingSize: 4, facesTop: 35, isFromTop: true, face: 28, gap: 7, name: 3 };
+};
 const LostScreen = styled.div`
+  position: absolute;
+  inset: 0;
+  font-family: gameboy;
+  animation: ${fadeIn} ${CREDITS_TIMING.lostFadeMs}ms ease-in both;
+`;
+// (padded in from the monitor's top edge: its top and size from the layout)
+const LostHeading = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #f2f2f2;
+  letter-spacing: 0.2cqw;
+`;
+// (one row: from its top down; two: centered in the room below the heading)
+const LostFaces = styled.div`
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5cqw;
-  padding: 0 6cqw;
-  font-family: gameboy;
-  animation: ${fadeIn} ${CREDITS_TIMING.lostFadeMs}ms ease-in both;
-`;
-const LostHeading = styled.div`
-  font-size: 3cqw;
-  color: #f2f2f2;
-  letter-spacing: 0.2cqw;
-`;
-const LostFaces = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: 3.5cqw;
-  max-width: 76cqw;
+`;
+const LostRow = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+`;
+const LostPerson = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
 `;
 const LostFace = styled.div`
-  width: 10cqw;
+  width: 100%;
   aspect-ratio: 3 / 4;
-  border: 0.15cqw solid rgba(109, 255, 160, 0.55);
-  background: #041a10 center top / cover no-repeat;
+  border: 0.15cqw solid rgba(242, 242, 242, 0.5);
+  background: #111 center top / cover no-repeat;
   image-rendering: pixelated;
-  filter: sepia(1) hue-rotate(75deg) saturate(1.6) brightness(1.05);
+`;
+const LostName = styled.div`
+  line-height: 1.4;
+  color: #f2f2f2;
+  text-align: center;
 `;
 
-export const Credits = ({ onDone, lost = [] }) => {
-  const [stage, setStage] = useState("roll"); // "roll", "thanks", "black", "lost"
+// ('startStage' and 'isHeld': dev, the memorial held on screen: /game?memorial=N)
+export const Credits = ({ onDone, lost = [], startStage = "roll", isHeld = false }) => {
+  const [stage, setStage] = useState(startStage); // "roll", "thanks", "black", "lost"
   useEffect(() => {
+    if (isHeld) return;
     const thanksAt = CREDITS_TIMING.rollSeconds * 1000;
     const blackAt = thanksAt + CREDITS_TIMING.thanksMs;
     const lostAt = blackAt + (lost.length ? CREDITS_TIMING.lostBlackMs : 0);
@@ -172,6 +202,7 @@ export const Credits = ({ onDone, lost = [] }) => {
     return () => timers.forEach(clearTimeout);
   }, []);
   const isThanks = stage != "roll";
+  const layout = getLostLayout(lost);
   return (
     <Cover>
       <CreditsBox>
@@ -188,8 +219,19 @@ export const Credits = ({ onDone, lost = [] }) => {
       {stage == "thanks" && <Thanks>Thanks for playing!</Thanks>}
       {stage == "lost" && (
         <LostScreen data-lost-screen>
-          <LostHeading>To those we lost...</LostHeading>
-          <LostFaces>{lost.map(id => <LostFace key={id} style={{ backgroundImage: `url(/levels/portraits/${id}.png)` }} />)}</LostFaces>
+          <LostHeading data-lost-heading style={{ top: `${layout.headingTop}cqw`, fontSize: `${layout.headingSize}cqw` }}>To those we lost...</LostHeading>
+          <LostFaces style={{ top: `${layout.facesTop}cqw`, justifyContent: layout.isFromTop ? "flex-start" : "center" }}>
+            {layout.rows.map(row => (
+              <LostRow key={row.join()} style={{ gap: `${layout.gap}cqw` }}>
+                {row.map(id => (
+                  <LostPerson key={id} style={{ width: `${layout.face}cqw` }}>
+                    <LostFace style={{ backgroundImage: `url(/levels/portraits/${id}.png)` }} />
+                    <LostName style={{ fontSize: `${layout.name}cqw` }}>{getLostName(id)}</LostName>
+                  </LostPerson>
+                ))}
+              </LostRow>
+            ))}
+          </LostFaces>
         </LostScreen>
       )}
       </CreditsBox>

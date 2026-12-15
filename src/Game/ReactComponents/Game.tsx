@@ -1112,6 +1112,31 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
 };
 const FINALE_SUBTITLE_MS = 2500;
 
+/*
+  Dev: the credits' "To those we lost..." held on the monitor, to tune its looks in the browser (Jamie, 2026-12-14):
+  /game?memorial=N, N recruits lost (0-4), with the teammate and the Agent.
+*/
+const MEMORIAL_PREVIEW_COUNT = (raw => (raw === null ? null : Math.max(0, Math.min(4, Math.round(Number(raw) || 0)))))(import.meta.env.DEV ? new URLSearchParams(window.location.search).get('memorial') : null);
+const IS_MEMORIAL_PREVIEW = MEMORIAL_PREVIEW_COUNT !== null; // (as at the real finale's end: no HUDs, no dialogue panel, no end card, no dev tools)
+const MemorialPreview = ({ count }: { count: number }) => {
+  const [screen, setScreen] = useState<Element | null>(null);
+  useEffect(() => {
+    // (the monitor's screen: there once the game is drawn)
+    // (and the fight behind it held from the start, as the real one is over: nothing of it drawn over the memorial)
+    const look = setInterval(() => {
+      const kaiju = (window as unknown as { __kaiju?: { gameManager?: { current?: { holdFor: (ms: number) => void } } } }).__kaiju;
+      const gm = kaiju && kaiju.gameManager && kaiju.gameManager.current;
+      if (gm) gm.holdFor(1e9);
+      const found = document.querySelector("[data-play-screen]");
+      if (found && gm) { setScreen(getScreenPicture()); clearInterval(look); }
+    }, 50);
+    return () => clearInterval(look);
+  }, []);
+  if (!screen) return null;
+  const lost = [...["punk", "black_female", "mermaid", "hazmat"].slice(0, count), "girl", "agent"];
+  return createPortal(<Credits onDone={() => {}} lost={lost} startStage="lost" isHeld />, screen);
+};
+
 // the dev shortcut into the last fight (/game?level=kaijuFight), from just after the turn: 0 to 4 of the recruits, at random
 const KAIJU_FIGHT_RECRUITS = ["punk", "black_female", "mermaid", "hazmat"];
 const KAIJU_FIGHT_START = { avatar: "guy", teammate: "girl", powers: ["Fire", "Bubble", "Lightning"] }; // (Brett: Jamie)
@@ -1170,7 +1195,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const startingSectionIndex = startingSectionParam == 'final' ? CAMPAIGN_SECTIONS.length - 1 : null;
   const startingLevelId = startingSectionIndex !== null ? CAMPAIGN_SECTIONS[startingSectionIndex].levelId
     : startingSectionParam == 'kaijuFight' ? 'kaijuFight'
-    : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
+    : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level') || (MEMORIAL_PREVIEW_COUNT !== null ? 'kaijuFight' : null)); // (kaijuFight: dev only; the memorial's preview plays it behind, past the Play screen)
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingSectionIndex ?? (startingLevelId ? null : 0)); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
@@ -1284,7 +1309,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   const [fallenRecruits, setFallenRecruits] = useState<Array<string>>([]);
   const [isTrainedNpcs, setIsTrainedNpcs] = useState(false); // off by default (Jamie, 2026-11-06). NPCs play by the trained model in public/models in fights with no Kaiju; against a Kaiju they hand back to the rules
   const [isShakyCam, setIsShakyCamShown] = useState(CAMERA.isShaky); // (dev: the desk-cam bob, Utils/camera)
-  const [isDevHidden, setIsDevHidden] = useState(getIsTouchLayout()); // (on touch, tucked away from the start: Jamie, 2026-11-28) // the dev tools tucked away, to see the game as it will ship
+  const [isDevHidden, setIsDevHidden] = useState(getIsTouchLayout() || IS_MEMORIAL_PREVIEW); // (on touch, tucked away from the start: Jamie, 2026-11-28) // the dev tools tucked away, to see the game as it will ship
   const [npcAggression, setNpcAggression] = useState(DEFAULT_AGGRESSION); // the trained NPCs', 0 careful to 1 reckless
   // the ghost boss's ring, tuned in the dev panel: its size, and the ghosts in each phase's ring (the next ring uses them)
   const [ghostRadiusRows, setGhostRadiusRows] = useState(GHOST_BOSS.ringRadiusRows);
@@ -3262,18 +3287,18 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   );
 
   // hidden dev tools leave one small button in the corner to bring them back
-  const devShowButton = import.meta.env.DEV && isDevHidden && (
+  const devShowButton = import.meta.env.DEV && isDevHidden && !IS_MEMORIAL_PREVIEW && (
     <DevShowButton onClick={() => setIsDevHidden(false)} title="Show dev options (F2)">dev</DevShowButton>
   );
 
   // what stands beside the monitor in a game: the HUDs, the dialogue panel, the Lab's color vat
   // (not back up for a training's reward in the battleground: they came back for a moment and flew off again before the
   // words. Jamie, playtest 39; the card says what was won)
-  const isHudsShowing = !isEditingTiles && !isLogClosing && !isSideLeaving && !level.isWalkingLevel && (!isCutscene || isHudsKept) && !recruitScene && !(matchEnd && matchEnd.isFinale);
+  const isHudsShowing = !IS_MEMORIAL_PREVIEW && !isEditingTiles && !isLogClosing && !isSideLeaving && !level.isWalkingLevel && (!isCutscene || isHudsKept) && !recruitScene && !(matchEnd && matchEnd.isFinale);
   hudsShowingRef.current = isHudsShowing;
   if (gameManager.current) gameManager.current.isHudsUp = isHudsShowing; // (a turned one's HUD waits for them: updateLeavingHuds)
   // (touch: not over a training's result: the panel waits for it to go. Jamie, mobile playtest 5, M65)
-  const isLogShowing = !isSideLeaving && labScreen != "colors" && ((isCutscene && !isBalloonScene) || !!recruitScene || isTalking) && !(isTouch && !!rewardNotice && !rewardNotice.power);
+  const isLogShowing = !IS_MEMORIAL_PREVIEW && !isSideLeaving && labScreen != "colors" && ((isCutscene && !isBalloonScene) || !!recruitScene || isTalking) && !(isTouch && !!rewardNotice && !rewardNotice.power);
   /*
     The monitor in the middle when nothing is beside it (Jamie, playtest 33, a rule for every screen: e.g. after the
     Peninsula fight, the HUDs gone, it centers; the dialogue panel coming, it eases aside again). Not for a hand-off:
@@ -3920,7 +3945,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 onHotspot={openLabScreen}
               />
               </SlideAway></SlideClip>
-              {matchEnd && (() => {
+              {MEMORIAL_PREVIEW_COUNT !== null && <MemorialPreview count={MEMORIAL_PREVIEW_COUNT} />}
+              {matchEnd && !IS_MEMORIAL_PREVIEW && (() => {
                 const isEndButtonsShown = !level.rival || level.isTraining || winner !== GameResult.PlayerWon;
                 const isTapAnywhere = isTouch && !matchEnd.isFinale && isEndButtonsShown && matchEnd.buttons.length == 1 && matchEnd.buttons[0].text == "Continue";
                 const tapOn = () => {
@@ -4004,7 +4030,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             )}
             {isShowingControls && <ControlsOverlay kind={controlsKind} onClose={closeControls} />}
             <div data-mock="dialogue" style={{ display: "contents" }}>
-            {!isTouchChoiceMade && <DialogueLogPanel
+            {!isTouchChoiceMade && !IS_MEMORIAL_PREVIEW && <DialogueLogPanel
               footer={coopChecks && coopChecks.isWaiting && !recruitScene ? <CoopChecks checks={coopChecks} ownRole={multiplayer ? multiplayer.link.role : 'host'} /> : recruitScene && isMonitorAlways && isRecruitTalkDone && (
                 <>
                   {["recruit", "terminate"].map(choice => (
@@ -4037,7 +4063,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 isHudShowing={isHudsShowing && !isTouchHudHidden}
                 isStickShowing={isTouchInControl}
                 isPowersShowing={!level.isWalkingLevel}
-                isEnded={!level.isWalkingLevel && (winner !== null || !!matchEnd)}
+                isEnded={(!level.isWalkingLevel && (winner !== null || !!matchEnd)) || IS_MEMORIAL_PREVIEW} // (the memorial's preview: as at the real finale's end)
                 // (only while the player is in control: none over dialogue, cutscenes, the choice, the Lab's screens or the
                 // end. Jamie, mobile playtest 1. Held, not blanked, so it shows once per objective, not again each time control
                 // comes back: Jamie, playtest 44; and one notice at a time, in order: the outcome, the unlock cards, then it)
@@ -4062,7 +4088,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
             )}
             {/* (the player hit: round the whole screen on a phone or tablet. Jamie, iPad playtest 1, I13) */}
             {isTouch && hitFlashKey > 0 && createPortal(<TouchHitEdge key={hitFlashKey} />, document.body)}
-            {isTouch && <FrameMeter />}
+            {isTouch && !IS_MEMORIAL_PREVIEW && <FrameMeter />}
             <div data-mock="huds" style={{ display: "contents" }}>
             {!isTouch && !isEditingTiles && !isLogClosing && <UI
               players={players}
