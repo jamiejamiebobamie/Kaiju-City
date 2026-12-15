@@ -59,7 +59,7 @@ import { FrameMeter } from "./Touch/FrameMeter";
 import { meterSteps, meterUi, setMeterContext, startFrameMeter } from "Utils/frameMeter";
 import { getTouchLayoutId, saveTouchLayoutId, TOUCH_DIALOGUE, TOUCH_VAT } from "./Touch/touchLayouts";
 import { AgentPanel } from "./Touch/TouchPreGame";
-import { useTouchTuning } from "./Touch/touchTuning";
+import { getDevicePresetId, useTouchTuning } from "./Touch/touchTuning";
 import { WIDE_SHOT } from "../DataClasses/Camera";
 import { GameManager, GameResult } from '../DataClasses/GameManager';
 import { getActiveHotspots } from "./GameBoard/SceneElements";
@@ -1073,7 +1073,19 @@ const RECRUIT_CARDS = {
   code: Kaiju" on one line, wrapping only where it doesn't fit. Jamie, 2026-12-14)
 */
 // (the title on one line, "You have saved the city!", smaller to fit: Jamie, 2026-12-09, T6)
-const TOUCH_FINALE = { titleTop: "40%", codeTop: "80%", titleMaxDvh: 11, titleMaxCqw: 6, codeSize: "min(5.5dvh, 3cqw)" };
+// (Jamie, 2026-12-14, from screenshots: up to TOUCH_NOTICE_TOP, the code still 40% under the title; were 40% and 80%)
+const TOUCH_FINALE = { codeGapPct: 40, titleMaxDvh: 11, titleMaxCqw: 6, codeSize: "min(5.5dvh, 3cqw)" };
+/*
+  A touch screen's notices in the middle (the end of a fight, the reward, the last win's title), their tops this share
+  of the screen's height down (Jamie, 2026-12-14, a line drawn on a phone's and a tablet's screenshots; they were in the
+  middle, 2/5 down for the last win's)
+*/
+const TOUCH_NOTICE_TOP = { phone: 27, tablet: 23 };
+const getTouchNoticeTopPct = () => getDevicePresetId() == "tablet" ? TOUCH_NOTICE_TOP.tablet : TOUCH_NOTICE_TOP.phone;
+// (the end of a fight: its title from there down, its buttons under it as before)
+const getTouchEndScreenStyle = (): React.CSSProperties => ({ ...TOUCH_END.screen, justifyContent: "flex-start", paddingTop: `${getTouchNoticeTopPct()}dvh` });
+// (the desktop's last win: "Unlock code: Kaiju" at the bottom of the screen, under the title; was over it. Jamie, 2026-12-14)
+const FINALE_CODE_BOTTOM = "7cqw";
 const FinaleCredits = ({ title, subtitle = undefined, onDone, isTouch = false, look }) => {
   const [isRolling, setIsRolling] = useState(false);
   useEffect(() => {
@@ -1092,11 +1104,11 @@ const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previ
   const codeLook = look("finaleCode");
   if (isTouch) return (
     <>
-      <EndTitle style={{ ...withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: TOUCH_FINALE.titleTop, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle>
-      {(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: TOUCH_FINALE.codeTop, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}
+      <EndTitle style={{ ...withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: `${getTouchNoticeTopPct()}%`, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle>
+      {(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: `${getTouchNoticeTopPct() + TOUCH_FINALE.codeGapPct}%`, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}
     </>
   );
-  return <>{(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, undefined, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}<EndTitle style={{ ...withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle></>;
+  return <>{(subtitle || []).map(line => <FinaleCodeLine key={line} style={{ ...withNoticeLook(codeLook, { top: "auto", bottom: FINALE_CODE_BOTTOM }, FINALE_LOOK_DEFAULTS.code), ...previewStyle }}>{line}</FinaleCodeLine>)}<EndTitle style={{ ...withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), ...previewStyle }}>{title}</EndTitle></>;
 };
 const FINALE_SUBTITLE_MS = 2500;
 
@@ -1153,8 +1165,12 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   };
 
   // (dev: /game?section=final, the story's final battle, all its scenes, as the dev list's last section: Jamie, 2026-12-14)
-  const startingSectionIndex = import.meta.env.DEV && new URLSearchParams(window.location.search).get('section') == 'final' ? CAMPAIGN_SECTIONS.length - 1 : null;
-  const startingLevelId = startingSectionIndex !== null ? CAMPAIGN_SECTIONS[startingSectionIndex].levelId : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
+  // (and ?section=kaijuFight, the same as ?level=kaijuFight: Jamie tried it, 2026-12-14)
+  const startingSectionParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('section') : null;
+  const startingSectionIndex = startingSectionParam == 'final' ? CAMPAIGN_SECTIONS.length - 1 : null;
+  const startingLevelId = startingSectionIndex !== null ? CAMPAIGN_SECTIONS[startingSectionIndex].levelId
+    : startingSectionParam == 'kaijuFight' ? 'kaijuFight'
+    : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level')); // (kaijuFight: dev only)
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingSectionIndex ?? (startingLevelId ? null : 0)); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text
@@ -1713,7 +1729,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
       settingsManager.setIsTeammate(!isSolo);
     }
     // (the dev shortcut into the last fight as a Kaiju: 0 to 4 recruits, a new draw each match. Jamie, 2026-12-14)
-    const drawnRecruits = matchLevel.finalTurn && matchLevel.finalTurn.isPlayerStartKaiju ? getKaijuFightRecruits() : undefined;
+    // (and /game?section=final's story final battle: a new draw each time too, not this browser's saved ones. Jamie, 2026-12-14)
+    const drawnRecruits = matchLevel.finalTurn && (matchLevel.finalTurn.isPlayerStartKaiju || startingSectionIndex !== null) ? getKaijuFightRecruits() : undefined;
     const gmArgs = isCoopGuest ? multiplayerSetup.gmArgs : { hasArrival, killsToWin, returnSpot, isRetry, autoRecruits: drawnRecruits || (isAutoRecruits && !multiplayerSetup ? getCallableRecruits() : []), recruits: drawnRecruits || (multiplayerSetup ? [] : getCallableRecruits()), carriedObjective: lastObjective.current, terminated: terminatedAvatars, fallen: isPermadeath ? fallenRecruits : [], trainingPoints, healthReward: isHealthRewardDue.current, trainingOutcome: trainingOutcome.current, sparredHere: sparredLevelIds.includes(matchLevel.id), isRevisit: matchLevel.id == 'labIntro' && labVisits.current > 0 && !returnSpot, isTakeOverOnDeath };
     const gm = new GameManager({ level: matchLevel, settingsManager, ...gmArgs });
     // (the controls card in the scenes: desktop only, and not in multiplayer, which never holds. Jamie, 2026-12-13)
@@ -3576,7 +3593,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // the Notices tool's preview of an end title or the last win's, over the game as it is (its arrival stopped at its end)
   const endPreview = !matchEnd && (notices.preview("endTitle") || notices.preview("finale") || notices.preview("finaleCode"));
   const endPreviewScreen = endPreview && (
-    <EndScreen style={isTouch && endPreview.id == "endTitle" ? TOUCH_END.screen : undefined}>
+    <EndScreen style={isTouch && endPreview.id == "endTitle" ? getTouchEndScreenStyle() : undefined}>
       {endPreview.id == "endTitle" ? (
         <>
           {renderEndTitle(endPreview.text, getNoticePreviewStyle(1400))}
@@ -3905,7 +3922,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
                 <>
                 {/* (the whole screen: the end's own box is only the design's width, a narrow middle on a phone) */}
                 {isTapAnywhere && <EndTapLayer onClick={tapOn} />}
-                <EndScreen style={isTouch && !matchEnd.isFinale ? TOUCH_END.screen : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
+                <EndScreen style={isTouch && !matchEnd.isFinale ? getTouchEndScreenStyle() : undefined} onClick={isTapAnywhere ? tapOn : undefined}>
                   {matchEnd.isFinale ? <FinaleCredits title={showNames(matchEnd.title)} subtitle={matchEnd.subtitle} onDone={endAfterCredits} isTouch={isTouch} look={notices.look} /> : renderEndTitle(showNames(matchEnd.title))}
                   {isEndButtonsShown && <EndButtons style={isTouch ? TOUCH_END.buttons : undefined}>{matchEnd.buttons.map(({ text, onClick }, index) => <EndButton key={text} style={isTouch ? TOUCH_END.button : undefined} data-enter={index == 0 ? "" : undefined} data-choice-key={index == 0 ? 1 : undefined} onClick={isTapAnywhere ? undefined /* (the screen's tap takes it) */ : onClick}>{isTapAnywhere ? "Tap to continue" : text}{index == 0 && <EnterKeyHint />}</EndButton>)}</EndButtons>}
                 </EndScreen>
@@ -3931,7 +3948,7 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {takeOverNotice && !matchEnd && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(showNames(takeOverNotice.text)), OBJECTIVE_FONT), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getScreenPicture())}
               {notices.preview("takeOver") && createPortal(<TakeOverNotice key="preview" style={{ ...withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(notices.preview("takeOver").text), OBJECTIVE_FONT), ...getNoticePreviewStyle(OBJECTIVE_NOTICE_MS / 2) }}>{notices.preview("takeOver").text}</TakeOverNotice>, getScreenPicture())}
               {/* (the unlock code's size, 2.4, as the KAIJU code was: Jamie, 2026-12-04) */}
-              {[rewardNotice && !rewardNotice.power && !matchEnd && { ...rewardNotice, isPreview: false }, notices.preview("reward") && { key: "preview", text: notices.preview("reward").text, isPreview: true }].filter(Boolean).map(shown => createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={shown.key} style={{ ...withNoticeLook(notices.look("reward"), { ...getOneLineNoticeStyle(shown.text, 2.4), ...(isTouch ? TOUCH_REWARD.style : {}) }, OBJECTIVE_FONT), ...(shown.isPreview ? getNoticePreviewStyle((isTouch ? TOUCH_REWARD.ms : OBJECTIVE_NOTICE_MS) / 2) : getPausedNoticeStyle(isPaused)) }}>{showNames(shown.text)}</Notice>; })(), getScreenPicture(), String(shown.key)))}
+              {[rewardNotice && !rewardNotice.power && !matchEnd && { ...rewardNotice, isPreview: false }, notices.preview("reward") && { key: "preview", text: notices.preview("reward").text, isPreview: true }].filter(Boolean).map(shown => createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={shown.key} style={{ ...withNoticeLook(notices.look("reward"), { ...getOneLineNoticeStyle(shown.text, 2.4), ...(isTouch ? { ...TOUCH_REWARD.style, top: `${getTouchNoticeTopPct()}%`, marginTop: 0 } : {}) }, OBJECTIVE_FONT), ...(shown.isPreview ? getNoticePreviewStyle((isTouch ? TOUCH_REWARD.ms : OBJECTIVE_NOTICE_MS) / 2) : getPausedNoticeStyle(isPaused)) }}>{showNames(shown.text)}</Notice>; })(), getScreenPicture(), String(shown.key)))}
               {rewardNotice && rewardNotice.power && (() => {
                 const look = getPowerLook(rewardNotice.power);
                 return <ClearUnlockCard key={rewardNotice.key} style={{ ...withNoticeScale(notices.look("unlockCard"), getUnlockCardSide(level.id, isTouch), getUnlockCardOrigin(level.id)), ...getPausedNoticeStyle(isPaused) }}>{look && <PowerTile style={{ background: look.color }}><i className={`fa ${look.activeIcon}`} /></PowerTile>}{showNames(rewardNotice.text)}</ClearUnlockCard>;

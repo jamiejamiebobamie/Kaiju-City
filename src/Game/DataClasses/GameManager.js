@@ -1649,7 +1649,7 @@ export class GameManager {
                 return [
                     { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
                     { shot: closeOn(piece), ms: GHOST_SCREAM.flashInMs, onStart: flash },
-                    { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => { this.turnPlayerKaijuFighter(piece); this.splitOffHumanRecruits(); this.playerKaiju.faceStill('down'); } },
+                    { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, isPlayerTurn: true, onStart: () => { this.turnPlayerKaijuFighter(piece); this.splitOffHumanRecruits(); this.playerKaiju.faceStill('down'); } },
                     ...getSpokenLines(FINAL_TURN.afterScene).map(({ speaker, text }) => ({ shot: closeOn(piece), ms: getSpeechMs(text), speech: () => getSpeech(speaker, text) })),
                     this.getControlsCardStep('10', closeOn(piece))
                 ];
@@ -1662,13 +1662,17 @@ export class GameManager {
                 { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => this.turnFallenRecruit(piece) }
             ];
         });
+        // (the dialogue panel only once the player is a Kaiju on screen, after the red flash: their words. Before it, the
+        // recruits' words are balloons, as when only they turn. Jamie, 2026-12-14)
+        const logFromIndex = steps.findIndex(step => step.isPlayerTurn) + 1;
+        if (logFromIndex > 0) this.startNewLog(); // (and empty from the start: Jamie, 2026-12-14)
         // then back to the player (as their Kaiju, if they've turned), and the fight goes on
         this.startCutscene([
             ...steps,
             { shot: () => closeOn(this.playerKaiju || this.gameBoardPiecesManager.getPlayerPiece())(), ms: CUTSCENE.outcomePullMs, onStart: () => { this.isTurnScene = false; } }
         // (the player's turn: their thoughts in the dialogue panel, as a scene's words are; the recruits' alone: balloons
         // over the held fight)
-        ], fallen.some(({ isPlayer }) => isPlayer) ? { isNoSpread: true } : { isMidFight: true });
+        ], fallen.some(({ isPlayer }) => isPlayer) ? { isNoSpread: true, logFromIndex } : { isMidFight: true });
     }
 
     // one fallen recruit, kneeling, turns into their Kaiju where they knelt (on the other side now)
@@ -3035,13 +3039,14 @@ export class GameManager {
     // 'isBalloonOnly': its words are a balloon, not the log: the dialogue panel stays shut (the Hazmat Worker's word on
     // the Street opened the panel on the Agent's old last line, as if his talk replayed: Jamie, playtest 28)
     // 'isNoSpread': a full scene (the log open) that leaves everyone where they stand (the last fight's player turning)
-    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false, isNoSpread = false } = {}) {
+    // 'logFromIndex': no dialogue panel before this step (its words balloons, not the log): the player's turn mid-fight
+    startCutscene(steps, { isMidFight = false, isPortalWalk = false, isNoEstablish = false, keepsHuds = false, isBalloonOnly = false, isNoSpread = false, logFromIndex = 0 } = {}) {
         if (!isPortalWalk) this.endTravelForScene();
         if (!isMidFight && !isPortalWalk && !isNoSpread) this.spreadOutForScene();
         // in the log, a conversation in a wide shot cuts to each speaker: first it holds on the whole scene
         const [first] = steps;
         if (!isNoEstablish && getIsDialogueLog() && first && first.speech && first.shot && first.shot.isWide) steps = [{ shot: { isWide: true }, ms: DIALOGUE.establishMs }, ...steps];
-        this.cutscene = { steps, index: -1, msLeft: 0, isMidFight, keepsHuds, isBalloonOnly };
+        this.cutscene = { steps, index: -1, msLeft: 0, isMidFight, keepsHuds, isBalloonOnly, logFromIndex };
         this.nextCutsceneStep();
     }
 
@@ -3087,7 +3092,7 @@ export class GameManager {
         if (typeof step.shot == 'function') step.shot = step.shot();
         // words can be placed when they are said, over wherever the speaker has walked to
         this.speech = this.fillSpeech((typeof step.speech == 'function' ? step.speech() : step.speech) || null);
-        if (this.speech && getIsDialogueLog() && !this.speech.isShout) {
+        if (this.speech && getIsDialogueLog() && !this.speech.isShout && cutscene.index >= (cutscene.logFromIndex || 0)) {
             // the line goes to the log, not a balloon. the shot goes to the speaker, if it was the whole scene.
             this.speech = { ...this.speech, isLogged: true };
             this.addToLog(this.speech);
@@ -4963,7 +4968,7 @@ export class GameManager {
             isWideShot: this.getIsWideShot(),
             // a mid-fight scene keeps the HUDs up; the final talk, due but not started, already hides them (U3)
             isCutscene: (!!this.cutscene && !this.cutscene.isMidFight) || this.getIsFinalTurnDue(),
-            isBalloonScene: !!this.cutscene && !!this.cutscene.isBalloonOnly,
+            isBalloonScene: !!this.cutscene && (!!this.cutscene.isBalloonOnly || this.cutscene.index < (this.cutscene.logFromIndex || 0)),
             isHudsKept: !!this.cutscene && !!this.cutscene.keepsHuds,
             unlockMessage: this.unlockMessage,
             unlockImage: this.unlockImage,

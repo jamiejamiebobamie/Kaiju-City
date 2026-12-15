@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
+import { TileHierarchy } from "./TileHierarchy";
 
 /*
   The controls card (Jamie, 2026-12-13): his two keyboard pictures side by side on the main monitor, the keys to press
@@ -54,11 +55,13 @@ const LAYOUT = {
   gap: 4, // between the two
   restWidth: 42.5,
   bigWidth: 60,
-  smallWidth: 25
+  smallWidth: 25,
+  tinyWidth: 30 // (both, side by side, while the tile row is hovered)
 };
 const getPlace = (index, hovered) => {
-  const { edge, gap, restWidth, bigWidth, smallWidth } = LAYOUT;
+  const { edge, gap, restWidth, bigWidth, smallWidth, tinyWidth } = LAYOUT;
   if (hovered === null) return index == 0 ? { left: 50 - gap / 2 - restWidth, width: restWidth } : { left: 50 + gap / 2, width: restWidth };
+  if (hovered == TILES) return index == 0 ? { left: 50 - gap / 2 - tinyWidth, width: tinyWidth } : { left: 50 + gap / 2, width: tinyWidth };
   const isBig = index == hovered;
   const width = isBig ? bigWidth : smallWidth;
   // the small one out at its edge; the big one beside it, the gap between
@@ -67,6 +70,18 @@ const getPlace = (index, hovered) => {
 };
 
 const ROW_HEIGHT = (LAYOUT.bigWidth * PICTURE.height) / PICTURE.width; // in % of the row's width: room for the big one
+
+/*
+  The tile hierarchy's row under the pictures (Jamie, 2026-12-14), hovered as they are: a picture hovered, it shrinks as
+  one; the row hovered, it grows (upward) and both pictures shrink, every one kept to its own proportions. The pictures'
+  row gives up as much height as the tile row takes, so the whole stays put and "Confirm" never moves.
+*/
+const TILES = "tiles";
+const TILES_WIDTH = { rest: 70, small: 52, big: 86 }; // in % of the row's width
+const TILES_HEIGHT_SHARE = 0.16; // the tile row's height, as a share of its width (TileHierarchy's sizes)
+const ROWS_HEIGHT = ROW_HEIGHT + TILES_WIDTH.rest * TILES_HEIGHT_SHARE; // the two rows' height together, always
+const getTilesWidth = hovered => hovered === null ? TILES_WIDTH.rest : hovered == TILES ? TILES_WIDTH.big : TILES_WIDTH.small;
+const getRowHeight = hovered => Math.max(ROWS_HEIGHT - getTilesWidth(hovered) * TILES_HEIGHT_SHARE, (LAYOUT.tinyWidth * PICTURE.height) / PICTURE.width);
 
 // in the main monitor's screen, under its casing, glass and knob as the game is (Jamie, 2026-12-13: it sat over the
 // monitor); the casing's buttons stay in reach (Controls, pressed again, does nothing: Game's openControls)
@@ -96,7 +111,10 @@ const Row = styled.div`
   position: relative;
   width: 100%;
   height: 0;
-  padding-bottom: ${ROW_HEIGHT}%;
+  transition: padding-bottom 0.35s ease;
+`;
+const TilesRow = styled.div`
+  transition: width 0.35s ease;
 `;
 
 const Picture = styled.div`
@@ -189,11 +207,14 @@ export const ControlsOverlay = ({ kind = "123", onClose }) => {
   const card = (
     <Backdrop data-controls-card={kind}>
       <Heading>Hover for controls</Heading>
-      <Row>
+      <Row style={{ paddingBottom: `${getRowHeight(hovered)}%` }}>
         {cards.map((card, index) => (
           <Keyboard key={card.src} {...card} place={getPlace(index, hovered)} onEnter={() => setHovered(index)} onLeave={() => setHovered(null)} />
         ))}
       </Row>
+      <TilesRow style={{ width: `${getTilesWidth(hovered)}%` }} onMouseEnter={() => setHovered(TILES)} onMouseLeave={() => setHovered(null)}>
+        <TileHierarchy />
+      </TilesRow>
       <ConfirmButton type="button" data-enter onClick={onClose}>Confirm<EnterKey><Bracket>[</Bracket>ENTER<Bracket>]</Bracket></EnterKey></ConfirmButton>
     </Backdrop>
   );

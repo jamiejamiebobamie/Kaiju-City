@@ -16,7 +16,7 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-15.
 
 ---
 
@@ -26,8 +26,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 | Tool | Where | What it's for, and how | For what's still open |
 |---|---|---|---|
-| Final battle, battle only | `/game?level=kaijuFight` | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
-| Final battle, full story scene | `/game?section=final` | The story's final battle with all its scenes (the dev list's "18. Final battle"): the Agent's words, the teammate's turn, the fight, the recruits and the player turning. Brett, 1 Fire, 2 Bubble, 3 Lightning, no avatar select or picker. The recruits are the ones this browser has recruited (a fresh browser: none, so no third side). | The three-sided final battle, the turned HUDs (Kaiju face, then off), the unlock code at the end |
+| Final battle, battle only | `/game?level=kaijuFight` (or `?section=kaijuFight`) | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
+| Final battle, full story scene | `/game?section=final` | The story's final battle with all its scenes (the dev list's "18. Final battle"): the Agent's words, the teammate's turn, the fight, the recruits and the player turning. Brett, 1 Fire, 2 Bubble, 3 Lightning, no avatar select or picker. 0 to 4 recruits at random, drawn again each time. | The three-sided final battle, the turned HUDs (Kaiju face, then off), the unlock code at the end |
 | Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | The whole Review checklist |
 | Monitor (dev) panel | `/game`, top right ("◀ to the left" moves it) | The monitor's proportions: the inner border, the buttons' and ticker's tabs, the siren's size, place and color. Save writes monitorLook.json. | Monitor mock-ups, the speaker tabs and hologram sphere (feature/monitor-edge) |
 | Notices (dev) tool | `/game`: the "Notices (dev)" button, top left (with the dev options showing). On a phone or tablet: the touch menu, "Notice sizes" (`npm run dev -- --host`) | Every notice's size and wrap, per device. Pick a notice; **Show** holds it on screen with sample words you can change, over its own background. **Device** switches this screen to Desktop, Small / Standard / Large phone or Tablet at once, and the changes are that device's. **Size**: −/+, a number box or the slider (×1 is as built; it multiplies the notice's own fit). **Wrap**: built, wrap, or 1 line. **Same on every device** keeps one look for all five. **Go to** jumps to its scene (the final battle for "You have saved the city!"). **less/more** shrinks the panel, ▶/◀ moves it. **Save** writes noticeLooks.json. | Live-site playtest 5 and 10: set the notices, next to the new HUD buttons |
@@ -69,6 +69,11 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
     - [ ] 13. Lab battle and final battle slow on phones: profile, then fix
       > Claude: built (951f506): in a fight, fading smoke and icon ghosts had the whole board's tiles repainted every frame; on touch they now repaint at most 20 times a second. Lab fight at phone speed (production build, 4x slower CPU): 16 to 25 fps, frames over 50 ms 111 to 73. The final battle measured smooth (70+ fps). Needs your iPhone SE to confirm.
 
+- [ ] **Final battle tuning ideas** (Jamie, 2026-12-14): noted only, not built. Decide after playing `/game?level=kaijuFight` a bunch. Final fight only, only for the player's opponents (the teammate's and recruits' sides, human or Kaiju):
+  - Ghost tiles clear after one hit on an enemy.
+  - Healing tiles clear after one use by self or an ally.
+  - Kaiju opponents' Teleport cooldown doubled.
+
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
 - [ ] **Share on LinkedIn** (Jamie, 2026-12-12): post the game.
@@ -77,7 +82,42 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## Review checklist
 
-none
+Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are in Tools at the top.
+
+### Desktop (and all devices)
+
+- [ ] Controls screen (first fight): tile row "Which power takes a tile" under the keyboard pictures
+- [ ] Controls: order reads Heal, Dispel, Charm, Haunt, Discharge, Ice Slice, Aegis, Wildfire, Overgrowth, then Escape (portal) apart on the right
+- [ ] Controls: hover a picture, the row shrinks as one
+- [ ] Controls: hover the row, it grows upward, both pictures shrink evenly, Confirm doesn't move
+- [ ] Final battle (`?section=final`): 0 to 4 random recruits each time
+- [ ] Teammate turns: their HUD shows the Kaiju face, then flies off right
+- [ ] Recruit falls and turns: their HUD shows the Kaiju face, then flies off right
+- [ ] You fall and turn: dialogue panel shut and empty until after the red flash
+- [ ] Then the panel opens with only your words, your Kaiju on screen
+- [ ] Your HUD shows the Kaiju face
+- [ ] Recruits still human after you turn: a third side (own colors, health over heads); their HUDs fly off
+- [ ] Every Kaiju (yours, teammate's, recruits') teleports and goes through portals
+- [ ] Your hidden human body: nobody aims at it
+- [ ] Win: "Unlock code: Kaiju" at the bottom of the screen, one line
+- [ ] Battle only (`?level=kaijuFight` or `?section=kaijuFight`): Brett, 1 Fire, 2 Bubble, 3 Lightning, 0 to 4 recruit Kaiju
+- [ ] Battle only: win shows "Kaiju Terminated" and Play again (no credits); Play again and Try again restart it
+
+### Mobile
+
+- [ ] Menu: "Info" opens the tile row; a tap anywhere closes it ("Tap to close")
+- [ ] Fight end ("Kaiju Terminated", "You Lost") and reward notices: higher, at your line
+- [ ] Final battle, 10 powers: the small phone's vine on every phone size
+- [ ] Ending: title at your line, unlock code the same distance under it, one line
+- [ ] Ending: no HUD, no stick or buttons
+- [ ] Dev menu: "Vine 4-0" shows each size's vine on this screen
+
+### Tablet
+
+- [ ] Menu: "Info" opens the tile row; a tap anywhere closes it
+- [ ] Fight end and reward notices: higher, at your line
+- [ ] Final battle, 10 powers: the small phone's vine, leaf (6) and plus (0) moved to the right
+- [ ] Ending: title at your line, unlock code the same distance under it, one line
 
 ---
 

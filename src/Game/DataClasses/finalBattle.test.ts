@@ -228,6 +228,27 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getGameResult()).toBe(null);
   });
 
+  // (Jamie, 2026-12-14) the player's turn mid-fight: no dialogue panel, and nothing from before in it, till their Kaiju's on screen
+  it('the player’s turn: the dialogue panel shut and its log emptied until they’re a Kaiju, then only their words', () => {
+    const gm: any = makeLast();
+    toFight(gm);
+    gm.addToLog({ name: 'Agent', text: 'Words from before the fight.', avatar: 'agent' });
+    fall(gm, getPlayer(gm));
+    gm.updateFinalTurnQueue();
+    const seen: any[] = [];
+    for (let k = 0; k < 4000 && gm.cutscene; k++) {
+      const ui = gm.getUiState();
+      seen.push({ isKaiju: !!gm.playerKaiju, isPanelShut: ui.isBalloonScene, log: ui.dialogueLog.map(entry => entry.text) });
+      skip(gm);
+    }
+    const before = seen.filter(one => !one.isKaiju);
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.every(one => one.isPanelShut)).toBe(true);
+    expect(seen.every(one => !one.log.includes('Words from before the fight.'))).toBe(true);
+    // (the panel opens once they're a Kaiju, for their words)
+    expect(seen.some(one => one.isKaiju && !one.isPanelShut)).toBe(true);
+  });
+
   // (Jamie, 2026-11-24) their mind intact: their Kaiju, played; their 3 powers on 1 to 3, the rest on 4 to 0
   it('the player’s Kaiju: on their side, 10 health, their powers first, every power on 1 to 0', () => {
     const gm: any = makeLast();

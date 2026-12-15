@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
 import { ICON_LOOKUP as PASSIVE_ICONS } from "Utils/gameState";
+import { TileHierarchy } from "Game/ReactComponents/UI/TileHierarchy";
 import { ACTIVE_ICONS, LOADER_ICON, getSmokeBox } from "Game/ReactComponents/UI/Hud/Hud";
 import { HUD_LOOK } from "Game/ReactComponents/UI/Hud/hudSpec";
 import { onVolumeChange, VOLUME_LEVEL, stepVolume } from "Game/ReactComponents/GameBoard/PlayWindow";
@@ -702,8 +703,42 @@ const VolumeMeter = styled.div`
   div { height: 100%; background: linear-gradient(to right, #2dff6a, #c8ff6a); }
 `;
 
+/*
+  The menu's Info (Jamie, 2026-12-14): the tile hierarchy (which power takes a tile), as the desktop's controls card has
+  it, over the game; a tap anywhere closes it, back to the menu. "Tap to close" as an end's "Tap to continue" is drawn
+  (Game's EndButton, TOUCH_END.button: "Kaiju Terminated").
+*/
+const InfoLayer = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9dvh;
+  background: rgba(4, 6, 8, 0.97);
+`;
+const TapToClose = styled.div`
+  position: absolute;
+  bottom: 10dvh;
+  font-family: gameboy;
+  font-size: 4.6dvh;
+  padding: 2.6dvh 5dvh;
+  color: #fbfbf0;
+  background: #5c0013;
+  border: 0.6dvh solid #ff5c8a;
+`;
+const Info = ({ onClose }) => (
+  <InfoLayer data-touch-info onPointerDown={event => { event.stopPropagation(); onClose(); }}>
+    <TileHierarchy style={{ width: "min(88vw, 190dvh)", marginBottom: "14dvh" }} />
+    <TapToClose>Tap to close</TapToClose>
+  </InfoLayer>
+);
+
 const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPlace = undefined }) => {
   const [volume, setVolume] = useState(VOLUME_LEVEL.value);
+  const [isInfo, setIsInfo] = useState(false);
   const { isFormOpen } = useSnapshot(reportStore);
   useEffect(() => () => { reportStore.isFormOpen = false; }, []); // (the menu closed: the form with it)
   // (the one volume: the monitor's buttons and this meter always agree. Jamie, playtest 44)
@@ -721,6 +756,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
           <GlassButton aria-label="Volume up" style={{ padding: "1.6cqh 3.4cqh" }} onClick={() => step(1)}>+</GlassButton>
         </Row>
         <GlassButton onClick={() => { onClose(); onQuit(); }}>Quit</GlassButton>
+        <GlassButton onClick={() => setIsInfo(true)}>Info</GlassButton>
         <ReportIssueButton as={GlassButton} isTouch style={{ fontSize: "3.2cqh", padding: "1.8cqh 3.4cqh" }} />
         {getIsTuning() && (
           <>
@@ -739,6 +775,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
           </>
         )}
       </Sheet>}
+      {isInfo && <Info onClose={() => setIsInfo(false)} />}
     </Shade>
   );
 };
