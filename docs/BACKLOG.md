@@ -86,8 +86,9 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 
 ### Desktop (and all devices)
 
-- [ ] Controls screen (first fight): tile row "Which power takes a tile" under the keyboard pictures
-- [ ] Controls: order reads Heal, Dispel, Charm, Haunt, Discharge, Ice Slice, Aegis, Wildfire, Overgrowth, then Escape (portal) apart on the right
+- [ ] Controls screen (first fight): "tile status hierarchy" row under the keyboard pictures, room above and below
+- [ ] Controls: order reads Overgrowth, Wildfire, Aegis, Ice Slice, Discharge, Haunt, Charm, Dispel, Heal, Escape (portal), no gap
+- [ ] Controls: fire hex fades orange to purple (2s), holds 1s, back, holds 1s
 - [ ] Controls: hover a picture, the row shrinks as one
 - [ ] Controls: hover the row, it grows upward, both pictures shrink evenly, Confirm doesn't move
 - [ ] Final battle (`?section=final`): 0 to 4 random recruits each time
@@ -105,18 +106,22 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 
 ### Mobile
 
+- [ ] Menu: Quit is the last button (dev tools only after it)
 - [ ] Menu: "Info" opens the tile row; a tap anywhere closes it ("Tap to close")
 - [ ] Fight end ("Kaiju Terminated", "You Lost") and reward notices: higher, at your line
 - [ ] Final battle, 10 powers: the small phone's vine on every phone size
+- [ ] Standard and large phones: Fire (power 1) snug to powers 2 and 3, leaf and plus not touching it
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 - [ ] Ending: no HUD, no stick or buttons
 - [ ] Dev menu: "Vine 4-0" shows each size's vine on this screen
 
 ### Tablet
 
+- [ ] Menu: Quit is the last button
 - [ ] Menu: "Info" opens the tile row; a tap anywhere closes it
 - [ ] Fight end and reward notices: higher, at your line
 - [ ] Final battle, 10 powers: the small phone's vine, leaf (6) and plus (0) moved to the right
+- [ ] Fire (power 1) not touching Lightning
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 
 ---

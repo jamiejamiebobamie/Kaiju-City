@@ -755,9 +755,10 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
           <VolumeMeter><div style={{ width: `${(volume / VOLUME_LEVEL.steps) * 100}%` }} /></VolumeMeter>
           <GlassButton aria-label="Volume up" style={{ padding: "1.6cqh 3.4cqh" }} onClick={() => step(1)}>+</GlassButton>
         </Row>
-        <GlassButton onClick={() => { onClose(); onQuit(); }}>Quit</GlassButton>
         <GlassButton onClick={() => setIsInfo(true)}>Info</GlassButton>
         <ReportIssueButton as={GlassButton} isTouch style={{ fontSize: "3.2cqh", padding: "1.8cqh 3.4cqh" }} />
+        {/* (Quit last, under the rest: only the dev-build tools after it. Jamie, 2026-12-14) */}
+        <GlassButton onClick={() => { onClose(); onQuit(); }}>Quit</GlassButton>
         {getIsTuning() && (
           <>
             <Row>

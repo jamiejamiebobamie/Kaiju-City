@@ -179,6 +179,15 @@ export const getTunedLayout = (layout, hudTuning = {}, baseScale = 1) => {
     };
     tuned[group] = Array.isArray(spot) ? spot.map(tuneOne) : tuneOne(spot);
   });
+  // each power button's own move ('buds': dx, dy, shares of the screen's width and height). Positions are width shares and
+  // sizes height shares, so on a wide phone the triangle spread out sideways: Fire (power 1) stood off from 2 and 3
+  // (Jamie, 2026-12-14: placed as on the small phone, the standard and large phones')
+  if (Array.isArray(tuned.powers) && hudTuning.buds) {
+    tuned.powers = tuned.powers.map((one, k) => {
+      const own = hudTuning.buds[k];
+      return own ? { ...one, x: one.x + (own.dx || 0), y: one.y + (own.dy || 0) } : one;
+    });
+  }
   // each berry's own move and size (setBerryTuning)
   if (Array.isArray(tuned.extras) && hudTuning.berries) {
     tuned.extras = tuned.extras.map((one, k) => {

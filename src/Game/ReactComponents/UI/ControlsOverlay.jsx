@@ -78,7 +78,7 @@ const ROW_HEIGHT = (LAYOUT.bigWidth * PICTURE.height) / PICTURE.width; // in % o
 */
 const TILES = "tiles";
 const TILES_WIDTH = { rest: 70, small: 52, big: 86 }; // in % of the row's width
-const TILES_HEIGHT_SHARE = 0.16; // the tile row's height, as a share of its width (TileHierarchy's sizes)
+const TILES_HEIGHT_SHARE = 0.185; // the tile row's height, as a share of its width (TileHierarchy's sizes, with its padding above and below)
 const ROWS_HEIGHT = ROW_HEIGHT + TILES_WIDTH.rest * TILES_HEIGHT_SHARE; // the two rows' height together, always
 const getTilesWidth = hovered => hovered === null ? TILES_WIDTH.rest : hovered == TILES ? TILES_WIDTH.big : TILES_WIDTH.small;
 const getRowHeight = hovered => Math.max(ROWS_HEIGHT - getTilesWidth(hovered) * TILES_HEIGHT_SHARE, (LAYOUT.tinyWidth * PICTURE.height) / PICTURE.width);
