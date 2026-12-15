@@ -113,7 +113,9 @@ const Row = styled.div`
   height: 0;
   transition: padding-bottom 0.35s ease;
 `;
+// (the pictures and the tile row: a pointer, as they grow on hover: Jamie, 2026-12-15)
 const TilesRow = styled.div`
+  cursor: pointer;
   transition: width 0.35s ease;
 `;
 
@@ -123,6 +125,7 @@ const Picture = styled.div`
   transform: translateY(-50%);
   aspect-ratio: ${PICTURE.width} / ${PICTURE.height};
   container-type: inline-size;
+  cursor: pointer;
   transition: left 0.35s ease, width 0.35s ease;
   img {
     display: block;

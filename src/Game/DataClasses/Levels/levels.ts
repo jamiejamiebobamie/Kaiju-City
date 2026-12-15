@@ -221,6 +221,8 @@ export type LevelConfig = {
   finalTurn?: {
     scene: string; introScene?: string; aloneScene: string; kaijuLives: number; coolDownMs: number; castEveryMs: number; isStartTurned?: boolean;
     teammateLives?: number; // the teammate's Kaiju (else kaijuLives, the player's Kaiju's)
+    teammateLivesPerRecruit?: number; teammateMoveSpeed?: number; // its health more for each recruit standing as it turns; its speed (else 2)
+    recruitCoolDownMs?: number; // each of a turned recruit's powers waits this long (else coolDownMs, the teammate's)
     recruitLives?: number; recruitCastEveryMs?: number; recruitMoveSpeed?: number; // the recruits turned Kaiju (else 1 health, castEveryMs, speed 2)
     opening?: { slowMs: number; speed: number }; // the fight's start: slow motion this long, at this speed, no enemy powers
     isDevFight?: boolean; // (dev: kaijuFight) from just after the teammate's turn, fresh: the team at the spread's spots, the teammate's HUD gone
@@ -1311,8 +1313,11 @@ LEVELS.finalPeninsula = {
   finalTurn: {
     scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone',
     balloonsAfterLine: 'peninsula.finalTurn.3', // (the teammate's "My hands... they're burning. Something's wrong.")
-    kaijuLives: 10, teammateLives: 20, coolDownMs: 6000, castEveryMs: 2000,
-    recruitLives: 3, recruitCastEveryMs: 1200, recruitMoveSpeed: 4,
+    // (Jamie, 2026-12-15: the teammate's Kaiju 20 health and 10 more for each recruit standing as it turns, speed 3, a
+    // power every 1.5 s, each waiting 7 s; the recruits turned Kaiju 5 health, speed 5, each power waiting 4 s. A power
+    // whose own cooldown is longer keeps its own: GameBoardPieceKaiju.getIsKaijuReady)
+    kaijuLives: 10, teammateLives: 20, teammateLivesPerRecruit: 10, teammateMoveSpeed: 3, coolDownMs: 7000, castEveryMs: 1500,
+    recruitLives: 5, recruitCastEveryMs: 1200, recruitMoveSpeed: 5, recruitCoolDownMs: 4000,
     opening: { slowMs: 3000, speed: 0.5 }
   }
 };

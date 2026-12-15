@@ -1,8 +1,16 @@
 import { GameBoardPieceBase } from './GameBoardPieceBase';
+import { AI_COOLDOWN_DELAY } from './GameBoardPieceAbility';
 import { getKaijuSpeedBoost, getKaijuSpeedMode, KAIJU_SPEED } from 'Game/DataClasses/KaijuSpeedTest';
 
-// a turned Kaiju's Teleport (useTeleportToClose): used with its enemy more than 'farTiles' off, to land 'shortTiles' short
-export const KAIJU_TELEPORT = { farTiles: 6, shortTiles: 2 };
+/*
+  A turned Kaiju's Teleport (useTeleportToClose): with its enemy more than 'farTiles' off, it lands 'shortTiles' short of
+  them (4: Jamie, 2026-12-15; it was 2).
+  KEEP, in case it comes back (Jamie, 2026-12-15, "it feels really good"): the teammate's Kaiju used to Teleport ONLY to
+  close in: only with its target more than 6 tiles away, landing 2 tiles short. Now it may also Teleport away, as any
+  other power in its random pick (an NPC's Teleport with no target lands somewhere safe: GameBoardPieceBase). To go back:
+  leave Teleport ('glass') out of useOneAbility's pool for the teammate, and set 'shortTiles' to 2.
+*/
+export const KAIJU_TELEPORT = { farTiles: 6, shortTiles: 4 };
 
 export class GameBoardPieceKaiju extends GameBoardPieceBase {
     constructor(params) {
@@ -59,8 +67,21 @@ export class GameBoardPieceKaiju extends GameBoardPieceBase {
     }
 
     /*
+        A power ready for a turned Kaiju: it waits the Kaiju's own wait ('spewFireCoolDown': the teammate's 7 s, a
+        recruit's 4 s), or its own cooldown if that's longer (Jamie, 2026-12-15).
+    */
+    getIsKaijuReady(ability, accTime) {
+        if (!ability.accTime || accTime < ability.accTime) return accTime >= (ability.lockedUntil || 0);
+        const { cooldownTimeAI = 0 } = ability.gameBoardPieceAbilityData;
+        const own = (cooldownTimeAI + AI_COOLDOWN_DELAY) * (ability.cooldownScale || 1);
+        return accTime - ability.accTime >= Math.max(this.spewFireCoolDown || 0, own) && accTime >= (ability.lockedUntil || 0);
+    }
+
+    /*
         The teammate turned Kaiju (the last fight), with every power: one at a time, every 'castEveryMs', a different one
         each time, so each is seen. All at once, they land on the same tiles together and seem like nothing at all (Jamie).
+        The teammate's: any ready power, with anyone to fight, not only an attack in reach (Jamie, 2026-12-15: its defenses
+        and Teleport too; a Teleport with no target lands somewhere safe, away). A recruit's: an attack in reach.
     */
     useOneAbility(accTime) {
         const sinceCast = accTime - (this.lastCastAt ?? -Infinity);
@@ -70,8 +91,8 @@ export class GameBoardPieceKaiju extends GameBoardPieceBase {
             // an enemy right on top of it (it walks into them) is in reach too: an empty path there isn't 'no one to fight'
             const enemy = this.gameManagerProxy.getClosestEnemy(this.pieceIndex);
             const numTilesToEnemy = !enemy ? 0 : Math.max(this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex).length, 1);
-            const ready = this.abilities.filter(a => a.getType().includes("offensive") && !!numTilesToEnemy && a.getDesiredAIRange() >= numTilesToEnemy
-                && ((accTime - a.accTime) >= this.spewFireCoolDown || accTime < a.accTime || !a.accTime));
+            const ready = this.abilities.filter(a => this.getIsKaijuReady(a, accTime) && !!numTilesToEnemy
+                && (this.isTeammateKaiju || (a.getType().includes("offensive") && a.getDesiredAIRange() >= numTilesToEnemy)));
             const fresh = ready.filter(a => a != this.lastCast);
             const pool = fresh.length ? fresh : ready;
             const ability = pool[Math.floor(Math.random() * pool.length)];
@@ -99,7 +120,7 @@ export class GameBoardPieceKaiju extends GameBoardPieceBase {
     useTeleportToClose(accTime) {
         if (this.getIsWormholeBarred() || this.shouldTeleport) return false;
         const teleport = this.abilities.find(a => a.gameBoardPieceAbilityData.element == 'glass');
-        if (!teleport || (teleport.accTime && accTime - teleport.accTime < this.spewFireCoolDown && accTime >= teleport.accTime)) return false;
+        if (!teleport || !this.getIsKaijuReady(teleport, accTime)) return false;
         const path = this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex) || [];
         if (path.length <= KAIJU_TELEPORT.farTiles) return false;
         this.teleportTarget = path[path.length - 1 - KAIJU_TELEPORT.shortTiles];

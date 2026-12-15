@@ -15,7 +15,7 @@ const getCastGap = piece => piece && piece.isNpc && getIsTouchLayout() ? { minGa
 // the extra wait before an NPC can use an ability again, in milliseconds
 // the passives Clean Slate leaves be: the ones that cost (Lichdom's health, Inclement Weather's speed)
 export const CLEAN_SLATE_KEEPS = ['death', 'ice'];
-const AI_COOLDOWN_DELAY = 750;
+export const AI_COOLDOWN_DELAY = 750;
 
 export class GameBoardPieceAbility {
     constructor({

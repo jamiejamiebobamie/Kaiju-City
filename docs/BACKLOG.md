@@ -28,6 +28,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 |---|---|---|---|
 | Final battle, battle only | `/game?level=kaijuFight` (or `?section=kaijuFight`) | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
 | Final battle, full story scene | `/game?section=final` | The story's final battle with all its scenes (the dev list's "18. Final battle"): the Agent's words, the teammate's turn, the fight, the recruits and the player turning. Brett, 1 Fire, 2 Bubble, 3 Lightning, no avatar select or picker. 0 to 4 recruits at random, drawn again each time. | The three-sided final battle, the turned HUDs (Kaiju face, then off), the unlock code at the end |
+| Memorial preview | `/game?memorial=2` (0 to 4) | The credits' "To those we lost..." held on the monitor, with that many recruits (0 to 4) plus Kate and Agent Smith, as at the end of the finale: no HUDs, dialogue panel, end card, touch controls or dev tools, and the fight behind it held. Inspect the heading (`data-lost-heading`) to try sizes in the browser. | The memorial's look on each device (Review checklist) |
 | Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | The whole Review checklist |
 | Monitor (dev) panel | `/game`, top right ("◀ to the left" moves it) | The monitor's proportions: the inner border, the buttons' and ticker's tabs, the siren's size, place and color. Save writes monitorLook.json. | Monitor mock-ups, the speaker tabs and hologram sphere (feature/monitor-edge) |
 | Notices (dev) tool | `/game`: the "Notices (dev)" button, top left (with the dev options showing). On a phone or tablet: the touch menu, "Notice sizes" (`npm run dev -- --host`) | Every notice's size and wrap, per device. Pick a notice; **Show** holds it on screen with sample words you can change, over its own background. **Device** switches this screen to Desktop, Small / Standard / Large phone or Tablet at once, and the changes are that device's. **Size**: −/+, a number box or the slider (×1 is as built; it multiplies the notice's own fit). **Wrap**: built, wrap, or 1 line. **Same on every device** keeps one look for all five. **Go to** jumps to its scene (the final battle for "You have saved the city!"). **less/more** shrinks the panel, ▶/◀ moves it. **Save** writes noticeLooks.json. | Live-site playtest 5 and 10: set the notices, next to the new HUD buttons |
@@ -90,6 +91,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] Picker: keys 1-3 go attacks, then defenses, then utility; same kind: shorter cooldown first, then by name
 - [ ] Clicking a scene card ("Do Training", "Exit", the Lab's cards): it blinks twice, then acts
 - [ ] Controls screen: heading reads "Hover for info"
+- [ ] Controls screen: pointer (hand) over the keyboard pictures and the tile row
 - [x] Controls screen (first fight): "tile status hierarchy" row under the keyboard pictures, room above and below
 - [x] Controls: order reads Overgrowth, Wildfire, Aegis, Ice Slice, Discharge, Haunt, Charm, Dispel, Heal, Escape (portal), no gap
 - [x] Controls: fire hex fades orange to purple (2s), holds 1s, back, holds 1s
@@ -102,7 +104,16 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] "No, stay with me...": a balloon over you, the camera on you and it
 - [ ] The flash: Kate's HUD fades to the Kaiju face, about 2s, flies off; the recruits' HUDs move up
 - [x] Teammate turns: their HUD shows the Kaiju face, then flies off right
-- [ ] Recruit falls and turns: their HUD shows the Kaiju face, then flies off right
+- [ ] Recruit falls: kneels where they fell (purple ticking glow); the fight goes on 3s
+- [ ] Another recruit falls in those 3s: the wait is 5s from the first, no longer
+- [ ] Then the fight pauses: each says their line in a balloon over them, one at a time, no key to press, no dialogue panel
+- [ ] After each line: red flash, they're a Kaiju in their own color, their HUD face fades to the Kaiju's (HUDs up through the scene)
+- [ ] Their powers' tiles: the Kaiju side's purple (Kate's Kaiju's too)
+- [ ] Last one turned: a beat (1.5s), their HUDs fly off, and only then the fight goes on
+- [ ] Kate's Kaiju: 20 health plus 10 for each recruit standing as she turns; speed 3; a power every 1.5s, each waiting 7s
+- [ ] Kate's Kaiju: uses any of her powers (defenses too), casts in the opening slow motion, and may Teleport away; far off, she Teleports in, landing 4 tiles short
+- [ ] Recruit Kaijus: 5 health, speed 5, each power waiting 4s
+- [ ] The memorial (`/game?memorial=0` to `4`): one row for 2 to 4 faces, lower in the frame; two rows for 5 or 6
 - [ ] You fall and turn: dialogue panel shut and empty until after the red flash
 - [ ] Then the panel opens with only your words, your Kaiju on screen
 - [ ] Your HUD shows the Kaiju face

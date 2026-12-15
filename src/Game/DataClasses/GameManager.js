@@ -66,12 +66,19 @@ export const FINAL_TURN = {
   /*
     (Jamie, live-site playtest) only the teammate turns as the fight starts. A recruit who falls kneels where they fell,
     unhurt and out of it, and turns into their Kaiju there: the fight holds, the camera goes to them, their words, the red
-    flash, and they're a Kaiju; then back to the player and on. Recruits who fall close together turn in the one scene: each
-    fall gives 'windowMs' more to wait for another, but never more than 'windowCapMs' from the first. The player turns only
-    when they fall as themself (their Kaiju's fall is the loss), straight away, with any recruits still waiting.
+    flash, and they're a Kaiju; then back to the player and on. Recruits who fall close together turn in the one scene: the
+    first waits 'windowMs' for another to fall; one more falling in it makes it 'windowMs' + 'windowExtendMs' from the
+    first (5 s), and no longer (Jamie, 2026-12-15). The player turns only when they fall as themself (their Kaiju's fall is
+    the loss), straight away, with any recruits still waiting.
+    The scene (Jamie, 2026-12-15): the fight paused, each in turn says their words in a balloon (no key to press), then the
+    red flash, and they're a Kaiju (in their own color: their powers' tiles are the Kaiju side's purple), their HUD's face
+    fading to the Kaiju's; once the last has turned, a beat ('recruitHudBeatMs'), then their HUDs fly off, the fight held
+    till they're gone ('recruitHudsOffMs'): part of the scene.
   */
   windowMs: 3000, // (was 2 s, and 4 s at most: Jamie, live-site playtest, longer to see the kneel's ticking glow)
-  windowCapMs: 5000,
+  windowExtendMs: 2000,
+  recruitHudBeatMs: 1500,
+  recruitHudsOffMs: 1300, // (HudFlock's exit: about 0.8 s to leave the shot, and each after the last a little later)
   // the fallen recruit's kneel, a ragdoll held still: the thighs apart, the shins folded out along the ground, the head
   // bowed (each part's turn, in degrees, as Ragdoll.LIMBS has them). The fold lifts the feet about 'dropFramePx' of the
   // sprite's frame (24 to 26 for every avatar), so the body's lowered that much: back on the ground where they stood.
@@ -589,7 +596,8 @@ export class GameManager {
 
     getIsPowersOff = (piece = undefined) => {
         if (this.isRecruitsFighting && !this.cutscene && piece && piece.isRecruit) return false; // the Lab trap: the recruits hold the Agents off
-        if (piece && piece.teamIndex != this.gameBoardPiecesManager.getPlayerTeamIndex() && this.accTime < this.enemyPowersAtMs) return true; // the Agents' head start
+        // the Agents' head start; the last fight's slow-motion opening (not the teammate's Kaiju: Jamie, 2026-12-15)
+        if (piece && !piece.isTeammateKaiju && piece.teamIndex != this.gameBoardPiecesManager.getPlayerTeamIndex() && this.accTime < this.enemyPowersAtMs) return true;
         if (this.getIsCatwalkAgentWaiting(piece)) return true;
         return !!this.level.isWalkingLevel || !!this.cutscene || !!this.recruitScene || this.getGameResult() !== null;
     }
@@ -1633,9 +1641,10 @@ export class GameManager {
         if (!isPlayer) this.kneel(piece);
         const now = this.accTime;
         const firstAt = this.turnWindow ? this.turnWindow.firstAt : now;
-        // (the player: no wait. A recruit: 'windowMs' more for each who falls, at most 'windowCapMs' from the first)
+        // (the player: no wait. A recruit: 'windowMs' from the first; another falling in it, 'windowExtendMs' more, then no more)
         const isPlayerWaiting = this.turnQueue.some(fallen => fallen.isPlayer);
-        this.turnWindow = { firstAt, endsAt: isPlayerWaiting ? now : Math.min(now + FINAL_TURN.windowMs, firstAt + FINAL_TURN.windowCapMs) };
+        const recruitCount = this.turnQueue.filter(fallen => !fallen.isPlayer).length;
+        this.turnWindow = { firstAt, endsAt: isPlayerWaiting ? now : firstAt + FINAL_TURN.windowMs + (recruitCount > 1 ? FINAL_TURN.windowExtendMs : 0) };
         return true;
     }
 
@@ -1685,7 +1694,8 @@ export class GameManager {
             const line = recruitLines.find(({ key }) => key == piece.avatar);
             return [
                 { shot: closeOn(piece), ms: CUTSCENE.outcomePullMs },
-                ...(line && line.text ? [{ shot: closeOn(piece), ms: getSpeechMs(line.text), speech: this.getSpeechOver(piece, line.speaker, line.text) }] : []),
+                // (a balloon over them, on its own time: no key to press. Jamie, 2026-12-15)
+                ...(line && line.text ? [{ shot: closeOn(piece), ms: getSpeechMs(line.text), isShout: true, speech: () => ({ ...this.getSpeechOver(piece, line.speaker, line.text, { isAboveHead: true }), isShout: true }) }] : []),
                 { shot: closeOn(piece), ms: GHOST_SCREAM.flashInMs, onStart: flash },
                 { shot: closeOn(piece), ms: GHOST_SCREAM.togetherMs, onStart: () => this.turnFallenRecruit(piece) }
             ];
@@ -1694,13 +1704,21 @@ export class GameManager {
         // recruits' words are balloons, as when only they turn. Jamie, 2026-12-14)
         const logFromIndex = steps.findIndex(step => step.isPlayerTurn) + 1;
         if (logFromIndex > 0) this.startNewLog(); // (and empty from the start: Jamie, 2026-12-14)
+        // (recruits alone: a beat on the last, then their HUDs fly off, the fight still held. Jamie, 2026-12-15)
+        const isRecruitsOnly = !fallen.some(({ isPlayer }) => isPlayer);
+        if (isRecruitsOnly && steps.length) {
+            const lastShot = steps[steps.length - 1].shot;
+            const turned = fallen.map(({ piece }) => piece);
+            steps.push({ shot: lastShot, ms: FINAL_TURN.recruitHudBeatMs });
+            steps.push({ shot: lastShot, ms: FINAL_TURN.recruitHudsOffMs + turned.length * 110, onStart: () => turned.forEach(piece => { piece.isHudGone = true; }) });
+        }
         // then back to the player (as their Kaiju, if they've turned), and the fight goes on
         this.startCutscene([
             ...steps,
             { shot: () => closeOn(this.playerKaiju || this.gameBoardPiecesManager.getPlayerPiece())(), ms: CUTSCENE.outcomePullMs, onStart: () => { this.isTurnScene = false; } }
         // (the player's turn: their thoughts in the dialogue panel, as a scene's words are; the recruits' alone: balloons
         // over the held fight)
-        ], fallen.some(({ isPlayer }) => isPlayer) ? { isNoSpread: true, logFromIndex } : { isMidFight: true });
+        ], fallen.some(({ isPlayer }) => isPlayer) ? { isNoSpread: true, logFromIndex } : { isMidFight: true, isBalloonOnly: true });
     }
 
     // one fallen recruit, kneeling, turns into their Kaiju where they knelt (on the other side now)
@@ -1818,7 +1836,7 @@ export class GameManager {
     // 'isStill': the city's end (the player turned alone): they stand with the player's Kaiju, as it does
     turnRecruitsKaiju(recruits, { isStill = false } = {}) {
         // (Jamie, 2026-12-10: the lackeys, the appetizer before the teammate's Kaiju: more health than 1, quicker on their feet)
-        const { coolDownMs, castEveryMs, recruitCastEveryMs = castEveryMs, recruitLives = 1, recruitMoveSpeed = 2 } = this.level.finalTurn;
+        const { coolDownMs, castEveryMs, recruitCastEveryMs = castEveryMs, recruitLives = 1, recruitMoveSpeed = 2, recruitCoolDownMs = coolDownMs } = this.level.finalTurn;
         this.recruitKaiju = recruits.map(recruit => {
             const tile = recruit.getTileIndex();
             const location = { ...recruit.charLocation };
@@ -1829,7 +1847,7 @@ export class GameManager {
             recruit.setIsDead(true);
             const kaiju = this.gameBoardPiecesManager.addPiece({
                 pieceClass: GameBoardPieceKaiju,
-                pieceInfo: { ...PIECES_INFO.kaiju, abilities: isStill ? [] : this.settingsManager.getAbilitiesFromElements(elements), spewFireCoolDown: isStill ? Infinity : coolDownMs, maxLives: recruitLives, moveSpeed: isStill ? 0 : recruitMoveSpeed, isDoAvoidEnemy: false, color: recruit.color },
+                pieceInfo: { ...PIECES_INFO.kaiju, abilities: isStill ? [] : this.settingsManager.getAbilitiesFromElements(elements), spewFireCoolDown: isStill ? Infinity : recruitCoolDownMs, maxLives: recruitLives, moveSpeed: isStill ? 0 : recruitMoveSpeed, isDoAvoidEnemy: false, color: recruit.color },
                 teamIndex: 1
             });
             kaiju.initCharLocation(true, tile);
@@ -1987,8 +2005,10 @@ export class GameManager {
 
     turnTeammateKaiju(teammate, hudHoldMs = FINAL_TURN.hudHoldMs) {
         // (twice the player's Kaiju's health: Jamie, 2026-12-10, the win didn't feel earned)
-        const { kaijuLives, teammateLives = kaijuLives, coolDownMs, castEveryMs } = this.level.finalTurn;
+        const { kaijuLives, teammateLives = kaijuLives, teammateLivesPerRecruit = 0, teammateMoveSpeed = 2, coolDownMs, castEveryMs } = this.level.finalTurn;
         const tile = teammate.getTileIndex();
+        // (Jamie, 2026-12-15: 10 more health for each recruit standing with the player as it turns)
+        const lives = teammateLives + teammateLivesPerRecruit * this.getTurningRecruits().length;
         // they are gone (not a death: nothing to count), and a Kaiju stands where they were
         teammate.isVisible = false;
         teammate.isOnTiles = false;
@@ -2001,8 +2021,8 @@ export class GameManager {
                 ...PIECES_INFO.kaiju,
                 abilities: this.settingsManager.getAbilitiesFromElements(elements),
                 spewFireCoolDown: coolDownMs,
-                maxLives: teammateLives,
-                moveSpeed: 2,
+                maxLives: lives,
+                moveSpeed: teammateMoveSpeed,
                 isDoAvoidEnemy: false,
                 color: teammate.color
             },

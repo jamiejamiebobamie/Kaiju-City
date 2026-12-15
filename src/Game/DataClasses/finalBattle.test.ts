@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LEVELS, PENINSULA } from './Levels/levels';
-import { GameManager, GameResult, getFinalTurnSpots, FINAL_TURN } from './GameManager';
+import { GameManager, GameResult, getFinalTurnSpots, FINAL_TURN, TEAM_COLORS } from './GameManager';
 import { SettingsManager } from './SettingsManager';
 import { GIANT_KAIJU } from './GiantKaiju';
 import { CAMPAIGN_SECTIONS } from './Campaign';
@@ -171,7 +171,8 @@ describe('the last fight: the teammate turns', () => {
   });
 
   // (Jamie, 2026-12-10: breathing room) 3 s of half-speed slow motion to start the fight, no enemy powers in it
-  it('the fight opens in half-speed slow motion for 3 s, the teammate’s Kaiju casting nothing until it ends', () => {
+  // (Jamie, 2026-12-15: the teammate's Kaiju may cast in it now: no longer held back)
+  it('the fight opens in half-speed slow motion for 3 s; the teammate’s Kaiju may cast in it', () => {
     const gm: any = makeLast();
     toFight(gm);
     const kaiju = gm.teammateKaiju;
@@ -179,15 +180,13 @@ describe('the last fight: the teammate turns', () => {
     const baseScale = gm.gameBoardManager.moveSpeedScale / 0.5;
     expect(gm.isChaseSlowed).toBe(true);
     expect(gm.chaseSlowFactor).toBe(0.5);
-    expect(gm.getIsPowersOff(kaiju)).toBe(true);
+    expect(gm.getIsPowersOff(kaiju)).toBe(false);
     expect(gm.getIsPowersOff(player)).toBe(false);
     const startAt = gm.accTime;
     player.isUnhurtable = true;
     placePiece(gm, kaiju, gm.gameBoardManager.getAdjacentTileIndices(player.getTileIndex())[0]); // (in reach of every power)
-    while (gm.accTime - startAt < 2900) {
-      gm.stepPieces();
-      expect(kaiju.lastCastAt).toBeUndefined();
-    }
+    while (gm.accTime - startAt < 2900) gm.stepPieces();
+    expect(kaiju.lastCastAt).toBeDefined();
     for (let k = 0; k < 5; k += 1) gm.stepPieces();
     expect(gm.isChaseSlowed).toBe(false);
     expect(gm.gameBoardManager.moveSpeedScale).toBeCloseTo(baseScale);
@@ -339,9 +338,14 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.gameBoardManager.getClosestEnemy(kaiju.pieceIndex)).toBe(mine);
     const far = gm.gameBoardManager.walkableTiles.find(t => Math.abs(t.i - kaiju.getTileIndex().i) + Math.abs(t.j - kaiju.getTileIndex().j) > 12);
     placePiece(gm, mine, far);
-    for (let k = 0; k < 300; k += 1) gm.stepPieces();
-    const at = kaiju.getTileIndex();
-    expect(Math.abs(at.i - far.i) + Math.abs(at.j - far.j)).toBeLessThanOrEqual(2);
+    // (it may Teleport away now too, Jamie, 2026-12-15: it comes in close at some point, by foot or a Teleport in)
+    let closest = Infinity;
+    for (let k = 0; k < 600; k += 1) {
+      gm.stepPieces();
+      const at = kaiju.getTileIndex();
+      closest = Math.min(closest, Math.abs(at.i - far.i) + Math.abs(at.j - far.j));
+    }
+    expect(closest).toBeLessThanOrEqual(KAIJU_TELEPORT.shortTiles + 1);
   });
 
   it('a retry of the turned fight starts everyone where the teammate turned, the player as themself (playtest 38)', () => {
@@ -367,7 +371,7 @@ describe('the last fight: the teammate turns', () => {
   });
 
   // (Jamie, live-site playtest) a recruit who falls kneels, and turns where they fell
-  it('a recruit who falls kneels, out of it, and 3 s on turns: their words, then a Kaiju on the teammate’s side with their powers and 3 health, speed 4', () => {
+  it('a recruit who falls kneels, out of it, and 3 s on turns: their words, then a Kaiju on the teammate’s side with their powers and 5 health, speed 5', () => {
     const gm = makeWithRecruits(['punk']);
     toFight(gm);
     const punk = getRecruit(gm, 'punk');
@@ -384,7 +388,7 @@ describe('the last fight: the teammate turns', () => {
     expect(kneel.body.isTicking).toBe(true); // (the Kaiju's purple, pulsing)
     expect(kneel.color).toBe(PIECES_INFO.kaiju.color);
     expect(FINAL_TURN.windowMs).toBe(3000);
-    expect(FINAL_TURN.windowCapMs).toBe(5000);
+    expect(FINAL_TURN.windowExtendMs).toBe(2000);
     const fellAt = gm.accTime;
     gm.accTime = fellAt + FINAL_TURN.windowMs - 1;
     gm.updateFinalTurnQueue();
@@ -392,13 +396,27 @@ describe('the last fight: the teammate turns', () => {
     gm.accTime = fellAt + FINAL_TURN.windowMs;
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeTruthy();
+    // (Jamie, 2026-12-15) the fight paused, the words a balloon on its own time: no key to press, no dialogue panel
+    expect(gm.cutscene.isMidFight).toBe(true);
+    expect(gm.getIsCutsceneBalloons()).toBe(true);
+    for (let k = 0; k < 400 && gm.cutscene && !gm.speech; k++) { gm.cutscene.msLeft = 0; gm.stepPieces(); }
+    expect(gm.speech && gm.speech.isShout).toBe(true);
+    expect(gm.speech.isLogged).toBeFalsy();
+    expect(gm.isCutsceneLineWaiting).toBe(false);
     const said = playScene(gm);
     expect(said.some(text => text.includes('fool'))).toBe(true); // the Punk's
     const [kaiju] = gm.recruitKaiju;
     expect(gm.recruitKaiju.length).toBe(1);
     expect(kaiju.getTeamIndex()).toBe(gm.teammateKaiju.getTeamIndex());
-    expect(kaiju.maxLives).toBe(3);
-    expect(kaiju.moveSpeed).toBe(4);
+    expect(kaiju.maxLives).toBe(5); // (Jamie, 2026-12-15)
+    expect(kaiju.moveSpeed).toBe(5);
+    expect(kaiju.spewFireCoolDown).toBe(4000);
+    // (their own color, so it's clear who it is; their powers' tiles the Kaiju side's purple: Jamie, 2026-12-15)
+    expect(kaiju.color).toBe(punk.color);
+    expect(gm.getStatusTeamColor(kaiju.pieceIndex, kaiju.getTeamIndex())).toBe(TEAM_COLORS.enemies);
+    expect(gm.getStatusTeamColor(gm.teammateKaiju.pieceIndex, gm.teammateKaiju.getTeamIndex())).toBe(TEAM_COLORS.enemies);
+    expect(punk.hudKaiju).toBe(kaiju); // (their HUD shows the Kaiju)
+    expect(punk.isHudGone).toBe(true); // (gone in the scene: a beat, then off, the fight held)
     expect(getElements(kaiju)).toEqual(powers);
     expect(gm.getDeathPieces().some(death => death.isKneel)).toBe(false);
     expect(gm.getFallenRecruits()).toEqual([]); // turned, not fallen
@@ -406,7 +424,7 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.isTurnScene).toBe(false);
   });
 
-  it('each recruit who falls in the wait gives 3 s more, and they turn in one scene', () => {
+  it('one more recruit falling in the 3 s wait makes it 5 s from the first, and they turn in one scene (Jamie, 2026-12-15)', () => {
     const gm = makeWithRecruits(['punk', 'mermaid']);
     toFight(gm);
     const startAt = gm.accTime;
@@ -415,7 +433,8 @@ describe('the last fight: the teammate turns', () => {
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeFalsy();
     fall(gm, getRecruit(gm, 'mermaid'));
-    gm.accTime = startAt + 1500 + FINAL_TURN.windowMs - 1; // (past the first's 3 s: the wait began again)
+    expect(gm.turnWindow.endsAt).toBe(startAt + FINAL_TURN.windowMs + FINAL_TURN.windowExtendMs);
+    gm.accTime = startAt + FINAL_TURN.windowMs + FINAL_TURN.windowExtendMs - 1; // (past the first's 3 s: 2 s more)
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeFalsy();
     gm.accTime += 1;
@@ -435,8 +454,8 @@ describe('the last fight: the teammate turns', () => {
     fall(gm, getRecruit(gm, 'mermaid'));
     gm.accTime = startAt + 3000;
     fall(gm, getRecruit(gm, 'black_female'));
-    expect(gm.turnWindow.endsAt).toBe(startAt + FINAL_TURN.windowCapMs);
-    gm.accTime = startAt + FINAL_TURN.windowCapMs - 1;
+    expect(gm.turnWindow.endsAt).toBe(startAt + FINAL_TURN.windowMs + FINAL_TURN.windowExtendMs);
+    gm.accTime = startAt + FINAL_TURN.windowMs + FINAL_TURN.windowExtendMs - 1;
     gm.updateFinalTurnQueue();
     expect(gm.cutscene).toBeFalsy();
     gm.accTime += 1;
@@ -603,6 +622,7 @@ describe('the last fight: the teammate turns', () => {
       playScene(gm);
       const kaiju = gm.playerKaiju;
       kaiju.isUnhurtable = true;
+      gm.teammateKaiju.castEveryMs = Infinity; // (its own powers held: any of them now, a Teleport away's wormhole too. Only the player's Kaiju here)
       gm.accTime += 60000;
       gm.getPlayerInputHandler().usePlayerAbilityFromIndex(getElements(kaiju).indexOf('glass'), gm.accTime);
       expect(kaiju.shouldTeleport).toBe(true);
@@ -719,11 +739,12 @@ describe('the last fight: the teammate turns', () => {
       fall(gm, punk);
       gm.accTime += FINAL_TURN.windowMs;
       gm.updateFinalTurnQueue();
-      playScene(gm);
       const getPunkHud = () => gm.gameBoardPiecesManager.getRecruitsUiState().find(hud => hud.gender == 'punk');
+      // (in the scene, once turned: the Kaiju's face; then a beat, and off before the fight goes on. Jamie, 2026-12-15)
+      for (let k = 0; k < 400 && gm.cutscene && !(gm.recruitKaiju || []).length; k++) skip(gm);
       expect(getPunkHud().portrait).toBe('kaiju');
       expect(getPunkHud().isDead).toBe(false);
-      passHudHold(gm);
+      playScene(gm);
       expect(getPunkHud()).toBeUndefined();
       expect(gm.gameBoardPiecesManager.getRecruitsUiState().length).toBe(1);
       // the player turns: the one left (still themself) holds a beat, then goes; the punk's stays gone
@@ -826,6 +847,16 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.finalTurnState).toBe('fighting');
     expect(gm.teammateKaiju && !gm.teammateKaiju.isDead).toBe(true);
     expect(teammate.isHudGone).toBe(true);
+    // (Jamie, 2026-12-15) 20 health and 10 more for each recruit standing as it turns (two here), speed 3, a power every
+    // 1.5 s, each waiting 7 s (or its own cooldown, if longer)
+    expect(gm.teammateKaiju.maxLives).toBe(40);
+    expect(gm.teammateKaiju.moveSpeed).toBe(3);
+    expect(gm.teammateKaiju.castEveryMs).toBe(1500);
+    expect(gm.teammateKaiju.spewFireCoolDown).toBe(7000);
+    const [power] = gm.teammateKaiju.abilities;
+    power.accTime = 1000;
+    expect(gm.teammateKaiju.getIsKaijuReady(power, 1000 + 6999)).toBe(false);
+    expect(gm.teammateKaiju.getIsKaijuReady(power, 1000 + Math.max(7000, power.gameBoardPieceAbilityData.cooldownTimeAI + 750))).toBe(true);
     expect(gm.playerKaiju).toBeUndefined();
     expect(player.isVisible).not.toBe(false);
     const recruits = gm.getPieces().filter(piece => piece.isRecruit);
