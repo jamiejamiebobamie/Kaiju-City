@@ -168,6 +168,19 @@ const ConfirmButton = styled.button`
   }
 `;
 
+// the tile row's look (its own width multiplied, the move, the room above and below: cqh, the monitor screen's height)
+export const getTileRowLook = (look, style) => {
+  if (!look) return style;
+  const { scale = 1, dy = 0, padTop = 0, padBottom = 0 } = look;
+  return {
+    ...style,
+    ...(scale != 1 ? { width: `calc(${style.width} * ${scale})` } : {}),
+    ...(dy ? { translate: `0 ${dy}cqh` } : {}),
+    ...(padTop ? { paddingTop: `${padTop}cqh` } : {}),
+    ...(padBottom ? { paddingBottom: `${padBottom}cqh` } : {})
+  };
+};
+
 const Keyboard = ({ src, alt, keys, place, onEnter, onLeave }) => (
   <Picture style={{ left: `${place.left}%`, width: `${place.width}%` }} onMouseEnter={onEnter} onMouseLeave={onLeave}>
     <img src={src} alt={alt} draggable={false} />
@@ -195,8 +208,9 @@ const Bracket = styled.span`
   line-height: 0;
 `;
 
-// 'kind': '123' or '10' (CONTROLS_CARDS)
-export const ControlsOverlay = ({ kind = "123", onClose }) => {
+// 'kind': '123' or '10' (CONTROLS_CARDS). 'look': the tile row's, from the /notices tool (noticeLooks: tileRowDesktop):
+// its width multiplied, moved up or down, and room added above and below (in % of the screen's height)
+export const ControlsOverlay = ({ kind = "123", onClose, look = undefined }) => {
   const [hovered, setHovered] = useState(null);
   // the screen's picture, under the casing (CrtScreen's [data-screen-picture]): found from where the card is put, in the
   // monitor's frame. Until then (and with no monitor), it stays where it is put.
@@ -215,7 +229,7 @@ export const ControlsOverlay = ({ kind = "123", onClose }) => {
           <Keyboard key={card.src} {...card} place={getPlace(index, hovered)} onEnter={() => setHovered(index)} onLeave={() => setHovered(null)} />
         ))}
       </Row>
-      <TilesRow style={{ width: `${getTilesWidth(hovered)}%` }} onMouseEnter={() => setHovered(TILES)} onMouseLeave={() => setHovered(null)}>
+      <TilesRow data-notice="tileRowDesktop" style={getTileRowLook(look, { width: `${getTilesWidth(hovered)}%` })} onMouseEnter={() => setHovered(TILES)} onMouseLeave={() => setHovered(null)}>
         <TileHierarchy />
       </TilesRow>
       <ConfirmButton type="button" data-enter onClick={onClose}>Confirm<EnterKey><Bracket>[</Bracket>ENTER<Bracket>]</Bracket></EnterKey></ConfirmButton>

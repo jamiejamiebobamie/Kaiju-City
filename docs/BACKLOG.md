@@ -31,7 +31,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Memorial preview | `/game?memorial=2` (0 to 4) | The credits' "To those we lost..." held on the monitor, with that many recruits (0 to 4) plus Kate and Agent Smith, as at the end of the finale: no HUDs, dialogue panel, end card, touch controls or dev tools, and the fight behind it held. Inspect the heading (`data-lost-heading`) to try sizes in the browser. | The memorial's look on each device (Review checklist) |
 | Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | The whole Review checklist |
 | Monitor (dev) panel | `/game`, top right ("◀ to the left" moves it) | The monitor's proportions: the inner border, the buttons' and ticker's tabs, the siren's size, place and color. Save writes monitorLook.json. | Monitor mock-ups, the speaker tabs and hologram sphere (feature/monitor-edge) |
-| Notices (dev) tool | `/game`: the "Notices (dev)" button, top left (with the dev options showing). On a phone or tablet: the touch menu, "Notice sizes" (`npm run dev -- --host`) | Every notice's size and wrap, per device. Pick a notice; **Show** holds it on screen with sample words you can change, over its own background. **Device** switches this screen to Desktop, Small / Standard / Large phone or Tablet at once, and the changes are that device's. **Size**: −/+, a number box or the slider (×1 is as built; it multiplies the notice's own fit). **Wrap**: built, wrap, or 1 line. **Same on every device** keeps one look for all five. **Go to** jumps to its scene (the final battle for "You have saved the city!"). **less/more** shrinks the panel, ▶/◀ moves it. **Save** writes noticeLooks.json. | Live-site playtest 5 and 10: set the notices, next to the new HUD buttons |
+| Notices tool | `/notices` (also linked from the game's dev panel) | Every notice on every device it shows on, set over the game as that device shows it. **The list**: each device's notices (a green ✓ on each one confirmed); the frame on the right is the game at that device's size and layout (the last fight, held), with the notice held in it. Only a device change reloads the frame. **Example**: small or large (the shortest and longest words the game shows now; kept per notice). **Same as…**: this device follows another device's size and heights for this notice, until you change something here. **Size**, **Wrap** (wrap or 1-line, as the game draws it until you pick), **Height** (in % of the screen's height, down is +): the group's, then each part's from where the group is (a title and its Continue button, the last win's title and its unlock code, the Info row and "Tap to close"). The tile rows (Controls on desktop, Info on touch) also have **Room above** and **Room below**. ↺ puts a value back as built. **Save** writes every change (noticeLooks.json). **Confirm** marks this notice on this device done (a change after takes it back). **Submit** (once all 59 are confirmed) saves and makes the mock-ups. | Fix the notices with the notice tool (End of Project Items) |
+| Notice mock-ups | `/notices`, Submit; or `node scripts/noticeMockups.mjs media/notice-mockups/<name> http://localhost:5173` | Headless Edge (its own profile) opens the game at each device's size and takes every notice, small and large example, as saved: `media/notice-mockups/<date-time>/`, one picture each (`<device>-<notice>-<example>.png`), README.md listing them, log.txt. About 2 minutes. | Jamie's review of the notices |
 | Sound (dev) panel | `/game`, bottom left | The music style for every theme, music or effects off, each sound's volume for this scene, a verdict on what's playing. | Sound and music checks (Review checklist) |
 | Music review | `/music` | Hear every theme in each style (8-bit, not 8-bit, 80s synthwave, Noir); mark each, and pick the style the game uses ("Use"). | Synthwave listen, the title's Noir take and the radar's dance take |
 | Sound review | `/sounds` | Hear every sound effect (the recordings too); mark each Approve, Redo (with a note) or Cut. Verdicts save to soundReview.json. | The recorded sounds (Kaiju roars and death, screams, siren, sonar, the crossing bell) |
@@ -82,7 +83,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 - [ ] **Playtest-tune the final battle** (Jamie, 2026-12-15, Jamie's to do): with `/game?level=kaijuFight`, on mobile, tablet and desktop. On mobile: check whether the lag is there with only the final battle played (no earlier game first).
 
-- [ ] **Fix the notices with the notice tool** (Jamie, 2026-12-15, Jamie's to do): vertical placement and sizing of the notices Jamie changed.
+- [ ] **Fix the notices with the notice tool** (Jamie, 2026-12-15, Jamie's to do): vertical placement and sizing of the notices Jamie changed. The tool is built: `/notices` (Tools).
 
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
@@ -137,6 +138,9 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] P15 Final battle: Kate's Kaiju and the recruits' never Teleport with you 2 tiles or nearer (no portal walk from walking into their wormhole)
 - [ ] P15 Final battle: Kate's Kaiju never Heals (Bob's Kaiju, in his own fight, still does)
 - [ ] P15 Zora's fight, last phase: the ghost takes 4 blows (4 capsules over her head)
+- [ ] P15 Notices tool (`/notices`): pick each device and notice; the frame changes size with the device, the notice moves and sizes as you drag; Same as…, Save, Confirm (✓ in the corner and in the list), Submit once all are confirmed
+- [ ] P15 Notice mock-ups: after Submit, `media/notice-mockups/<date-time>/` has every notice on every device, small and large
+- [ ] P15 The notices in the game as set in the tool (the last win's unlock code as before: it moved into the "Last win" group)
 - [ ] After the credits' "Thanks for playing!": black, then "To those we lost..." over the faces of the dead recruits, Kate, the Agent
 
 ### Mobile
@@ -150,6 +154,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] Ending: no HUD, no stick or buttons
 - [ ] Dev menu: "Vine 4-0" shows each size's vine on this screen
 - [ ] P15 Landing (every phone): tap to start, "Tap to start" flashes, the landing fades to black (no zoom), then the monitor's start screen
+- [ ] P15 Leaving the game (every phone; after the credits): no zoom back out, the landing fades in from black
 - [ ] P15 Sewer 2 (every phone): after "Agent Smith, we're coming for you.", the two walk up to the parts and the teammate turns to touch the eye; no flashing parts or glows: the scene fades to white, then the Lab battle's words, the sound still on
 - [ ] P15 Phone build: `/game?level=kaijuFight` opens the final battle on its own; check the lag there
 - [ ] P15 Phone build: a crash, if any, shows up in `media/crash-reports/` on the PC

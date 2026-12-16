@@ -27,7 +27,7 @@ import { BADGE_HEADS } from './badgeHeads';
 import { PIECES_INFO } from 'Utils/gameState';
 import { startRagdoll } from 'Game/DataClasses/Ragdoll';
 import { GiantKaijuLayer, GiantMeters } from './GiantKaijuLayer';
-import { useNoticeLook, useNoticePreview, withNoticeLook } from 'Game/ReactComponents/Notices/noticeLooks';
+import { useNoticeLook, useNoticePreview, withNoticeLook, withNoticeShift } from 'Game/ReactComponents/Notices/noticeLooks';
 
 // a body lying where it fell, not laid out straight (Jamie, 2026-12-12: the limbs were so even it looked like the standing
 // sprite): each part a little off line, the left and right sides apart, within these ranges (degrees; the head, arms and
@@ -1465,7 +1465,7 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
     !!caretCamera.getEdgeCaret(getWorldLocation({ x: x + width / 2, y: y + height / 2 }), getWorldLocation(focusPiece.charLocation), tilePx));
   const trainWarning = isTrainWarning && (
     <>
-      {(activePhases.includes(TRAIN_LOOK.warningPhase) || trainPreview) && <TrainTitle style={withNoticeLook(trainLook, undefined, "2.5cqw")}>{trainPreview ? trainPreview.text : "Train incoming!"}</TrainTitle>}
+      {(activePhases.includes(TRAIN_LOOK.warningPhase) || trainPreview) && <TrainTitle data-notice={trainPreview ? "train" : undefined} style={withNoticeShift(trainLook, withNoticeLook(trainLook, undefined, "2.5cqw"))}>{trainPreview ? trainPreview.text : "Train incoming!"}</TrainTitle>}
       {isLightsOutOfShot && (
         <LightInsets>
           {signalLights.map(({ id, src }, k) => (

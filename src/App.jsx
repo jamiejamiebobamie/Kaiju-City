@@ -32,13 +32,16 @@ const SoundReview = import.meta.env.DEV ? lazy(() => import("./Game/ReactCompone
 // the music review: every theme in both styles, to hear and judge (dev only, Jamie 2026-11-26)
 const isMusicReview = import.meta.env.DEV && window.location.pathname == "/music";
 const MusicReview = import.meta.env.DEV ? lazy(() => import("./Game/ReactComponents/MusicReview/MusicReview").then(({ MusicReview }) => ({ default: MusicReview }))) : null;
+// every notice on every device, sized and placed over the game as that device shows it (dev only, Jamie 2026-12-15)
+const isNoticesTool = import.meta.env.DEV && window.location.pathname == "/notices";
+const NoticesTool = import.meta.env.DEV ? lazy(() => import("./Game/ReactComponents/Notices/NoticesTool").then(({ NoticesTool }) => ({ default: NoticesTool }))) : null;
 const DialogueViewer = import.meta.env.DEV ? lazy(() => import("./Game/ReactComponents/Dialogue/DialogueViewer").then(({ DialogueViewer }) => ({ default: DialogueViewer }))) : null;
 
 // the stage's safe area, for everything sized from it (Utils/stage.js: layout phase 1)
 watchSafeArea();
 installEyeCursor(); // (the eye over the apartment: Jamie, 2026-11-25)
 // every button's hover tick and click (Jamie, 2026-11-26), but on the sound and music reviews (their buttons play sounds)
-if (!isSoundReview && !isMusicReview) installUiSounds();
+if (!isSoundReview && !isMusicReview && !isNoticesTool) installUiSounds();
 
 const SPLASH_FADE_MS = 700;
 const SPLASH_MIN_MS = 1500;
@@ -93,6 +96,7 @@ const App = () => {
   if (isIconTool) return <Suspense fallback={null}><IconTool /></Suspense>;
   if (isSoundReview) return <Suspense fallback={null}><SoundReview /></Suspense>;
   if (isMusicReview) return <Suspense fallback={null}><MusicReview /></Suspense>;
+  if (isNoticesTool) return <Suspense fallback={null}><NoticesTool /></Suspense>;
 
   return (
     <div className="App" data-touch={device.isTouch ? "" : undefined}>

@@ -352,11 +352,21 @@ const ZOOM_START_MS = 1250;
 /*
   Phones skip the zoom into the room (Jamie, 2026-12-15 playthrough: it still crashed the iPhone, Safari reloading the
   page): "[Press any key]" flashes as ever, the landing fades to black, and the game opens on the monitor's first view.
-  Every phone, never a tablet or a desktop ('?device=phone' to see it on the PC). The zoom back out (Leave) is as it was.
+  Every phone, never a tablet or a desktop ('?device=phone' to see it on the PC). Leave's zoom back out too (Jamie,
+  2026-12-16): the landing fades in from black instead.
 */
-export const PHONE_SKIP_ZOOM = { delayMs: 350, fadeMs: 900, holdMs: 300 };
+export const PHONE_SKIP_ZOOM = { delayMs: 350, fadeMs: 900, holdMs: 300, backMs: 900 };
 const getIsZoomSkipped = () => getDeviceKind() == "phone";
 const phoneFade = keyframes`from { opacity: 0; } to { opacity: 1; }`;
+const phoneFadeOut = keyframes`from { opacity: 1; } to { opacity: 0; }`;
+const PhoneFadeIn = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: black;
+  pointer-events: none;
+  animation: ${phoneFadeOut} ${PHONE_SKIP_ZOOM.backMs}ms ease-out both;
+`;
 const PhoneFade = styled.div`
   position: fixed;
   inset: 0;
@@ -449,9 +459,12 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
   // (where a crash report says it was: the landing, or its zoom into the room. Jamie, live-site playtest 11)
   useEffect(() => setReportContext({ scene: isLeaving ? "landing zoom" : "landing", section: undefined }), [isLeaving]);
   // back from the game by Leave: the zoom backwards over the landing, then gone (Jamie)
+  // (a phone: no zoom back either, Jamie 2026-12-16: the landing fades in from black, held still: PHONE_SKIP_ZOOM.backMs)
+  const [isPhoneBack] = useState(() => ZOOM_BACK.isPending && getIsZoomSkipped());
   const [isZoomingBack, setIsZoomingBack] = useState(() => {
-    const isBack = ZOOM_BACK.isPending;
+    const isBack = ZOOM_BACK.isPending && !getIsZoomSkipped();
     ZOOM_BACK.isPending = false;
+    if (getIsZoomSkipped()) ZOOM_BACK.fromView = undefined;
     return isBack;
   });
   const [isLogoZoomingOut] = useState(isZoomingBack); // (the skyline's zoom back out runs on to its end)
@@ -529,6 +542,7 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
     <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving && !isZoomSkipped} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale * (isMobileTuned ? tune.mobileLogo.scale : 1), "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? getMobileLogoVars(tune, logoScale) : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
     {isZoomSkipped ? isLeaving && <PhoneFade /> : <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />}
     {isZoomingBack && <ZoomThrough isOn isReverse startMs={0} onDone={() => setIsZoomingBack(false)} />}
+    {isPhoneBack && <PhoneFadeIn />}
     <PressAnyKey $isLeaving={isLeaving} style={{ top: `calc(var(--safe-y) + var(--safe-h) * ${isMobileTuned ? tune.mobilePrompt.top : tune.pressKey.top})`, scale: isMobileTuned ? `${tune.mobilePrompt.scale}` : undefined, opacity: isZoomingBack || introStage < 3 ? 0 : undefined, transition: introStage < 4 ? `opacity ${INTRO.pressMs}ms ease-in-out` : "opacity 600ms ease-out" }}>
       {pressEffect == "neon" ? <NeonRow isLeaving={isLeaving} /> : <PressKeyRow settings={pressSettings} isLeaving={isLeaving} />}
     </PressAnyKey>

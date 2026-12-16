@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getNoticeLook, getNoticeSample, getNoticeText, getNoticeWrapStyle, NOTICE_DEVICES, NOTICE_KINDS, noticeStore, scaleNoticeFont, setNoticeLook, setNoticeSame, withNoticeLook, withNoticeScale } from "./noticeLooks";
+import saved from "./noticeLooks.json";
+import { getIsEveryNoticeConfirmed, getIsNoticeConfirmed, getNoticeDevices, getNoticeDy, getNoticeItemLook, getNoticeLook, getNoticeLookFor, getNoticePairs, getNoticeSample, getNoticeSampleText, getNoticeText, getNoticeWrapStyle, NOTICE_KINDS, noticeStore, scaleNoticeFont, setNoticeConfirmed, setNoticeItemLook, setNoticeLook, setNoticeSameAs, withNoticeLook, withNoticeScale, withNoticeShift } from "./noticeLooks";
 
-// the Notices tool's looks (Jamie, live-site playtest, 5 and 10)
+// the notices' looks (Jamie, live-site playtest, 5 and 10), and the /notices tool's (2026-12-15 playthrough)
 describe("notice looks", () => {
   beforeEach(() => {
     noticeStore.looks = {};
+    noticeStore.confirmed = {};
     noticeStore.preview = undefined;
   });
 
@@ -12,25 +14,45 @@ describe("notice looks", () => {
     expect(getNoticeLook("objective", false)).toEqual({ scale: 1, wrap: "auto" });
     expect(scaleNoticeFont("2.4cqw", { scale: 1, wrap: "auto" })).toBe("2.4cqw");
     expect(withNoticeLook({ scale: 1, wrap: "auto" }, { color: "red" }, "3cqw")).toEqual({ color: "red" });
+    expect(withNoticeShift({ scale: 1, wrap: "auto" }, { color: "red" })).toEqual({ color: "red" });
   });
 
-  it("changes one device only, unless the same on every device", () => {
+  it("changes one device only", () => {
     setNoticeLook("finale", "smallPhone", { scale: 1.4 });
     expect(noticeStore.looks.finale.devices.smallPhone).toEqual({ scale: 1.4, wrap: "auto" });
     expect(noticeStore.looks.finale.devices.tablet).toBeUndefined();
     expect(getNoticeLook("finale", false).scale).toBe(1);
+  });
 
-    setNoticeSame("finale", "smallPhone", true);
-    NOTICE_DEVICES.forEach(({ id }) => expect(noticeStore.looks.finale.devices[id]).toEqual({ scale: 1.4, wrap: "auto" }));
-    setNoticeLook("finale", "desktop", { wrap: "nowrap" });
-    NOTICE_DEVICES.forEach(({ id }) => expect(noticeStore.looks.finale.devices[id]).toEqual({ scale: 1.4, wrap: "nowrap" }));
-    expect(getNoticeLook("finale", false)).toEqual({ scale: 1.4, wrap: "nowrap" });
+  it("follows another device with Same as…, till it's changed itself", () => {
+    setNoticeLook("endTitle", "phone", { scale: 1.6, dy: -3, items: { button: { dy: 2 } } });
+    setNoticeSameAs("endTitle", "tablet", "phone");
+    expect(getNoticeLookFor("endTitle", "tablet")).toMatchObject({ scale: 1.6, dy: -3, items: { button: { dy: 2 } }, sameAs: "phone" });
+    // (the other changed: followed)
+    setNoticeLook("endTitle", "phone", { scale: 2 });
+    expect(getNoticeLookFor("endTitle", "tablet").scale).toBe(2);
+    // (its own wrap kept)
+    setNoticeLook("endTitle", "phone", { wrap: "nowrap" });
+    expect(getNoticeLookFor("endTitle", "tablet").wrap).toBe("auto");
+    // (changed itself: let go, keeping what it showed)
+    setNoticeItemLook("endTitle", "tablet", "button", { dy: 5 });
+    const tablet = getNoticeLookFor("endTitle", "tablet");
+    expect(tablet.sameAs).toBeUndefined();
+    expect(tablet).toMatchObject({ scale: 2, dy: -3, items: { button: { dy: 5 } } });
+    setNoticeLook("endTitle", "phone", { scale: 0.5 });
+    expect(getNoticeLookFor("endTitle", "tablet").scale).toBe(2);
+  });
 
-    // (off again: each device keeps what it had, and changes on its own)
-    setNoticeSame("finale", "desktop", false);
-    setNoticeLook("finale", "tablet", { scale: 2 });
-    expect(noticeStore.looks.finale.devices.tablet.scale).toBe(2);
-    expect(noticeStore.looks.finale.devices.phone.scale).toBe(1.4);
+  it("moves a group, and each part from where the group is", () => {
+    const look = { scale: 1, wrap: "auto" as const, dy: -2, items: { code: { dy: 3, scale: 1.5 } } };
+    expect(getNoticeDy(look)).toBe(-2);
+    expect(getNoticeDy(look, "code")).toBe(1);
+    expect(getNoticeDy(look, "title")).toBe(-2);
+    // (on top of its own translate, or the styled one it has)
+    expect(withNoticeShift(look, { translate: "0 0" }, "code").translate).toBe("0 calc(0 + 1dvh)");
+    expect(withNoticeShift(look, undefined, "title", "0 -4.5cqw").translate).toBe("0 calc(-4.5cqw + -2dvh)");
+    expect(withNoticeShift(look, { translate: "calc(1px + 2px) -50%" }).translate).toBe("calc(1px + 2px) calc(-50% + -2dvh)");
+    expect(getNoticeItemLook(look, "code")).toEqual({ scale: 1.5, wrap: "auto" });
   });
 
   it("multiplies the notice's own size, its fit and all", () => {
@@ -53,12 +75,32 @@ describe("notice looks", () => {
     expect(withNoticeScale({ scale: 0.5, wrap: "auto" }, undefined, "left bottom")).toMatchObject({ scale: "0.5", transformOrigin: "left bottom" });
   });
 
-  it("has a sample and a scene for every notice", () => {
-    NOTICE_KINDS.forEach(kind => {
-      expect(kind.sample.length).toBeGreaterThan(0);
-      expect(kind.scene.levelId || kind.scene.isFinalFight).toBeTruthy();
+  it("has a small and a large example for every notice with words, and its devices", () => {
+    NOTICE_KINDS.filter(kind => !kind.isTileRow).forEach(kind => {
+      expect(kind.samples.small.length).toBeGreaterThan(0);
+      expect(kind.samples.large.length).toBeGreaterThanOrEqual(kind.samples.small.length);
     });
-    expect(getNoticeSample("finaleCode", { id: "finale", text: "Saved!" })).toBe("Unlock code: KAIJU");
+    expect(getNoticeSampleText("objective", "large")).toBe("Defeat Aquarium Worker Summer");
     expect(getNoticeSample("finale", { id: "finale", text: "Saved!" })).toBe("Saved!");
+    expect(getNoticeDevices(NOTICE_KINDS.find(kind => kind.id == "objective")!).map(({ id }) => id)).toEqual(["desktop"]);
+    expect(getNoticeDevices(NOTICE_KINDS.find(kind => kind.id == "tileRowTouch")!).map(({ id }) => id)).toEqual(["smallPhone", "phone", "largePhone", "tablet"]);
+  });
+
+  it("is confirmed per notice and device, and let go by a change", () => {
+    setNoticeConfirmed("net", "phone", true);
+    expect(getIsNoticeConfirmed("net", "phone")).toBe(true);
+    expect(getIsNoticeConfirmed("net", "tablet")).toBe(false);
+    setNoticeLook("net", "phone", { scale: 1.2 });
+    expect(getIsNoticeConfirmed("net", "phone")).toBe(false);
+    expect(getIsEveryNoticeConfirmed()).toBe(false);
+    getNoticePairs().forEach(({ kind, device }) => setNoticeConfirmed(kind.id, device.id, true));
+    expect(getIsEveryNoticeConfirmed()).toBe(true);
+  });
+
+  it("keeps the last win's code in its group (the old separate look moved in)", () => {
+    const looks = (saved as { looks: Record<string, unknown> }).looks;
+    expect(looks.finaleCode).toBeUndefined();
+    noticeStore.looks = JSON.parse(JSON.stringify(looks));
+    expect(getNoticeItemLook(getNoticeLookFor("finale", "desktop"), "code").scale).toBe(1.92);
   });
 });

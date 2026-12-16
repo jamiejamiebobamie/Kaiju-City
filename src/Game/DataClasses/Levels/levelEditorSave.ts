@@ -299,3 +299,39 @@ export const crashReportSave = (folder: string): Plugin => {
     configurePreviewServer(server) { server.middlewares.use(CRASH_REPORT_ROUTE, handle); }
   };
 };
+
+/*
+  The /notices tool's Submit (Jamie, 2026-12-15 playthrough): once every notice on every device is confirmed and saved,
+  mock-ups of each, small and large example, into a new dated folder of 'outRoot' (media/notice-mockups, gitignored), by
+  'script' (scripts/noticeMockups.mjs: headless Edge on its own profile, over this dev server). Started and left to run;
+  the answer is the folder. Its log beside the pictures.
+*/
+export const noticeMockupsMake = (script: string, outRoot: string): Plugin => ({
+  name: 'notice-mockups-make',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/__notice-mockups/make', (request, response) => {
+      if (request.method != 'POST') { response.statusCode = 405; response.end(); return; }
+      let body = '';
+      request.on('data', chunk => { if (body.length < 2000) body += chunk; });
+      request.on('end', async () => {
+        try {
+          const { base } = JSON.parse(body || '{}');
+          if (typeof base != 'string' || !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base)) throw new Error('not this dev server');
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          const folder = path.join(outRoot, stamp);
+          fs.mkdirSync(folder, { recursive: true });
+          const { spawn } = await import('node:child_process');
+          const log = fs.openSync(path.join(folder, 'log.txt'), 'w');
+          const child = spawn(process.execPath, [script, folder, base], { detached: true, stdio: ['ignore', log, log], windowsHide: true });
+          child.unref();
+          response.setHeader('Content-Type', 'application/json');
+          response.end(JSON.stringify({ folder: path.relative(process.cwd(), folder).replace(/\\/g, '/') }));
+        } catch (error) {
+          response.statusCode = 400;
+          response.end(String(error));
+        }
+      });
+    });
+  }
+});

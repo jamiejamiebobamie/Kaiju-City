@@ -36,19 +36,53 @@
    "devices": {
     "smallPhone": {
      "scale": 1.95,
-     "wrap": "wrap"
+     "wrap": "wrap",
+     "items": {
+      "code": {
+       "scale": 1.5,
+       "wrap": "wrap"
+      }
+     }
     },
     "phone": {
      "scale": 1.3,
-     "wrap": "auto"
+     "wrap": "auto",
+     "items": {
+      "code": {
+       "scale": 1,
+       "wrap": "wrap"
+      }
+     }
     },
     "largePhone": {
      "scale": 1.95,
-     "wrap": "wrap"
+     "wrap": "wrap",
+     "items": {
+      "code": {
+       "scale": 1.6,
+       "wrap": "wrap"
+      }
+     }
     },
     "tablet": {
      "scale": 1.7,
-     "wrap": "wrap"
+     "wrap": "wrap",
+     "items": {
+      "code": {
+       "scale": 1.3,
+       "wrap": "wrap"
+      }
+     }
+    },
+    "desktop": {
+     "scale": 1,
+     "wrap": "auto",
+     "items": {
+      "code": {
+       "scale": 1.92,
+       "wrap": "wrap"
+      }
+     }
     }
    }
   },
@@ -67,30 +101,6 @@
      "wrap": "wrap"
     },
     "tablet": {
-     "scale": 1,
-     "wrap": "wrap"
-    }
-   }
-  },
-  "finaleCode": {
-   "devices": {
-    "desktop": {
-     "scale": 1.92,
-     "wrap": "wrap"
-    },
-    "smallPhone": {
-     "scale": 1.5,
-     "wrap": "wrap"
-    },
-    "largePhone": {
-     "scale": 1.6,
-     "wrap": "wrap"
-    },
-    "tablet": {
-     "scale": 1.3,
-     "wrap": "wrap"
-    },
-    "phone": {
      "scale": 1,
      "wrap": "wrap"
     }
@@ -136,5 +146,6 @@
     }
    }
   }
- }
+ },
+ "confirmed": {}
 }

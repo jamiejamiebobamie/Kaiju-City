@@ -10,7 +10,7 @@ import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getI
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
 import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
-import { getNoticePreviewStyle, noticeStore, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
+import { getNoticeDy, getNoticePreviewStyle, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
 import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, getHasLocalTuning, forgetLocalTuning, setDevicePresetOverride, PRESET_SCREENS, getPresetLayout, getVineFromId, getVineMovedOnto, setVineFromId, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
@@ -472,6 +472,8 @@ const groupTickerWords = (look, letters, renderLetter) => {
   });
   return words.map((word, k) => <span key={`word ${k}`} style={{ display: "inline-flex" }}>{word.items}</span>);
 };
+// a notice moved up or down by the /notices tool (its look's 'dy', in % of the screen's height; 'itemId': a part of it)
+const getTouchNoticeShift = (look, itemId = undefined, baseY = "0px") => { const dy = getNoticeDy(look, itemId); return dy ? { translate: `0 calc(${baseY} + ${dy}dvh)` } : {}; };
 // the tool's preview: the words formed and held, in their haze
 const TickerPreview = ({ spot, top = undefined }) => {
   const preview = useNoticePreview("touchObjective");
@@ -480,7 +482,7 @@ const TickerPreview = ({ spot, top = undefined }) => {
   const sizeCqh = spot.size * 100 * look.scale;
   const at = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) };
   return (
-    <SmokeLine style={getTickerLineStyle(look, at, sizeCqh)}>
+    <SmokeLine data-notice="touchObjective" style={{ ...getTickerLineStyle(look, at, sizeCqh), ...getTouchNoticeShift(look, undefined, "-50%") }} data-notice-wrap={look.wrap == "wrap" ? "wrap" : "nowrap"}>
       <Mist style={{ "--mist-ms": "1000ms", ...getNoticePreviewStyle(500) }} />
       {groupTickerWords(look, [...preview.text], (letter, k) => <SmokeLetter key={k} style={{ fontSize: `${sizeCqh}cqh`, lineHeight: `${sizeCqh * 1.4}cqh` }}>{letter == " " ? "\u00a0" : letter}</SmokeLetter>)}
     </SmokeLine>
@@ -539,7 +541,7 @@ const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sce
   spot = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) }; // (the middle of the screen, whatever the layout: Jamie, playtest 43)
   const letters = [...text];
   return (
-    <SmokeLine key={run} style={getTickerLineStyle(look, spot, sizeCqh)}>
+    <SmokeLine key={run} style={{ ...getTickerLineStyle(look, spot, sizeCqh), ...getTouchNoticeShift(look, undefined, "-50%") }}>
       <Mist style={{ "--mist-ms": `${showMs}ms`, animationPlayState: isPaused ? "paused" : "running" }} />
       {groupTickerWords(look, letters, (letter, k) => {
         const spread = TICKER.scatter * sizeCqh;
@@ -625,11 +627,11 @@ const KaijuCountLine = ({ menuSpot, healthSpot, text }) => {
   const look = useNoticeLook("kaijuCount", true);
   const menuRight = `calc(${menuSpot.x * 100}cqw + ${(menuSpot.size / 2) * 100}cqh)`;
   const isBeside = !!healthSpot && Math.abs(healthSpot.y - menuSpot.y) < 0.08;
-  const common = { top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100 * look.scale}cqh`, lineHeight: 1, ...(look.wrap == "wrap" ? { whiteSpace: "normal" } : {}) };
+  const common = { ...getTouchNoticeShift(look, undefined, "-50%"), top: `${menuSpot.y * 100}cqh`, fontSize: `${KAIJU_COUNTER.sizeH * 100 * look.scale}cqh`, lineHeight: 1, ...(look.wrap == "wrap" ? { whiteSpace: "normal" } : {}) };
   const shown = <CountText key={pulseKey} $isPulsing={pulseKey > 0}>{text}</CountText>;
   return isBeside
-    ? <CounterLine style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{shown}</CounterLine>
-    : <CounterLine style={{ ...common, left: `calc(${menuRight} + ${KAIJU_COUNTER.gapH * 100}cqh)` }}>{shown}</CounterLine>;
+    ? <CounterLine data-notice="kaijuCount" data-notice-wrap={look.wrap == "wrap" ? "wrap" : "nowrap"} style={{ ...common, left: menuRight, width: `calc(${healthSpot.left * 100}cqw - ${menuRight})`, textAlign: "center", paddingLeft: "0.1em" /* (its letter-spacing's trailing gap, evened) */ }}>{shown}</CounterLine>
+    : <CounterLine data-notice="kaijuCount" data-notice-wrap={look.wrap == "wrap" ? "wrap" : "nowrap"} style={{ ...common, left: `calc(${menuRight} + ${KAIJU_COUNTER.gapH * 100}cqh)` }}>{shown}</CounterLine>;
 };
 
 // ---- the menu: one button, a glass sheet with Resume, Controls, the volume and Quit ----
@@ -729,12 +731,19 @@ const TapToClose = styled.div`
   background: #5c0013;
   border: 0.6dvh solid #ff5c8a;
 `;
-const Info = ({ onClose }) => (
-  <InfoLayer data-touch-info onPointerDown={event => { event.stopPropagation(); onClose(); }}>
-    <TileHierarchy style={{ width: "min(88vw, 190dvh)", marginBottom: "14dvh" }} />
-    <TapToClose>Tap to close</TapToClose>
-  </InfoLayer>
-);
+// (the row's size, height and room above and below, and "Tap to close"'s height: the /notices tool's, tileRowTouch)
+const Info = ({ onClose }) => {
+  const look = useNoticeLook("tileRowTouch", true);
+  const { scale = 1, padTop = 0, padBottom = 0 } = look;
+  return (
+    <InfoLayer data-touch-info onPointerDown={event => { event.stopPropagation(); onClose(); }}>
+      <TileHierarchy style={{ width: scale != 1 ? `calc(min(88vw, 190dvh) * ${scale})` : "min(88vw, 190dvh)", marginBottom: "14dvh", boxSizing: "content-box", ...(padTop ? { paddingTop: `${padTop}dvh` } : {}), ...(padBottom ? { paddingBottom: `${padBottom}dvh` } : {}), ...getTouchNoticeShift(look, "row") }} />
+      <TapToClose style={getTouchNoticeShift(look, "close")}>Tap to close</TapToClose>
+    </InfoLayer>
+  );
+};
+// the /notices tool's preview of it, over the game
+const InfoPreview = () => useNoticePreview("tileRowTouch") ? <Info onClose={() => {}} /> : null;
 
 const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPlace = undefined }) => {
   const [volume, setVolume] = useState(VOLUME_LEVEL.value);
@@ -772,8 +781,6 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
             <VineFromSelect />
             {onPlace && <GlassButton onClick={onPlace}>Place HUD</GlassButton>}
             <ForgetPlacementButton />
-            {/* (the notices' sizes and wraps, per device: the dev build's Notices tool. Jamie, live-site playtest, 5) */}
-            {import.meta.env.DEV && <GlassButton onClick={() => { noticeStore.isToolOpen = true; onClose(); }}>Notice sizes</GlassButton>}
           </>
         )}
       </Sheet>}
@@ -1035,6 +1042,7 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
         : kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} isEnded={isEnded} />
       <TickerPreview spot={layout.ticker} top={objectiveTop} />
+      <InfoPreview />
       {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
       {isHudShowing && isAlive && (
         <Group $isFading={isFading}>

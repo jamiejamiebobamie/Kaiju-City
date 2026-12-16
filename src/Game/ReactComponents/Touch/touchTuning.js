@@ -46,6 +46,9 @@ if (typeof window != "undefined") ["resize", "orientationchange"].forEach(type =
 export const getWindowSize = () => cachedWindowSize ??= typeof window != "undefined" ? { width: window.innerWidth, height: window.innerHeight } : { width: 1422, height: 800 };
 export const getDevicePresetId = () => {
   if (cachedPresetId) return cachedPresetId;
+  // (?preset=: one visit at that size, kept nowhere: the /notices tool's frames, so they never change this browser's own)
+  const fromAddress = typeof window != "undefined" && new URLSearchParams(window.location.search).get("preset");
+  if (DEVICE_PRESETS.some(({ id }) => id == fromAddress)) return (cachedPresetId = fromAddress);
   const forced = typeof window != "undefined" && window.localStorage.getItem(PRESET_KEY);
   if (DEVICE_PRESETS.some(({ id }) => id == forced)) return (cachedPresetId = forced);
   const short = getShortSidePx();
