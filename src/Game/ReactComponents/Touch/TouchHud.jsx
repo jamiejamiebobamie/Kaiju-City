@@ -1005,6 +1005,8 @@ export const DeviceSelect = () => (
 */
 // 'isEnded': the fight won or lost: the stick and the buttons fade away and stay gone till the next (Jamie, playtest 43)
 // 'isObjectiveRepeating', 'isObjectiveHeld', 'sceneKey': the objective's (Ticker)
+// the vine's berry for key 7 (berries: 4 to 9, then 0), where the Hazmat Worker's Heal goes with his Wildfire (Jamie, 2026-12-16)
+const BOB_HEAL_BERRY = 3;
 export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isStickShowing, isPowersShowing, objective, onDir, onPower, menu, isEnded = false, isObjectiveRepeating = false, isObjectiveHeld = false, sceneKey = undefined, objectiveTop = undefined, kaijuCount = undefined, isMenuBottomLeft = false }) => {
   const [endStage, setEndStage] = useState(isEnded ? "gone" : "on"); // on, fading, gone
   useEffect(() => {
@@ -1034,10 +1036,17 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   const [isPlacing, setIsPlacing] = useState(false);
   const countPreview = useNoticePreview("kaijuCount"); // (the Notices tool's)
   const abilities = (pd && pd.abilities) || [];
-  const extras = abilities.slice(3);
+  /*
+    The Hazmat Worker played as, with Wildfire, his fourth (Jamie, 2026-12-16; mock-up media/bob-fourth-power): his attack
+    on the biggest bud, power 2's; Aegis on 1 and Dispel on 3 as they are; Heal on the vine's 7. Every button as big and
+    where it is in the 10-power HUD. 'spots': each power's button, by its index (a key's); the rest as ever.
+  */
+  const isBobFour = !!pd && pd.gender == 'hazmat' && abilities.length == 4;
+  const extras = isBobFour ? [] : abilities.slice(3);
+  const bobSpots = isBobFour && layout.extras ? [layout.powers[0], layout.extras[BOB_HEAL_BERRY], layout.powers[2], layout.powers[1]] : undefined;
   // (for the NPCs of every touch fight, kept from under the stick and the power buttons: U8, live-site playtest 9. The
   // vine's berries only as many as there are powers past the three)
-  setTouchHudCover({ ...layout, extras: (layout.extras || []).slice(0, extras.length) }, screen.width / screen.height);
+  setTouchHudCover({ ...layout, extras: bobSpots ? [bobSpots[1]] : (layout.extras || []).slice(0, extras.length) }, screen.width / screen.height);
   const isAlive = pd && !pd.isDead;
   // (no stick, no power buttons either: the talk before a fight showed them, with nothing to press them for. The menu
   // stays. Jamie, mobile playtest 2, M29)
@@ -1061,7 +1070,10 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
           {isStickShowing && <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />}
           {/* (the passives go with the powers: none while there's no stick, the talk before the first fight. Jamie, mobile playtest 5, M61) */}
           {isPowersShowing && abilities.slice(0, layout.passives.length).map((ability, k) => <Passive key={k} spot={layout.passives[k]} ability={ability} isMasked={!!pd.isCharmed} />)}
-          {isPowersShowing && abilities.slice(0, layout.powers.length).map((ability, k) => (
+          {isPowersShowing && bobSpots && abilities.map((ability, k) => (
+            <PowerButton key={`bob ${k}`} spot={bobSpots[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} isMasked={!!pd.isCharmed} />
+          ))}
+          {isPowersShowing && !bobSpots && abilities.slice(0, layout.powers.length).map((ability, k) => (
             <PowerButton key={k} spot={layout.powers[k]} ability={ability} isPaused={isPaused} onPress={() => onPower(k)} isMasked={!!pd.isCharmed} />
           ))}
           {/* a Kaiju's powers past the three (the final fight): berries along a vine up and over the buds (touchLayouts' VINE_5) */}
