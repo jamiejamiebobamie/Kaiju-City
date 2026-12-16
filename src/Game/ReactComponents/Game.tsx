@@ -1115,13 +1115,41 @@ const FinaleCredits = ({ title, subtitle = undefined, lost = [], onDone, isTouch
 // the last win's title and its unlock code, each sized and wrapped by the Notices tool ('look': its looks; 'preview': the
 // tool's held preview, stopped where both are fully there)
 const FINALE_LOOK_DEFAULTS = { title: END_TITLE_FONT, code: "2.4cqw" };
+/*
+  A touch screen's last win: its title and code wrap at the whole screen's width, not the design box's (the desktop
+  screen's shape, 383 px of a phone's 844: "You have saved the city!" broke into three at x2.23. Jamie, 2026-12-16).
+  Sizes still from the box (cqw), so the Notices tool's saved sizes look the same; only the lines run wider, this share
+  of the screen's width clear of each side.
+*/
+const FINALE_TOUCH_SIDE_SHARE = 0.03;
+const useScreenWideSides = (isOn: boolean) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [sides, setSides] = useState<{ left: number; right: number } | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!isOn) return;
+    const measure = () => {
+      const box = ref.current && ref.current.parentElement;
+      const screen = getScreenPicture();
+      if (!box || !screen) return;
+      const b = box.getBoundingClientRect(), p = screen.getBoundingClientRect();
+      const margin = p.width * FINALE_TOUCH_SIDE_SHARE;
+      const next = { left: Math.round(Math.min(0, p.left + margin - b.left)), right: Math.round(Math.min(0, b.right - (p.right - margin))) };
+      setSides(last => last && last.left == next.left && last.right == next.right ? last : next);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [isOn]);
+  return { ref, style: sides ? { left: `${sides.left}px`, right: `${sides.right}px` } : {} };
+};
 const FinaleTitle = ({ title, subtitle = undefined, isTouch = false, look, previewStyle = undefined }: { title: string; subtitle?: string[]; isTouch?: boolean; look: (id: string) => NoticeLook; previewStyle?: React.CSSProperties }) => {
   const titleLook = look("finale");
   const codeLook = getNoticeItemLook(titleLook, "code"); // (the code's own size and wrap; both moved with the group: /notices)
+  const wide = useScreenWideSides(isTouch);
   if (isTouch) return (
     <>
-      <EndTitle data-notice="finale" style={{ ...withNoticeShift(titleLook, withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: `${getTouchNoticeTopPct()}%`, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), "title"), ...previewStyle }}>{title}</EndTitle>
-      {(subtitle || []).map(line => <FinaleCodeLine key={line} data-notice-item="code" style={{ ...withNoticeShift(titleLook, withNoticeLook(codeLook, { top: `${getTouchNoticeTopPct() + TOUCH_FINALE.codeGapPct}%`, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), "code"), ...previewStyle }}>{line}</FinaleCodeLine>)}
+      <EndTitle ref={wide.ref} data-notice="finale" style={{ ...withNoticeShift(titleLook, withNoticeLook(titleLook, { position: "absolute", left: 0, right: 0, top: `${getTouchNoticeTopPct()}%`, translate: "0 0", whiteSpace: "nowrap", fontSize: `min(${TOUCH_FINALE.titleMaxDvh}dvh, ${TOUCH_FINALE.titleMaxCqw}cqw, ${(90 / (String(title).length * END_TITLE_ONE_LINE.emPerChar)).toFixed(2)}cqw)` }, FINALE_LOOK_DEFAULTS.title), "title"), ...wide.style, ...previewStyle }}>{title}</EndTitle>
+      {(subtitle || []).map(line => <FinaleCodeLine key={line} data-notice-item="code" style={{ ...withNoticeShift(titleLook, withNoticeLook(codeLook, { top: `${getTouchNoticeTopPct() + TOUCH_FINALE.codeGapPct}%`, fontSize: TOUCH_FINALE.codeSize, whiteSpace: "pre-line" }, FINALE_LOOK_DEFAULTS.code), "code"), ...wide.style, ...previewStyle }}>{line}</FinaleCodeLine>)}
     </>
   );
   return <>{(subtitle || []).map(line => <FinaleCodeLine key={line} data-notice-item="code" style={{ ...withNoticeShift(titleLook, withNoticeLook(codeLook, { top: "auto", bottom: FINALE_CODE_BOTTOM }, FINALE_LOOK_DEFAULTS.code), "code"), ...previewStyle }}>{line}</FinaleCodeLine>)}<EndTitle data-notice="finale" style={{ ...withNoticeShift(titleLook, withNoticeLook(titleLook, undefined, FINALE_LOOK_DEFAULTS.title), "title", "0 -4.5cqw"), ...previewStyle }}>{title}</EndTitle></>;
