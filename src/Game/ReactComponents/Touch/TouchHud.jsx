@@ -10,7 +10,7 @@ import { DEVICE_KINDS, getDeviceKind, getIsDeviceForced, setDeviceOverride, getI
 import { TICKER, TOUCH_LAYOUTS, TOUCH_LAYOUT_IDS } from "./touchLayouts";
 import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
-import { getNoticeDy, getNoticePreviewStyle, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
+import { getNoticeDy, getNoticePreviewStyle, noticeStore, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
 import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, getHasLocalTuning, forgetLocalTuning, setDevicePresetOverride, PRESET_SCREENS, getPresetLayout, getVineFromId, getVineMovedOnto, setVineFromId, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
@@ -474,22 +474,31 @@ const groupTickerWords = (look, letters, renderLetter) => {
 };
 // a notice moved up or down by the /notices tool (its look's 'dy', in % of the screen's height; 'itemId': a part of it)
 const getTouchNoticeShift = (look, itemId = undefined, baseY = "0px") => { const dy = getNoticeDy(look, itemId); return dy ? { translate: `0 calc(${baseY} + ${dy}dvh)` } : {}; };
+// the walking Lab's objective: higher, between the menu button and the Lab's click labels (Jamie, mobile playtest 6, M96)
+export const TICKER_LAB_TOP = 0.155;
 // the tool's preview: the words formed and held, in their haze
 const TickerPreview = ({ spot, top = undefined }) => {
-  const preview = useNoticePreview("touchObjective");
-  const look = useNoticeLook("touchObjective", true);
+  const field = useNoticePreview("touchObjective");
+  const lab = useNoticePreview("touchObjectiveLab");
+  const fieldLook = useNoticeLook("touchObjective", true);
+  const labLook = useNoticeLook("touchObjectiveLab", true);
+  const preview = lab || field;
+  const look = lab ? labLook : fieldLook;
+  if (lab) top = TICKER_LAB_TOP; // (the walking Lab's: shown at its own spot, over any scene)
   if (!preview) return null;
   const sizeCqh = spot.size * 100 * look.scale;
   const at = { ...spot, ...TICKER.center, ...(top !== undefined ? { y: top } : {}) };
   return (
-    <SmokeLine data-notice="touchObjective" style={{ ...getTickerLineStyle(look, at, sizeCqh), ...getTouchNoticeShift(look, undefined, "-50%") }} data-notice-wrap={look.wrap == "wrap" ? "wrap" : "nowrap"}>
+    <SmokeLine data-notice={lab ? "touchObjectiveLab" : "touchObjective"} style={{ ...getTickerLineStyle(look, at, sizeCqh), ...getTouchNoticeShift(look, undefined, "-50%") }} data-notice-wrap={look.wrap == "wrap" ? "wrap" : "nowrap"}>
       <Mist style={{ "--mist-ms": "1000ms", ...getNoticePreviewStyle(500) }} />
       {groupTickerWords(look, [...preview.text], (letter, k) => <SmokeLetter key={k} style={{ fontSize: `${sizeCqh}cqh`, lineHeight: `${sizeCqh * 1.4}cqh` }}>{letter == " " ? "\u00a0" : letter}</SmokeLetter>)}
     </SmokeLine>
   );
 };
 const Ticker = ({ spot, text, isPaused, isRepeating = false, isHeld = false, sceneKey = undefined, top = undefined, isEnded = false }) => {
-  const look = useNoticeLook("touchObjective", true);
+  const fieldLook = useNoticeLook("touchObjective", true);
+  const labLook = useNoticeLook("touchObjectiveLab", true);
+  const look = top === TICKER_LAB_TOP ? labLook : fieldLook; // (the walking Lab's own, from the /notices tool: Jamie, 2026-12-16)
   const [run, setRun] = useState(0);
   const [isShowing, setIsShowing] = useState(false);
   const isDue = useRef(false); // (a showing owed: new words, or the repeat's time come round, waiting for the way to be clear)
@@ -734,10 +743,10 @@ const TapToClose = styled.div`
 // (the row's size, height and room above and below, and "Tap to close"'s height: the /notices tool's, tileRowTouch)
 const Info = ({ onClose }) => {
   const look = useNoticeLook("tileRowTouch", true);
-  const { scale = 1, padTop = 0, padBottom = 0 } = look;
+  const { scale = 1, padTop = 0, padBottom = 0, titleUp = 0, noteDown = 0 } = look;
   return (
     <InfoLayer data-touch-info onPointerDown={event => { event.stopPropagation(); onClose(); }}>
-      <TileHierarchy style={{ width: scale != 1 ? `calc(min(88vw, 190dvh) * ${scale})` : "min(88vw, 190dvh)", marginBottom: "14dvh", boxSizing: "content-box", ...(padTop ? { paddingTop: `${padTop}dvh` } : {}), ...(padBottom ? { paddingBottom: `${padBottom}dvh` } : {}), ...getTouchNoticeShift(look, "row") }} />
+      <TileHierarchy titleUp={titleUp} noteDown={noteDown} style={{ width: scale != 1 ? `calc(min(88vw, 190dvh) * ${scale})` : "min(88vw, 190dvh)", marginBottom: "14dvh", boxSizing: "content-box", ...(padTop ? { paddingTop: `${padTop}dvh` } : {}), ...(padBottom ? { paddingBottom: `${padBottom}dvh` } : {}), ...getTouchNoticeShift(look, "row") }} />
       <TapToClose style={getTouchNoticeShift(look, "close")}>Tap to close</TapToClose>
     </InfoLayer>
   );
@@ -1033,18 +1042,20 @@ export const TouchHud = ({ layoutId, onLayout, pd, isPaused, isHudShowing, isSti
   // (no stick, no power buttons either: the talk before a fight showed them, with nothing to press them for. The menu
   // stays. Jamie, mobile playtest 2, M29)
   if (!isStickShowing) isPowersShowing = false;
+  const { view: noticeView } = useSnapshot(noticeStore); // (the /notices tool's frame: the HUD's controls hidden, to see the notices alone)
+  const isToolHidden = noticeView.isHudHidden;
   return (
     <Layer data-touch-hud>
       {/* ('isMenuBottomLeft': the avatar select's and the picker's, in the bottom left corner, as far from it as the top
           left one is from its corner. Jamie, live-site playtest) */}
-      {!menu.isOpen && !isPlacing && <MenuButton aria-label="Menu" style={{ ...placeRound(isMenuBottomLeft ? { ...layout.menu, y: 1 - layout.menu.y } : layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
+      {!menu.isOpen && !isPlacing && !isToolHidden && <MenuButton aria-label="Menu" style={{ ...placeRound(isMenuBottomLeft ? { ...layout.menu, y: 1 - layout.menu.y } : layout.menu), pointerEvents: "auto" }} onClick={menu.onOpen}><span /><span /><span /></MenuButton>}
       {countPreview ? <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={countPreview.text} />
         : kaijuCount && isHudShowing && !isFading && <KaijuCountLine menuSpot={layout.menu} healthSpot={layout.health} text={kaijuCount} />}
       <Ticker spot={layout.ticker} text={objective} isPaused={isPaused} isRepeating={isObjectiveRepeating} isHeld={isObjectiveHeld} sceneKey={sceneKey} top={objectiveTop} isEnded={isEnded} />
       <TickerPreview spot={layout.ticker} top={objectiveTop} />
       <InfoPreview />
-      {isStickShowing && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
-      {isHudShowing && isAlive && (
+      {isStickShowing && !isToolHidden && <Group $isFading={isFading}><Joystick spot={layout.joystick} onDir={onDir} /></Group>}
+      {isHudShowing && isAlive && !isToolHidden && (
         <Group $isFading={isFading}>
           {/* (and the health: none in the talk before the first fight either. Jamie, mobile playtest 6, M78) */}
           {isStickShowing && <Health spot={layout.health} lives={pd.lives} modifier={pd.livesModifier} />}

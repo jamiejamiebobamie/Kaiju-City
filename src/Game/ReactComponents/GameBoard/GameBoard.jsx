@@ -1,7 +1,7 @@
 import { getIsTouchLayout } from "Utils/device";
 import { holdSceneSheets } from "Utils/assetLoader";
 import { TOUCH_HUD_COVER } from "Game/ReactComponents/Touch/touchTuning";
-import { getScreenPicture } from "Components/CrtPower";
+import { getNoticeLayer, getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -1463,9 +1463,11 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   // the cutouts of the lights only while a train is coming, not after one has gone (the lights still flash then)
   const isLightsOutOfShot = activePhases.includes(TRAIN_LOOK.warningPhase) && !isWideShot && !!focusPiece && signalLights.length > 0 && signalLights.every(({ x, y, width, height }) =>
     !!caretCamera.getEdgeCaret(getWorldLocation({ x: x + width / 2, y: y + height / 2 }), getWorldLocation(focusPiece.charLocation), tilePx));
-  const trainWarning = isTrainWarning && (
+  // (touch: over the HUD's controls, never taking a tap: CrtPower's TouchNoticeLayer. Jamie, 2026-12-16)
+  const onTouchNoticeLayer = node => getIsTouchLayout() ? createPortal(node, getNoticeLayer(true)) : node;
+  const trainWarning = (isTrainWarning || !!trainPreview) && ( // (the /notices tool's preview: over any scene)
     <>
-      {(activePhases.includes(TRAIN_LOOK.warningPhase) || trainPreview) && <TrainTitle data-notice={trainPreview ? "train" : undefined} style={withNoticeShift(trainLook, withNoticeLook(trainLook, undefined, "2.5cqw"))}>{trainPreview ? trainPreview.text : "Train incoming!"}</TrainTitle>}
+      {(activePhases.includes(TRAIN_LOOK.warningPhase) || trainPreview) && onTouchNoticeLayer(<TrainTitle data-notice={trainPreview ? "train" : undefined} style={withNoticeShift(trainLook, withNoticeLook(trainLook, undefined, "2.5cqw"))}>{trainPreview ? trainPreview.text : "Train incoming!"}</TrainTitle>)}
       {isLightsOutOfShot && (
         <LightInsets>
           {signalLights.map(({ id, src }, k) => (

@@ -165,3 +165,51 @@ export const ScaleToFit = ({ width, height, children }) => {
     </div>
   );
 };
+
+/*
+  Touch (Jamie, 2026-12-16): the notices that come up mid-play over the touch HUD's controls, never under them, and never
+  in the way of a tap (no pointer events at all). A fixed layer just above the HUD's ('TOUCH_NOTICE_Z'), kept on the
+  screen's picture: an outer box on the picture's own size container (the box its notices' cqw and cqh are of), and in
+  it a box where the picture is (the one their % are of), so each notice is drawn as big and where it was.
+*/
+const TOUCH_NOTICE_Z = 2147483601; // (the touch HUD's layer: 2147483600)
+const NoticeLayerOuter = styled.div`
+  position: fixed;
+  z-index: ${TOUCH_NOTICE_Z};
+  pointer-events: none;
+  container-type: size;
+  & * { pointer-events: none !important; }
+`;
+const NoticeLayerInner = styled.div`
+  position: absolute;
+`;
+const findSizeContainer = element => {
+  for (let at = element; at && at != document.body; at = at.parentElement) {
+    // (cqw: the nearest container of either kind; the notices are sized in cqw)
+    if (["size", "inline-size"].includes(getComputedStyle(at).containerType)) return at;
+  }
+  return document.documentElement;
+};
+export const TouchNoticeLayer = () => {
+  const outerRef = useRef(null);
+  const innerRef = useRef(null);
+  useEffect(() => {
+    const place = () => {
+      const picture = getScreenPicture();
+      const outer = outerRef.current, inner = innerRef.current;
+      if (!picture || !outer || !inner) return;
+      const box = findSizeContainer(picture).getBoundingClientRect();
+      const own = picture.getBoundingClientRect();
+      Object.assign(outer.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+      Object.assign(inner.style, { left: `${own.left - box.left}px`, top: `${own.top - box.top}px`, width: `${own.width}px`, height: `${own.height}px` });
+    };
+    place();
+    // (the picture's box moves with the layout: checked now and then, and on any resize)
+    const timer = setInterval(place, 500);
+    window.addEventListener("resize", place);
+    return () => { clearInterval(timer); window.removeEventListener("resize", place); };
+  }, []);
+  return <NoticeLayerOuter ref={outerRef}><NoticeLayerInner ref={innerRef} data-touch-notice-layer /></NoticeLayerOuter>;
+};
+// where a notice that comes up mid-play goes: on touch, that layer (once it's there); otherwise the screen's picture
+export const getNoticeLayer = isTouch => (isTouch && document.querySelector("[data-touch-notice-layer]")) || getScreenPicture();

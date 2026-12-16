@@ -108,12 +108,14 @@ const TileFace = ({ tile }) => (
   </Tile>
 );
 
-export const TileHierarchy = ({ style = undefined }) => (
+// ('titleUp', 'noteDown': the /notices tool's, in % of the screen's height: the heading moved up from the tiles, the line
+// under them moved down, the tiles kept where they are. Jamie, 2026-12-16)
+export const TileHierarchy = ({ style = undefined, titleUp = 0, noteDown = 0 }) => (
   <Root style={style} data-tile-hierarchy><Inner>
-    <Heading>{TILE_HIERARCHY_TEXT.heading}</Heading>
+    <Heading style={titleUp ? { translate: `0 -${titleUp}cqh` } : undefined}>{TILE_HIERARCHY_TEXT.heading}</Heading>
     <Tiles>
       {TILE_HIERARCHY.map(tile => <TileFace key={tile.element} tile={tile} />)}
     </Tiles>
-    <Note>{TILE_HIERARCHY_TEXT.note}</Note>
+    <Note style={noteDown ? { translate: `0 ${noteDown}cqh` } : undefined}>{TILE_HIERARCHY_TEXT.note}</Note>
   </Inner></Root>
 );

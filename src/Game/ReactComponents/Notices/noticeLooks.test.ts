@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import saved from "./noticeLooks.json";
-import { getIsEveryNoticeConfirmed, getIsNoticeConfirmed, getNoticeDevices, getNoticeDy, getNoticeItemLook, getNoticeLook, getNoticeLookFor, getNoticePairs, getNoticeSample, getNoticeSampleText, getNoticeText, getNoticeWrapStyle, NOTICE_KINDS, noticeStore, scaleNoticeFont, setNoticeConfirmed, setNoticeItemLook, setNoticeLook, setNoticeSameAs, withNoticeLook, withNoticeScale, withNoticeShift } from "./noticeLooks";
+import { getIsEveryNoticeConfirmed, getIsNoticeConfirmed, getNoticeDevices, getNoticeDy, getNoticeItemLook, getNoticeLook, getNoticeLookFor, getNoticePairs, getNoticeSample, getNoticeSampleText, getNoticeText, getNoticeWrapStyle, NOTICE_KINDS, noticeStore, scaleNoticeFont, setNoticeConfirmed, setNoticeItemLook, setNoticeLook, setNoticeSameAs, withNoticeItem, withNoticeLook, withNoticeScale, withNoticeShift } from "./noticeLooks";
 
 // the notices' looks (Jamie, live-site playtest, 5 and 10), and the /notices tool's (2026-12-15 playthrough)
 describe("notice looks", () => {
@@ -49,8 +49,8 @@ describe("notice looks", () => {
     expect(getNoticeDy(look, "code")).toBe(1);
     expect(getNoticeDy(look, "title")).toBe(-2);
     // (on top of its own translate, or the styled one it has)
-    expect(withNoticeShift(look, { translate: "0 0" }, "code").translate).toBe("0 calc(0 + 1dvh)");
-    expect(withNoticeShift(look, undefined, "title", "0 -4.5cqw").translate).toBe("0 calc(-4.5cqw + -2dvh)");
+    expect(withNoticeShift(look, { translate: "0 0" }, "code").translate).toBe("0px calc(0px + 1dvh)");
+    expect(withNoticeShift(look, undefined, "title", "0 -4.5cqw").translate).toBe("0px calc(-4.5cqw + -2dvh)");
     expect(withNoticeShift(look, { translate: "calc(1px + 2px) -50%" }).translate).toBe("calc(1px + 2px) calc(-50% + -2dvh)");
     expect(getNoticeItemLook(look, "code")).toEqual({ scale: 1.5, wrap: "auto" });
   });
@@ -102,5 +102,23 @@ describe("notice looks", () => {
     expect(looks.finaleCode).toBeUndefined();
     noticeStore.looks = JSON.parse(JSON.stringify(looks));
     expect(getNoticeItemLook(getNoticeLookFor("finale", "desktop"), "code").scale).toBe(1.92);
+  });
+  it("gives the walking Lab's objective the phone objective's size and wrap until it has its own, never its height", () => {
+    setNoticeLook("touchObjective", "phone", { scale: 1.7, wrap: "wrap", dy: 9 });
+    expect(getNoticeLookFor("touchObjectiveLab", "phone")).toEqual({ scale: 1.7, wrap: "wrap" });
+    setNoticeLook("touchObjectiveLab", "phone", { dy: -3 });
+    expect(getNoticeLookFor("touchObjectiveLab", "phone")).toMatchObject({ scale: 1.7, wrap: "wrap", dy: -3 });
+    setNoticeLook("touchObjective", "phone", { scale: 1 });
+    expect(getNoticeLookFor("touchObjectiveLab", "phone").scale).toBe(1.7);
+  });
+
+  it("sizes and moves a part of a group sized as one (the progress code's label and code)", () => {
+    const look = { scale: 1.2, wrap: "auto" as const, items: { label: { scale: 0.5, dy: -4 } } };
+    expect(withNoticeItem(look, { fontSize: "calc((3cqw) * 1.2)" }, "label")).toEqual({ fontSize: "calc((calc((3cqw) * 1.2)) * 0.5)", position: "relative", top: "-4dvh" });
+    expect(withNoticeItem(look, { fontSize: "3cqw" }, "code")).toEqual({ fontSize: "3cqw" });
+  });
+
+  it("moves a notice with no translate of its own (a bare 0 is no length in calc)", () => {
+    expect(withNoticeShift({ scale: 1, wrap: "auto", dy: 5 }, undefined).translate).toBe("0px calc(0px + 5dvh)");
   });
 });

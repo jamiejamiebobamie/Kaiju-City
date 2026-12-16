@@ -23,6 +23,9 @@ export type NoticeLook = {
   // (the tile rows: more room above and below, in % of the screen's height)
   padTop?: number;
   padBottom?: number;
+  // (the tile rows: their heading moved up from the tiles, and the line under them moved down, in % of the screen's height)
+  titleUp?: number;
+  noteDown?: number;
   // "Same as…": its size and heights another device's for this notice (followed while set; any change here clears it)
   sameAs?: string;
 };
@@ -38,10 +41,17 @@ export type NoticeKind = {
   items?: Array<NoticeItem>;
   // (a tile row: no words to wrap, and padding above and below)
   isTileRow?: boolean;
+  // (a group sized as one, with each part's own size on top: the progress code's label and code. Otherwise the first
+  // part's size is the group's)
+  isItemScaleOwn?: boolean;
+  // (another notice's size and wrap, until it has its own: the walking Lab's objective takes the phone objective's)
+  inherits?: string;
 };
 export const NOTICE_KINDS: Array<NoticeKind> = [
   { id: "objective", label: "Objective title", samples: { small: "Talk to Agent", large: "Defeat Aquarium Worker Summer" }, platforms: ["desktop"] },
   { id: "touchObjective", label: "Objective (smoke)", samples: { small: "Talk to Agent", large: "Defeat Aquarium Worker Summer" }, platforms: ["touch"] },
+  // (the walking Lab's: higher on the screen, clear of the Lab's labels: its own height. Jamie, 2026-12-16)
+  { id: "touchObjectiveLab", label: "Objective (smoke), walking Lab", samples: { small: "Talk to Agent", large: "Investigate the Glow" }, platforms: ["touch"], inherits: "touchObjective" },
   { id: "kaijuCount", label: "Kaiju count", samples: { small: "KAIJU 01/03", large: "KAIJU 10/10" }, platforms: ["touch"] },
   { id: "endTitle", label: "Fight's end title", samples: { small: "You Lost", large: "Agents Terminated" }, platforms: ["desktop", "touch"],
     items: [{ id: "title", label: "Title", controls: ["scale", "wrap", "dy"] }, { id: "button", label: "Continue button", controls: ["dy"] }] },
@@ -50,7 +60,8 @@ export const NOTICE_KINDS: Array<NoticeKind> = [
   { id: "reward", label: "Training reward", samples: { small: "Gained +1 temporary health point", large: "Guest won: +1 temporary health point" }, platforms: ["desktop", "touch"] },
   { id: "unlockCard", label: "Power unlocked card", samples: { small: "Ice power unlocked!", large: "Lightning power unlocked!" }, platforms: ["desktop", "touch"] },
   { id: "unlockToast", label: "Unlock cards (stacked)", samples: { small: "Bob recruited!", large: "Lightning power unlocked!" }, platforms: ["desktop", "touch"] },
-  { id: "progressCode", label: "Progress code", samples: { small: "NEON", large: "HAZMAT-MOHAWK-WRAITH-CHARM-CLONE" }, platforms: ["desktop", "touch"] },
+  { id: "progressCode", label: "Progress code", samples: { small: "NEON", large: "HAZMAT-MOHAWK-WRAITH-CHARM-CLONE" }, platforms: ["desktop", "touch"], isItemScaleOwn: true,
+    items: [{ id: "label", label: "\"Progress code:\"", controls: ["scale", "dy"] }, { id: "code", label: "The code", controls: ["scale", "dy"] }] },
   { id: "takeOver", label: "Playing on as an ally", samples: { small: "Now playing as Bob", large: "Now playing as Agent Smith" }, platforms: ["desktop", "touch"] },
   { id: "train", label: "Train incoming!", samples: { small: "Train incoming!", large: "Train incoming!" }, platforms: ["desktop", "touch"] },
   { id: "net", label: "Multiplayer: Buffering...", samples: { small: "Buffering...", large: "Waiting for other player..." }, platforms: ["desktop", "touch"] },
@@ -83,19 +94,30 @@ type Saved = { looks?: Record<string, { devices?: Record<string, Partial<NoticeL
 export const noticeStore = proxy({
   looks: JSON.parse(JSON.stringify((saved as Saved).looks || {})) as NonNullable<Saved["looks"]>,
   confirmed: JSON.parse(JSON.stringify((saved as Saved).confirmed || {})) as Record<string, boolean>,
-  preview: undefined as undefined | { id: string; text: string }
+  preview: undefined as undefined | { id: string; text: string },
+  // (the /notices tool's frame on touch: the HUD hidden, the game behind black)
+  view: { isHudHidden: false, isBackgroundHidden: false }
 });
 
 // the device whose looks this screen uses
 export const getNoticeDeviceId = (isTouch: boolean) => isTouch ? getDevicePresetId() : "desktop";
 
-const readOwnLook = (looks: Saved["looks"], id: string, deviceId: string): NoticeLook => ({ ...DEFAULT_NOTICE_LOOK, ...(((looks || {})[id] || {}).devices || {})[deviceId] } as NoticeLook);
+const readOwnLook = (looks: Saved["looks"], id: string, deviceId: string): NoticeLook => {
+  const own = (((looks || {})[id] || {}).devices || {})[deviceId];
+  const kind = getNoticeKind(id);
+  // (none of its own yet: another notice's size and wrap, never its heights)
+  if (!own && kind && kind.inherits) {
+    const { scale, wrap } = readOwnLook(looks, kind.inherits, deviceId);
+    return { ...DEFAULT_NOTICE_LOOK, scale, wrap };
+  }
+  return { ...DEFAULT_NOTICE_LOOK, ...own } as NoticeLook;
+};
 // (with "Same as…": the other device's size and heights, its own wrap)
 const readLook = (looks: Saved["looks"], id: string, deviceId: string): NoticeLook => {
   const own = readOwnLook(looks, id, deviceId);
   if (!own.sameAs || own.sameAs == deviceId) return own;
   const other = readOwnLook(looks, id, own.sameAs);
-  return { ...own, scale: other.scale, dy: other.dy, padTop: other.padTop, padBottom: other.padBottom, items: other.items };
+  return { ...own, scale: other.scale, dy: other.dy, padTop: other.padTop, padBottom: other.padBottom, titleUp: other.titleUp, noteDown: other.noteDown, items: other.items };
 };
 export const getNoticeLookFor = (id: string, deviceId: string) => readLook(noticeStore.looks, id, deviceId);
 export const getNoticeLook = (id: string, isTouch: boolean) => readLook(noticeStore.looks, id, getNoticeDeviceId(isTouch));
@@ -187,7 +209,23 @@ export const withNoticeShift = (look: NoticeLook, style: React.CSSProperties | u
   const dy = getNoticeDy(look, itemId);
   if (!dy) return style || {};
   const [x = "0", y = "0"] = String((style && style.translate) || baseTranslate).trim().split(/\s+(?![^(]*\))/);
-  return { ...style, translate: `${x} calc(${y} + ${dy}dvh)` };
+  // (a bare 0 is no length inside calc(): calc(0 + 5dvh) is thrown out, and the notice never moved)
+  const length = (value: string) => (/^[+-]?0+(\.0+)?$/.test(value) ? "0px" : value);
+  return { ...style, translate: `${length(x)} calc(${length(y)} + ${dy}dvh)` };
+};
+/*
+  A part of a group sized as one (the progress code's label and code): its own size on top of the group's ('style' with
+  the group's look already on), and its own height by 'top' (relative: it works on words in a line too, where a
+  translate doesn't)
+*/
+export const withNoticeItem = (look: NoticeLook, style: React.CSSProperties, itemId: string): React.CSSProperties => {
+  const item = (look.items || {})[itemId] || {};
+  const scale = item.scale ?? 1;
+  return {
+    ...style,
+    ...(scale != 1 && style.fontSize ? { fontSize: `calc((${style.fontSize}) * ${scale})` } : {}),
+    ...(item.dy ? { position: "relative", top: `${item.dy}dvh` } : {})
+  };
 };
 // a preview held: its coming and going stopped 'atMs' in, where it's fully there, till the tool lets it go
 export const getNoticePreviewStyle = (atMs: number): React.CSSProperties => ({ animationDelay: `-${atMs}ms`, animationPlayState: "paused", visibility: "visible" });

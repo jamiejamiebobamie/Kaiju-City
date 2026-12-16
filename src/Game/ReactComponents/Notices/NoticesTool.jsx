@@ -124,6 +124,8 @@ export const NoticesTool = () => {
   const { kind, device } = pair;
   const size = (kept.sizes || {})[pairKey] || "small";
   const keep = change => setKept(current => { const next = { ...current, ...change }; window.localStorage.setItem(TOOL_KEY, JSON.stringify(next)); return next; });
+  // (touch: the HUD's controls and the game behind hidden in the frame, to see a notice alone; kept in this browser)
+  const getView = () => ({ isHudHidden: device.id != "desktop" && !!kept.isHudHidden, isBackgroundHidden: device.id != "desktop" && !!kept.isBackgroundHidden });
   const [isLoaded, setIsLoaded] = useState(false); // (the file's latest read: the game's copy may be from before a save)
   const [isFrameReady, setIsFrameReady] = useState(false);
   const [wraps, setWraps] = useState({});
@@ -158,8 +160,8 @@ export const NoticesTool = () => {
   // (every change sent to the frame: the looks, and the notice to hold)
   useEffect(() => {
     if (!isFrameReady || !frameRef.current || !frameRef.current.contentWindow) return;
-    frameRef.current.contentWindow.postMessage({ type: "kaiju-notices", looks: JSON.parse(JSON.stringify(looks)), show: { id: kind.id, size } }, window.location.origin);
-  }, [isFrameReady, looks, kind.id, size]);
+    frameRef.current.contentWindow.postMessage({ type: "kaiju-notices", looks: JSON.parse(JSON.stringify(looks)), show: { id: kind.id, size }, view: getView() }, window.location.origin);
+  }, [isFrameReady, looks, kind.id, size, kept.isHudHidden, kept.isBackgroundHidden, device.id]);
   useEffect(() => {
     const warn = event => { if (isUnsaved) { event.preventDefault(); event.returnValue = ""; } };
     window.addEventListener("beforeunload", warn);
@@ -176,7 +178,11 @@ export const NoticesTool = () => {
   // (wrap: as the game draws it now, until chosen)
   const shownWrap = (wrap, key) => wrap != "auto" ? wrap : wraps[key] || "wrap";
   const items = kind.items || [];
-  const [firstItem, ...otherItems] = items;
+  // (a group sized as one, each part with its own size on top: no first part standing for the group)
+  const isOwnScale = !!kind.isItemScaleOwn;
+  const [firstItem, ...otherItems] = isOwnScale ? [undefined, ...items] : items;
+  const isGroupSized = !items.length || isOwnScale;
+  const isTouchDevice = device.id != "desktop";
   const screen = getScreen(device.id);
   const scale = Math.min((stageSize.width - 24) / screen.width, (stageSize.height - 24) / screen.height);
   const otherDevices = getNoticeDevices(kind).filter(({ id }) => id != device.id);
@@ -235,14 +241,25 @@ export const NoticesTool = () => {
           </select>
         </Row>
         {otherDevices.length == 0 && <Hint>Only on this device.</Hint>}
+        {isTouchDevice && (
+          <Row>
+            <span style={{ width: 92 }}>In the frame</span>
+            <label><input type="checkbox" checked={!kept.isHudHidden} onChange={event => keep({ isHudHidden: !event.target.checked })} /> HUD</label>
+            <label><input type="checkbox" checked={!kept.isBackgroundHidden} onChange={event => keep({ isBackgroundHidden: !event.target.checked })} /> background</label>
+          </Row>
+        )}
 
         <Section>
           <div>{items.length ? "Group" : kind.isTileRow ? "Tile row" : "Notice"}</div>
-          {!items.length && <Slider label="Size" value={look.scale} range={NOTICE_SCALE} step={0.01} unit="×" reset={1} onChange={value => change({ scale: value })} />}
-          {!items.length && !kind.isTileRow && <WrapChoice name="wrap" value={shownWrap(look.wrap, kind.id)} onChange={wrap => change({ wrap })} />}
+          {isGroupSized && <Slider label="Size" value={look.scale} range={NOTICE_SCALE} step={0.01} unit="×" reset={1} onChange={value => change({ scale: value })} />}
+          {isGroupSized && !kind.isTileRow && <WrapChoice name="wrap" value={shownWrap(look.wrap, kind.id)} onChange={wrap => change({ wrap })} />}
           <Slider label="Height" value={look.dy || 0} range={NOTICE_DY} step={0.5} unit="%" reset={0} onChange={value => change({ dy: value })} />
           {kind.isTileRow && <Slider label="Room above" value={look.padTop || 0} range={NOTICE_PAD} step={0.5} unit="%" reset={0} onChange={value => change({ padTop: value })} />}
           {kind.isTileRow && <Slider label="Room below" value={look.padBottom || 0} range={NOTICE_PAD} step={0.5} unit="%" reset={0} onChange={value => change({ padBottom: value })} />}
+          {kind.isTileRow && <Slider label="Title up" value={look.titleUp || 0} range={NOTICE_PAD} step={0.5} unit="%" reset={0} onChange={value => change({ titleUp: value })} />}
+          {kind.isTileRow && <Slider label="Note down" value={look.noteDown || 0} range={NOTICE_PAD} step={0.5} unit="%" reset={0} onChange={value => change({ noteDown: value })} />}
+          {kind.isTileRow && <Hint>Room above/below: space round the whole row. Title up: the heading moved up off the tiles; Note down: the line under them moved down.</Hint>}
+          {kind.inherits && <Hint>Size and wrap: the phone objective's ("Objective (smoke)") until changed here; its height is its own (it sits higher in the walking Lab).</Hint>}
         </Section>
 
         {firstItem && (

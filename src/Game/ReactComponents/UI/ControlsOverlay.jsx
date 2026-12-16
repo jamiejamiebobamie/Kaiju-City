@@ -230,7 +230,7 @@ export const ControlsOverlay = ({ kind = "123", onClose, look = undefined }) => 
         ))}
       </Row>
       <TilesRow data-notice="tileRowDesktop" style={getTileRowLook(look, { width: `${getTilesWidth(hovered)}%` })} onMouseEnter={() => setHovered(TILES)} onMouseLeave={() => setHovered(null)}>
-        <TileHierarchy />
+        <TileHierarchy titleUp={(look && look.titleUp) || 0} noteDown={(look && look.noteDown) || 0} />
       </TilesRow>
       <ConfirmButton type="button" data-enter onClick={onClose}>Confirm<EnterKey><Bracket>[</Bracket>ENTER<Bracket>]</Bracket></EnterKey></ConfirmButton>
     </Backdrop>
