@@ -922,9 +922,9 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.finalTurnState).toBe('fighting');
     expect(gm.teammateKaiju && !gm.teammateKaiju.isDead).toBe(true);
     expect(teammate.isHudGone).toBe(true);
-    // (Jamie, 2026-12-15) 20 health and 5 more for each recruit standing as it turns (two here), speed 3, a power every
+    // (Jamie, 2026-12-15) 20 health and 10 more for each recruit standing as it turns (two here; 10 again: 2026-12-16), speed 3, a power every
     // 1.5 s, each waiting 7 s (or its own cooldown, if longer)
-    expect(gm.teammateKaiju.maxLives).toBe(30);
+    expect(gm.teammateKaiju.maxLives).toBe(40);
     expect(gm.teammateKaiju.moveSpeed).toBe(3);
     expect(gm.teammateKaiju.castEveryMs).toBe(1500);
     expect(gm.teammateKaiju.spewFireCoolDown).toBe(7000);

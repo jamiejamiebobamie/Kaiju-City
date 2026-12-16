@@ -2022,7 +2022,7 @@ export class GameManager {
         // (twice the player's Kaiju's health: Jamie, 2026-12-10, the win didn't feel earned)
         const { kaijuLives, teammateLives = kaijuLives, teammateLivesPerRecruit = 0, teammateMoveSpeed = 2, coolDownMs, castEveryMs } = this.level.finalTurn;
         const tile = teammate.getTileIndex();
-        // (Jamie, 2026-12-15: 5 more health for each recruit standing with the player as it turns; was 10)
+        // (10 more health for each recruit standing with the player as it turns: Jamie, 2026-12-16 evening; 5 for a day from 2026-12-15)
         const lives = teammateLives + teammateLivesPerRecruit * this.getTurningRecruits().length;
         // they are gone (not a death: nothing to count), and a Kaiju stands where they were
         teammate.isVisible = false;
