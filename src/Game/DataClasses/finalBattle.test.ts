@@ -133,10 +133,11 @@ describe('the last fight: the teammate turns', () => {
   });
 
   // (Jamie, live-site playtest, 1) Charm is the player's Kaiju's, and Summer's (the Aquarium Worker), not the teammate's
-  it('the teammate’s Kaiju has every power but Charm; the player’s Kaiju has Charm', () => {
+  it('the teammate’s Kaiju has every power but Charm and Heal; the player’s Kaiju has Charm', () => {
     const gm: any = makeLast();
     toFight(gm);
     expect(getElements(gm.teammateKaiju)).not.toContain('wink');
+    expect(getElements(gm.teammateKaiju)).not.toContain('love'); // (no Heal: Jamie, 2026-12-15 playthrough)
     fall(gm, getPlayer(gm));
     gm.updateFinalTurnQueue();
     playScene(gm);
@@ -149,6 +150,19 @@ describe('the last fight: the teammate turns', () => {
     expect(powers).toContain('wink');
     toFight(gm);
     fall(gm, getRecruit(gm, 'mermaid'));
+    gm.accTime += FINAL_TURN.windowMs;
+    gm.updateFinalTurnQueue();
+    playScene(gm);
+    expect(getElements(gm.recruitKaiju[0])).toEqual(powers);
+  });
+
+  // (only the teammate's Kaiju goes without Heal: Jamie, 2026-12-15 playthrough, "Bob is ok")
+  it('Bob keeps his Heal as his Kaiju', () => {
+    const gm = makeWithRecruits(['hazmat']);
+    const powers = getElements(getRecruit(gm, 'hazmat'));
+    expect(powers).toContain('love');
+    toFight(gm);
+    fall(gm, getRecruit(gm, 'hazmat'));
     gm.accTime += FINAL_TURN.windowMs;
     gm.updateFinalTurnQueue();
     playScene(gm);
@@ -184,6 +198,7 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getIsPowersOff(player)).toBe(false);
     const startAt = gm.accTime;
     player.isUnhurtable = true;
+    // (beside the player, its Teleport is held: getIsKaijuTeleportHeld. Its wormhole there took the player into a portal walk, a scene, powers off)
     placePiece(gm, kaiju, gm.gameBoardManager.getAdjacentTileIndices(player.getTileIndex())[0]); // (in reach of every power)
     while (gm.accTime - startAt < 2900) gm.stepPieces();
     expect(kaiju.lastCastAt).toBeDefined();
@@ -191,6 +206,35 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.isChaseSlowed).toBe(false);
     expect(gm.gameBoardManager.moveSpeedScale).toBeCloseTo(baseScale);
     expect(gm.getIsPowersOff(kaiju)).toBe(false);
+  });
+
+  it('the teammate\'s Kaiju holds its Teleport with the player 2 tiles or nearer, and may cast it farther off (Jamie, 2026-12-16)', () => {
+    const near = () => {
+      const gm: any = makeLast();
+      toFight(gm);
+      return gm;
+    };
+    const castTeleport = (apart: number) => {
+      for (let round = 0; round < 20; round++) {
+        const gm: any = near();
+        const kaiju = gm.teammateKaiju;
+        const player = getPlayer(gm);
+        player.isUnhurtable = true;
+        const at = player.getTileIndex();
+        const tile = gm.gameBoardManager.walkableTiles.find((each: any) => Math.abs(gm.getTilesApart(each, at) - apart) < 0.6);
+        placePiece(gm, kaiju, tile);
+        kaiju.abilities.forEach((ability: any) => { if (ability.gameBoardPieceAbilityData.element != 'glass') ability.lockedUntil = Infinity; });
+        kaiju.walkToTile = undefined;
+        kaiju.movePiece = () => { };
+        gm.isChaseSlowed = false;
+        kaiju.useOneAbility(gm.accTime + 60000);
+        if (kaiju.lastCast && kaiju.lastCast.gameBoardPieceAbilityData.element == 'glass') return true;
+      }
+      return false;
+    };
+    expect(castTeleport(1)).toBe(false);
+    expect(castTeleport(2)).toBe(false);
+    expect(castTeleport(4)).toBe(true);
   });
 
   // (Jamie, live-site playtest) the player turns only when they fall as themself: at once, their words, then the card
@@ -422,6 +466,37 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.getFallenRecruits()).toEqual([]); // turned, not fallen
     expect(gm.getControlledPiece()).toBe(getPlayer(gm));
     expect(gm.isTurnScene).toBe(false);
+  });
+
+  // (Jamie, 2026-12-15 playthrough: the balloon and the Kaiju came up away from the kneel, wherever the hidden recruit
+  // had walked to)
+  it('a fallen recruit stays where they knelt: their balloon and their Kaiju are there', () => {
+    const gm = makeWithRecruits(['punk']);
+    toFight(gm);
+    const punk = getRecruit(gm, 'punk');
+    fall(gm, punk);
+    const knelt = { ...punk.charLocation };
+    const kneelTile = { ...punk.getTileIndex() };
+    const kneel = gm.getDeathPieces().find(death => death.isKneel && death.pieceIndex == punk.pieceIndex);
+    // the wait, the fight going on round them: the hidden recruit casts nothing (Jamie, 2026-12-16)
+    const used = punk.abilities.map(ability => ability.accTime);
+    for (let k = 0; k < 200 && !gm.cutscene; k++) { gm.accTime += 20; gm.stepPieces(); }
+    expect(punk.abilities.map(ability => ability.accTime)).toEqual(used);
+    expect(punk.isOnTiles).toBe(false);
+    expect(punk.charLocation).toEqual(knelt);
+    expect(punk.getTileIndex()).toEqual(kneelTile);
+    expect(kneel.charLocation).toEqual(knelt);
+    expect(gm.cutscene).toBeTruthy();
+    let balloon;
+    for (let k = 0; k < 400 && gm.cutscene && !balloon; k++) {
+      gm.cutscene.msLeft = 0;
+      gm.stepPieces();
+      if (gm.speech && gm.speech.isShout) balloon = gm.speech;
+    }
+    expect(balloon.x).toBe(knelt.x);
+    playScene(gm);
+    const [kaiju] = gm.recruitKaiju;
+    expect(kaiju.getTileIndex()).toEqual(kneelTile);
   });
 
   it('one more recruit falling in the 3 s wait makes it 5 s from the first, and they turn in one scene (Jamie, 2026-12-15)', () => {
@@ -847,9 +922,9 @@ describe('the last fight: the teammate turns', () => {
     expect(gm.finalTurnState).toBe('fighting');
     expect(gm.teammateKaiju && !gm.teammateKaiju.isDead).toBe(true);
     expect(teammate.isHudGone).toBe(true);
-    // (Jamie, 2026-12-15) 20 health and 10 more for each recruit standing as it turns (two here), speed 3, a power every
+    // (Jamie, 2026-12-15) 20 health and 5 more for each recruit standing as it turns (two here), speed 3, a power every
     // 1.5 s, each waiting 7 s (or its own cooldown, if longer)
-    expect(gm.teammateKaiju.maxLives).toBe(40);
+    expect(gm.teammateKaiju.maxLives).toBe(30);
     expect(gm.teammateKaiju.moveSpeed).toBe(3);
     expect(gm.teammateKaiju.castEveryMs).toBe(1500);
     expect(gm.teammateKaiju.spewFireCoolDown).toBe(7000);

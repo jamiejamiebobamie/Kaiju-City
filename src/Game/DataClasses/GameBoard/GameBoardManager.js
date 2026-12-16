@@ -889,7 +889,9 @@ export class GameBoardManager {
         const otherTeamsPieces = this.gameManagerProxy.getOtherTeamsPieces(pieceIndex).filter(({ isDead }) => !isDead);
 
         if (!otherTeamsPieces.length) {
-            return this.getRandomTileIndexOnBoard();
+            // (anywhere it may go: not under the touch HUD, HUD_CORNERS. Jamie, 2026-12-15 playthrough)
+            const allowed = this.walkableTiles.filter(tileIndex => !this.gameManagerProxy.getIsOffLimitsTile(pieceIndex, tileIndex));
+            return allowed.length ? allowed[getRandomIntInRange({ max: allowed.length - 1 })] : this.getRandomTileIndexOnBoard();
         }
 
         const otherTeamsTilesLookup = otherTeamsPieces.reduce((acc, { tileIndex }) => {

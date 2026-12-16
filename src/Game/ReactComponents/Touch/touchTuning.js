@@ -130,6 +130,18 @@ export const saveTouchTuning = async () => {
   }
 };
 
+/*
+  This device's own saved placement (Place HUD's Save in a built game, as 'npm run phone') overrides the game's for good,
+  so later changes to the game's don't reach it: the iPad's power 1 was drawn where the game had it before 2026-12-14
+  (Jamie, 2026-12-15 playthrough). Forgetting it goes back to the game's own (touchTuning.json).
+*/
+export const getHasLocalTuning = () => typeof window != "undefined" && !!readLocal();
+export const forgetLocalTuning = () => {
+  window.localStorage.removeItem(LOCAL_KEY);
+  tuning = { presets: { ...(saved.presets || {}) } };
+  notify();
+};
+
 // redraws on any change: the tool's, a preset forced
 export const useTouchTuning = () => {
   const [, setVersion] = useState(version);

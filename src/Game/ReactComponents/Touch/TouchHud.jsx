@@ -12,7 +12,7 @@ import { useSnapshot } from "valtio";
 import { reportStore } from "Game/ReportIssue/reportClient";
 import { getNoticePreviewStyle, noticeStore, useNoticeLook, useNoticePreview } from "Game/ReactComponents/Notices/noticeLooks";
 import { ReportIssueButton, ReportIssueForm } from "Game/ReportIssue/ReportIssue";
-import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, setDevicePresetOverride, PRESET_SCREENS, getPresetLayout, getVineFromId, getVineMovedOnto, setVineFromId, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
+import { DEVICE_PRESETS, HUD_GROUPS, HUD_GROUP_LABELS, getDevicePresetId, setBerryTuning, getGroupMiddle, getShortSidePx, getStickMovedLayout, setTouchHudCover, getThumbAnchoredLayout, getTunedLayout, getWindowSize, saveTouchTuning, getHasLocalTuning, forgetLocalTuning, setDevicePresetOverride, PRESET_SCREENS, getPresetLayout, getVineFromId, getVineMovedOnto, setVineFromId, setHudGroupTuning, updatePresetTuning, useTouchTuning } from "./touchTuning";
 
 /*
   The touch HUD (Jamie, 2026-11-28; mobile): the game fills the screen, and over it a virtual stick on the left, the
@@ -771,6 +771,7 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
             <PresetSelect />
             <VineFromSelect />
             {onPlace && <GlassButton onClick={onPlace}>Place HUD</GlassButton>}
+            <ForgetPlacementButton />
             {/* (the notices' sizes and wraps, per device: the dev build's Notices tool. Jamie, live-site playtest, 5) */}
             {import.meta.env.DEV && <GlassButton onClick={() => { noticeStore.isToolOpen = true; onClose(); }}>Notice sizes</GlassButton>}
           </>
@@ -779,6 +780,13 @@ const Menu = ({ onClose, onControls, onQuit, canPause, layoutId, onLayout, onPla
       {isInfo && <Info onClose={() => setIsInfo(false)} />}
     </Shade>
   );
+};
+
+// tuning: drop this device's own saved HUD placement for the game's (touchTuning.js forgetLocalTuning); only with one saved
+export const ForgetPlacementButton = () => {
+  useTouchTuning(); // (redrawn on a change)
+  if (!getHasLocalTuning()) return null;
+  return <GlassButton onClick={forgetLocalTuning}>Forget this device's HUD placement</GlassButton>;
 };
 
 // tuning: whose vine (powers 4 to 0) this screen shows: its own size's, or another's scaled to these powers 1 to 3

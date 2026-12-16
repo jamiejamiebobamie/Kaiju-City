@@ -16,7 +16,7 @@ A shared list between Jamie and Claude. Claude reads it at the start of each ses
 3. Review checklist: Desktop, then Mobile, then iPad. A check that applies to both and needs only one look is under Desktop; one that needs a look on each is in both.
 4. Notes from the playtests, at the very bottom: each playtest's list as Jamie gave it and what was built (newest first), then the other notes. A new playtest's checks go into the Review checklist, by screen.
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-16.
 
 ---
 
@@ -38,6 +38,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Dialogue viewer | `/dialogue` | Every line of the story in play order. Read, edit and tag lines; edits save to the dialogue file. | Review the dialogue polish (Other open lists); the Hazmat crew lines and "No point in going there..." |
 | Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
 | Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). The "Vine 4-0" group moves and sizes powers 4 to 0 together; drag a single berry (labelled 4 to 9, 0) to place it, and size it on its own. Each screen size (tablet, large phone, phone, small phone) keeps its own; on the PC, pick the size in the menu's preset list. | Mobile checklist, iPad checks |
+| Forget HUD placement (touch) | On a phone or tablet: the touch menu, "Forget this device's HUD placement" (only when this device has its own saved) | A Place HUD save that couldn't go into the game (as in `npm run phone`) stays on the device and overrides the game's placement for good; this drops it, back to the game's. | Tablet: power 1 over power 2 (P15) |
 | Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
 | Before-AI build | `npm run before-ai`, then `localhost:4180` (or the "Network" address it prints, on a phone) | The game as it was before the work with Claude (tag `before-claude-master`, 2f0d0ee), built and served like the phone build. The first run copies it out of git into `.before-ai/` and builds it; later runs reuse that. `npm run before-ai -- --rebuild` builds it afresh. | Before/after video (End of Project) |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
@@ -75,6 +76,12 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
   - Healing tiles clear after one use by self or an ally.
   - Kaiju opponents' Teleport cooldown doubled.
 
+- [ ] **Fix the dialogue** (Jamie, 2026-12-15, Jamie's to do): with `/dialogue`, fix awkward lines and how the changing lines (names, recruits, choices) sit beside the fixed ones.
+
+- [ ] **Playtest-tune the final battle** (Jamie, 2026-12-15, Jamie's to do): with `/game?level=kaijuFight`, on mobile, tablet and desktop. On mobile: check whether the lag is there with only the final battle played (no earlier game first).
+
+- [ ] **Fix the notices with the notice tool** (Jamie, 2026-12-15, Jamie's to do): vertical placement and sizing of the notices Jamie changed.
+
 - [ ] **Share on Instagram** (Jamie, 2026-12-12): post the game.
 
 - [ ] **Share on LinkedIn** (Jamie, 2026-12-12): post the game.
@@ -83,7 +90,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 ## Review checklist
 
-Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are in Tools at the top.
+Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15 playthrough's fixes on `feature/playthrough-12-15` (2026-12-16, tagged `P15`). Dev URLs are in Tools at the top.
 
 ### Desktop (and all devices)
 
@@ -110,7 +117,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] After each line: red flash, they're a Kaiju in their own color, their HUD face fades to the Kaiju's (HUDs up through the scene)
 - [ ] Their powers' tiles: the Kaiju side's purple (Kate's Kaiju's too)
 - [ ] Last one turned: a beat (1.5s), their HUDs fly off, and only then the fight goes on
-- [ ] Kate's Kaiju: 20 health plus 10 for each recruit standing as she turns; speed 3; a power every 1.5s, each waiting 7s
+- [ ] Kate's Kaiju: 20 health plus 5 (P15: was 10) for each recruit standing as she turns; speed 3; a power every 1.5s, each waiting 7s
 - [ ] Kate's Kaiju: uses any of her powers (defenses too), casts in the opening slow motion, and may Teleport away; far off, she Teleports in, landing 4 tiles short
 - [ ] Recruit Kaijus: 5 health, speed 5, each power waiting 4s
 - [ ] The memorial (`/game?memorial=0` to `4`): one row for 2 to 4 faces, lower in the frame; two rows for 5 or 6
@@ -123,6 +130,11 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] Win: "Unlock code: Kaiju" at the bottom of the screen, one line
 - [ ] Battle only (`?level=kaijuFight` or `?section=kaijuFight`): from just after Kate's turn, her HUD gone; Brett and 0 to 4 recruits as themselves, spread as the scene leaves them
 - [ ] Battle only: win shows "Kaiju Terminated" and Play again (no credits); Play again and Try again restart it
+- [ ] P15 Final battle: a recruit's balloon and their Kaiju come up on the tile where they knelt
+- [ ] P15 Final battle: a hidden kneeling recruit uses no powers
+- [ ] P15 Final battle: Kate's Kaiju and the recruits' never Teleport with you 2 tiles or nearer (no portal walk from walking into their wormhole)
+- [ ] P15 Final battle: Kate's Kaiju never Heals (Bob's Kaiju, in his own fight, still does)
+- [ ] P15 Zora's fight, last phase: the ghost takes 4 blows (4 capsules over her head)
 - [ ] After the credits' "Thanks for playing!": black, then "To those we lost..." over the faces of the dead recruits, Kate, the Agent
 
 ### Mobile
@@ -135,6 +147,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 - [ ] Ending: no HUD, no stick or buttons
 - [ ] Dev menu: "Vine 4-0" shows each size's vine on this screen
+- [ ] P15 Spike (Subway recruit fight and training): never teleports or runs into the bottom corners under the HUD
 
 ### Tablet
 
@@ -143,6 +156,9 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15). Dev URLs are i
 - [ ] Fight end and reward notices: higher, at your line
 - [ ] Final battle, 10 powers: the small phone's vine, leaf (6) and plus (0) moved to the right
 - [ ] Fire (power 1) not touching Lightning
+- [ ] P15 Spike (Subway recruit fight and training): never teleports or runs into the bottom corners under the HUD
+- [ ] P15 Power 1 not over power 2 in a 3-power fight (if it still is: touch menu, "Forget this device's HUD placement")
+- [ ] P15 10 powers: no button touching another
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 
 ---

@@ -247,6 +247,10 @@ export class GameBoardPieceBase {
         // the player turned Kaiju: their own body is hidden, and the keys are its Kaiju's (Jamie, playtest 38: the hidden
         // body took the keys first, and the Kaiju never moved)
         if (this.kaijuBody) return;
+        // the last fight: fallen, kneeling where they fell until they turn (GameManager.queueFinalTurn). Off the tiles and
+        // still: stopping below put them back on the tiles, and the hidden recruit walked and fought on, so their balloon
+        // and Kaiju came up wherever they'd got to (Jamie, 2026-12-15 playthrough)
+        if (this.isFallenToTurn) return;
 
         this.accTime = accTime;
         // knocked down by the train: lying where they were thrown until they get up

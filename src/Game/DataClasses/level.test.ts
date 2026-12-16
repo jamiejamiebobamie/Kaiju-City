@@ -562,7 +562,7 @@ describe('rivals', () => {
       expect(rival.charLocation.x).toBeLessThan(330);
     });
 
-    it('the rings are six, then twelve, and with the twelve she is a ghost: one more blow and she is gone (Jamie)', () => {
+    it('the rings are six, then twelve, and with the twelve she is a ghost: 4 more blows and she is gone (Jamie; 4, 2026-12-15)', () => {
       const { gm, rival } = makeGhostFight();
       downHer(gm);
       expect(gm.ghostRing.ghosts.length).toBe(6);
@@ -570,8 +570,13 @@ describe('rivals', () => {
       downHer(gm);
       expect(gm.ghostRing.ghosts.length).toBe(12);
       expect(rival.isGhostForm).toBe(true);
-      expect(rival.lives).toBe(1);
+      expect(rival.lives).toBe(4);
       expect(gm.getGameResult()).toBe(null);
+      for (let blow = 0; blow < 3; blow++) {
+        gm.accTime += 5000;
+        rival.decrementHealth(gm.accTime, 1);
+        expect(rival.isDead).toBe(false);
+      }
       gm.accTime += 5000;
       rival.decrementHealth(gm.accTime, 1);
       expect(rival.isDead).toBe(true);

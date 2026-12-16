@@ -10,7 +10,8 @@ import { getKaijuSpeedBoost, getKaijuSpeedMode, KAIJU_SPEED } from 'Game/DataCla
   other power in its random pick (an NPC's Teleport with no target lands somewhere safe: GameBoardPieceBase). To go back:
   leave Teleport ('glass') out of useOneAbility's pool for the teammate, and set 'shortTiles' to 2.
 */
-export const KAIJU_TELEPORT = { farTiles: 6, shortTiles: 4 };
+// (holdTiles: no Teleport with the player this near, GameManager.getIsKaijuTeleportHeld)
+export const KAIJU_TELEPORT = { farTiles: 6, shortTiles: 4, holdTiles: 2 };
 
 export class GameBoardPieceKaiju extends GameBoardPieceBase {
     constructor(params) {
@@ -91,7 +92,9 @@ export class GameBoardPieceKaiju extends GameBoardPieceBase {
             // an enemy right on top of it (it walks into them) is in reach too: an empty path there isn't 'no one to fight'
             const enemy = this.gameManagerProxy.getClosestEnemy(this.pieceIndex);
             const numTilesToEnemy = !enemy ? 0 : Math.max(this.gameManagerProxy.getPathToClosestEnemy(this.pieceIndex).length, 1);
+            const isTeleportHeld = this.gameManagerProxy.getIsKaijuTeleportHeld(this);
             const ready = this.abilities.filter(a => this.getIsKaijuReady(a, accTime) && !!numTilesToEnemy
+                && !(isTeleportHeld && a.gameBoardPieceAbilityData.element == 'glass')
                 && (this.isTeammateKaiju || (a.getType().includes("offensive") && a.getDesiredAIRange() >= numTilesToEnemy)));
             const fresh = ready.filter(a => a != this.lastCast);
             const pool = fresh.length ? fresh : ready;

@@ -24,7 +24,7 @@ import { GHOST_BOSS, GhostRing } from './GhostBoss';
 import { AQUARIUM_FLOOD, AquariumFlood } from './AquariumFlood';
 import { GIANT_KAIJU, GiantKaiju } from './GiantKaiju';
 import { GameBoardPieceGiant } from './GameBoard/Pieces/GameBoardPieceGiant';
-import { GameBoardPieceKaiju } from './GameBoard/Pieces/GameBoardPieceKaiju';
+import { GameBoardPieceKaiju, KAIJU_TELEPORT } from './GameBoard/Pieces/GameBoardPieceKaiju';
 import { GameBoardPieceBase } from './GameBoard/Pieces/GameBoardPieceBase';
 import { GameBoardPieceAbility } from './GameBoard/Pieces/GameBoardPieceAbility';
 import { NO_CAST } from './GameBoard/Tile/TileContender';
@@ -98,6 +98,9 @@ export const FINAL_TURN = {
   teammateHudHoldMs: 2800, // (the fade's 0.8 s, then 2 s)
   kneel: { dropFramePx: 24, frameScale: 0.4, head: 18, armLeft: -8, armRight: 8, legLeft: 22, legRight: -22, forearmLeft: 20, forearmRight: -20, shinLeft: 120, shinRight: -120 }
 };
+
+// the teammate's Kaiju has every power but these: Charm ('wink') and Heal ('love') (Jamie: live-site playtest; 2026-12-15)
+export const TEAMMATE_KAIJU_LEFT_OUT = ['wink', 'love'];
 
 // back in the battleground from a training fight won: the card shows this long before anyone speaks (Jamie)
 export const TRAINING_RETURN = { cardMs: 2600, talkZoomShare: 0.7 }; // its talk: this share of the extreme close-up
@@ -580,6 +583,16 @@ export class GameManager {
         const player = this.getAllyTeleportPlayer(piece);
         return !!player && !isInDanger && this.getTilesApart(piece.getTileIndex(), player.getTileIndex()) <= ALLY_TELEPORT.leaveTiles;
     };
+    /*
+        A turned Kaiju (the last fight) with the player this close holds its Teleport: its wormhole opens on the tile it
+        leaves, and a player that close walks straight into it, off into a portal walk with their powers off (Jamie,
+        2026-12-16). The player as a Kaiju counts too (what's controlled).
+    */
+    getIsKaijuTeleportHeld = piece => {
+        const player = this.getControlledPiece();
+        if (!piece || !player || player == piece || player.isDead || !player.isOnTiles || !player.getTileIndex() || !piece.getTileIndex()) return false;
+        return this.getTilesApart(piece.getTileIndex(), player.getTileIndex()) <= KAIJU_TELEPORT.holdTiles;
+    };
     // where an ally lands: 'tile', or if that's too near the player, the nearest tile to it that isn't (in its leash, safe)
     getAllyTeleportLanding = (piece, tile) => {
         const player = this.getAllyTeleportPlayer(piece);
@@ -970,7 +983,8 @@ export class GameManager {
         const far = this.gameBoardManager.walkableTiles.filter(tile => {
             const spot = this.gameBoardManager.getCharXAndYFromTileIndex(tile);
             return Math.hypot(spot.x - here.x, spot.y - here.y) > minRows * this.getGhostRowPx() && !this.gameBoardManager.getLinkedTile(tile)
-                && rival.getIsAllowedTile(tile) && this.getIsInLeash(this.getRivalLeash(rival), tile);
+                && rival.getIsAllowedTile(tile) && this.getIsInLeash(this.getRivalLeash(rival), tile)
+                && !this.getIsHudCornerTile(tile); // (not under the touch HUD: HUD_CORNERS)
         });
         if (far.length) rival.walkToTile = far[Math.floor(Math.random() * far.length)];
     }
@@ -2007,14 +2021,15 @@ export class GameManager {
         // (twice the player's Kaiju's health: Jamie, 2026-12-10, the win didn't feel earned)
         const { kaijuLives, teammateLives = kaijuLives, teammateLivesPerRecruit = 0, teammateMoveSpeed = 2, coolDownMs, castEveryMs } = this.level.finalTurn;
         const tile = teammate.getTileIndex();
-        // (Jamie, 2026-12-15: 10 more health for each recruit standing with the player as it turns)
+        // (Jamie, 2026-12-15: 5 more health for each recruit standing with the player as it turns; was 10)
         const lives = teammateLives + teammateLivesPerRecruit * this.getTurningRecruits().length;
         // they are gone (not a death: nothing to count), and a Kaiju stands where they were
         teammate.isVisible = false;
         teammate.isOnTiles = false;
         teammate.setIsDead(true);
         // (every power but Charm: Jamie, live-site playtest. Summer, a recruit, keeps hers; the player's Kaiju has it)
-        const elements = this.getFinalTurnElements().filter(element => element != 'wink');
+        // (and no Heal: it made the fight endless. The recruits' Kaijus keep theirs, Bob's too: Jamie, 2026-12-15 playthrough)
+        const elements = this.getFinalTurnElements().filter(element => !TEAMMATE_KAIJU_LEFT_OUT.includes(element));
         const kaiju = this.gameBoardPiecesManager.addPiece({
             pieceClass: GameBoardPieceKaiju,
             pieceInfo: {
@@ -3572,7 +3587,8 @@ export class GameManager {
         const region = this.getTeleportRegion(rival.getTileIndex());
         if (!team.some(piece => this.getTeleportRegion(piece.getTileIndex()) == region)) return;
         const teamRegions = new Set(team.map(piece => this.getTeleportRegion(piece.getTileIndex())));
-        const clear = this.gameBoardManager.walkableTiles.filter(tile => !teamRegions.has(this.getTeleportRegion(tile)));
+        // (and not under the touch HUD: HUD_CORNERS. Jamie, 2026-12-15 playthrough: he still landed in the bottom corners)
+        const clear = this.gameBoardManager.walkableTiles.filter(tile => !teamRegions.has(this.getTeleportRegion(tile)) && !this.getIsHudCornerTile(tile));
         if (!clear.length) return;
         rival.teleportTarget = clear[Math.floor(Math.random() * clear.length)];
         teleport.useAbility({ accTime: this.accTime, piece: rival, registerTimeout: this.gameManagerProxy.registerTimeout, updateTileWithAbilityStatus: this.gameManagerProxy.updateTileWithAbilityStatus });
@@ -3709,7 +3725,8 @@ export class GameManager {
         const here = this.gameBoardManager.getCharXAndYFromTileIndex(rival.getTileIndex());
         const far = this.gameBoardManager.getReachableTiles(rival.getTileIndex()).filter(tile => {
             const spot = this.gameBoardManager.getCharXAndYFromTileIndex(tile);
-            return Math.hypot(spot.x - here.x, spot.y - here.y) > APART_RUN.minRows * this.getGhostRowPx() && !this.gameBoardManager.getLinkedTile(tile);
+            return Math.hypot(spot.x - here.x, spot.y - here.y) > APART_RUN.minRows * this.getGhostRowPx() && !this.gameBoardManager.getLinkedTile(tile)
+                && !this.getIsHudCornerTile(tile); // (not under the touch HUD: HUD_CORNERS. Jamie, 2026-12-15 playthrough)
         });
         if (far.length) rival.walkToTile = this.apartRunTile = far[Math.floor(Math.random() * far.length)];
     }
@@ -5127,6 +5144,7 @@ export class GameManager {
             getCrowdCosts: this.getCrowdCosts,
             getIsInPortalRepel: this.getIsInPortalRepel,
             getIsAllyTeleportHeld: this.getIsAllyTeleportHeld,
+            getIsKaijuTeleportHeld: this.getIsKaijuTeleportHeld,
             getAllyTeleportLanding: this.getAllyTeleportLanding,
             getPortalRepelPath: this.getPortalRepelPath,
             getIsOffLimitsTile: (pieceIndex, tileIndex) => {

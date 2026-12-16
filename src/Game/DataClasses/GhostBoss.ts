@@ -22,7 +22,7 @@ export const GHOST_BOSS = {
   turnPerSecond: 0.8, // how hard a launched ghost turns after its target, in radians a second (was 2.2: too sure to hit, Jamie wants them dodgeable)
   launchedMaxMs: 3200, // a launched ghost that misses fades away after this long
   hitRows: 0.6, // how close a ghost's path comes to someone to hit them (it can move several tiles a tick)
-  ghostLives: 1, // her health as a ghost, in the last phase
+  ghostLives: 4, // her health as a ghost, in the last phase (4 capsules over her head; was 1: Jamie, 2026-12-15 playthrough)
   teammateMarginRows: 1.1 // the teammate keeps this far inside the ring
 };
 

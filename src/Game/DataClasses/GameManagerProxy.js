@@ -215,6 +215,10 @@ export class GameManagerProxy {
     }
 
     // an ally's Teleport, kept clear of the player (GameManager's ALLY_TELEPORT)
+    getIsKaijuTeleportHeld(piece) {
+        return !!this.props.getIsKaijuTeleportHeld && this.props.getIsKaijuTeleportHeld(piece);
+    }
+
     getIsAllyTeleportHeld(piece, isInDanger) {
         return !!this.props.getIsAllyTeleportHeld && this.props.getIsAllyTeleportHeld(piece, isInDanger);
     }

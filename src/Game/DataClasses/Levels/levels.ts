@@ -1313,10 +1313,10 @@ LEVELS.finalPeninsula = {
   finalTurn: {
     scene: 'peninsula.finalTurn', introScene: 'peninsula.finalTurnIntro', aloneScene: 'peninsula.finalTurnAlone',
     balloonsAfterLine: 'peninsula.finalTurn.3', // (the teammate's "My hands... they're burning. Something's wrong.")
-    // (Jamie, 2026-12-15: the teammate's Kaiju 20 health and 10 more for each recruit standing as it turns, speed 3, a
-    // power every 1.5 s, each waiting 7 s; the recruits turned Kaiju 5 health, speed 5, each power waiting 4 s. A power
-    // whose own cooldown is longer keeps its own: GameBoardPieceKaiju.getIsKaijuReady)
-    kaijuLives: 10, teammateLives: 20, teammateLivesPerRecruit: 10, teammateMoveSpeed: 3, coolDownMs: 7000, castEveryMs: 1500,
+    // (Jamie, 2026-12-15: the teammate's Kaiju 20 health and 5 more for each recruit standing as it turns (was 10 till
+    // the 12-15 playthrough), speed 3, a power every 1.5 s, each waiting 7 s; the recruits turned Kaiju 5 health,
+    // speed 5, each power waiting 4 s. A power whose own cooldown is longer keeps its own: GameBoardPieceKaiju.getIsKaijuReady)
+    kaijuLives: 10, teammateLives: 20, teammateLivesPerRecruit: 5, teammateMoveSpeed: 3, coolDownMs: 7000, castEveryMs: 1500,
     recruitLives: 5, recruitCastEveryMs: 1200, recruitMoveSpeed: 5, recruitCoolDownMs: 4000,
     opening: { slowMs: 3000, speed: 0.5 }
   }
