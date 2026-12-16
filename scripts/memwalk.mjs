@@ -76,7 +76,8 @@ const open = async () => {
     await sleep(2000);
     const p2 = await evaluate('window.__probe ? window.__probe() : null');
     const probe = p1 && p2 ? { intervals: p2.intervals, rafPending: p2.rafPending, rafPerSec: Math.round((p2.rafCalls - p1.rafCalls) / 2), audioContexts: p2.audioContexts, canvasMade: p2.canvasMade, canvasAlive: p2.canvasAlive, canvasMB: p2.canvasMB, canvasOnPageMB: p2.canvasOnPageMB, canvasDetached: p2.canvasDetached, canvasDetachedMB: p2.canvasDetachedMB } : null;
-    const row = { label, level, ...probe, jsHeapMB: Math.round(m.JSHeapUsedSize / 1e6), nodes: dom.nodes, listeners: dom.jsEventListeners, documents: dom.documents, ...imgs, proc: procMem() };
+    const sheets = await evaluate('window.__kaijuSheets ? window.__kaijuSheets().map(url => url.split("/").pop()) : null');
+    const row = { label, level, sheets, ...probe, jsHeapMB: Math.round(m.JSHeapUsedSize / 1e6), nodes: dom.nodes, listeners: dom.jsEventListeners, documents: dom.documents, ...imgs, proc: procMem() };
     console.log(JSON.stringify(row));
     return row;
   };

@@ -1,4 +1,5 @@
 import manifest from '../assetManifest.json';
+import { getDeviceKind, getIsTouchLayout } from './device';
 
 /*
   The two loads (Jamie, playtest 29): the landing's own (the landing, the zoom into the room, the pre-game screens)
@@ -14,11 +15,38 @@ const pending: Partial<Record<AssetSet, Promise<void>>> = {};
 const keptSheets: Array<HTMLImageElement> = [];
 // (and the Agents' falling frame: shown first mid-fight, as one drops from the Lab's catwalk. Jamie, 2026-12-10)
 const KEPT_DECODED = ['/zoom-scene/3-room.png', '/zoom-scene/3-room-front.png', '/levels/npcs/agentFalling.png'];
+/*
+  Phones (Jamie, 2026-12-15 playthrough: missing backgrounds, lost sound, crashes late in the game; phase 4a measured no
+  leak but a high floor, 2026-12-16): the big character and Kaiju sheets (9 to 10 MB each decoded, 140 MB with the
+  rest) aren't all held for the whole visit. Each scene holds only its own (holdSceneSheets, from the game board as the
+  board changes), decoded ahead; the rest are let go. The player's and teammate's two (guy and girl) are held always:
+  the avatar select and the picker show them too. And the room's two pictures aren't held: phones skip the zoom into it.
+*/
+const SCENE_SHEETS = /^\/spritesheet\/(agent|black_female|hazmat|kaiju_sprite|kaiju_sprite2|kaiju_sprite_FIRE1|mermaid|punk|rival_girl|rival_guy)\.png$/;
+const getIsPhone = () => typeof window != 'undefined' && getDeviceKind() == 'phone';
+const getIsHeldByScene = (url: string) => getIsPhone() && SCENE_SHEETS.test(url);
+const PHONE_NOT_KEPT = ['/zoom-scene/3-room.png', '/zoom-scene/3-room-front.png'];
+const sceneSheets = new Map<string, HTMLImageElement>();
+const toUrl = (src: string) => (src.startsWith('/') ? src : `/${src}`);
+// the sheets this scene draws (the pieces' 'spritesheet/...'): decoded and held; any other big sheet let go (phones only)
+export const holdSceneSheets = (srcs: Array<string | undefined>): Promise<void> => {
+  if (!getIsPhone()) return Promise.resolve();
+  const wanted = new Set(srcs.filter((src): src is string => !!src).map(toUrl).filter(url => SCENE_SHEETS.test(url)));
+  [...sceneSheets.keys()].forEach(url => { if (!wanted.has(url)) sceneSheets.delete(url); });
+  return Promise.all([...wanted].filter(url => !sceneSheets.has(url)).map(url => {
+    const image = new Image();
+    sceneSheets.set(url, image);
+    image.src = url;
+    return image.decode ? image.decode().catch(() => undefined) : Promise.resolve();
+  })).then(() => undefined);
+};
+export const getHeldSceneSheets = () => [...sceneSheets.keys()];
 const loadImage = (url: string) => new Promise<void>(resolve => {
   const image = new Image();
   // (and the apartment's room and what's in front of it: a phone showed the monitor on black for a moment as the
   // landing's zoom handed over to the room. Jamie, playtest 43)
-  const isSheet = (url.startsWith('/spritesheet/') && !url.includes('/_ORIGINALS/')) || KEPT_DECODED.includes(url);
+  const isSheet = ((url.startsWith('/spritesheet/') && !url.includes('/_ORIGINALS/')) || KEPT_DECODED.includes(url))
+    && !getIsHeldByScene(url) && !(getIsPhone() && PHONE_NOT_KEPT.includes(url));
   image.onload = () => {
     if (!isSheet || !image.decode) return resolve();
     keptSheets.push(image);
@@ -43,7 +71,8 @@ export const loadAssets = (set: AssetSet, onProgress: (share: number) => void = 
     return Promise.resolve();
   }
   if (!pending[set]) {
-    const urls: Array<string> = (manifest as any)[set] || [];
+    // (the keyboard pictures of the Controls screen: desktop only, a touch screen has none. 17 MB decoded)
+    const urls: Array<string> = ((manifest as any)[set] || []).filter((url: string) => !(getIsTouchLayout() && url.startsWith('/controls/')));
     let done = 0;
     const listeners = new Set<(share: number) => void>();
     (pending as any)[set + 'Listeners'] = listeners;
@@ -60,3 +89,5 @@ export const loadAssets = (set: AssetSet, onProgress: (share: number) => void = 
 };
 
 export const getIsLoaded = (set: AssetSet) => loaded[set];
+// (dev only: scripted checks, the memory walk's, see which sheets a scene holds)
+if (import.meta.env && import.meta.env.DEV && typeof window != 'undefined') (window as any).__kaijuSheets = getHeldSceneSheets;

@@ -153,6 +153,10 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] P15 Sewer 2 (every phone): after "Agent Smith, we're coming for you.", the two walk up to the parts and the teammate turns to touch the eye; no flashing parts or glows: the scene fades to white, then the Lab battle's words, the sound still on
 - [ ] P15 Phone build: `/game?level=kaijuFight` opens the final battle on its own; check the lag there
 - [ ] P15 Phone build: a crash, if any, shows up in `media/crash-reports/` on the PC
+- [ ] P15 Memory (every phone): a whole playthrough with no missing backgrounds or portraits, no lost sound, no crash (Walking Lab, Sewer 1 and 2, the Lab battle, the final battle)
+- [ ] P15 Memory: each scene's people sharp from the first frame (not blurry a moment), the Agents, the recruits and the Kaiju too
+- [ ] P15 Memory: the final battle's turns: the recruits' Kaiju and Kate's sharp as they appear
+- [ ] P15 Memory: the lag in the Lab battle and the final battle, better or the same (tell me which)
 - [ ] P15 Spike (Subway recruit fight and training): never teleports or runs into the bottom corners under the HUD
 
 ### Tablet

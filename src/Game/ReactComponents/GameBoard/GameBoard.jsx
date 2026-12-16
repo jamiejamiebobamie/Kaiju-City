@@ -1,4 +1,5 @@
 import { getIsTouchLayout } from "Utils/device";
+import { holdSceneSheets } from "Utils/assetLoader";
 import { TOUCH_HUD_COVER } from "Game/ReactComponents/Touch/touchTuning";
 import { getScreenPicture } from "Components/CrtPower";
 import { showNames } from "Game/DataClasses/characterNames";
@@ -170,7 +171,8 @@ export const getLongFlashOpacity = ms => {
   (T8) the Kaiju sheets, decoded on the turn's words: in the last fight no Kaiju has stood yet, and a phone decoded both
   big sheets at the flash's peak, as they all turned. Each drawn tiny and all but clear, so the browser decodes it now
 */
-const WARM_SHEETS = ["spritesheet/kaiju_sprite2.png", "spritesheet/kaiju_sprite_FIRE1.png", "spritesheet/burning_kaiju_sprite.png"];
+const KAIJU_FIRE_SHEET = "spritesheet/kaiju_sprite_FIRE1.png"; // (a Kaiju's breathing fire: GameBoardPieceComponent)
+const WARM_SHEETS = ["spritesheet/kaiju_sprite2.png", KAIJU_FIRE_SHEET, "spritesheet/burning_kaiju_sprite.png"];
 const WarmSheet = styled.div`
   position: absolute;
   left: 0;
@@ -957,6 +959,15 @@ export const GameBoard = ({ minTouchTilePx = undefined, isFixedTouchCamera = fal
   const noticePreview = useNoticePreview("train");
   const trainPreview = isPreview ? undefined : noticePreview;
   const pieces = gameManager.getPieces();
+  /*
+    (phones, phase 4b: Jamie's 2026-12-15 playthrough) the big sheets this scene draws, held decoded; the rest let go
+    (assetLoader holdSceneSheets). Everyone on the board, the people standing in the scene, the fallen; a Kaiju's fire
+    sheet with its own. Kept up to date as the board changes (a recruit turned Kaiju, someone joining)
+  */
+  const sceneSheetKey = isPreview ? "" : [...new Set([...pieces, ...(gameManager.extras || []), ...(gameManager.followers || []), ...gameManager.getDeathPieces()]
+    .flatMap(piece => piece && piece.spriteSheetSrc ? [piece.spriteSheetSrc, ...(piece.spriteSheetSrc.includes("kaiju_sprite") ? [KAIJU_FIRE_SHEET] : [])] : []))]
+    .sort().join("|");
+  useEffect(() => { if (sceneSheetKey) holdSceneSheets(sceneSheetKey.split("|")); }, [sceneSheetKey]);
   // Sewer 2's climax, the parts' blinding light: the tiles and the people fade back into it (Jamie)
 
   const boardRef = useRef(null);
