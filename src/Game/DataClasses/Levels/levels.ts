@@ -262,7 +262,7 @@ export type LevelConfig = {
     talkShot?: { point: { x: number; y: number }; zoomScale: number }; // one shot held for the whole talk, in place of one on each speaker
     isWaitingToBePassed?: boolean; // the recruits and teammate only follow once the player has gone past them
     script: Array<{ who: string; text: string }>; // 'who' is 'teammate', 'player', or 'recruit': a recruit, or the player if there are none
-    ending?: { spots: Array<{ x: number; y: number }>; phase: string; climaxMs: number }; // the player and teammate walk to these spots, and the phase ends the level
+    ending?: { spots: Array<{ x: number; y: number }>; phase: string; climaxMs: number; phoneWhite?: { phase: string; ms: number } }; // the player and teammate walk to these spots, and the phase ends the level (a phone: 'phoneWhite' instead)
   };
   showdown?: { // the Agent and the team have words before the fight
     script: Array<{ who: string; text: string }>; // 'who' is 'agent', 'teammate' or 'player'
@@ -746,14 +746,20 @@ const SEWER2_WALK_IN = {
   // their talk: one shot, further left and wider than on each speaker, the parts round them in it (Jamie, playtest 38)
   talkShot: { point: { x: 560, y: 420 }, zoomScale: 1.05 },
   script: getDialogueScript('sewer2.walkIn'),
-  ending: { spots: [{ x: 638, y: 523 }, { x: 705, y: 485 }], phase: 'blinding', climaxMs: 8500 } // the climb to the whiteout, in SceneElements
+  ending: {
+    spots: [{ x: 638, y: 523 }, { x: 705, y: 485 }], phase: 'blinding', climaxMs: 8500, // the climb to the whiteout, in SceneElements
+    // a phone (every phone, Jamie, 2026-12-15 playthrough: the touch's climax crashed the sound, "soft crash"): the walk to
+    // the parts and the touch as ever, then no flashing climax or glows: a plain fade to white, on to the Lab battle's words
+    // (the fade starts as the teammate turns to touch the eye: 0.3 s still, 1.5 s of fade)
+    phoneWhite: { phase: 'phoneWhite', ms: 1800 }
+  }
 };
 
 const SEWER2_SCENE = {
   tileTone: 'faint' as const,
   mergesPartGlowsOnTouch: true, // (the parts' glows one half-size layer on a touch screen, held still during walks: T5)
   walkIn: SEWER2_WALK_IN,
-  phases: [{ id: 'blinding', label: 'Blinding light' }],
+  phases: [{ id: 'blinding', label: 'Blinding light' }, { id: 'phoneWhite', label: 'White (phone)' }],
   sceneElements: [
     // all on one beat, a little apart: one creature's parts pulsing together
     sewerPart('eye', 601, 133, 284, 369, SEWER_PART_SECONDS, 0, '#e6ff3a'),
@@ -762,7 +768,9 @@ const SEWER2_SCENE = {
     sewerPart('viscera', 320, 191, 219, 157, SEWER_PART_SECONDS, 0.5, '#ff9a1f'),
     sewerPart('bone', 287, 410, 602, 358, SEWER_PART_SECONDS, 0.25, '#ff3d6e'),
     sewerPart('claw', 5, 411, 379, 271, SEWER_PART_SECONDS, 0.6, '#22e08a'),
-    { id: 'whiteout', type: 'whiteout' as const, phase: 'blinding', x: 0, y: 0, width: 1408, height: 768, sortY: ABOVE_CHARACTERS * 2 }
+    { id: 'whiteout', type: 'whiteout' as const, phase: 'blinding', x: 0, y: 0, width: 1408, height: 768, sortY: ABOVE_CHARACTERS * 2 },
+    // (a phone's ending: the same white, faded in over 1.5 s after a moment on the touch: SEWER2_WALK_IN.ending.phoneWhite)
+    { id: 'phoneWhite', type: 'whiteout' as const, phase: 'phoneWhite', x: 0, y: 0, width: 1408, height: 768, sortY: ABOVE_CHARACTERS * 2, fadeSeconds: 1.5, delaySeconds: 0.3 }
   ]
 };
 

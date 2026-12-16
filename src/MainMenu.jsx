@@ -16,7 +16,7 @@ import {
 import { getIsNeonLit, Logo } from "./Components/Logo";
 import { COPTER_MS, LandingScene } from "./Components/LandingScene";
 import { getIsTunePanel, LandingTuner, loadLandingTune } from "./Components/LandingTuner";
-import { getIsTouchLayout } from "Utils/device";
+import { getDeviceKind, getIsTouchLayout } from "Utils/device";
 import { GlobalSettingsContext } from "Home";
 import { IrradiationVat } from "./Game/ReactComponents/IrradiationVat";
 import { getAvatarColor, getIsToolOpen, saveAvatarColor } from "./Game/DataClasses/Avatars";
@@ -349,6 +349,22 @@ const ShiftLayer = styled.div`
 
 // the city's first picture comes up as the zoom's own clouds sweep past (ZoomThrough), the logo's zoom ending under them
 const ZOOM_START_MS = 1250;
+/*
+  Phones skip the zoom into the room (Jamie, 2026-12-15 playthrough: it still crashed the iPhone, Safari reloading the
+  page): "[Press any key]" flashes as ever, the landing fades to black, and the game opens on the monitor's first view.
+  Every phone, never a tablet or a desktop ('?device=phone' to see it on the PC). The zoom back out (Leave) is as it was.
+*/
+export const PHONE_SKIP_ZOOM = { delayMs: 350, fadeMs: 900, holdMs: 300 };
+const getIsZoomSkipped = () => getDeviceKind() == "phone";
+const phoneFade = keyframes`from { opacity: 0; } to { opacity: 1; }`;
+const PhoneFade = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: black;
+  pointer-events: none;
+  animation: ${phoneFade} ${PHONE_SKIP_ZOOM.fadeMs}ms ease-in ${PHONE_SKIP_ZOOM.delayMs}ms both;
+`;
 
 // 'playClouds': the cloud transition, on its own; 'enterRoom': on into the game, in the room (no clouds)
 export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = () => {}, enterRoom = undefined }) => {
@@ -448,6 +464,13 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
   const isZoomingBackRef = useRef(isZoomingBack);
   isZoomingBackRef.current = isZoomingBack;
   const isLeavingRef = useRef(false);
+  const [isZoomSkipped] = useState(getIsZoomSkipped);
+  // (a phone: the fade to black, a beat of black, then into the game: PHONE_SKIP_ZOOM)
+  useEffect(() => {
+    if (!isLeaving || !isZoomSkipped) return;
+    const done = setTimeout(enterRoom || handleClickGame, PHONE_SKIP_ZOOM.delayMs + PHONE_SKIP_ZOOM.fadeMs + PHONE_SKIP_ZOOM.holdMs);
+    return () => clearTimeout(done);
+  }, [isLeaving]);
   useEffect(() => {
     const go = () => {
       if (isLeavingRef.current || toolScreen || isZoomingBackRef.current || introStageRef.current < 4) return; // (not till [Press any key] is fully shown)
@@ -501,10 +524,10 @@ export const MainMenu = ({ handleClickGame, handleClickSettings, playClouds = ()
     <ShiftLayer $isShiftingIn={isShiftingIn && isLandingShifting}>
     <SpeedBlurFilter />
     <MobileFrame $isOn={isMobileTuned} style={isMobileTuned ? getFrameStyle(tune.mobileFrame) : undefined}>
-    <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} stageStyle={isMobileTuned ? { ...getFrameStyle(tune.mobileScene), transformOrigin: "50% 50%" } : undefined} logoUndo={isMobileTuned ? getLogoUndo(tune) : undefined} />
-    <EmberSlide $isLeaving={isLeaving} style={isLeaving ? undefined : { opacity: event === undefined || isEventFading || !isEmbersOn ? 0 : 1, transition: `opacity ${LANDING_CYCLE.embersMs}ms ease-in-out` }}><Embers /></EmberSlide>
-    <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale * (isMobileTuned ? tune.mobileLogo.scale : 1), "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? getMobileLogoVars(tune, logoScale) : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
-    <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />
+    <LandingScene spot={CITY_ZOOM.spot} zoom={getSceneZoom(isLeaving && !isZoomSkipped, isLogoZoomingOut)} isBack={isLogoZoomingOut} logoScale={logoScale} lift={LOGO_LIFT - tune.cityscape.y} tune={tune} event={event} isEventFading={isEventFading} onBuoyFacing={onBuoyFacing} isKaijuFading={isKaijuFading} onKaijuDone={onKaijuDone} onKaijuFire={onKaijuFire} isHidden={!isSceneShown} fadeMs={INTRO.sceneMs} stageStyle={isMobileTuned ? { ...getFrameStyle(tune.mobileScene), transformOrigin: "50% 50%" } : undefined} logoUndo={isMobileTuned ? getLogoUndo(tune) : undefined} />
+    <EmberSlide $isLeaving={isLeaving && !isZoomSkipped} style={isLeaving ? undefined : { opacity: event === undefined || isEventFading || !isEmbersOn ? 0 : 1, transition: `opacity ${LANDING_CYCLE.embersMs}ms ease-in-out` }}><Embers /></EmberSlide>
+    <SceneSlide $isMobile={isMobileTuned} $isLeaving={isLeaving && !isZoomSkipped} $isZoomingBack={isLogoZoomingOut} $isWalkHeld={isWalkHeld} $intro={introStage} style={{ "--logo-scale": logoScale * (isMobileTuned ? tune.mobileLogo.scale : 1), "--logo-lift": `${LOGO_LIFT}px`, "--joiner-both": `${tune.joiner.both}px`, "--joiner-band": `${tune.joiner.band}px`, "--joiner-glow": `${tune.joiner.glow}px`, "--skyline-y": `${tune.cityscape.y}px`, "--base-joiner-top": `${tune.baseJoiner.top}px`, "--base-joiner-height": `${tune.baseJoiner.height}px`, ...getBaseJoinerShape(tune.baseJoiner), "--base-joiner-solid": `${tune.baseJoiner.solid * 100}%`, "--base-joiner-opacity": tune.baseJoiner.opacity, ...(isMobileTuned ? getMobileLogoVars(tune, logoScale) : {}) }}><Logo spotlights circuit baseJoiner /></SceneSlide></MobileFrame>{/* (the joiner off, to see it without: Jamie, 2026-11-19; <Logo joiner spotlights /> brings it back) */}
+    {isZoomSkipped ? isLeaving && <PhoneFade /> : <ZoomThrough isOn={isLeaving} startMs={ZOOM_START_MS} onDone={enterRoom || handleClickGame} />}
     {isZoomingBack && <ZoomThrough isOn isReverse startMs={0} onDone={() => setIsZoomingBack(false)} />}
     <PressAnyKey $isLeaving={isLeaving} style={{ top: `calc(var(--safe-y) + var(--safe-h) * ${isMobileTuned ? tune.mobilePrompt.top : tune.pressKey.top})`, scale: isMobileTuned ? `${tune.mobilePrompt.scale}` : undefined, opacity: isZoomingBack || introStage < 3 ? 0 : undefined, transition: introStage < 4 ? `opacity ${INTRO.pressMs}ms ease-in-out` : "opacity 600ms ease-out" }}>
       {pressEffect == "neon" ? <NeonRow isLeaving={isLeaving} /> : <PressKeyRow settings={pressSettings} isLeaving={isLeaving} />}

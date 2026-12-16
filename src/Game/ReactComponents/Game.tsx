@@ -1116,7 +1116,10 @@ const FINALE_SUBTITLE_MS = 2500;
   Dev: the credits' "To those we lost..." held on the monitor, to tune its looks in the browser (Jamie, 2026-12-14):
   /game?memorial=N, N recruits lost (0-4), with the teammate and the Agent.
 */
-const MEMORIAL_PREVIEW_COUNT = (raw => (raw === null ? null : Math.max(0, Math.min(4, Math.round(Number(raw) || 0)))))(import.meta.env.DEV ? new URLSearchParams(window.location.search).get('memorial') : null);
+// the dev shortcuts by address (?level=kaijuFight, ?section=, ?memorial=): the dev server's, and the phone playtest
+// build's (npm run phone), to try the last fight alone on a phone (Jamie, 2026-12-15 playthrough). Never the live site.
+const IS_DEV_JUMPS = import.meta.env.DEV || import.meta.env.MODE == 'phone';
+const MEMORIAL_PREVIEW_COUNT = (raw => (raw === null ? null : Math.max(0, Math.min(4, Math.round(Number(raw) || 0)))))(IS_DEV_JUMPS ? new URLSearchParams(window.location.search).get('memorial') : null);
 const IS_MEMORIAL_PREVIEW = MEMORIAL_PREVIEW_COUNT !== null; // (as at the real finale's end: no HUDs, no dialogue panel, no end card, no dev tools)
 const MemorialPreview = ({ count }: { count: number }) => {
   const [screen, setScreen] = useState<Element | null>(null);
@@ -1191,11 +1194,11 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
 
   // (dev: /game?section=final, the story's final battle, all its scenes, as the dev list's last section: Jamie, 2026-12-14)
   // (and ?section=kaijuFight, the same as ?level=kaijuFight: Jamie tried it, 2026-12-14)
-  const startingSectionParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('section') : null;
+  const startingSectionParam = IS_DEV_JUMPS ? new URLSearchParams(window.location.search).get('section') : null;
   const startingSectionIndex = startingSectionParam == 'final' ? CAMPAIGN_SECTIONS.length - 1 : null;
   const startingLevelId = startingSectionIndex !== null ? CAMPAIGN_SECTIONS[startingSectionIndex].levelId
     : startingSectionParam == 'kaijuFight' ? 'kaijuFight'
-    : (id => (id == 'kaijuFight' && !import.meta.env.DEV ? null : id))(new URLSearchParams(window.location.search).get('level') || (MEMORIAL_PREVIEW_COUNT !== null ? 'kaijuFight' : null)); // (kaijuFight: dev only; the memorial's preview plays it behind, past the Play screen)
+    : (id => (id == 'kaijuFight' && !IS_DEV_JUMPS ? null : id))(new URLSearchParams(window.location.search).get('level') || (MEMORIAL_PREVIEW_COUNT !== null ? 'kaijuFight' : null)); // (kaijuFight: dev and the phone build only; the memorial's preview plays it behind, past the Play screen)
   const [levelId, setLevelId] = useState(startingLevelId || PENINSULA.id);
   const [campaignIndex, setCampaignIndex] = useState(startingSectionIndex ?? (startingLevelId ? null : 0)); // null: playing one level on its own
   // where a Report Issue comes from (Jamie, 2026-12-03): the scene and the story's section, sent with the text

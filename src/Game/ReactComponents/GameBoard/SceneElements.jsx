@@ -1063,7 +1063,8 @@ const SceneElementsView = ({ level, activePhases, isPaused, onHotspot, isDialogu
         return <WhiteoutElement key={id} style={{
           ...style,
           opacity: isActive ? 1 : 0,
-          transition: isActive ? `opacity ${PART_CRESCENDO.whiteoutSeconds}s ease-in ${PART_CRESCENDO.whiteoutDelaySeconds}s` : "none"
+          // (its own timing where it has one: Sewer 2's phone ending, a plain fade at once)
+          transition: isActive ? `opacity ${fadeSeconds ?? PART_CRESCENDO.whiteoutSeconds}s ease-in ${fadeSeconds !== undefined ? delaySeconds : PART_CRESCENDO.whiteoutDelaySeconds}s` : "none"
         }} />;
       }
       if (!isActive || activePhases.includes(element.hidePhase)) return null;

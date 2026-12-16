@@ -10,6 +10,7 @@ import { getFormBody, getReportFields, REPORT } from './reportText';
       putting it out of sight (another app, the phone locked) marks the note; a page that loads to find the note
       unmarked and fresh (under 'freshMs' old) was cut off while playing: it sends where it was.
     - A script error the game didn't catch (window 'error', an unhandled promise): its message and place.
+  From the phone playtest build (npm run phone), saved on the PC serving it instead, in media/crash-reports/.
   At most 'maxPerVisit' a visit. Only in the built game (the dev server has no Netlify Forms), or with Report Issue's dev
   mock on, where they're logged to the console instead. The player's own Report Issue button is left as it was.
 */
@@ -48,6 +49,11 @@ export const sendCrashReport = async (text: string, meta: Record<string, string 
     return;
   }
   try {
+    // (the phone playtest build: kept on the PC that serves it, media/crash-reports/, as Netlify's not there. 2026-12-16)
+    if (import.meta.env.MODE == 'phone') {
+      await fetch('/__crash-report/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, meta }), keepalive: true });
+      return;
+    }
     await fetch(REPORT.formPath, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: getFormBody(getReportFields(message, meta)), keepalive: true });
   } catch { /* (offline: nothing to do) */ }
 };

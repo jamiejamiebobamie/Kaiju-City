@@ -4247,10 +4247,15 @@ export class GameManager {
             { shot, ms: 0, onStart: () => pair.forEach(piece => { piece.facingDir = 'downLeft'; }) }
         ];
 
+        // (a phone: the same walk and the touch, then a plain fade to white in place of the parts' flashing climax and
+        // its glows: SEWER2_WALK_IN.ending.phoneWhite. Jamie, 2026-12-16)
+        const isPhoneWhite = !!ending && !!ending.phoneWhite && getDeviceKind() == 'phone';
         const endingSteps = !ending ? [] : [
             { shot, arrivals: pair.map((piece, index) => ({ piece, toTile: getTile(ending.spots[index]), dir: 'downLeft' })) },
             // the teammate, Guy or Girl, stands under the eye: they turn up and to the right, to touch it
-            { shot, ms: ending.climaxMs, phase: ending.phase, onStart: () => { if (pair[1]) pair[1].facingDir = 'upRight'; } },
+            isPhoneWhite
+                ? { shot, ms: ending.phoneWhite.ms, phase: ending.phoneWhite.phase, onStart: () => { if (pair[1]) pair[1].facingDir = 'upRight'; } }
+                : { shot, ms: ending.climaxMs, phase: ending.phase, onStart: () => { if (pair[1]) pair[1].facingDir = 'upRight'; } },
             { shot, ms: 0, onStart: () => { this.isSceneOver = true; } }
         ];
 

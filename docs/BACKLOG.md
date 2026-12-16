@@ -26,7 +26,7 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 
 | Tool | Where | What it's for, and how | For what's still open |
 |---|---|---|---|
-| Final battle, battle only | `/game?level=kaijuFight` (or `?section=kaijuFight`) | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
+| Final battle, battle only | `/game?level=kaijuFight` (or `?section=kaijuFight`); in the phone build too (`npm run phone`, then the Network address + `/game?level=kaijuFight`) | Straight into the last fight as a Kaiju: Brett, 1 Fire, 2 Bubble, 3 Lightning, every power on 4 to 0; Kate's Kaiju and 0 to 4 recruit Kaiju against you. No boot, avatar select or picker. Try again restarts it the same way. | The three-sided final battle, Kaiju Teleport and portals, the vine (4-0) on each size |
 | Final battle, full story scene | `/game?section=final` | The story's final battle with all its scenes (the dev list's "18. Final battle"): the Agent's words, the teammate's turn, the fight, the recruits and the player turning. Brett, 1 Fire, 2 Bubble, 3 Lightning, no avatar select or picker. 0 to 4 recruits at random, drawn again each time. | The three-sided final battle, the turned HUDs (Kaiju face, then off), the unlock code at the end |
 | Memorial preview | `/game?memorial=2` (0 to 4) | The credits' "To those we lost..." held on the monitor, with that many recruits (0 to 4) plus Kate and Agent Smith, as at the end of the finale: no HUDs, dialogue panel, end card, touch controls or dev tools, and the fight behind it held. Inspect the heading (`data-lost-heading`) to try sizes in the browser. | The memorial's look on each device (Review checklist) |
 | Game dev panel | `/game`, the "dev" button (F2) | Jump to any level, skip scenes, unlock everything, sparring numbers, the shaky cam, permadeath, Character names and more. F2 hides or shows it. | The whole Review checklist |
@@ -39,6 +39,8 @@ Start the dev server with `npm run dev`, then open the address in the browser (`
 | Device preview | `/game?device=phone` (or `tablet`, `desktop`) | The game laid out as that device would have it, on the PC. | Mobile checklist, iPad checks |
 | Place HUD (touch) | On a phone or tablet, in a level: the touch menu, "Place HUD" | Move and size each touch HUD group for this screen size, its zoom and panel widths; save into the game (with `npm run dev -- --host`). The "Vine 4-0" group moves and sizes powers 4 to 0 together; drag a single berry (labelled 4 to 9, 0) to place it, and size it on its own. Each screen size (tablet, large phone, phone, small phone) keeps its own; on the PC, pick the size in the menu's preset list. | Mobile checklist, iPad checks |
 | Forget HUD placement (touch) | On a phone or tablet: the touch menu, "Forget this device's HUD placement" (only when this device has its own saved) | A Place HUD save that couldn't go into the game (as in `npm run phone`) stays on the device and overrides the game's placement for good; this drops it, back to the game's. | Tablet: power 1 over power 2 (P15) |
+| Phone build crash reports | `media/crash-reports/` on the PC running `npm run phone` | A crash report from the phone build (a script error, or the page cut off and reloaded) is saved there as a text file, one per report, named by time: where it was, the device, the screen. The live site's still go to Netlify. | Phone crashes (P15), the iPhone SE checks |
+| Memory walk | `node scripts/memwalk.mjs out.json` (dev server on port 5199: `npx vite --port 5199`) | Headless Edge at a phone's size plays through every section and samples memory in each (JS heap, page elements, timers, canvases, Edge's processes), then the Lab and final battles fresh, to compare. Results so far: `media/memory-4a/`. | Phone memory (P15, phase 4) |
 | Phone build | `npm run phone`, then the "Network" address on the phone | The built game, served to phones and tablets on the same Wi-Fi. | Mobile checklist, iPad checks |
 | Before-AI build | `npm run before-ai`, then `localhost:4180` (or the "Network" address it prints, on a phone) | The game as it was before the work with Claude (tag `before-claude-master`, 2f0d0ee), built and served like the phone build. The first run copies it out of git into `.before-ai/` and builds it; later runs reuse that. `npm run before-ai -- --rebuild` builds it afresh. | Before/after video (End of Project) |
 | Landing tuner | `/?tune` | On the landing: place the joiner, the Kaiju and their fire, the moon and more. "Copy values" puts them on the clipboard. `?tune=off` turns it off. | The landing zoom and iris checks |
@@ -147,6 +149,10 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 - [ ] Ending: no HUD, no stick or buttons
 - [ ] Dev menu: "Vine 4-0" shows each size's vine on this screen
+- [ ] P15 Landing (every phone): tap to start, "Tap to start" flashes, the landing fades to black (no zoom), then the monitor's start screen
+- [ ] P15 Sewer 2 (every phone): after "Agent Smith, we're coming for you.", the two walk up to the parts and the teammate turns to touch the eye; no flashing parts or glows: the scene fades to white, then the Lab battle's words, the sound still on
+- [ ] P15 Phone build: `/game?level=kaijuFight` opens the final battle on its own; check the lag there
+- [ ] P15 Phone build: a crash, if any, shows up in `media/crash-reports/` on the PC
 - [ ] P15 Spike (Subway recruit fight and training): never teleports or runs into the bottom corners under the HUD
 
 ### Tablet
@@ -159,6 +165,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] P15 Spike (Subway recruit fight and training): never teleports or runs into the bottom corners under the HUD
 - [ ] P15 Power 1 not over power 2 in a 3-power fight (if it still is: touch menu, "Forget this device's HUD placement")
 - [ ] P15 10 powers: no button touching another
+- [ ] P15 Landing and Sewer 2: the zoom and the parts' climax as before (the skips are phones only)
 - [ ] Ending: title at your line, unlock code the same distance under it, one line
 
 ---

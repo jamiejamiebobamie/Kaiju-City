@@ -264,3 +264,38 @@ export const iconToolSave = (settingsPath: string, exportFile: string): Plugin =
     }));
   }
 });
+
+/*
+  The phone playtest build's crash reports (npm run phone: vite preview, 2026-12-16). The built game sends them to
+  Netlify Forms, which only the live site has: from 'npm run phone' they were lost (Jamie's 2026-12-15 playthrough). So
+  the preview server takes them here, each a text file of its own in 'folder' (media/crash-reports/, gitignored), named
+  by the time it came in. Text only, capped; the dev server has it too (for the Report Issue mock's checks).
+*/
+export const CRASH_REPORT_ROUTE = '/__crash-report/save';
+export const crashReportSave = (folder: string): Plugin => {
+  const handle = (request, response) => {
+    if (request.method != 'POST') { response.statusCode = 405; response.end(); return; }
+    let body = '';
+    request.on('data', chunk => { if (body.length < 20000) body += chunk; });
+    request.on('end', () => {
+      try {
+        const { message, meta } = JSON.parse(body);
+        if (typeof message != 'string' || !message) throw new Error('no message');
+        fs.mkdirSync(folder, { recursive: true });
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const lines = Object.entries(meta && typeof meta == 'object' ? meta : {}).map(([key, value]) => `${key}: ${String(value).slice(0, 300)}`);
+        fs.writeFileSync(path.join(folder, `${stamp}.txt`), `${message.slice(0, 8000)}\n\n${lines.join('\n')}\n`);
+        response.statusCode = 200;
+        response.end('saved');
+      } catch (error) {
+        response.statusCode = 400;
+        response.end(String(error));
+      }
+    });
+  };
+  return {
+    name: 'crash-report-save',
+    configureServer(server) { server.middlewares.use(CRASH_REPORT_ROUTE, handle); },
+    configurePreviewServer(server) { server.middlewares.use(CRASH_REPORT_ROUTE, handle); }
+  };
+};
