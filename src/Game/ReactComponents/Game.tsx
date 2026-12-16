@@ -1248,7 +1248,7 @@ export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean, is
 export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = undefined, handleZoomHome = undefined, handleQuitToStart = undefined }) => {
   const { selectedAvatar, setSelectedAvatar, selectedTeammate, setSelectedTeammate, selectedDifficulty, settingsManager } = useContext(GlobalSettingsContext);
   const { objectiveText, isObjectiveKaijuCount, objectiveCount } = useSnapshot(gameUiStore);
-  const { takeOverCount, takeOverText, takeOverAvatar } = useSnapshot(gameUiStore);
+  const { takeOverCount, takeOverText, takeOverAvatar, isTakeOverWaiting } = useSnapshot(gameUiStore);
   // (a game opening, or opened again after Quit: the start screen and Multiplayer go by what's opened for good, till New
   // Game or Continue starts a playthrough's own list. Jamie, playtest 49)
   useState(() => { endCampaignUnlocks(); updateMapWalkSites(getWonBattlegrounds()); return true; });
@@ -3443,7 +3443,9 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // (none of it over a progress code screen, as a section begins, or once a walk has ended (Sewers 2's white-out into
   // black, before the Lab). Jamie, mobile playtest 5, M62, M69, M70)
   const isTouchHudHidden = !!progressCode || isTouchHudHeld || (!!level.isWalkingLevel && winner !== null);
-  const isTouchInControl = !matchEnd && !isLogShowing && !recruitScene && !labScreen && !isShowingControls && (!isCutscene || isHudsKept) && !isTouchHudHidden;
+  // (and none through a take-over's hand-off, the hold on the death and the close-up on the next, the menu still there: the
+  // controls back with the new one. Jamie, 2026-12-16)
+  const isTouchInControl = !matchEnd && !isLogShowing && !recruitScene && !labScreen && !isShowingControls && (!isCutscene || isHudsKept) && !isTouchHudHidden && !isTakeOverWaiting;
   const touchWindow = labScreen == "colors" ? { ...FULL_WINDOW, right: 1 - TOUCH_VAT.share }
     : ((isLogShowing && dialogueLog.length > 0) || isLogClosing) && !isTouchChoiceMade ? { ...FULL_WINDOW, right: 1 - TOUCH_DIALOGUE.share } : FULL_WINDOW;
 

@@ -144,6 +144,7 @@ Feature branch `feature/three-sides` (2026-12-14 and 2026-12-15); the 2026-12-15
 - [ ] P15 Notice mock-ups: after Submit, `media/notice-mockups/<date-time>/` has every notice on every device, small and large
 - [ ] P15 The notices in the game as set in the tool (the last win's unlock code as before: it moved into the "Last win" group)
 - [ ] P15 Touch last win: "You have saved the city!" and its unlock code wrap at the whole screen's width (one line on a phone at x2.23), the same size as set in the tool
+- [ ] P15 Take-over (the one you play goes down): "Now playing as ..." comes up 1.5 s before the camera moves to the next one; touch: no stick from the death till you have the new one (about 6 s), the menu button stays
 - [ ] After the credits' "Thanks for playing!": black, then "To those we lost..." over the faces of the dead recruits, Kate, the Agent
 
 ### Mobile

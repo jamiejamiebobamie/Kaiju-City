@@ -114,7 +114,8 @@ export const TRAINING_RETURN = { cardMs: 2600, talkZoomShare: 0.7 }; // its talk
 const CLONES_SWEEP = { zoomScale: 2.4, pxPerMs: 0.22, gapPxPerMs: 1.5, gapPx: 400, zoomInMs: 900, holdMs: 400 };
 
 // taking over an ally (updateTakeOver): the camera's move in on them, and how long the fight holds there
-const TAKE_OVER = { panMs: 600, holdMs: 1800 };
+// 'noticeLeadMs': its "Now playing as" this long before the camera moves to them, in the hold on the death (Jamie, 2026-12-16)
+const TAKE_OVER = { panMs: 600, holdMs: 1800, noticeLeadMs: 1500 };
 // the Rooftop's no-Bubble line: her Haunt's ghost within this many rows of the player (as if on screen: playtest 25)
 const GUARDIAN_LINE = { seeRows: 7 };
 
@@ -4699,11 +4700,18 @@ export class GameManager {
         if (!this.isTakeOverOnDeath || this.level.isWalkingLevel || this.cutscene || this.finalTurnState == 'fighting') return;
         const current = this.getControlledPiece();
         if (!current || !current.getIsDead()) return;
-        if (this.takeOverAtMs === undefined) this.takeOverAtMs = Date.now() + CAMERA_THREATS.deathHoldMs;
-        if (Date.now() < this.takeOverAtMs) return;
-        this.takeOverAtMs = undefined;
+        if (this.takeOverAtMs === undefined) {
+            this.takeOverAtMs = Date.now() + CAMERA_THREATS.deathHoldMs;
+            this.takeOverAnnounced = undefined;
+        }
         // (never one the other player plays: co-op's teammate, Jamie)
         const next = this.getTakeOverOrder().find(piece => !piece.getIsDead() && piece.isOnTiles && !piece.inputHandler);
+        // its notice comes in a while before the camera moves (TAKE_OVER.noticeLeadMs), on with the move; again if the one
+        // to come has changed since (they went down in the meantime)
+        if (next && Date.now() >= this.takeOverAtMs - TAKE_OVER.noticeLeadMs && this.takeOverAnnounced !== next) this.announceTakeOver(next);
+        if (Date.now() < this.takeOverAtMs) return;
+        this.takeOverAtMs = undefined;
+        this.takeOverAnnounced = undefined;
         if (!next) return;
         next.isNpc = false;
         // the Hazmat Worker played as: Wildfire, a fourth power, only while the player has him (Jamie, playtest 46); shown on
@@ -4716,15 +4724,21 @@ export class GameManager {
         next.escapeTile = undefined;
         next.brainAction = undefined;
         this.controlledPiece = next;
-        // a close-up on them, the fight held a moment, and its notice (Jamie, playtest 19)
+        // a close-up on them, the fight held a moment (Jamie, playtest 19); its notice already up (announceTakeOver)
+        const rowPx = this.getGhostRowPx();
+        const closeOn = { point: { x: next.charLocation.x, y: next.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * CUTSCENE.outcomeZoomScale * 0.8, isPeninsulaSized: true, panMs: TAKE_OVER.panMs };
+        this.startCutscene([{ shot: closeOn, ms: TAKE_OVER.holdMs }], { isMidFight: true });
+        this.cutscene.isTakeOver = true; // (touch: no stick till it's over, isTakeOverWaiting)
+    }
+
+    // "Now playing as" whoever the player is to play as next ('takeOverCount' up: Game shows it)
+    announceTakeOver(next) {
         const name = next == this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex())[1] && !next.isRecruit
             ? this.getTeammateName() : ((ROSTER.find(({ id }) => id == next.avatar) || {}).name || (next.avatar == 'hazmat' ? 'Hazmat Worker' : next.avatar));
         this.takeOverText = `Now playing as ${name}`;
         this.takeOverAvatar = next.avatar; // (the notice in their own color: Jamie, 2026-12-16)
         this.takeOverCount = (this.takeOverCount || 0) + 1;
-        const rowPx = this.getGhostRowPx();
-        const closeOn = { point: { x: next.charLocation.x, y: next.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * CUTSCENE.outcomeZoomScale * 0.8, isPeninsulaSized: true, panMs: TAKE_OVER.panMs };
-        this.startCutscene([{ shot: closeOn, ms: TAKE_OVER.holdMs }], { isMidFight: true });
+        this.takeOverAnnounced = next;
     }
 
     // the recruits who died in this fight (the permadeath dev option: gone for good)
@@ -5067,6 +5081,8 @@ export class GameManager {
             takeOverCount: this.takeOverCount || 0,
             takeOverText: this.takeOverText || '',
             takeOverAvatar: this.takeOverAvatar || '',
+            // the take-over's hand-off, the hold on the death and the close-up on the next: touch hides the stick (Jamie, 2026-12-16)
+            isTakeOverWaiting: this.takeOverAtMs !== undefined || (!!this.cutscene && !!this.cutscene.isTakeOver),
             isPaused: this.isPaused,
             activePhases: this.getActivePhases(),
             isWideShot: this.getIsWideShot(),

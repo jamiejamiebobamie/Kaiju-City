@@ -102,9 +102,20 @@ describe('playtest 18', () => {
     player.getIsDead = () => true;
     gm.updateTakeOver();
     expect(gm.getControlledPiece()).toBe(player); // the camera holds on the death first
+    expect(gm.getUiState().isTakeOverWaiting).toBe(true); // (touch: no stick through it)
+    expect(gm.getUiState().takeOverCount).toBe(0);
+    // its notice 1.5 s before the camera moves, the player not yet the teammate (Jamie, 2026-12-16)
+    gm.takeOverAtMs = Date.now() + 1000;
+    gm.updateTakeOver();
+    expect(gm.getControlledPiece()).toBe(player);
+    expect(gm.getUiState().takeOverCount).toBe(1);
     gm.takeOverAtMs = 0;
     gm.updateTakeOver();
     expect(gm.getControlledPiece()).toBe(teammate);
+    expect(gm.getUiState().takeOverCount).toBe(1); // (once: not again as the camera moves)
+    expect(gm.getUiState().isTakeOverWaiting).toBe(true); // (the close-up on them: still no stick)
+    gm.cutscene = undefined;
+    expect(gm.getUiState().isTakeOverWaiting).toBe(false);
     expect(teammate.isNpc).toBe(false);
     // (whose it is goes with its words, for its color: Jamie, 2026-12-16)
     expect(gm.getUiState().takeOverAvatar).toBe(teammate.avatar);
