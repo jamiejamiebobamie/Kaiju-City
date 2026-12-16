@@ -4720,6 +4720,7 @@ export class GameManager {
         const name = next == this.gameBoardPiecesManager.getTeamPieces(this.gameBoardPiecesManager.getPlayerTeamIndex())[1] && !next.isRecruit
             ? this.getTeammateName() : ((ROSTER.find(({ id }) => id == next.avatar) || {}).name || (next.avatar == 'hazmat' ? 'Hazmat Worker' : next.avatar));
         this.takeOverText = `Now playing as ${name}`;
+        this.takeOverAvatar = next.avatar; // (the notice in their own color: Jamie, 2026-12-16)
         this.takeOverCount = (this.takeOverCount || 0) + 1;
         const rowPx = this.getGhostRowPx();
         const closeOn = { point: { x: next.charLocation.x, y: next.charLocation.y - CUTSCENE.shotHeadRows * rowPx * 0.5 }, zoomScale: PENINSULA.cameraZoom * CUTSCENE.outcomeZoomScale * 0.8, isPeninsulaSized: true, panMs: TAKE_OVER.panMs };
@@ -5065,6 +5066,7 @@ export class GameManager {
             objectiveCount: this.objectiveCount,
             takeOverCount: this.takeOverCount || 0,
             takeOverText: this.takeOverText || '',
+            takeOverAvatar: this.takeOverAvatar || '',
             isPaused: this.isPaused,
             activePhases: this.getActivePhases(),
             isWideShot: this.getIsWideShot(),

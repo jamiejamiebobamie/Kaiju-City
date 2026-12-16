@@ -14,6 +14,7 @@ export const gameUiStore = proxy({
   objectiveCount: 0, // a new objective each time it goes up
   takeOverCount: 0, // the player plays on as an ally: each time it goes up, its notice shows (takeOverText)
   takeOverText: '',
+  takeOverAvatar: '', // (whose it is: its color, Game's TAKE_OVER_COLORS)
   isPaused: false,
   activePhases: [],
   isWideShot: false,

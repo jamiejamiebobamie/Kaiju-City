@@ -699,6 +699,23 @@ const TouchRewardNotice = styled(RewardNotice)`
 `;
 
 // playing on as an ally (the take-over dev option): the objective's title, in blue
+/*
+  "Now playing as ...": each character's own color, near their glow (Jamie's picks from media/takeover-colors, 2026-12-16):
+  its letters, the stepped shadow in darker steps of it, and a glow of it. Anyone else: the notice's own blue.
+*/
+const TAKE_OVER_COLORS: Record<string, string> = { guy: "#6fd0ff", girl: "#fffbb0", punk: "#6dff3a", black_female: "#ff6a4a", mermaid: "#ff9ccb", hazmat: "#fff4d6", agent: "#dd70ff" };
+// (the tool's preview: whose name ends its words)
+const TAKE_OVER_NAMES: Array<[RegExp, string]> = [[/brett$/i, "guy"], [/kate$/i, "girl"], [/spike$/i, "punk"], [/zora$/i, "black_female"], [/summer$/i, "mermaid"], [/bob$/i, "hazmat"], [/agent( smith)?$/i, "agent"]];
+const getTakeOverAvatar = (text: string) => (TAKE_OVER_NAMES.find(([name]) => name.test(String(text).trim())) || [])[1];
+export const getTakeOverColorStyle = (avatar: string | undefined): React.CSSProperties => {
+  const color = avatar && TAKE_OVER_COLORS[avatar];
+  if (!color) return {};
+  const step = (share: number) => `color-mix(in srgb, ${color} ${share}%, black)`;
+  return {
+    color,
+    textShadow: `0.18cqw 0 0 black, -0.18cqw 0 0 black, 0 0.18cqw 0 black, 0 -0.18cqw 0 black, -0.24cqw 0.24cqw 0 ${step(45)}, -0.36cqw 0.36cqw 0 ${step(35)}, -0.48cqw 0.48cqw 0 ${step(25)}, -0.6cqw 0.6cqw 0 ${step(15)}, -0.72cqw 0.72cqw 0 black, -0.9cqw 0.9cqw 0.6cqw rgba(0, 0, 0, 0.8), 0 0 1.6cqw color-mix(in srgb, ${color} 60%, transparent)`
+  };
+};
 const TakeOverNotice = styled(ObjectiveNotice)`
   top: 38%;
   color: #6fd0ff;
@@ -1203,7 +1220,7 @@ export const QUIT_RESTART: { startAt?: string, isMultiplayerUnveil?: boolean, is
 export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = undefined, handleZoomHome = undefined, handleQuitToStart = undefined }) => {
   const { selectedAvatar, setSelectedAvatar, selectedTeammate, setSelectedTeammate, selectedDifficulty, settingsManager } = useContext(GlobalSettingsContext);
   const { objectiveText, isObjectiveKaijuCount, objectiveCount } = useSnapshot(gameUiStore);
-  const { takeOverCount, takeOverText } = useSnapshot(gameUiStore);
+  const { takeOverCount, takeOverText, takeOverAvatar } = useSnapshot(gameUiStore);
   // (a game opening, or opened again after Quit: the start screen and Multiplayer go by what's opened for good, till New
   // Game or Continue starts a playthrough's own list. Jamie, playtest 49)
   useState(() => { endCampaignUnlocks(); updateMapWalkSites(getWonBattlegrounds()); return true; });
@@ -1975,10 +1992,10 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
   // a new objective: its title on the screen a while (Jamie: in the style of "Kaiju Terminated", in green)
   const [objectiveNotice, setObjectiveNotice] = useState<{ key: number; text: string } | undefined>(undefined);
   // the player down, they play on as an ally (dev option): its notice, in blue (Jamie, playtest 19)
-  const [takeOverNotice, setTakeOverNotice] = useState<{ key: number; text: string } | undefined>(undefined);
+  const [takeOverNotice, setTakeOverNotice] = useState<{ key: number; text: string; avatar?: string } | undefined>(undefined);
   useEffect(() => {
     if (!takeOverCount) return;
-    setTakeOverNotice({ key: takeOverCount, text: takeOverText });
+    setTakeOverNotice({ key: takeOverCount, text: takeOverText, avatar: takeOverAvatar });
   }, [takeOverCount]);
   usePausableNotice(takeOverNotice, setTakeOverNotice, OBJECTIVE_NOTICE_MS, isPaused);
 
@@ -4025,8 +4042,8 @@ export const Game = ({ handleClickHome, triggerTransition, handleShiftHome = und
               {/* (none of the notices over the fight's end title, "Kaiju Terminated", "Target Subdued": no take-over, count, phase or objective. Jamie, 2026-12-09) */}
               {objectiveNotice && !matchEnd && !(isTouch && objectiveNotice.text == objectiveText) && createPortal(<BlinkingObjectiveNotice key={objectiveNotice.key} style={{ ...withNoticeShift(notices.look("objective"), withNoticeLook(notices.look("objective"), getOneLineNoticeStyle(showNames(objectiveNotice.text)), OBJECTIVE_FONT)), ...getPausedNoticeStyle(isPaused) }}>{showNames(objectiveNotice.text)}</BlinkingObjectiveNotice>, getNoticeLayer(isTouch))}
               {notices.preview("objective") && createPortal(<BlinkingObjectiveNotice key="preview" data-notice="objective" style={{ ...withNoticeShift(notices.look("objective"), withNoticeLook(notices.look("objective"), getOneLineNoticeStyle(notices.preview("objective").text), OBJECTIVE_FONT)), ...getNoticePreviewStyle(OBJECTIVE_NOTICE_MS / 2) }}>{notices.preview("objective").text}</BlinkingObjectiveNotice>, getNoticeLayer(isTouch))}
-              {takeOverNotice && !matchEnd && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...withNoticeShift(notices.look("takeOver"), withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(showNames(takeOverNotice.text)), OBJECTIVE_FONT)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getNoticeLayer(isTouch))}
-              {notices.preview("takeOver") && createPortal(<TakeOverNotice key="preview" data-notice="takeOver" style={{ ...withNoticeShift(notices.look("takeOver"), withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(notices.preview("takeOver").text), OBJECTIVE_FONT)), ...getNoticePreviewStyle(OBJECTIVE_NOTICE_MS / 2) }}>{notices.preview("takeOver").text}</TakeOverNotice>, getNoticeLayer(isTouch))}
+              {takeOverNotice && !matchEnd && createPortal(<TakeOverNotice key={takeOverNotice.key} style={{ ...getTakeOverColorStyle(takeOverNotice.avatar), ...withNoticeShift(notices.look("takeOver"), withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(showNames(takeOverNotice.text)), OBJECTIVE_FONT)), ...getPausedNoticeStyle(isPaused) }}>{showNames(takeOverNotice.text)}</TakeOverNotice>, getNoticeLayer(isTouch))}
+              {notices.preview("takeOver") && createPortal(<TakeOverNotice key="preview" data-notice="takeOver" style={{ ...getTakeOverColorStyle(getTakeOverAvatar(notices.preview("takeOver").text)), ...withNoticeShift(notices.look("takeOver"), withNoticeLook(notices.look("takeOver"), getOneLineNoticeStyle(notices.preview("takeOver").text), OBJECTIVE_FONT)), ...getNoticePreviewStyle(OBJECTIVE_NOTICE_MS / 2) }}>{notices.preview("takeOver").text}</TakeOverNotice>, getNoticeLayer(isTouch))}
               {/* (the unlock code's size, 2.4, as the KAIJU code was: Jamie, 2026-12-04) */}
               {[rewardNotice && !rewardNotice.power && !matchEnd && { ...rewardNotice, isPreview: false }, notices.preview("reward") && { key: "preview", text: notices.preview("reward").text, isPreview: true }].filter(Boolean).map(shown => createPortal((() => { const Notice = isTouch ? TouchRewardNotice : RewardNotice; return <Notice key={shown.key} data-notice={shown.isPreview ? "reward" : undefined} style={{ ...withNoticeShift(notices.look("reward"), withNoticeLook(notices.look("reward"), { ...getOneLineNoticeStyle(shown.text, 2.4), ...(isTouch ? { ...TOUCH_REWARD.style, top: `${getTouchNoticeTopPct()}%`, marginTop: 0 } : {}) }, OBJECTIVE_FONT)), ...(shown.isPreview ? getNoticePreviewStyle((isTouch ? TOUCH_REWARD.ms : OBJECTIVE_NOTICE_MS) / 2) : getPausedNoticeStyle(isPaused)) }}>{showNames(shown.text)}</Notice>; })(), getNoticeLayer(isTouch), String(shown.key)))}
               {rewardNotice && rewardNotice.power && (() => {

@@ -106,6 +106,8 @@ describe('playtest 18', () => {
     gm.updateTakeOver();
     expect(gm.getControlledPiece()).toBe(teammate);
     expect(teammate.isNpc).toBe(false);
+    // (whose it is goes with its words, for its color: Jamie, 2026-12-16)
+    expect(gm.getUiState().takeOverAvatar).toBe(teammate.avatar);
   });
 
   it('F2: the recruits who died in a fight are listed as fallen', () => {

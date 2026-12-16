@@ -101,7 +101,10 @@ describe("notice looks", () => {
     const looks = (saved as { looks: Record<string, unknown> }).looks;
     expect(looks.finaleCode).toBeUndefined();
     noticeStore.looks = JSON.parse(JSON.stringify(looks));
-    expect(getNoticeItemLook(getNoticeLookFor("finale", "desktop"), "code").scale).toBe(1.92);
+    // (whatever size it's been set to in the tool since: read from the group's code part)
+    const codeScale = (looks.finale as { devices: Record<string, { items?: Record<string, { scale?: number }> }> }).devices.desktop.items!.code.scale;
+    expect(typeof codeScale).toBe("number");
+    expect(getNoticeItemLook(getNoticeLookFor("finale", "desktop"), "code").scale).toBe(codeScale);
   });
   it("gives the walking Lab's objective the phone objective's size and wrap until it has its own, never its height", () => {
     setNoticeLook("touchObjective", "phone", { scale: 1.7, wrap: "wrap", dy: 9 });
