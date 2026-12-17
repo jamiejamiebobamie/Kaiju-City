@@ -304,7 +304,7 @@
       "lines": [
         {
           "speaker": "agent",
-          "text": "{fallen} didn't make it back. The Lab can rebuild you two. Not the rest of them.",
+          "text": "Oh, and {fallen} didn't survive the last fight. The Lab can rebuild you two, but not your recruits. Keep that in mind going forward.",
           "when": {
             "deaths": "one",
             "take": 1
@@ -313,7 +313,7 @@
         },
         {
           "speaker": "agent",
-          "text": "One name off the roster: {fallen}. Keep the others breathing.",
+          "text": "Oh, and I see we lost {fallen}. Try to keep the others alive.",
           "when": {
             "deaths": "one",
             "take": 2
@@ -322,7 +322,7 @@
         },
         {
           "speaker": "agent",
-          "text": "{fallen}. All gone in one fight.",
+          "text": "Oh, and {fallen} are dead. All gone in one fight.",
           "when": {
             "deaths": "several",
             "take": 1
@@ -340,7 +340,7 @@
         },
         {
           "speaker": "agent",
-          "text": "{fallen}: gone. The Lab only rebuilds what it paid for...",
+          "text": "Also, it looks like {fallen} are no longer with us.",
           "when": {
             "deaths": "several",
             "take": 2
@@ -358,7 +358,7 @@
         },
         {
           "speaker": "agent",
-          "text": "{fallen}... that was all your recruits.",
+          "text": "Oh, and it looks like {fallen} perished in the last battle... that was all your recruits, soldier.",
           "when": {
             "deaths": "all",
             "take": 1
@@ -376,7 +376,7 @@
         },
         {
           "speaker": "agent",
-          "text": "The recruits' bunks are empty. {fallen} fell in the last battle.",
+          "text": "Oh, and looks like {fallen} fell in the last battle.",
           "when": {
             "deaths": "all",
             "take": 2
@@ -394,7 +394,7 @@
         },
         {
           "speaker": "agent",
-          "text": "You went down out there. The Lab pulled what was left of you back to the vats.",
+          "text": "It looks like you went down out there. The Lab pulled what was left of you back to the vats.",
           "when": {
             "deaths": "player",
             "take": 1
@@ -403,7 +403,7 @@
         },
         {
           "speaker": "agent",
-          "text": "New muscle, new skin, same memories. The techs mentioned they left a scalpel in you, but they said they'll get it next time.",
+          "text": "New muscle, new skin, same memories. The techs mentioned they left a scalpel in you, but said they'll get it next time.",
           "when": {
             "deaths": "player",
             "take": 1
@@ -412,7 +412,7 @@
         },
         {
           "speaker": "agent",
-          "text": "You died out there. Welcome back to the world of the living, soldier!",
+          "text": "Oh, ad welcome back to the world of the living, soldier! You died out there.",
           "when": {
             "deaths": "player",
             "take": 2
@@ -430,7 +430,7 @@
         },
         {
           "speaker": "teammate",
-          "text": "Woke up in a vat again. New arms, new lungs. They even fixed my bad knee.",
+          "text": "I woke up in a vat again. New arms, new lungs. They even fixed my bad knee.",
           "when": {
             "deaths": "teammate",
             "take": 1
@@ -439,7 +439,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Don't get attached to it.",
+          "text": "Well don't get attached to it at the rate you're going...",
           "when": {
             "deaths": "teammate",
             "take": 1
@@ -457,7 +457,7 @@
         },
         {
           "speaker": "teammate",
-          "text": "It doesn't feel like it. That's the part that bugs me.",
+          "text": "But it doesn't feel like it. That's the part that bugs me.",
           "when": {
             "deaths": "teammate",
             "take": 2
@@ -466,7 +466,7 @@
         },
         {
           "speaker": "agent",
-          "text": "You both died out there. The Lab rebuilt you from the spine out: synthetic muscle, fresh skin, the same old memories.",
+          "text": "But it looks like you both died out there on the battlefield. The Lab rebuilt you from the spine out: synthetic muscle, fresh skin, the same old memories.",
           "when": {
             "deaths": "both",
             "take": 1
@@ -493,7 +493,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Two bodies went into the vats tonight. Two new ones walked out.",
+          "text": "But what I should be saying is: Welcome back to the world of the living, soldiers. Two bodies went into the vats tonight. Two new ones walked out.",
           "when": {
             "deaths": "both",
             "take": 2
@@ -502,7 +502,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Guys, do we need to have another meeting about this? No? Ok, then. Try harder to keep company property in tip-top shape.",
+          "text": "Do we need to have another meeting about this? No? Ok, then. Try harder to keep company property in tip-top shape.",
           "when": {
             "deaths": "both",
             "take": 2
