@@ -412,7 +412,7 @@
         },
         {
           "speaker": "agent",
-          "text": "Oh, ad welcome back to the world of the living, soldier! You died out there.",
+          "text": "Oh, and welcome back to the world of the living, soldier! You died out there.",
           "when": {
             "deaths": "player",
             "take": 2
